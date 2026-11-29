@@ -2,8 +2,9 @@
 
 ## Principle
 
-Three strategies: two (`ids`, `masses`) require user-supplied, licensed
-reference data, and one (`lipid_class`) uses rule-based lipid shorthand parsing:
+Three strategies: two (`ids`, `masses`) use user-supplied mappings or
+open Reactome CC0 ChEBI mappings downloaded on demand via `mb_fetch_pathways`,
+and one (`lipid_class`) uses rule-based lipid shorthand parsing:
 
 - **ids**: classical over-representation. Input = putatively identified
   compound IDs; mapping = pathway→compound TSV. One-sided hypergeometric

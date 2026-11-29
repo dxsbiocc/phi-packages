@@ -399,6 +399,46 @@ phi:
       approval: write
       output: ./schemas/network-result.json
       timeoutSeconds: 600
+    - name: fetch_db
+      description: >-
+        Download and SHA-256-cache OmniPath enzyme-substrate site tables (ready
+        for prot_ptm --kinase_table KSEA) or MSigDB 2024.1 Hs/Mm GMT gene sets
+        (for prot_enrichment --gmt) into the user project directory.
+      run: [python, ./scripts/prot_fetch_db.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [output_dir]
+        properties:
+          resource:
+            type: string
+            enum: [kinase_substrates, hallmark, reactome, go_bp]
+            description: Knowledge resource to download (default kinase_substrates).
+          species:
+            type: string
+            enum: [human, mouse, rat]
+            description: Target organism (default human; MSigDB GMTs support human/mouse).
+          modification:
+            type: string
+            enum: [phosphorylation, ubiquitination, acetylation, all]
+            description: PTM type filter for kinase_substrates (default phosphorylation).
+          site_sep:
+            type: string
+            enum: ["_", ":"]
+            description: Separator between substrate symbol and residue position in site_id (default "_").
+          source_url:
+            type: string
+            description: Optional override download URL (supports file:// for offline use).
+          force:
+            type: boolean
+            description: Re-download even if a cached file already passes SHA-256 verification.
+          output_dir:
+            type: string
+            format: project-path
+            description: Project directory where the formatted TSV/GMT and manifest are written.
+      approval: write
+      output: ./schemas/fetch-db-result.json
+      timeoutSeconds: 300
 ---
 
 # Proteomics — quantitative MS & PTM downstream chain

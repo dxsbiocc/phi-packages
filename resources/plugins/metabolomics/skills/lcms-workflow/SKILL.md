@@ -459,6 +459,41 @@ phi:
       approval: write
       output: ./schemas/plot-result.json
       timeoutSeconds: 600
+    - name: fetch_pathways
+      description: >-
+        Download and SHA-256-cache open Reactome CC0 ChEBI-to-pathway mappings
+        (ChEBI2Reactome) for a target species into the project directory as a
+        two-column TSV ready for mb_pathway --mode ids --mapping.
+      run: [python, ./scripts/fetch_pathways.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [output_dir]
+        properties:
+          species:
+            type: string
+            description: Target organism (e.g. Homo sapiens, human, mouse, rat, zebrafish; default Homo sapiens).
+          level:
+            type: string
+            enum: [lowest, all]
+            description: Reactome hierarchy level (lowest ChEBI2Reactome.txt or all ChEBI2Reactome_All_Levels.txt; default lowest).
+          id_style:
+            type: string
+            enum: [chebi_prefixed, bare, both]
+            description: Compound ID format in output mapping (default both).
+          source_url:
+            type: string
+            description: Optional override download URL (supports file:// for offline use).
+          force:
+            type: boolean
+            description: Re-download even if a cached file already passes SHA-256 verification.
+          output_dir:
+            type: string
+            format: project-path
+            description: Project directory where the formatted mapping TSV and manifest are written.
+      approval: write
+      output: ./schemas/fetch-pathways-result.json
+      timeoutSeconds: 300
 ---
 
 # Untargeted LC-MS metabolomics — downstream chain

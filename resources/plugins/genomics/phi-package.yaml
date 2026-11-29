@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: genomics
 type: plugin
-version: 0.3.0
+version: 0.4.0
 title: Genomics
 summary: >-
   Downstream somatic cancer genomics (gen_): VCF-to-MAF, MAF/CNV QC, Ti/Tv &

@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -426,6 +427,69 @@ class TestProteomicsPlugin(unittest.TestCase):
         )
         self.assertEqual(ptm_res["design"]["n_pairs"], 5)
         self.assertGreaterEqual(ptm_res["n_up"], 8)
+
+    def test_04_fetch_db_gmt_and_ksea_offline(self):
+        fetch_dir = os.path.join(self.work, "prot_fetch_cache")
+
+        # 1) GMT fetch + SHA-256 repeat cache
+        raw_gmt = Path(self.work) / "reactome_sample.gmt"
+        raw_gmt.write_text(
+            "REACTOME_SIGNALING\tna\tAKT1\tMAPK1\tEGFR\tMTOR\n"
+            "REACTOME_CELL_CYCLE\tna\tCDK1\tCDK2\tRB1\tTP53\n",
+            encoding="utf-8",
+        )
+        res1 = run_tool(
+            "prot_fetch_db.py",
+            [
+                "--resource", "reactome",
+                "--species", "human",
+                "--source_url", raw_gmt.as_uri(),
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertEqual(res1["tool"], "prot_fetch_db")
+        self.assertFalse(res1["cached"])
+        self.assertEqual(res1["format"], "gmt")
+        self.assertEqual(res1["n_groups"], 2)
+
+        res2 = run_tool(
+            "prot_fetch_db.py",
+            [
+                "--resource", "reactome",
+                "--species", "human",
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertTrue(res2["cached"])
+
+        # 2) OmniPath enz_sub kinase-substrate normalization + artifact descriptor
+        raw_enz = Path(self.work) / "omnipath_enz_sub.tsv"
+        raw_enz.write_text(
+            "enzyme_genesymbol\tsubstrate_genesymbol\tresidue_type\tresidue_offset\tmodification\n"
+            "CDK1\tLMNA\tS\t22\tphosphorylation\n"
+            "CDK1\tRB1\tS\t795\tphosphorylation\n"
+            "MAPK1\tELK1\tS\t383\tphosphorylation\n"
+            "EP300\tTP53\tK\t382\tacetylation\n",
+            encoding="utf-8",
+        )
+        ksea_res = run_tool(
+            "prot_fetch_db.py",
+            [
+                "--resource", "kinase_substrates",
+                "--species", "human",
+                "--modification", "phosphorylation",
+                "--site_sep", "_",
+                "--source_url", raw_enz.as_uri(),
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertEqual(ksea_res["format"], "tsv")
+        self.assertEqual(ksea_res["n_groups"], 2)
+        self.assertEqual(ksea_res["n_entries"], 3)
+        self.assertTrue(os.path.exists(ksea_res["output_path"] + ".phi-artifact.json"))
+        kdf = pd.read_csv(ksea_res["output_path"], sep="\t")
+        self.assertEqual(list(kdf.columns), ["kinase", "site_id", "substrate_gene", "residue", "modification"])
+        self.assertIn("LMNA_S22", set(kdf["site_id"]))
 
 
 if __name__ == "__main__":

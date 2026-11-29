@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 (2026-11-29)
+
+- 新增 `mb_fetch_pathways`：按需从 Reactome 官方公开 CC0 源（`ChEBI2Reactome.txt` / `ChEBI2Reactome_All_Levels.txt`）下载指定物种的 ChEBI 代谢物-通路映射并做 SHA-256 缓存，输出直接兼容 `mb_pathway --mode ids --mapping` 的标准两列 TSV（支持 `CHEBI:` 前缀、纯数字 ID 或双风格兼容）。
+
 ## 0.3.0 (2026-11-28)
 
 - `mb_multivariate` 新增二分类 OPLS-DA（Trygg & Wold 2002 NIPALS 正交信号过滤）：支持 `--method`（`auto`/`plsda`/`oplsda`/`both`）与 `--n_ortho`，分离预测组分 `t_pred` 与正交组分 `t_orth`，输出 `oplsda-scores.tsv`、`oplsda-splot.tsv`（`p_cov` / `p_corr` / `vip_pred`）及 `oplsda-scores.png`、`oplsda-splot.png`，并带 LOO / 7-fold Q2 与置换检验。

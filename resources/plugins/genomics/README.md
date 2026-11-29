@@ -1,7 +1,7 @@
 # genomics
 
-Downstream somatic cancer genomics plugin (`0.3.0`, `toolPrefix: gen`, private
-pure-conda environment `plugin:genomics`, 9 tools).
+Downstream somatic cancer genomics plugin (`0.4.0`, `toolPrefix: gen`, private
+pure-conda environment `plugin:genomics`, 10 tools).
 
 ## Scope & division of work
 
@@ -10,7 +10,11 @@ pure-conda environment `plugin:genomics`, 9 tools).
   (`nf-core/sarek`, Mutect2, Strelka2, VEP / `vcf2maf`, CNVkit / ASCAT, MSIsensor-pro).
 - **Live database queries**: GDC, cBioPortal, and PDC lookups run via the
   `cancer-omics` MCP connector.
-- **This plugin (`gen_*`, 9 tools)**:
+- **This plugin (`gen_*`, 10 tools)**:
+  - `gen_fetch_signatures` — download & validate COSMIC v3.4 / v3.3.1 SBS96
+    mutational signature reference matrices (`GRCh38` / `GRCh37` / `mm10`,
+    optional `--exclude_artifacts`) into the project directory for
+    `gen_signatures`.
   0. `gen_vcf2maf` — convert annotated somatic VCFs (`.vcf`/`.vcf.gz` from
      `nf-core/sarek` VEP `CSQ`, SnpEff `ANN`, or ANNOVAR) to GDC-compliant MAF
      tables with severity-prioritized transcript selection, VAF/depth extraction,

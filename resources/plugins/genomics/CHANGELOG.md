@@ -1,5 +1,9 @@
 # Changelog — genomics
 
+## 0.4.0 (2026-11-29)
+
+- Add `gen_fetch_signatures`: downloads, validates (all 96 canonical pyrimidine trinucleotide channels), and SHA-256-caches official Sanger COSMIC v3.4 / v3.3.1 SBS96 mutational signature matrices (`GRCh38`, `GRCh37`, `mm10`), with optional `--exclude_artifacts` filtering (`SBS27`/`SBS43`/`SBS45`–`SBS60`/`SBS95`), for zero-friction `gen_signatures --ref_signatures` execution.
+
 ## 0.3.0 (2026-11-26)
 
 - Add `gen_hrd_msi`: computes scarHRD/Marquard genomic scar Homologous Recombination Deficiency (`HRD-LOH`, `TAI`, `LST`, and `hrd_sum`) on hg38/hg19 autosomes from allele-specific CNV segments (ASCAT/Sequenza/FACETS/PURPLE), integrates MSIsensor-pro/Mantis `%` unstable sites or somatic MAF frameshift-indel/indel-to-SNV surrogates, and classifies therapeutic biomarker strata (`HRD_pos_MSS`, `MSI_H`, `HR_proficient_MSS`).

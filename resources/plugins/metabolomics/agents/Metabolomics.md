@@ -86,8 +86,7 @@ are not done, and the gap is stated honestly with a pointer elsewhere.
   Inputs are explicit and behaviour is deterministic; which step to take and
   which threshold to use is your (the agent's) decision, and the rationale is
   written in the skill's `references/analysis-playbook.md`.
-- Databases and spectral libraries are not built in: pathway enrichment needs
-  the user's KEGG/HMDB mappings and compound mass list; MS2 matching needs the
+- Databases and spectral libraries are not built in into the read-only environment: pathway enrichment needs the user's KEGG/HMDB mappings or `mb_fetch_pathways` (downloads open Reactome CC0 `ChEBI2Reactome` mappings into the project directory); MS2 matching needs the
   user's MSP/MGF library (MassBank/MoNA/GNPS export).
   If a download is needed, tell the user the size and license and get consent
   first; never download silently.

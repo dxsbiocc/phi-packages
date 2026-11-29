@@ -688,6 +688,40 @@ phi:
       approval: write
       output: ./schemas/nine-quadrant-result.json
       timeoutSeconds: 300
+    - name: fetch_genesets
+      description: >-
+        Download and SHA-256-cache public MSigDB 2024.1 human/mouse GMT gene
+        sets (hallmark, reactome, kegg_medicus, go_bp, go_mf, go_cc, celltype),
+        WikiPathways multi-species GMTs, or OmniPath CollecTRI signed TF-target
+        regulons into the project directory for rna_ora, rna_gsea,
+        rna_pathway_score, and rna_regulon.
+      run: [python, ./scripts/rna_fetch_genesets.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [output_dir]
+        properties:
+          collection:
+            type: string
+            enum: [hallmark, reactome, kegg_medicus, go_bp, go_mf, go_cc, celltype, wikipathways, collectri]
+            description: Knowledge collection to download (default hallmark).
+          species:
+            type: string
+            enum: [human, mouse, rat, zebrafish, fly, worm, yeast, arabidopsis]
+            description: Target organism (default human).
+          source_url:
+            type: string
+            description: Optional override download URL (supports file:// for offline use).
+          force:
+            type: boolean
+            description: Re-download even if a SHA-256-verified cached file exists (default false).
+          output_dir:
+            type: string
+            format: project-path
+            description: Project directory where the GMT/TSV and manifest JSON are cached.
+      approval: write
+      output: ./schemas/fetch-genesets-result.json
+      timeoutSeconds: 300
 ---
 
 # Bulk RNA-seq — downstream interpretation & pathway chain

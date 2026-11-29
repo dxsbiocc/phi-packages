@@ -1,4 +1,4 @@
-# metabolomics (metabolomic analysis) · 0.2.0
+# metabolomics (metabolomic analysis) · 0.4.0
 
 **Downstream analysis chain + knowledge layer** for untargeted LC-MS feature
 tables: vendor export inspection (xcms/MZmine/MS-DIAL/MetaboAnalyst) → QC
@@ -33,7 +33,7 @@ Python environment.
 | Component | Role |
 |--|--|
 | Agent `Metabolomics` | Route decision (feature-table downstream vs upstream gap), QC/threshold decisions, how to phrase MSI identification levels, database license confirmation |
-| Skill `lcms-workflow` | 10 `mb_*` tools (inspect/qc/drift_correct/preprocess/multivariate/univariate/annotate/ms2_match/pathway/plot) |
+| Skill `lcms-workflow` | 11 `mb_*` tools (inspect/qc/drift_correct/preprocess/multivariate/univariate/annotate/ms2_match/fetch_pathways/pathway/plot) |
 | Environment `metabolomics` | Python 3.13 + pandas/numpy/scipy/matplotlib-base, three-platform locks (same stack as metagenomics) |
 
 The spec and the three-platform locks are in `environments/metabolomics/`.

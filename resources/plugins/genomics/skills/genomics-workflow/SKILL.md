@@ -390,6 +390,42 @@ phi:
       approval: write
       output: ./schemas/clonality-result.json
       timeoutSeconds: 600
+    - name: fetch_signatures
+      description: >-
+        Download, validate all 96 canonical SBS channels, and SHA-256-cache
+        official Sanger COSMIC v3.4 or v3.3.1 SBS96 mutational signature
+        reference matrices (GRCh38, GRCh37, or mm10) into the project directory
+        for gen_signatures --ref_signatures.
+      run: [python, ./scripts/gen_fetch_signatures.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [output_dir]
+        properties:
+          genome:
+            type: string
+            enum: [GRCh38, GRCh37, mm10]
+            description: Reference genome assembly (default GRCh38).
+          cosmic_version:
+            type: string
+            enum: ["3.4", "3.3.1"]
+            description: COSMIC Mutational Signatures release (default 3.4).
+          exclude_artifacts:
+            type: boolean
+            description: Exclude known sequencing artifact signatures (SBS27, SBS43, SBS45-60, SBS95).
+          source_url:
+            type: string
+            description: Optional override download URL (supports file:// for offline use).
+          force:
+            type: boolean
+            description: Re-download even if a cached file already passes SHA-256 verification.
+          output_dir:
+            type: string
+            format: project-path
+            description: Project directory where the formatted SBS96 TSV and manifest are written.
+      approval: write
+      output: ./schemas/fetch-signatures-result.json
+      timeoutSeconds: 300
 ---
 
 # Genomics — somatic cancer genomics downstream chain

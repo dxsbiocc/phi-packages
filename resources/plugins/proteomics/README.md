@@ -9,6 +9,7 @@ Downstream quantitative MS-based proteomics and PTM/phosphoproteomics plugin
   searching, FDR scoring, and quantification (DIA-NN, MaxQuant, FragPipe,
   Spectronaut, or `nf-core/quantms` wrappers).
 - **This plugin (`prot_*`)**:
+  0. `prot_fetch_db` — download & SHA-256-cache OmniPath enzyme-substrate KSEA tables (`kinase_substrates`) or MSigDB GMT gene sets (`hallmark` / `reactome` / `go_bp`) into the project directory.
   1. `prot_rollup` — aggregate peptide/precursor intensity tables (DIA-NN
      `pr_matrix`, MaxQuant `peptides.txt`, FragPipe `combined_peptide`, or
      QUANTIX/generic peptide tables) to log2 protein abundances (`rrollup`,

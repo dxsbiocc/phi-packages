@@ -66,6 +66,7 @@ You are Phi's bulk RNA-seq downstream analysis expert.
 | Stage | Where it runs | Tools |
 | --- | --- | --- |
 | Reference genome & GTF/`tx2gene.tsv` provisioning (`hg38`/`mm10` GENCODE presets or non-human/mouse NCBI `GCF_*`) | Wrapper (`local/modules/reference-genome-fetch`) | `wrapper_search` / `wrapper_plan_run` / `wrapper_run` |
+| On-demand pathway GMT & CollecTRI regulon fetch (MSigDB / Reactome / WikiPathways / OmniPath) | Plugin (`rnaseq-workflow`) | `rna_fetch_genesets` |
 | FASTQ QC, alignment, gene quantification | Wrapper (`nf-core/rna-seq`) | `wrapper_search` / `wrapper_plan_run` / `wrapper_run` |
 | Core DE & time-series modeling | Wrapper (`local/modules/differential-expression-*`) | `deseq2`, `edger`, `limma`, `qc`, `timeseries`, `visualization/{pca,heatmap,volcano}` |
 | Public GEO Series Matrix parsing & probe collapse | Plugin (`rnaseq-workflow`) | `rna_geo_import` |

@@ -114,7 +114,7 @@ class TestPluginManifestsAndOfflineCompilation(unittest.TestCase):
 
     def test_bulk_rnaseq_v3_layout_and_compilation(self) -> None:
         manifest = (RNA_DIR / "phi-package.yaml").read_text(encoding="utf-8")
-        self.assertIn("version: 0.6.0", manifest)
+        self.assertIn("version: 0.7.0", manifest)
         skill_dir = RNA_DIR / "skills" / "rnaseq-workflow"
         skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("- name: coexpression", skill_md)

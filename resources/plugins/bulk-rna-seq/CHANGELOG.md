@@ -1,5 +1,9 @@
 # Changelog — bulk-rna-seq
 
+## 0.7.0 (2026-11-29)
+
+- Add `rna_fetch_genesets`: downloads and SHA-256-caches public MSigDB `2024.1` human/mouse GMT collections (`hallmark`, `reactome`, `kegg_medicus`, `go_bp`, `go_mf`, `go_cc`, `celltype`), WikiPathways multi-species GMTs, and OmniPath `CollecTRI` signed TF-target regulons (`source\ttarget\tweight`) directly into the user's project directory for zero-friction `rna_ora`, `rna_gsea`, `rna_pathway_score`, and `rna_regulon` execution.
+
 ## 0.6.0 (2026-11-28)
 
 - Add `rna_tximport`: Soneson et al. (2015) transcript-to-gene quantification aggregation from Salmon `quant.sf` or kallisto `abundance.tsv` with 2-column `tx2gene` or GTF/GFF3 mapping, automatic Ensembl/RefSeq `.version` stripping, `lengthScaledTPM` / `scaledTPM` / `no` gene counts, gene TPM, and abundance-weighted effective lengths.

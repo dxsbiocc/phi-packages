@@ -192,7 +192,7 @@ class PluginStructureTests(unittest.TestCase):
                 sp = (sd / tool["output"]).resolve()
                 self.assertTrue(sp.is_file())
                 jsonschema.Draft7Validator.check_schema(json.loads(sp.read_text()))
-        self.assertEqual(len(final_names), 10)
+        self.assertEqual(len(final_names), 11)
 
     def test_markdown_links_resolve(self):
         for sd in sorted((PLUGIN / "skills").iterdir()):
@@ -759,6 +759,47 @@ class ScriptFunctionalTests(unittest.TestCase):
         self.assertGreaterEqual(pw_lip["n_lipids_parsed"], 18)
         top_terms = [r["pathway"] for r in pw_lip["top"]]
         self.assertIn("Class:PC", top_terms)
+
+    def test_fetch_pathways_and_chain(self):
+        raw_reactome = self.root / "ChEBI2Reactome.txt"
+        raw_reactome.write_text(
+            "CHEBI:15365\tR-HSA-70171\thttps://reactome.org/PathwayBrowser/#/R-HSA-70171\tGlycolysis\tTAS\tHomo sapiens\n"
+            "CHEBI:17234\tR-HSA-70171\thttps://reactome.org/PathwayBrowser/#/R-HSA-70171\tGlycolysis\tTAS\tHomo sapiens\n"
+            "CHEBI:30915\tR-HSA-71403\thttps://reactome.org/PathwayBrowser/#/R-HSA-71403\tCitric acid cycle (TCA cycle)\tTAS\tHomo sapiens\n"
+            "CHEBI:15365\tR-MMU-70171\thttps://reactome.org/PathwayBrowser/#/R-MMU-70171\tGlycolysis\tIEA\tMus musculus\n",
+            encoding="utf-8",
+        )
+        r1 = self.run_tool("fetch_pathways", [
+            "--species", "human",
+            "--level", "lowest",
+            "--id_style", "chebi_prefixed",
+            "--source_url", raw_reactome.as_uri(),
+            "--output_dir", self.o("fetched_pw"),
+        ])
+        self.assertFalse(r1["cached"])
+        self.assertEqual(r1["species"], "Homo sapiens")
+        self.assertEqual(r1["n_pathways"], 2)
+        self.assertEqual(r1["n_compounds"], 3)
+
+        r2 = self.run_tool("fetch_pathways", [
+            "--species", "human",
+            "--level", "lowest",
+            "--id_style", "chebi_prefixed",
+            "--output_dir", self.o("fetched_pw"),
+        ])
+        self.assertTrue(r2["cached"])
+
+        hit_ids = Path(self.o("chebi_hits.txt"))
+        hit_ids.write_text("CHEBI:15365\nCHEBI:17234\n", encoding="utf-8")
+        pw = self.run_tool("pathway", [
+            "--mode", "ids",
+            "--input", str(hit_ids),
+            "--mapping", r1["output_path"],
+            "--output_dir", self.o("pw_from_fetch"),
+            "--fdr_cutoff", "0.2",
+        ])
+        self.assertEqual(pw["mode"], "ids")
+        self.assertGreaterEqual(len(pw["top"]), 1)
 
 
 if __name__ == "__main__":
