@@ -301,6 +301,96 @@ class TestBulkRnaSeqPlugin(unittest.TestCase):
             self.assertTrue((nq_dir / "nine-quadrant-plot.png").is_file())
             self.assertTrue((nq_dir / "nine-quadrant-plot.png.phi-artifact.json").is_file())
 
+    def test_05_tximport_and_batch_correct(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            # 1) Build tx2gene + 6 Salmon quant.sf across 2 batches x 2 conditions
+            tx2gene = tmp_path / "tx2gene.tsv"
+            tx2gene.write_text(
+                "transcript_id\tgene_id\n"
+                "ENST000001.2\tENSG000001\n"
+                "ENST000002.1\tENSG000001\n"
+                "ENST000003.4\tENSG000002\n"
+                "ENST000004.1\tENSG000003\n"
+                "ENST000005.1\tENSG000004\n"
+                "ENST000006.1\tENSG000005\n"
+                "ENST000007.1\tENSG000006\n",
+                encoding="utf-8",
+            )
+            qroot = tmp_path / "quants"
+            samples = ["B1_Ctrl1", "B1_Treat1", "B1_Ctrl2", "B2_Ctrl3", "B2_Treat2", "B2_Treat3"]
+            meta_rows = ["sample\tcondition\tbatch"]
+            for sname in samples:
+                sdir = qroot / sname
+                sdir.mkdir(parents=True, exist_ok=True)
+                is_treat = "Treat" in sname
+                is_b2 = sname.startswith("B2_")
+                meta_rows.append(f"{sname}\t{'treat' if is_treat else 'ctrl'}\t{'B2' if is_b2 else 'B1'}")
+                b_mult = 2.4 if is_b2 else 1.0
+                # Isoform switch in ENSG000001 + biological elevation in ENSG000002
+                rows = [
+                    "Name\tLength\tEffectiveLength\tTPM\tNumReads",
+                    f"ENST000001.2|ENSG000001.1\t2000\t1800\t{400.0 if is_treat else 100.0}\t{b_mult * (420 if is_treat else 105):.1f}",
+                    f"ENST000002.1|ENSG000001.1\t800\t600\t{50.0 if is_treat else 350.0}\t{b_mult * (20 if is_treat else 130):.1f}",
+                    f"ENST000003.4\t1500\t1300\t{900.0 if is_treat else 150.0}\t{b_mult * (800 if is_treat else 120):.1f}",
+                    f"ENST000004.1\t1200\t1000\t200.0\t{b_mult * (450 if is_b2 else 160):.1f}",
+                    f"ENST000005.1\t1000\t850\t220.0\t{b_mult * (120 if is_b2 else 360):.1f}",
+                    f"ENST000006.1\t1100\t900\t180.0\t{b_mult * (300 if is_b2 else 140):.1f}",
+                    f"ENST000007.1\t1400\t1200\t210.0\t{b_mult * (110 if is_b2 else 320):.1f}",
+                ]
+                (sdir / "quant.sf").write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+            tx_out = tmp_path / "tximport_out"
+            tx_res = _run_json([
+                sys.executable, "-B", str(RNA_SCRIPTS / "rna_tximport.py"),
+                "--quant_dir", str(qroot),
+                "--tx2gene", str(tx2gene),
+                "--counts_from_abundance", "lengthScaledTPM",
+                "--output_dir", str(tx_out),
+            ])
+            self.assertEqual(tx_res["tool"], "rna_tximport")
+            self.assertEqual(tx_res["quant_format"], "salmon")
+            self.assertEqual(tx_res["n_samples"], 6)
+            self.assertEqual(tx_res["n_genes"], 6)
+            self.assertEqual(tx_res["n_transcripts_mapped"], 7)
+            self.assertTrue((tx_out / "gene_counts.tsv").is_file())
+            self.assertTrue((tx_out / "gene_tpm.tsv").is_file())
+            self.assertTrue((tx_out / "gene_counts.tsv.phi-artifact.json").is_file())
+
+            # 2) Run ComBat batch correction on synthetic batch-shifted log matrix
+            rng = random.Random(2026)
+            bc_lines = ["gene\t" + "\t".join(samples)]
+            for gi in range(30):
+                vals = []
+                for sname in samples:
+                    is_treat = "Treat" in sname
+                    is_b2 = sname.startswith("B2_")
+                    bio = 3.0 if (gi < 8 and is_treat) else 0.0
+                    batch_shift = 4.5 if (is_b2 and gi % 2 == 0) else (-4.0 if is_b2 else 0.0)
+                    vals.append(f"{8.0 + bio + batch_shift + rng.uniform(-0.25, 0.25):.4f}")
+                bc_lines.append(f"G{gi:02d}\t" + "\t".join(vals))
+            log_mat = tmp_path / "log_batch_expr.tsv"
+            log_mat.write_text("\n".join(bc_lines) + "\n", encoding="utf-8")
+            meta_tsv = tmp_path / "batch_meta.tsv"
+            meta_tsv.write_text("\n".join(meta_rows) + "\n", encoding="utf-8")
+
+            bc_out = tmp_path / "combat_out"
+            bc_res = _run_json([
+                sys.executable, "-B", str(RNA_SCRIPTS / "rna_batch_correct.py"),
+                "--input", str(log_mat),
+                "--metadata", str(meta_tsv),
+                "--batch_col", "batch",
+                "--group_col", "condition",
+                "--input_scale", "log",
+                "--output_dir", str(bc_out),
+            ])
+            self.assertEqual(bc_res["tool"], "rna_batch_correct")
+            self.assertLess(bc_res["metrics_after"]["pc1_batch_r2"], 0.15)
+            self.assertLess(bc_res["metrics_after"]["pc1_batch_r2"], bc_res["metrics_before"]["pc1_batch_r2"])
+            self.assertGreater(bc_res["metrics_after"]["pc1_group_r2"], 0.7)
+            self.assertTrue((bc_out / "batch_corrected_log_expr.tsv").is_file())
+            self.assertTrue((bc_out / "batch_pca_before_after.png").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

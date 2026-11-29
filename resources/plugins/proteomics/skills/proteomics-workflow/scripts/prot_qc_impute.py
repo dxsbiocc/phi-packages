@@ -18,6 +18,7 @@ from sklearn.impute import KNNImputer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _common import (
     clean_sample_name,
+    combat_batch_correct,
     contaminant_mask,
     detect_format_and_columns,
     emit,
@@ -91,6 +92,8 @@ def main() -> None:
     parser.add_argument("--downshift", type=float, default=1.8)
     parser.add_argument("--width", type=float, default=0.3)
     parser.add_argument("--knn_k", type=int, default=5)
+    parser.add_argument("--batch_col", default=None)
+    parser.add_argument("--batch_method", choices=["auto", "combat", "center", "none"], default="auto")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output_dir", required=True)
     args = parser.parse_args()
@@ -174,6 +177,49 @@ def main() -> None:
         )
     else:
         mat_proc = mat_norm.copy()
+
+    # Optional batch correction (ComBat or per-batch centering)
+    batch_info: dict[str, object] = {"applied": False}
+    meta_aligned = None
+    if args.metadata:
+        meta_df, scol_df = load_metadata(args.metadata, args.sample_col)
+        meta_aligned = meta_df.drop_duplicates(subset=[scol_df]).set_index(scol_df).reindex(mat_proc.columns)
+
+    effective_batch_method = args.batch_method
+    if effective_batch_method == "auto":
+        effective_batch_method = "combat" if args.batch_col else "none"
+
+    if args.batch_col and effective_batch_method != "none":
+        if meta_aligned is None:
+            fail("--batch_col requires --metadata")
+        if args.batch_col not in meta_aligned.columns:
+            fail(f"batch_col '{args.batch_col}' not found in metadata columns: {', '.join(meta_aligned.columns)}")
+        batch_series = meta_aligned[args.batch_col]
+        if effective_batch_method == "combat":
+            mod_df = None
+            if args.group_col in meta_aligned.columns and meta_aligned[args.group_col].notna().all():
+                mod_df = meta_aligned[[args.group_col]]
+            mat_proc, batch_info = combat_batch_correct(mat_proc, batch_series, mod_df=mod_df)
+        elif effective_batch_method == "center":
+            b_vals = batch_series.astype(str).str.strip()
+            batches = sorted(b_vals.unique())
+            if len(batches) >= 2:
+                global_feat_mean = mat_proc.mean(axis=1, skipna=True)
+                adj = mat_proc.copy()
+                for b in batches:
+                    b_cols = [c for c in mat_proc.columns if b_vals.loc[c] == b]
+                    b_mean = mat_proc[b_cols].mean(axis=1, skipna=True)
+                    adj[b_cols] = mat_proc[b_cols].sub(b_mean, axis=0).add(global_feat_mean, axis=0)
+                mat_proc = adj
+                batch_info = {
+                    "applied": True,
+                    "method": "center",
+                    "n_batches": len(batches),
+                    "batches": {b: int((b_vals == b).sum()) for b in batches},
+                }
+            else:
+                batch_info = {"applied": False, "reason": "fewer than 2 batches detected", "n_batches": len(batches)}
+        batch_info["batch_col"] = args.batch_col
 
     # Sample QC summary
     qc_rows = []
@@ -273,6 +319,8 @@ def main() -> None:
         "filter_mode": used_filter_mode,
         "normalization": args.normalization,
         "imputation": args.imputation,
+        "batch_col": args.batch_col,
+        "batch_method": effective_batch_method,
     }
     in_files = (args.input, args.metadata)
     fig_titles = {
@@ -328,6 +376,7 @@ def main() -> None:
             "min_valid_frac": args.min_valid_frac,
             "normalization": args.normalization,
             "imputation": args.imputation,
+            "batch_correction": batch_info,
             "missing_fraction_before_impute": missing_frac_before_impute,
             "pca": pca_info,
             "figures": [os.path.abspath(f) for f in figures],

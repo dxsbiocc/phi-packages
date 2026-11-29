@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mb_multivariate: PCA (SVD) + PLS-DA (NIPALS) with VIP and permutation Q2."""
+"""mb_multivariate: PCA (SVD), PLS-DA (NIPALS), and OPLS-DA (2-group) with S-plot, VIP, and permutation Q2."""
 import argparse
 import json
 from pathlib import Path
@@ -10,6 +10,105 @@ import pandas as pd
 from _common import emit, fail, read_matrix, read_tsv, setup_matplotlib, write_artifact
 
 SKILL = "lcms-workflow"
+
+
+def opls_fit(X, y_centered, n_ortho=1):
+    """Trygg & Wold (2002) NIPALS OPLS-DA for a single centered binary target."""
+    Xw = X.copy()
+    x_ss0 = float((X ** 2).sum())
+    y_ss0 = float((y_centered ** 2).sum())
+    ortho_weights = []
+    ortho_loads = []
+    ortho_scores = []
+
+    wp = Xw.T @ y_centered
+    nw = float(np.linalg.norm(wp))
+    if nw < 1e-14:
+        return None
+    wp = wp / nw
+
+    for _ in range(max(0, int(n_ortho))):
+        t = Xw @ wp
+        tt = float(t @ t)
+        if tt < 1e-14:
+            break
+        p_load = Xw.T @ t / tt
+        wo = p_load - float(wp @ p_load) * wp
+        nwo = float(np.linalg.norm(wo))
+        if nwo < 1e-12:
+            break
+        wo = wo / nwo
+        to = Xw @ wo
+        toto = float(to @ to)
+        if toto < 1e-14:
+            break
+        po = Xw.T @ to / toto
+        Xw = Xw - np.outer(to, po)
+        ortho_weights.append(wo)
+        ortho_loads.append(po)
+        ortho_scores.append(to)
+        wp = Xw.T @ y_centered
+        nw = float(np.linalg.norm(wp))
+        if nw < 1e-14:
+            break
+        wp = wp / nw
+
+    tp = Xw @ wp
+    tptp = float(tp @ tp)
+    if tptp < 1e-14:
+        return None
+    pp = Xw.T @ tp / tptp
+    qp = float(y_centered @ tp) / tptp
+    x_pred_ss = float((np.outer(tp, pp) ** 2).sum())
+    x_orth_ss = max(0.0, x_ss0 - float((Xw ** 2).sum()))
+    y_res = y_centered - tp * qp
+    r2x_pred = x_pred_ss / x_ss0 if x_ss0 > 0 else 0.0
+    r2x_orth = x_orth_ss / x_ss0 if x_ss0 > 0 else 0.0
+    r2y = 1.0 - float((y_res ** 2).sum()) / y_ss0 if y_ss0 > 0 else 0.0
+    To = np.column_stack(ortho_scores) if ortho_scores else np.zeros((X.shape[0], 0))
+    return {
+        "tp": tp,
+        "pp": pp,
+        "wp": wp,
+        "qp": qp,
+        "To": To,
+        "Wo": ortho_weights,
+        "Po": ortho_loads,
+        "r2x_pred": r2x_pred,
+        "r2x_orth": r2x_orth,
+        "r2y": r2y,
+        "n_ortho_extracted": len(ortho_weights),
+    }
+
+
+def opls_predict(fit, X_new, y_mean):
+    Xd = X_new.copy()
+    for wo, po in zip(fit["Wo"], fit["Po"]):
+        to = Xd @ wo
+        Xd = Xd - np.outer(to, po)
+    return (Xd @ fit["wp"]) * fit["qp"] + y_mean
+
+
+def opls_q2_cv(A, y_bin, n_ortho, scaling, folds):
+    y_mean_global = float(y_bin.mean())
+    tss = float(((y_bin - y_mean_global) ** 2).sum())
+    if tss <= 0:
+        return None
+    press = 0.0
+    for fold in folds:
+        te = np.array(fold)
+        tr = np.array([i for i in range(len(y_bin)) if i not in set(fold)])
+        if len(tr) < 3:
+            continue
+        Xtr, mean, s = scale_matrix(A[tr], scaling)
+        ytr_mean = float(y_bin[tr].mean())
+        fit = opls_fit(Xtr, y_bin[tr] - ytr_mean, n_ortho=n_ortho)
+        if fit is None:
+            return None
+        Xte = (A[te] - mean) / s
+        yhat = opls_predict(fit, Xte, ytr_mean)
+        press += float(((y_bin[te] - yhat) ** 2).sum())
+    return 1.0 - press / tss
 
 
 def scale_matrix(A, how):
@@ -145,6 +244,8 @@ def main():
     ap.add_argument("--group_col", default="group")
     ap.add_argument("--output_dir", required=True)
     ap.add_argument("--scaling", choices=["none", "uv", "pareto"], default="uv")
+    ap.add_argument("--method", choices=["auto", "plsda", "oplsda", "both"], default="auto")
+    ap.add_argument("--n_ortho", type=int, default=1)
     ap.add_argument("--n_components", type=int, default=2)
     ap.add_argument("--n_perm", type=int, default=99)
     ap.add_argument("--seed", type=int, default=12345)
@@ -216,6 +317,126 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     samples = [str(c) for c in X.columns]
     group_series = pd.Series(labels, index=samples)
+
+    eff_method = args.method
+    if eff_method == "auto":
+        eff_method = "both" if len(levels) == 2 else "plsda"
+    if eff_method in ("oplsda", "both") and len(levels) != 2:
+        fail(f"OPLS-DA requires exactly 2 groups; found {len(levels)} ({', '.join(levels)})")
+
+    opls_summary = None
+    opls_artifacts = []
+    if eff_method in ("oplsda", "both"):
+        y_bin = np.array([1.0 if lab == levels[1] else -1.0 for lab in labels], dtype=float)
+        y_bin_mean = float(y_bin.mean())
+        ofit = opls_fit(As, y_bin - y_bin_mean, n_ortho=args.n_ortho)
+        if ofit is not None:
+            oq2 = opls_q2_cv(A, y_bin, args.n_ortho, args.scaling, folds)
+            operm = {"n_perm": 0}
+            if args.n_perm > 0 and oq2 is not None:
+                orng = np.random.default_rng(args.seed + 101)
+                oq2_null = []
+                or2_null = []
+                for _ in range(args.n_perm):
+                    yb_p = y_bin.copy()
+                    orng.shuffle(yb_p)
+                    f_p = opls_fit(As, yb_p - float(yb_p.mean()), n_ortho=args.n_ortho)
+                    if f_p is not None:
+                        or2_null.append(f_p["r2y"])
+                    q_p = opls_q2_cv(A, yb_p, args.n_ortho, args.scaling, folds)
+                    if q_p is not None:
+                        oq2_null.append(q_p)
+                operm = {
+                    "n_perm": args.n_perm,
+                    "q2_null_mean": float(np.mean(oq2_null)) if oq2_null else None,
+                    "r2y_null_mean": float(np.mean(or2_null)) if or2_null else None,
+                    "q2_p": (1 + sum(1 for v in oq2_null if v >= oq2)) / (1 + len(oq2_null)) if oq2_null else None,
+                    "r2y_p": (1 + sum(1 for v in or2_null if v >= ofit["r2y"])) / (1 + len(or2_null)) if or2_null else None,
+                }
+            tp = ofit["tp"]
+            tp_std = float(np.std(tp, ddof=1)) if len(tp) > 1 else 1.0
+            tp_c = tp - tp.mean()
+            As_c = As - As.mean(axis=0, keepdims=True)
+            cov_p1 = (tp_c @ As_c) / max(1, n - 1) / max(tp_std, 1e-12)
+            as_std = np.std(As_c, axis=0, ddof=1)
+            p_corr = (tp_c @ As_c) / np.maximum(max(1, n - 1) * max(tp_std, 1e-12) * np.where(as_std > 0, as_std, 1.0), 1e-12)
+            p_corr = np.clip(p_corr, -1.0, 1.0)
+            vip_pred = np.sqrt(float(p)) * np.abs(ofit["wp"])
+
+            oscore_cols = {"group": group_series, "t_pred": tp}
+            if ofit["To"].shape[1] > 0:
+                for oi in range(ofit["To"].shape[1]):
+                    oscore_cols[f"t_orth{oi + 1}"] = ofit["To"][:, oi]
+            else:
+                oscore_cols["t_orth1"] = np.zeros(n)
+            opls_df = pd.DataFrame(oscore_cols, index=samples)
+            opls_df.index.name = "sample"
+            opls_scores_path = out / "oplsda-scores.tsv"
+            opls_df.to_csv(opls_scores_path, sep="\t")
+
+            splot_df = pd.DataFrame({
+                "p_cov": cov_p1,
+                "p_corr": p_corr,
+                "vip_pred": vip_pred,
+            }, index=X.index).sort_values("vip_pred", ascending=False)
+            splot_df.index.name = "feature"
+            splot_path = out / "oplsda-splot.tsv"
+            splot_df.to_csv(splot_path, sep="\t")
+
+            plt_o = setup_matplotlib()
+            ocolors = plt_o.cm.tab10(np.linspace(0, 1, 2))
+            fig_o, ax_o = plt_o.subplots(figsize=(6, 5))
+            for i, lev in enumerate(levels):
+                sub = opls_df[opls_df["group"] == lev]
+                ax_o.scatter(sub["t_pred"], sub["t_orth1"], color=ocolors[i], label=lev, s=45, edgecolor="white")
+            ax_o.axhline(0, color="grey", lw=0.5)
+            ax_o.axvline(0, color="grey", lw=0.5)
+            ax_o.set_xlabel(f"t_pred ({ofit['r2x_pred']*100:.1f}% X)")
+            ax_o.set_ylabel(f"t_orth1 ({ofit['r2x_orth']*100:.1f}% X)")
+            ax_o.set_title(f"OPLS-DA scores (R2Y={ofit['r2y']:.3f}, Q2={oq2:.3f})" if oq2 is not None else "OPLS-DA scores")
+            ax_o.legend()
+            fig_o.tight_layout()
+            opls_fig_path = out / "oplsda-scores.png"
+            fig_o.savefig(opls_fig_path, dpi=150)
+            plt_o.close(fig_o)
+
+            fig_s, ax_s = plt_o.subplots(figsize=(6, 5))
+            hi = (splot_df["p_corr"].abs() >= 0.5) & (splot_df["vip_pred"] >= 1.0)
+            ax_s.scatter(splot_df.loc[~hi, "p_cov"], splot_df.loc[~hi, "p_corr"], s=14, color="#94A3B8", alpha=0.6, label="other")
+            ax_s.scatter(splot_df.loc[hi, "p_cov"], splot_df.loc[hi, "p_corr"], s=22, color="#DC2626", alpha=0.85, label="|p(corr)|>=0.5 & VIP>=1")
+            for fname, r in splot_df[hi].head(10).iterrows():
+                ax_s.annotate(str(fname), (float(r["p_cov"]), float(r["p_corr"])), fontsize=7)
+            ax_s.axhline(0, color="grey", lw=0.5)
+            ax_s.axvline(0, color="grey", lw=0.5)
+            ax_s.set_xlabel("Predictive covariance p[1]")
+            ax_s.set_ylabel("Predictive correlation p(corr)[1]")
+            ax_s.set_title("OPLS-DA S-plot")
+            ax_s.legend(frameon=False, fontsize=8)
+            fig_s.tight_layout()
+            splot_fig_path = out / "oplsda-splot.png"
+            fig_s.savefig(splot_fig_path, dpi=150)
+            plt_o.close(fig_s)
+
+            op_params = {"scaling": args.scaling, "n_ortho": ofit["n_ortho_extracted"], "n_perm": args.n_perm, "seed": args.seed, "group_col": args.group_col}
+            opls_artifacts = [
+                write_artifact(opls_scores_path, "mb_multivariate", "OPLS-DA scores", skill=SKILL, inputs=[args.input, args.metadata], parameters=op_params, shape=opls_df.shape),
+                write_artifact(splot_path, "mb_multivariate", "OPLS-DA S-plot loadings", skill=SKILL, inputs=[args.input, args.metadata], parameters=op_params, shape=splot_df.shape),
+                write_artifact(opls_fig_path, "mb_multivariate", "OPLS-DA scores plot", skill=SKILL, inputs=[args.input, args.metadata], parameters=op_params),
+                write_artifact(splot_fig_path, "mb_multivariate", "OPLS-DA S-plot", skill=SKILL, inputs=[args.input, args.metadata], parameters=op_params),
+            ]
+            opls_summary = {
+                "groups": [levels[0], levels[1]],
+                "n_ortho": int(ofit["n_ortho_extracted"]),
+                "r2x_pred": float(ofit["r2x_pred"]),
+                "r2x_orth": float(ofit["r2x_orth"]),
+                "r2y": float(ofit["r2y"]),
+                "q2": None if oq2 is None else float(oq2),
+                "permutation": operm,
+                "splot_top": [
+                    {"feature": str(i), "p_cov": float(r["p_cov"]), "p_corr": float(r["p_corr"]), "vip_pred": float(r["vip_pred"])}
+                    for i, r in splot_df.head(10).iterrows()
+                ],
+            }
 
     def scores_df(scores, prefix):
         df = pd.DataFrame(scores, index=samples,
@@ -303,8 +524,9 @@ def main():
         },
         "vip_top": [{"feature": str(i), "vip": float(v)}
                     for i, v in vip_df["vip"].head(10).items()],
+        **({"oplsda": opls_summary} if opls_summary is not None else {}),
         "output_dir": str(out),
-        "artifacts": artifacts,
+        "artifacts": artifacts + opls_artifacts,
     })
 
 

@@ -1,5 +1,9 @@
 # Changelog — single-cell-atac
 
+## 0.2.1 (2026-11-28)
+
+- 同步 `scatac-workflow/SKILL.md`、`SingleCellAtac.md` 与 `assets/fragments/motif.py` 文档，移除将 chromVAR 仍标记为未实现 R 路线缺口的过期描述，明确 `scatac_tf_deviation` 已内置 GC 匹配的单细胞 TF 偏差分析。
+
 ## 0.2.0 (2026-11-27)
 
 - 新增单细胞 TF Motif 偏差与增强子-基因关联分析（零新增 Conda 依赖）：

@@ -7,8 +7,8 @@
 if (!have("csaw")) {
   csaw_result <- list(error = paste(
     "csaw is not available on this platform (bioconda has no osx-arm64 build).",
-    "Use the DiffBind route for broad marks, or run on linux-x64 / darwin-x64.",
-    "A project environment (env_request) can provide csaw on Apple Silicon."))
+    "Use chip_diff --method window_edger (cross-platform Rsamtools + edgeR QL windows) for broad marks,",
+    "DiffBind for narrow peaks, or run csaw on linux-x64 / darwin-x64."))
   cat(csaw_result$error, "\n")
 } else {
   need("csaw")

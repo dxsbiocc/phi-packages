@@ -45,6 +45,15 @@ tss_bed <- flag_str(flags, "tss_bed")
 se_signal_col <- flag_str(flags, "signal_col")
 se_output <- flag_str(flags, "se_output", "super_enhancers.tsv")
 
+window_width <- flag_int(flags, "window_width", 2000L)
+window_spacing <- flag_int(flags, "window_spacing", 2000L)
+fasta_path <- flag_str(flags, "fasta")
+motifs_path <- flag_str(flags, "motifs_file")
+background_peaks_path <- flag_str(flags, "background_peaks")
+motif_window <- flag_int(flags, "window", 200L)
+motif_min_score <- flag_str(flags, "min_score", "80%")
+motif_output <- flag_str(flags, "motif_output", "motif_enrichment.tsv")
+
 # If the primary input is itself a DiffBind sample sheet, treat it as such so the
 # load-peaks / load-bam fragments derive their paths from its columns.
 if ((is.null(sample_sheet_path) || !nzchar(sample_sheet_path)) &&

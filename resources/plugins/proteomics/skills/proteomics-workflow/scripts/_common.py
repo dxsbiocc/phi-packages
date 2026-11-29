@@ -321,6 +321,363 @@ def moderated_t_test(
     }
 
 
+def _ebayes_shrink_variance(s2: np.ndarray, df: np.ndarray) -> tuple[float, float, bool]:
+    """Estimate Smyth (2004) empirical-Bayes prior (d0, s0_sq) from residual variances."""
+    from scipy.special import digamma, polygamma
+
+    pos = np.isfinite(s2) & np.isfinite(df) & (df > 0) & (s2 > 1e-12)
+    s0_sq = float(np.nanmedian(s2[pos])) if pos.sum() > 0 else 1.0
+    if int(pos.sum()) < 10:
+        return 0.0, s0_sq, False
+
+    z = np.log(s2[pos])
+    df_pos = df[pos]
+    e_z = z - digamma(df_pos / 2.0) + np.log(df_pos / 2.0)
+    mean_e = float(np.mean(e_z))
+    var_e = float(np.var(e_z, ddof=1)) - float(np.mean(polygamma(1, df_pos / 2.0)))
+    if var_e > 1e-6:
+        y = max(0.5, 1.0 / var_e)
+        for _ in range(30):
+            f_val = float(polygamma(1, y)) - var_e
+            f_der = float(polygamma(2, y))
+            if abs(f_der) < 1e-12:
+                break
+            step = f_val / f_der
+            y = max(1e-3, y - step)
+            if abs(step) < 1e-7:
+                break
+        d0 = min(float(2.0 * y), 1e4)
+        s0_sq = float(np.exp(mean_e + digamma(d0 / 2.0) - np.log(d0 / 2.0)))
+        return d0, s0_sq, True
+
+    d0 = 100.0
+    s0_sq = float(np.exp(mean_e))
+    return d0, s0_sq, True
+
+
+def parse_covariates_arg(raw: str | list[str] | None) -> list[str]:
+    """Parse comma-separated or repeated --covariates values into unique column names."""
+    if not raw:
+        return []
+    items = raw if isinstance(raw, list) else [raw]
+    out: list[str] = []
+    for item in items:
+        for tok in str(item).split(","):
+            t = tok.strip()
+            if t and t not in out:
+                out.append(t)
+    return out
+
+
+def _encode_covariate_columns(meta_sub: pd.DataFrame, covariates: list[str]) -> tuple[np.ndarray, list[str]]:
+    """Encode numeric and categorical covariates into design-matrix columns (without intercept)."""
+    cols: list[np.ndarray] = []
+    names: list[str] = []
+    for cov in covariates:
+        if cov not in meta_sub.columns:
+            fail(f"covariate '{cov}' not found in metadata columns: {', '.join(meta_sub.columns)}")
+        series = meta_sub[cov]
+        num = pd.to_numeric(series, errors="coerce")
+        if num.notna().all():
+            vals = num.to_numpy(dtype=float)
+            if np.std(vals) > 1e-12:
+                cols.append(vals - np.mean(vals))
+                names.append(cov)
+            continue
+        if series.isna().any():
+            fail(f"covariate '{cov}' contains missing values across selected samples")
+        cats = series.astype(str).str.strip()
+        levels = sorted(cats.unique())
+        if len(levels) < 2:
+            continue
+        for lvl in levels[1:]:
+            cols.append((cats == lvl).to_numpy(dtype=float))
+            names.append(f"{cov}[{lvl}]")
+    if not cols:
+        return np.zeros((len(meta_sub), 0), dtype=float), []
+    return np.column_stack(cols), names
+
+
+def combat_batch_correct(
+    mat: pd.DataFrame,
+    batch: pd.Series,
+    mod_df: pd.DataFrame | None = None,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Parametric Empirical Bayes ComBat batch correction (Johnson et al., 2007).
+
+    Operates on log2-scale feature x sample matrices while preserving original NaNs.
+    When `mod_df` is supplied, protects biological covariates / condition columns
+    if the design matrix is full rank alongside batch indicators.
+    """
+    b_series = batch.reindex(mat.columns)
+    if b_series.isna().any():
+        missing = [str(s) for s in mat.columns[b_series.isna()]]
+        fail(f"batch values missing for samples: {', '.join(missing[:10])}")
+    b_vals = b_series.astype(str).str.strip()
+    batches = sorted(b_vals.unique())
+    if len(batches) < 2:
+        return mat.copy(), {"applied": False, "reason": "fewer than 2 batches detected", "n_batches": len(batches)}
+
+    batch_design = np.column_stack([(b_vals == b).to_numpy(dtype=float) for b in batches])
+    batch_counts = batch_design.sum(axis=0)
+    mod_mat = np.zeros((mat.shape[1], 0), dtype=float)
+    protected_cols: list[str] = []
+    if mod_df is not None and mod_df.shape[1] > 0:
+        mod_aligned = mod_df.reindex(mat.columns)
+        mod_mat, protected_cols = _encode_covariate_columns(mod_aligned, list(mod_aligned.columns))
+
+    full_design = np.hstack([batch_design, mod_mat]) if mod_mat.shape[1] > 0 else batch_design
+    if mod_mat.shape[1] > 0 and np.linalg.matrix_rank(full_design) < full_design.shape[1]:
+        fail(
+            "batch is confounded (collinear) with protected design columns "
+            f"({', '.join(protected_cols)}); cannot run ComBat with condition protection"
+        )
+
+    Y = mat.to_numpy(dtype=float)
+    n_feat, n_samp = Y.shape
+    n_batch = len(batches)
+    batch_idx = [np.where(b_vals.to_numpy() == b)[0] for b in batches]
+
+    # Step 1: Fit grand mean + covariates + batch effects and standardize per feature
+    B_hat = np.zeros((full_design.shape[1], n_feat), dtype=float)
+    has_nan = bool(np.isnan(Y).any())
+    if not has_nan:
+        B_hat, _, _, _ = np.linalg.lstsq(full_design, Y.T, rcond=None)
+    else:
+        for g in range(n_feat):
+            obs = np.isfinite(Y[g])
+            if obs.sum() > full_design.shape[1]:
+                coef, _, _, _ = np.linalg.lstsq(full_design[obs], Y[g, obs], rcond=None)
+                B_hat[:, g] = coef
+
+    grand_mean = (batch_counts / float(n_samp)) @ B_hat[:n_batch, :]  # (n_feat,)
+    mod_effect = (mod_mat @ B_hat[n_batch:, :]).T if mod_mat.shape[1] > 0 else np.zeros_like(Y)
+    stand_mean = grand_mean[:, None] + mod_effect
+
+    resid = Y - (full_design @ B_hat).T
+    var_pooled = np.nanmean(resid ** 2, axis=1)
+    sd_pooled = np.sqrt(np.maximum(var_pooled, 1e-12))
+
+    # Avoid zeroing constant features
+    const_mask = var_pooled <= 1e-12
+    Z = np.where(np.isfinite(Y), (Y - stand_mean) / sd_pooled[:, None], np.nan)
+
+    # Step 2: Estimate batch location (gamma_hat) and scale (delta_hat)
+    gamma_hat = np.zeros((n_batch, n_feat), dtype=float)
+    delta_hat = np.ones((n_batch, n_feat), dtype=float)
+    for i, idx in enumerate(batch_idx):
+        Zb = Z[:, idx]
+        with np.errstate(invalid="ignore"):
+            g_b = np.nanmean(Zb, axis=1)
+            gamma_hat[i] = np.where(np.isfinite(g_b), g_b, 0.0)
+            if len(idx) >= 2:
+                d_b = np.nanvar(Zb, axis=1, ddof=1)
+                delta_hat[i] = np.where(np.isfinite(d_b) & (d_b > 1e-6), d_b, 1.0)
+
+    # Step 3: Empirical-Bayes shrinkage (parametric) per batch
+    gamma_star = np.zeros_like(gamma_hat)
+    delta_star = np.ones_like(delta_hat)
+    for i, idx in enumerate(batch_idx):
+        g_bar = float(np.mean(gamma_hat[i]))
+        t2 = float(np.var(gamma_hat[i], ddof=1)) if n_feat > 1 else 1.0
+        t2 = max(t2, 1e-6)
+        if len(idx) < 2:
+            # Singleton batch: mean-only EB location shrinkage
+            n_b = np.sum(np.isfinite(Z[:, idx]), axis=1)
+            gamma_star[i] = (t2 * n_b * gamma_hat[i] + g_bar) / np.maximum(t2 * n_b + 1.0, 1e-12)
+            delta_star[i] = 1.0
+            continue
+
+        d_vals = delta_hat[i]
+        m = float(np.mean(d_vals))
+        s2 = float(np.var(d_vals, ddof=1)) if n_feat > 1 else 1.0
+        s2 = max(s2, 1e-6)
+        a_prior = (2.0 * s2 + m ** 2) / s2
+        b_prior = (m * s2 + m ** 3) / s2
+
+        Zb = Z[:, idx]
+        n_b = np.sum(np.isfinite(Zb), axis=1).astype(float)
+        g_old = gamma_hat[i].copy()
+        d_old = delta_hat[i].copy()
+        for _ in range(50):
+            g_new = (t2 * n_b * gamma_hat[i] + d_old * g_bar) / np.maximum(t2 * n_b + d_old, 1e-12)
+            diff_sq = np.nansum((Zb - g_new[:, None]) ** 2, axis=1)
+            d_new = np.maximum((0.5 * diff_sq + b_prior) / np.maximum(0.5 * n_b + a_prior - 1.0, 1e-6), 1e-6)
+            chg = max(
+                float(np.max(np.abs(g_new - g_old) / np.maximum(np.abs(g_old), 1e-6))),
+                float(np.max(np.abs(d_new - d_old) / np.maximum(np.abs(d_old), 1e-6))),
+            )
+            g_old, d_old = g_new, d_new
+            if chg < 1e-4:
+                break
+        gamma_star[i] = g_old
+        delta_star[i] = d_old
+
+    # Step 4: Reconstruct batch-adjusted matrix
+    Z_adj = Z.copy()
+    for i, idx in enumerate(batch_idx):
+        denom = np.sqrt(np.maximum(delta_star[i], 1e-8))[:, None]
+        Z_adj[:, idx] = (Z[:, idx] - gamma_star[i][:, None]) / denom
+    Y_adj = np.where(np.isfinite(Y), Z_adj * sd_pooled[:, None] + stand_mean, np.nan)
+    if np.any(const_mask):
+        Y_adj[const_mask] = Y[const_mask]
+
+    out_df = pd.DataFrame(Y_adj, index=mat.index, columns=mat.columns)
+    return out_df, {
+        "applied": True,
+        "method": "combat",
+        "n_batches": n_batch,
+        "batches": {b: int(len(idx)) for b, idx in zip(batches, batch_idx)},
+        "protected_covariates": protected_cols,
+    }
+
+
+def moderated_linear_model(
+    mat: pd.DataFrame,
+    meta_aligned: pd.DataFrame,
+    group_col: str,
+    case: str,
+    control: str,
+    covariates: list[str] | None = None,
+    paired_col: str | None = None,
+) -> dict[str, Any]:
+    """Empirical-Bayes moderated linear model supporting covariates & paired samples."""
+    cov_list = covariates or []
+    sub_meta = meta_aligned.loc[meta_aligned[group_col].astype(str).isin([case, control])].copy()
+    n_pairs = 0
+
+    if paired_col:
+        if paired_col not in sub_meta.columns:
+            fail(f"paired_col '{paired_col}' not found in metadata columns: {', '.join(sub_meta.columns)}")
+        sub_meta[paired_col] = sub_meta[paired_col].astype(str).str.strip()
+        paired_subjects = []
+        for subj, grp in sub_meta.groupby(paired_col):
+            conds = set(grp[group_col].astype(str))
+            if case in conds and control in conds:
+                paired_subjects.append(subj)
+        if len(paired_subjects) < 2:
+            fail(
+                f"paired_col '{paired_col}' has fewer than 2 complete {case}/{control} pairs "
+                f"(found {len(paired_subjects)})"
+            )
+        sub_meta = sub_meta[sub_meta[paired_col].isin(paired_subjects)].copy()
+        n_pairs = len(paired_subjects)
+
+    samples = list(sub_meta.index)
+    case_cols = [s for s in samples if str(sub_meta.loc[s, group_col]) == case]
+    ctrl_cols = [s for s in samples if str(sub_meta.loc[s, group_col]) == control]
+    if len(case_cols) < 2 or len(ctrl_cols) < 2:
+        fail(f"need >= 2 samples per group after alignment; found {len(case_cols)} {case}, {len(ctrl_cols)} {control}")
+
+    is_case = (sub_meta[group_col].astype(str) == case).to_numpy(dtype=float)
+    design_parts = [np.ones(len(samples), dtype=float), is_case]
+    design_names = ["intercept", f"{group_col}[{case}]"]
+
+    if cov_list:
+        cov_mat, cov_names = _encode_covariate_columns(sub_meta, cov_list)
+        if cov_mat.shape[1] > 0:
+            design_parts.append(cov_mat)
+            design_names.extend(cov_names)
+
+    if paired_col:
+        subj_vals = sub_meta[paired_col].astype(str)
+        subj_levels = sorted(subj_vals.unique())
+        for subj in subj_levels[1:]:
+            design_parts.append((subj_vals == subj).to_numpy(dtype=float))
+            design_names.append(f"{paired_col}[{subj}]")
+
+    X = np.column_stack(design_parts)
+    if np.linalg.matrix_rank(X) < X.shape[1]:
+        fail(
+            "linear model design matrix is rank-deficient (collinear covariates or subject-level covariates "
+            f"with paired_col): columns={design_names}"
+        )
+    if X.shape[0] <= X.shape[1]:
+        fail(
+            f"insufficient samples ({X.shape[0]}) for {X.shape[1]} design parameters "
+            "(need n_samples > n_parameters for residual df)"
+        )
+
+    Y = mat[samples].to_numpy(dtype=float)
+    x_case = mat[case_cols].to_numpy(dtype=float)
+    x_ctrl = mat[ctrl_cols].to_numpy(dtype=float)
+    mean1 = np.nanmean(x_case, axis=1)
+    mean2 = np.nanmean(x_ctrl, axis=1)
+    ave_expr = 0.5 * (mean1 + mean2)
+
+    n_feat, n_samp = Y.shape
+    p = X.shape[1]
+    log2fc = np.full(n_feat, np.nan, dtype=float)
+    s2 = np.full(n_feat, np.nan, dtype=float)
+    df = np.full(n_feat, np.nan, dtype=float)
+    v_case = np.full(n_feat, np.nan, dtype=float)
+
+    complete_rows = np.all(np.isfinite(Y), axis=1)
+    if np.any(complete_rows):
+        Yc = Y[complete_rows].T  # n_samp x n_comp
+        XtX_inv = np.linalg.inv(X.T @ X)
+        beta = XtX_inv @ (X.T @ Yc)  # p x n_comp
+        resid = Yc - X @ beta
+        df_c = float(n_samp - p)
+        rss = np.sum(resid ** 2, axis=0)
+        log2fc[complete_rows] = beta[1, :]
+        s2[complete_rows] = rss / df_c
+        df[complete_rows] = df_c
+        v_case[complete_rows] = float(XtX_inv[1, 1])
+
+    partial_idx = np.where(~complete_rows)[0]
+    for i in partial_idx:
+        obs = np.isfinite(Y[i])
+        if int(obs.sum()) <= p:
+            continue
+        Xi = X[obs]
+        if len(np.unique(Xi[:, 1])) < 2 or np.linalg.matrix_rank(Xi) < p:
+            continue
+        yi = Y[i, obs]
+        XtXi_inv = np.linalg.inv(Xi.T @ Xi)
+        beta_i = XtXi_inv @ (Xi.T @ yi)
+        resid_i = yi - Xi @ beta_i
+        df_i = float(obs.sum() - p)
+        log2fc[i] = float(beta_i[1])
+        s2[i] = float(np.sum(resid_i ** 2) / df_i)
+        df[i] = df_i
+        v_case[i] = float(XtXi_inv[1, 1])
+
+    valid = np.isfinite(log2fc) & np.isfinite(s2) & np.isfinite(v_case) & (df > 0)
+    d0, s0_sq, shrunk = _ebayes_shrink_variance(s2, df)
+    df_total = df + d0
+    s2_post = np.full(n_feat, np.nan, dtype=float)
+    if shrunk:
+        s2_post[valid] = (d0 * s0_sq + df[valid] * np.nan_to_num(s2[valid], nan=s0_sq)) / df_total[valid]
+    else:
+        s2_post[valid] = s2[valid]
+
+    se = np.sqrt(np.maximum(s2_post * v_case, 0.0))
+    t_stat = np.full(n_feat, np.nan, dtype=float)
+    ok = valid & np.isfinite(se) & (se > 1e-12)
+    t_stat[ok] = log2fc[ok] / se[ok]
+    pvals = np.full(n_feat, np.nan, dtype=float)
+    pvals[ok] = 2.0 * stats.t.sf(np.abs(t_stat[ok]), df=df_total[ok])
+    padj = bh_fdr(pvals)
+
+    return {
+        "log2fc": log2fc,
+        "mean_case": mean1,
+        "mean_control": mean2,
+        "ave_expr": ave_expr,
+        "stat": t_stat,
+        "pvalue": pvals,
+        "padj": padj,
+        "d0": round(float(d0), 4),
+        "s0": round(float(math.sqrt(max(s0_sq, 0.0))), 4),
+        "shrunk": shrunk,
+        "n_case": len(case_cols),
+        "n_control": len(ctrl_cols),
+        "n_pairs": n_pairs,
+        "design_columns": design_names,
+    }
+
+
 def read_gmt(path: str) -> dict[str, list[str]]:
     if not os.path.exists(path):
         fail(f"GMT file not found: {path}")

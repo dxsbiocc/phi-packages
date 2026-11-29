@@ -1,13 +1,13 @@
 schemaVersion: 1
 id: chromatin-profiling
 type: plugin
-version: 0.2.0
+version: 0.3.0
 title: Chromatin Profiling
 summary: >-
-  Downstream bulk ChIP-seq/CUT&Tag/CUT&RUN analysis in R/Bioconductor (chip_),
-  privately locked. From peaks, counts, BAMs or bigWigs: FRiP and replicate QC,
-  consensus peaksets, DiffBind/csaw differential binding, ChIPseeker
-  annotation, PCA/UpSet, and ROSE super-enhancers.
+  Downstream bulk ChIP-seq/CUT&Tag/CUT&RUN in R/Bioconductor (chip_): FRiP and
+  replicate QC, consensus peaks, DiffBind/csaw and cross-platform window_edger
+  differential binding, ChIPseeker annotation, PCA/UpSet, ROSE super-enhancers,
+  and GC-matched TF motif enrichment.
 toolPrefix: chip
 components:
   agents:

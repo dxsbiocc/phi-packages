@@ -1,20 +1,15 @@
 ---
 name: spatial-workflow
 description: >-
-  Run a spatial transcriptomics workflow on 10x Visium (incl. HD bin/seg) or BGI
-  Stereo-seq (GEM/GEF, square bin or cellbin): inspect platform/bin, QC,
-  normalization, variable genes, PCA, Leiden clustering, UMAP, the
-  tissue-coordinate spatial graph, spatial cluster/gene maps, marker genes,
-  panel cell-type annotation, spatially variable genes (Moran's I / Geary's C),
-  neighbourhood enrichment and co-occurrence, deconvolution against a
-  single-cell reference (scipy NNLS), ligand-receptor communication (squidpy
-  ligrec), and cross-sample differential spatial patterns. Use for 空间转录组,
-  spatial transcriptomics, Visium, Visium HD, Stereo-seq, 华大, squidpy,
-  spatialdata, 空间可变基因, SVG, 邻域富集, deconvolution, 细胞通讯, .gef, .gem,
-  or when a spatial matrix needs a reproducible analysis chain. Python route
-  (scanpy 1.12 + squidpy 1.8 + spatialdata); the R/OSTA route is a future
-  sibling. Not for raw-read processing (Space Ranger / SAW are wrappers) or
-  scATAC-seq.
+  Run a spatial transcriptomics workflow on 10x Visium (incl. HD bin/seg), BGI
+  Stereo-seq (GEM/GEF), or imaging single-cell platforms (10x Xenium,
+  NanoString CosMx, Vizgen MERSCOPE): inspect platform/bin, QC, normalization,
+  HVG, PCA, Leiden clustering, UMAP, spatial graph and maps, markers, panel
+  annotation, SVGs (Moran's I/Geary's C), neighbourhood enrichment/co-occurrence/
+  centrality/Ripley's L, UTAG-style spatial niches with replicate-level propeller
+  differential abundance, PAGA/DPT trajectory, NNLS deconvolution, and
+  niche-stratified L-R communication. Use for 空间转录组, Xenium, CosMx,
+  MERSCOPE, Visium, Stereo-seq, squidpy, spatialdata, SVG, deconvolution.
 phi:
   environment: plugin:spatial
   attachTo:
@@ -45,7 +40,7 @@ phi:
             description: Where to save the loaded AnnData object as .h5ad, inside the project.
           platform:
             type: string
-            enum: [auto, visium, visium-hd, stereoseq]
+            enum: [auto, visium, visium-hd, stereoseq, xenium, cosmx, merscope]
             description: Force a platform; auto detects from the input (default auto).
           bin_size:
             type: integer
@@ -96,7 +91,7 @@ phi:
             description: Directory for QC plots; omit to skip figures.
           platform:
             type: string
-            enum: [auto, visium, visium-hd, stereoseq]
+            enum: [auto, visium, visium-hd, stereoseq, xenium, cosmx, merscope]
             description: Force a platform (default auto).
           bin_size:
             type: integer
@@ -323,6 +318,13 @@ phi:
           group_column:
             type: string
             description: Optional condition/stage obs column for cross-stage niche proportion dynamics.
+          sample_column:
+            type: string
+            description: Biological replicate (slide/donor) obs column for propeller logit EB differential niche abundance (default sample).
+          niche_da_output:
+            type: string
+            format: project-path
+            description: Output TSV path for replicate-level niche differential abundance when >=2 replicates per condition exist.
           coord_key:
             type: string
             description: obsm key holding spatial coordinates (default spatial).
@@ -680,7 +682,7 @@ phi:
             description: obs column naming each unit's sample (default sample).
           platform:
             type: string
-            enum: [auto, visium, visium-hd, stereoseq]
+            enum: [auto, visium, visium-hd, stereoseq, xenium, cosmx, merscope]
             description: Force a platform (default auto).
           bin_size:
             type: integer

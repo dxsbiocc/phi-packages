@@ -21,7 +21,7 @@ if (is.null(result)) {
     error = result$error,
     figures = chr(unlist(figure_paths, use.names = FALSE)),
     steps = chr(analysis_steps),
-    scientificContext = if (!is.null(result$table) && nzchar(result$table)) {
+    scientificContext = if (!is.null(result$table) && is.character(result$table) && length(result$table) == 1L && nzchar(result$table)) {
       ctx <- list()
       ctx[[result$table]] <- list(valueSemantics = "de_stats")
       ctx

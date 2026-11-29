@@ -155,6 +155,13 @@ phi:
             type: integer
             minimum: 1
             description: Number of neighbours for kNN imputation (default 5).
+          batch_col:
+            type: string
+            description: Optional metadata batch column for Empirical Bayes ComBat or per-batch centering after imputation.
+          batch_method:
+            type: string
+            enum: [auto, combat, center, none]
+            description: Batch correction strategy (default auto = combat when batch_col is supplied, else none).
           seed:
             type: integer
             description: Random seed for reproducible MinProb imputation (default 42).
@@ -205,6 +212,12 @@ phi:
             type: string
             enum: [moderated_t, welch, mannwhitney]
             description: Statistical test (default moderated_t).
+          covariates:
+            type: string
+            description: Optional comma-separated metadata covariates (e.g. age,sex,batch) for moderated linear model adjustment (requires method=moderated_t).
+          paired_col:
+            type: string
+            description: Optional metadata subject/donor column for paired-sample fixed-effect or paired t/Wilcoxon modeling.
           fdr:
             type: number
             description: BH FDR cutoff for calling regulated proteins (default 0.05).
@@ -264,6 +277,12 @@ phi:
             type: string
             format: input-path
             description: Optional TSV/CSV with kinase and substrate (or site_id) columns for KSEA.
+          covariates:
+            type: string
+            description: Optional comma-separated metadata covariates for moderated linear model adjustment.
+          paired_col:
+            type: string
+            description: Optional metadata subject/donor column for paired-sample PTM modeling.
           min_substrates:
             type: integer
             minimum: 2
@@ -394,9 +413,9 @@ strategies.
 Raw MS (.raw/.d/.mzML) ──(quantms / DIA-NN / MaxQuant / FragPipe)──▶ peptide / protein / PTM matrix
 peptide matrix    ──prot_rollup─────▶ unique/razor peptide-to-protein rollup (rrollup/top3/median/sum)
 matrix + metadata ──prot_inspect────▶ detect format, contaminants, scale, missingness & design
-                  ──prot_qc_impute──▶ filter contaminants, log2, normalize, impute & QC/PCA
-                  ──prot_de─────────▶ empirical-Bayes moderated t-test + volcano/MA
-PTM + total prot  ──prot_ptm────────▶ protein-normalized PTM DE + KSEA kinase activity
+                  ──prot_qc_impute──▶ filter contaminants, log2, norm, impute, optional ComBat & QC/PCA
+                  ──prot_de─────────▶ empirical-Bayes moderated t / linear model (+ covariates/paired) + volcano/MA
+PTM + total prot  ──prot_ptm────────▶ protein-normalized PTM DE (+ covariates/paired) + KSEA kinase activity
 full DE + GMT     ──prot_enrichment─▶ detected-proteome ORA + pre-ranked GSEA
 processed matrix  ──prot_network────▶ co-abundance modules & hub proteins
 ```

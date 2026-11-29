@@ -15,9 +15,11 @@ need <- function(...) {
   }
 }
 
-need("GenomicRanges", "rtracklayer", "DiffBind", "ChIPseeker",
-     "GenomicAlignments", "Rsamtools", "GenomicFeatures",
-     "DESeq2", "edgeR", "ComplexHeatmap", "ggplot2")
+need("GenomicRanges", "rtracklayer", "Rsamtools", "edgeR", "ggplot2")
+for (.opt_pkg in c("DiffBind", "ChIPseeker", "GenomicAlignments",
+                   "GenomicFeatures", "DESeq2", "ComplexHeatmap", "Biostrings")) {
+  if (have(.opt_pkg)) suppressPackageStartupMessages(library(.opt_pkg, character.only = TRUE))
+}
 
 # csaw (window-based differential binding for broad marks) has no osx-arm64
 # bioconda build, so it is optional: present on linux-x64 / darwin-x64, a reported
@@ -62,6 +64,7 @@ txdb <- NULL
 sample_sheet <- NULL
 pca_result <- NULL
 se_result <- NULL
+motif_result <- NULL
 
 # Show a plot inline and, when figures_dir is set, also write a PNG so a run
 # leaves reviewable figures behind. Returns the path (or NULL) invisibly.
@@ -82,7 +85,7 @@ show_plot <- function(plot, name, width = 8, height = 5) {
   invisible(path)
 }
 
-cat("DiffBind", as.character(packageVersion("DiffBind")),
-    "| ChIPseeker", as.character(packageVersion("ChIPseeker")),
+cat(if (have("DiffBind")) paste("DiffBind", as.character(packageVersion("DiffBind"))) else "DiffBind absent",
+    if (have("ChIPseeker")) paste("| ChIPseeker", as.character(packageVersion("ChIPseeker"))) else "| ChIPseeker absent",
     if (have("csaw")) paste("| csaw", as.character(packageVersion("csaw"))) else "| csaw absent",
     "on R", as.character(getRversion()), "\n")

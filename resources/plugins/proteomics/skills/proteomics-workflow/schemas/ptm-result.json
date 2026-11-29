@@ -20,6 +20,7 @@
     "protein_normalized": { "type": "boolean" },
     "n_sites_protein_normalized": { "type": "integer" },
     "contrast": { "type": "string" },
+    "design": { "type": "object" },
     "n_sites_tested": { "type": "integer" },
     "n_up": { "type": "integer" },
     "n_down": { "type": "integer" },

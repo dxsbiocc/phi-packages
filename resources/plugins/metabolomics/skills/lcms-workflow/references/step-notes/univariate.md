@@ -3,10 +3,13 @@
 ## Principle
 
 One test per feature, then multiplicity control across features. The test
-is a choice: `wilcoxon` (Mann-Whitney U, two-sided, tie-corrected) is the
-robust default for skewed intensities; `welch` (unequal-variance t) has
-more power on roughly normal data (e.g. after log); `kruskal` handles >2
-groups without a case/control contrast.
+is a choice: `wilcoxon` (Mann-Whitney U, two-sided, tie-corrected; or paired
+Wilcoxon signed-rank when `--paired_col` is passed) is the robust default for
+skewed intensities; `welch` (unequal-variance t, or paired t-test with
+`--paired_col`) has more power on roughly normal data (e.g. after log); `ols`
+fits per-feature linear regression adjusting for `--covariates` (batch, age,
+sex, BMI; automatically selected whenever `--covariates` is supplied);
+`kruskal` handles >2 groups without a case/control contrast.
 
 ## Fold change
 

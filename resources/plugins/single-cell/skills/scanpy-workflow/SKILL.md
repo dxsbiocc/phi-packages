@@ -1,17 +1,15 @@
 ---
 name: scanpy-workflow
 description: >-
-  Run a scanpy single-cell RNA-seq workflow on an AnnData object, .h5ad, or 10x
-  matrix: inspect the input, quality control with scrublet, normalization,
-  variable genes, PCA, batch integration (harmony/combat), Leiden clustering,
-  UMAP, marker genes, cell-type annotation from a marker panel, pseudobulk
-  aggregation, PAGA/diffusion-pseudotime trajectory inference, heteromeric
-  ligand-receptor cell-cell communication screening, and AUCell/ULM TF regulon
-  activity inference. Use for 单细胞分析, scRNA-seq, scanpy, Python, 质控,
-  降维聚类, 批次整合, marker 基因, 细胞类型注释, pseudobulk, 轨迹推断, 细胞通讯,
-  配受体, 转录因子活性, regulon, AUCell, ULM, or when a .h5ad / 10x matrix needs
-  a reproducible analysis chain. The Python counterpart of seurat-workflow; not
-  for spatial transcriptomics or scATAC-seq.
+  Run a scanpy single-cell RNA-seq workflow on .h5ad or 10x matrices: QC with
+  scrublet, normalization, HVG, PCA, Harmony/ComBat integration, Leiden
+  clustering, UMAP, markers, panel annotation, pseudobulk DE handoff,
+  propeller-style replicate composition DA (sc_py_composition), gene set
+  module scoring + marker ORA (sc_py_geneset), PAGA/DPT trajectories,
+  heteromeric L-R communication, and AUCell/ULM TF regulons. Use for 单细胞分析,
+  scRNA-seq, scanpy, Python, 质控, 降维聚类, 批次整合, 细胞比例差异, 基因集评分,
+  marker, 细胞类型注释, pseudobulk, 轨迹推断, 细胞通讯, 转录因子活性, regulon.
+  Not for spatial transcriptomics or scATAC-seq.
 phi:
   environment: plugin:scanpy
   attachTo:
@@ -642,6 +640,107 @@ phi:
       approval: write
       output: ./schemas/notebook-result.json
       timeoutSeconds: 1800
+    - name: py_composition
+      description: >-
+        Replicate-aware differential cell-type composition analysis
+        (propeller-style logit / arcsin-sqrt transformed proportions across
+        biological replicates with Empirical Bayes variance moderation and BH FDR;
+        requires >=2 replicates in >=2 conditions). Writes proportions, stats
+        TSV, stacked barplot, and replicate proportion plot.
+      run: [python, ./scripts/composition.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input, group_column]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Clustered/annotated AnnData (.h5ad).
+          sample_column:
+            type: string
+            description: obs column identifying biological replicates (default sample).
+          group_column:
+            type: string
+            description: obs condition column for differential abundance testing.
+          cluster_column:
+            type: string
+            description: obs cell-type / cluster column (default cell_type).
+          case:
+            type: string
+            description: Optional case group label for explicit two-group contrast.
+          control:
+            type: string
+            description: Optional control group label for explicit two-group contrast.
+          transform:
+            type: string
+            enum: [logit, asin]
+            description: Proportion variance-stabilizing transform (default logit).
+          min_cells:
+            type: integer
+            minimum: 1
+            description: Minimum total cells for a replicate sample to be included (default 10).
+          comp_output:
+            type: string
+            format: project-path
+            description: Output TSV path for composition statistics (default composition/composition_da_stats.tsv).
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for stacked bar and replicate composition PNG plots.
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 600
+    - name: py_geneset
+      description: >-
+        Score single cells for functional gene sets (sc.tl.score_genes on the
+        unscaled lognorm snapshot) from a .gmt/.json/TSV signature file or the
+        curated starter hallmark panel, summarize group differences via
+        Mann-Whitney U + BH FDR, run optional ORA on stored cluster markers, and
+        draw a summary heatmap.
+      run: [python, ./scripts/geneset.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Normalized/clustered AnnData (.h5ad with lognorm layer).
+          output:
+            type: string
+            format: project-path
+            description: Optional output .h5ad path storing score_* columns in obs.
+          group_by:
+            type: string
+            description: obs column defining groups/clusters (default leiden).
+          genesets_path:
+            type: string
+            format: input-path
+            description: Optional gene sets (.gmt, .json, or 2-col TSV); omit to use curated starter panel.
+          n_bins:
+            type: integer
+            minimum: 2
+            description: Expression bins for background control gene sampling (default 25).
+          ctrl_size:
+            type: integer
+            minimum: 5
+            description: Control genes sampled per bin (default 50).
+          geneset_output:
+            type: string
+            format: project-path
+            description: Output TSV path for cluster summary scores (default geneset/cluster_geneset_scores.tsv).
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for the gene set score heatmap PNG.
+          seed:
+            type: integer
+            description: Random seed for control gene sampling (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 600
     - name: py_env_probe
       description: >-
         Report which single-cell Python packages the current environment
@@ -703,6 +802,8 @@ step; never install packages inside the read-only environment.
 8. `sc_py_trajectory` — PAGA and diffusion pseudotime (when the question is a process, not groups).
 9. `sc_py_communication` — heteromeric ligand-receptor permutation screening across cell types.
 10. `sc_py_regulon` — AUCell or ULM TF regulon activity inference across single cells.
+11. `sc_py_composition` — replicate-level differential cell-type abundance (propeller logit/asin + EB FDR).
+12. `sc_py_geneset` — `sc.tl.score_genes` module scoring + Mann-Whitney cluster stats + marker ORA.
 
 Skip a step only when the object already contains its result; `sc_py_inspect`
 says which results are present.

@@ -1,5 +1,10 @@
 # Changelog — spatial-transcriptomics
 
+## 0.3.0 (2026-11-28)
+
+- 新增单细胞分辨率成像空间转录组原生读取器（`scripts/readers/imaging.py` 及 `assets/fragments/load.py`）：支持 **10x Xenium**（`cell_feature_matrix.h5` / `mtx` + `cells.csv/.parquet`）、**NanoString CosMx SMI**（`*exprMat*.csv*` + `*metadata*.csv*`）与 **Vizgen MERSCOPE**（`cell_by_gene.csv*` + `cell_metadata.csv*`），自动分离阴性对照/Blank 探针至 `obs` 质控统计，并将真实细胞坐标写入 `obsm['spatial']`。
+- 升级 `st_py_niche` 生物重复感知差异丰度检验：当同时提供 `sample_column`（或默认 `sample`）与 `group_column` 且每个条件拥有 `>= 2` 例生物重复切片时，自动按样本统计 Niche 比例并运行 `propeller` 式 `logit` Empirical Bayes 调节 t/F 检验 + BH FDR，输出 `niche_differential_abundance.tsv` 与重复样本比例对比图；单切片样本自动降级为描述性跨组总结。
+
 ## 0.2.2 (2026-11-25)
 
 - 为 `spatial-workflow` 全部脚本工具与 `st_py_notebook` 补齐 `output` JSON Schema 声明（`step-result.json`、`notebook-result.json`）。

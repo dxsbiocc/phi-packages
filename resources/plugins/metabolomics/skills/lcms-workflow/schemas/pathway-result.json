@@ -3,15 +3,17 @@
   "type": "object",
   "required": ["mode", "input", "n_input", "n_matched_input", "background", "n_pathways", "n_significant", "fdr_threshold", "top", "output_dir", "artifacts"],
   "properties": {
-    "mode": { "type": "string", "enum": ["ids", "masses"] },
+    "mode": { "type": "string", "enum": ["ids", "masses", "lipid_class"] },
     "input": { "type": "string" },
     "n_input": { "type": "integer" },
     "n_matched_input": { "type": "integer" },
+    "fdr_cutoff": { "type": "number" },
+    "n_lipids_parsed": { "type": "integer" },
     "background": {
       "type": "object",
       "required": ["kind", "n"],
       "properties": {
-        "kind": { "type": "string", "enum": ["compounds", "mz_values"] },
+        "kind": { "type": "string", "enum": ["compounds", "mz_values", "lipids"] },
         "n": { "type": "integer" }
       }
     },

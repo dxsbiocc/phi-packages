@@ -355,6 +355,8 @@ bin FASTAs + quality ──mg_bin_filter──▶ clean set + manifest
 quality + gtdb + coverm + drep ──mg_mag_table──▶ mag-table.tsv + phylum plot
    clean set ──(prokka / prodigal / eggnogmapper wrappers)──▶ annotations
 prokka + prodigal + eggnog ──mg_mag_function──▶ gene counts + KO/COG matrices
+ko_matrix / gapseq / sbml   ──mg_mag_metabolism──▶ KEGG module completeness + GEM stats + heatmap
+amrfinder / abricate / rgi / antismash ──mg_mag_traits──▶ MAG AMR/virulence/BGC matrix + overview plot
 GTDB classify.tree (+ summary) ──mg_mag_tree──▶ patristic distances + nearest refs
 ```
 
@@ -373,11 +375,11 @@ GTDB classify.tree (+ summary) ──mg_mag_tree──▶ patristic distances + 
   that fetches them.
 - Every JSON return is the audit record — cite tier counts and pass/reject
   numbers from it, do not recompute.
-- Gaps to report honestly: annotation itself (prokka/prodigal/eggnogmapper
-  wrappers — this skill only parses their outputs), AMR screening
-  (abricate/rgi/hamronization wrappers), viral identification
-  (genomad/checkv wrappers), tree rendering (no phylogenetics library here;
-  mg_mag_tree gives distances, not figures) are separate steps.
+- Gaps to report honestly: upstream wrapper execution itself
+  (prokka/prodigal/eggnogmapper, amrfinderplus/abricate/rgi, antismash, and
+  genomad/checkv viral wrappers — `mg_mag_function`, `mg_mag_traits`, and
+  `mg_mag_metabolism` aggregate their finished outputs), and phylogenetic tree
+  rendering (`mg_mag_tree` computes patristic distances, not figures).
 
 ## Sources
 

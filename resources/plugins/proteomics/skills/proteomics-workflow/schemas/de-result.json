@@ -21,6 +21,7 @@
     "method": { "type": "string" },
     "n_case": { "type": "integer" },
     "n_control": { "type": "integer" },
+    "design": { "type": "object" },
     "n_tested": { "type": "integer" },
     "fdr_cutoff": { "type": "number" },
     "log2fc_cutoff": { "type": "number" },

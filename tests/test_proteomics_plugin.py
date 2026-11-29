@@ -334,6 +334,99 @@ class TestProteomicsPlugin(unittest.TestCase):
         )
         self.assertGreaterEqual(de_res["n_up"], 5)
 
+    def test_03_combat_batch_correction_and_paired_covariate_de(self):
+        rng = np.random.default_rng(2026)
+        # 10 paired samples (5 donors x 2 conditions) across 2 batches + age covariate
+        donors = [f"D{i}" for i in range(1, 6)]
+        samples = [f"{d}_PRE" for d in donors] + [f"{d}_POST" for d in donors]
+        meta = pd.DataFrame(
+            {
+                "sample": samples,
+                "condition": ["control"] * 5 + ["treated"] * 5,
+                "donor": donors + donors,
+                "batch": ["B1", "B1", "B2", "B2", "B1", "B2", "B2", "B1", "B1", "B2"],
+                "age": [42, 55, 38, 61, 49, 42, 55, 38, 61, 49],
+            }
+        )
+        meta_path = os.path.join(self.work, "paired_meta.tsv")
+        meta.to_csv(meta_path, sep="\t", index=False)
+
+        n_prot = 60
+        donor_eff = rng.normal(0.0, 2.0, size=(n_prot, 5))
+        mat = np.zeros((n_prot, 10))
+        for j in range(5):
+            mat[:, j] = 20.0 + donor_eff[:, j] + rng.normal(0, 0.15, size=n_prot)
+            mat[:, j + 5] = 20.0 + donor_eff[:, j] + rng.normal(0, 0.15, size=n_prot)
+        # True treatment signal in first 10 proteins
+        mat[:10, 5:] += 2.2
+        # Strong batch shift on B2 samples
+        b2_idx = [i for i, b in enumerate(meta["batch"]) if b == "B2"]
+        mat[:, b2_idx] += rng.normal(2.5, 0.6, size=(n_prot, 1))
+
+        df = pd.DataFrame(mat, columns=samples)
+        df.insert(0, "protein_id", [f"G{i:03d}" for i in range(n_prot)])
+        mat_path = os.path.join(self.work, "batch_paired_mat.tsv")
+        df.to_csv(mat_path, sep="\t", index=False)
+
+        # ComBat batch correction via prot_qc_impute
+        qc_dir = os.path.join(self.work, "qc_combat")
+        qc_res = run_tool(
+            "prot_qc_impute.py",
+            [
+                "--input", mat_path,
+                "--metadata", meta_path,
+                "--normalization", "none",
+                "--imputation", "none",
+                "--batch_col", "batch",
+                "--batch_method", "combat",
+                "--output_dir", qc_dir,
+            ],
+        )
+        self.assertTrue(qc_res["batch_correction"]["applied"])
+        self.assertEqual(qc_res["batch_correction"]["method"], "combat")
+        adj = pd.read_csv(qc_res["processed_matrix"], sep="\t").set_index("protein_id")
+        b1_cols = [s for s, b in zip(samples, meta["batch"]) if b == "B1"]
+        b2_cols = [s for s, b in zip(samples, meta["batch"]) if b == "B2"]
+        batch_gap_after = abs(float(adj[b2_cols].mean().mean() - adj[b1_cols].mean().mean()))
+        self.assertLess(batch_gap_after, 0.4)
+
+        # Paired + batch-covariate moderated linear model on unadjusted matrix
+        de_dir = os.path.join(self.work, "de_paired")
+        de_res = run_tool(
+            "prot_de.py",
+            [
+                "--input", mat_path,
+                "--metadata", meta_path,
+                "--case", "treated",
+                "--control", "control",
+                "--method", "moderated_t",
+                "--paired_col", "donor",
+                "--covariates", "batch",
+                "--output_dir", de_dir,
+            ],
+        )
+        self.assertEqual(de_res["design"]["n_pairs"], 5)
+        self.assertEqual(de_res["design"]["paired_col"], "donor")
+        self.assertGreaterEqual(de_res["n_up"], 8)
+
+        # PTM paired moderated linear model
+        ptm_dir = os.path.join(self.work, "ptm_paired")
+        ptm_res = run_tool(
+            "prot_ptm.py",
+            [
+                "--ptm_matrix", mat_path,
+                "--metadata", meta_path,
+                "--site_col", "protein_id",
+                "--case", "treated",
+                "--control", "control",
+                "--paired_col", "donor",
+                "--covariates", "batch",
+                "--output_dir", ptm_dir,
+            ],
+        )
+        self.assertEqual(ptm_res["design"]["n_pairs"], 5)
+        self.assertGreaterEqual(ptm_res["n_up"], 8)
+
 
 if __name__ == "__main__":
     unittest.main()

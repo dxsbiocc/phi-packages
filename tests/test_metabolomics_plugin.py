@@ -676,6 +676,90 @@ class ScriptFunctionalTests(unittest.TestCase):
             self.assertEqual(meta["provenance"]["tool"], "mb_drift_correct")
             self.assertEqual(meta["provenance"]["skill"], "lcms-workflow")
 
+    def test_oplsda_paired_covariates_and_lipid_class(self):
+        rng = np.random.default_rng(77)
+        # 12 paired samples across 6 subjects, 2 batches, with strong orthogonal batch effect
+        samples = []
+        meta_rows = ["sample\tgroup\tsubject\tbatch\tage"]
+        for s_idx in range(6):
+            batch = "B1" if s_idx < 3 else "B2"
+            age = 30 + s_idx * 4
+            for grp in ("Ctrl", "Case"):
+                sname = f"S{s_idx+1}_{grp}"
+                samples.append(sname)
+                meta_rows.append(f"{sname}\t{grp}\tSubj{s_idx+1}\t{batch}\t{age}")
+        meta_path = Path(self.o("p1_meta.tsv"))
+        meta_path.parent.mkdir(parents=True, exist_ok=True)
+        meta_path.write_text("\n".join(meta_rows) + "\n")
+
+        lipids = [
+            "PC 34:1", "PC(16:0_18:2)", "PC 36:4", "PC 38:4", "PC 38:6", "PC 40:6",
+            "TG 50:1", "TG 52:2", "TG 54:3", "TG 54:4",
+            "SM 34:1;O2", "SM(d18:1/16:0)", "Cer d18:1/24:0", "Cer(d18:1/16:0)",
+            "PE 36:2", "PE O-38:5", "LPC 18:1", "CE 18:2", "FA 18:1", "CAR 16:0",
+        ]
+        mat_lines = ["feature\t" + "\t".join(samples)]
+        for i, feat in enumerate(lipids):
+            vals = []
+            for j, sname in enumerate(samples):
+                is_case = sname.endswith("_Case")
+                subj_i = j // 2
+                batch_shift = 2.0 if subj_i < 3 else -2.0
+                # First 4 PCs strongly elevated in Case; remaining have batch noise
+                bio = 3.2 if (is_case and feat.startswith("PC ") or is_case and feat.startswith("PC(")) and i < 5 else 0.0
+                vals.append(f"{10.0 + bio + batch_shift * 0.6 + subj_i * 0.25 + rng.normal(0, 0.15):.4f}")
+            mat_lines.append(feat + "\t" + "\t".join(vals))
+        mat_path = Path(self.o("p1_lipid_log.tsv"))
+        mat_path.write_text("\n".join(mat_lines) + "\n")
+
+        # 1) OPLS-DA + S-plot via mb_multivariate --method both
+        mv = self.run_tool("multivariate", [
+            "--input", str(mat_path), "--metadata", str(meta_path),
+            "--output_dir", self.o("p1_mv"), "--method", "both",
+            "--scaling", "uv", "--n_ortho", "1", "--n_perm", "19", "--seed", "42",
+        ])
+        self.assertIn("oplsda", mv)
+        self.assertGreater(mv["oplsda"]["r2y"], 0.8)
+        self.assertGreater(mv["oplsda"]["q2"], 0.5)
+        self.assertTrue(Path(self.o("p1_mv", "oplsda-scores.tsv")).is_file())
+        self.assertTrue(Path(self.o("p1_mv", "oplsda-splot.tsv")).is_file())
+        self.assertTrue(Path(self.o("p1_mv", "oplsda-scores.png")).is_file())
+        self.assertTrue(Path(self.o("p1_mv", "oplsda-splot.png")).is_file())
+
+        # 2) Paired test and covariate-adjusted OLS in mb_univariate
+        uv_pair = self.run_tool("univariate", [
+            "--input", str(mat_path), "--metadata", str(meta_path),
+            "--case", "Case", "--control", "Ctrl", "--test", "welch",
+            "--paired_col", "subject", "--logged", "--fc_threshold", "1.0",
+            "--output_dir", self.o("p1_uv_pair"),
+        ])
+        self.assertEqual(uv_pair["paired_col"], "subject")
+        self.assertEqual(uv_pair["n_pairs"], 6)
+        self.assertGreaterEqual(uv_pair["n_significant"], 4)
+
+        uv_ols = self.run_tool("univariate", [
+            "--input", str(mat_path), "--metadata", str(meta_path),
+            "--case", "Case", "--control", "Ctrl", "--covariates", "batch,age",
+            "--logged", "--fc_threshold", "1.0",
+            "--output_dir", self.o("p1_uv_ols"),
+        ])
+        self.assertEqual(uv_ols["test"], "ols")
+        self.assertEqual(uv_ols["covariates"], ["batch", "age"])
+        self.assertGreaterEqual(uv_ols["n_significant"], 4)
+
+        # 3) Lipid class enrichment directly from univariate-table.tsv
+        pw_lip = self.run_tool("pathway", [
+            "--mode", "lipid_class",
+            "--input", str(Path(self.o("p1_uv_ols", "univariate-table.tsv"))),
+            "--output_dir", self.o("p1_pw_lipid"),
+            "--fdr_cutoff", "0.05",
+        ])
+        self.assertEqual(pw_lip["mode"], "lipid_class")
+        self.assertEqual(pw_lip["background"]["kind"], "lipids")
+        self.assertGreaterEqual(pw_lip["n_lipids_parsed"], 18)
+        top_terms = [r["pathway"] for r in pw_lip["top"]]
+        self.assertIn("Class:PC", top_terms)
+
 
 if __name__ == "__main__":
     unittest.main()

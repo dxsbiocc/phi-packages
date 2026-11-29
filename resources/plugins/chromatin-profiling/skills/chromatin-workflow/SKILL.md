@@ -4,14 +4,11 @@ description: >-
   Bulk ChIP-seq / CUT&Tag / CUT&RUN downstream workflow on called peaks, DiffBind
   sample sheets, count tables, BAMs, bigWigs, or .rds: QC (FRiP + replicate
   overlap), blacklist filter, consensus peaks, counting/normalization, PCA/UpSet,
-  DiffBind/DESeq2/edgeR/csaw differential binding, ChIPseeker annotation/TSS
-  profiles, and ROSE-style super-enhancer calling (chip_super_enhancer). Use for
-  ChIP-seq, CUT&Tag, 染色质 profiling, 组蛋白修饰, 转录因子结合, DiffBind, csaw,
-  ChIPseeker, FRiP, 差异结合, broad mark, H3K27me3, H3K4me3, H3K27ac,
-  super-enhancer, ROSE, peak 注释, .narrowPeak, .broadPeak. Upstream peak calling
-  runs on nf-core/chipseq, local/workflows/cutandrun, or nf-core/seacr/callpeak.
-  csaw on darwin-arm64, IDR, profileplyr, HOMER/MEME motifs, and org.db symbols
-  are reported gaps; not for scATAC (single-cell-atac).
+  DiffBind (DESeq2/edgeR), csaw, and cross-platform Rsamtools+edgeR QL sliding
+  windows (window_edger), ChIPseeker annotation/TSS profiles, ROSE
+  super-enhancers (chip_super_enhancer), and Biostrings PWM TF motif enrichment
+  with GC-matched genomic background (chip_motif). Alignment/peak calling run on
+  nf-core/chipseq, local/workflows/cutandrun, or nf-core/seacr/callpeak.
 phi:
   environment: plugin:chip
   attachTo:
@@ -266,8 +263,8 @@ phi:
             description: Directory for the MA plot.
           method:
             type: string
-            enum: [deseq2, edger, csaw]
-            description: Differential engine (default deseq2). csaw is window-based for broad marks; absent on darwin-arm64.
+            enum: [deseq2, edger, csaw, window_edger]
+            description: Differential engine (default deseq2). csaw is window-based for broad marks (absent on darwin-arm64); window_edger is a cross-platform Rsamtools+edgeR QL broad-mark window engine.
           sample_sheet:
             type: string
             format: input-path
@@ -336,6 +333,14 @@ phi:
             type: integer
             minimum: 1
             description: csaw single-end fragment extension in bp (default 200); ignored for paired-end.
+          window_width:
+            type: integer
+            minimum: 100
+            description: Window width (bp) for window_edger broad-mark differential testing (default 2000).
+          window_spacing:
+            type: integer
+            minimum: 50
+            description: Window spacing / merge gap tolerance (bp) for window_edger (default 2000).
           seed:
             type: integer
             description: Random seed (default 42).
@@ -542,6 +547,59 @@ phi:
       approval: write
       output: ./schemas/step-result.json
       timeoutSeconds: 1800
+    - name: motif
+      description: >-
+        Transcription factor motif enrichment on centered peak windows vs a 5-bin
+        GC-matched genomic background (or user control BED) using Biostrings::PWM
+        both-strand scanning, one-sided Fisher exact tests, and BH FDR. Ships a
+        curated 20-TF vertebrate JASPAR core PFM panel and accepts custom
+        .jaspar/.pfm or MEME motif files.
+      run: [Rscript, ./scripts/motif_enrichment.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input, fasta]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Peak file (BED/narrowPeak/broadPeak) or differential region TSV/CSV (seqnames, start, end).
+          fasta:
+            type: string
+            format: input-path
+            description: Reference genome FASTA (.fa/.fa.gz) matching peak chromosome names.
+          motifs_file:
+            type: string
+            format: input-path
+            description: Optional JASPAR (.jaspar/.pfm) or MEME minimal motif file; omit to use curated 20-TF vertebrate core library.
+          background_peaks:
+            type: string
+            format: input-path
+            description: Optional explicit control background BED; omit for GC-matched genomic sampling.
+          window:
+            type: integer
+            minimum: 30
+            description: Centered window width (bp) around each peak for motif scanning (default 200).
+          min_score:
+            type: string
+            description: Biostrings::countPWM score threshold (default 80%).
+          fdr:
+            type: number
+            description: Significance BH FDR cutoff (default 0.05).
+          motif_output:
+            type: string
+            format: project-path
+            description: Output TSV path for motif enrichment statistics (default motif_enrichment.tsv).
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for motif enrichment dotplot PNG.
+          seed:
+            type: integer
+            description: Random seed (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 1800
     - name: notebook
       description: >-
         Render a runnable R analysis notebook into the project from the fragment
@@ -572,7 +630,7 @@ phi:
             type: array
             items:
               type: string
-              enum: [setup, load-peaks, load-bam, load-counts, load-sample-sheet, qc-frip, qc-reproducibility, blacklist-filter, consensus, count, normalize, pca, diff-deseq2, diff-edger, csaw, annotate, coverage-profile, upset, super-enhancer, save]
+              enum: [setup, load-peaks, load-bam, load-counts, load-sample-sheet, qc-frip, qc-reproducibility, blacklist-filter, consensus, count, normalize, pca, diff-deseq2, diff-edger, csaw, window-edger, annotate, coverage-profile, upset, super-enhancer, motif, save]
             description: >-
               Steps to render instead of a preset; declared dependencies are added
               automatically. Pass module or steps, not both.
@@ -768,13 +826,14 @@ source: the script tools and the rendered notebook run the same fragments.
 3. **Count** (`chip_count`) — reads per consensus peak per sample, library-size
    normalized for exploration. Populates a DiffBind DBA when a sample sheet exists.
 4. **Differential binding** (`chip_diff`) — `method deseq2|edger` (DiffBind, TF /
-   narrow marks and CUT&Tag) or `method csaw` (window-based, broad marks). Read the
-   MA plot and the FDR/log2FC counts; choose the contrast deliberately.
+   narrow marks and CUT&Tag), `method csaw`, or cross-platform `method window_edger`
+   (Rsamtools + edgeR QL broad-mark windows, works on Apple Silicon).
 5. **Annotate** (`chip_annotate`) — ChIPseeker feature distribution, TSS distance,
    coverage profile and heatmap against a **user** GTF/GFF3 or TxDb. Lean annotation:
    no target-genome TxDb is bundled; without one this step reports a gap.
 6. **Visualize** (`chip_visualize`) — sample PCA and overlap UpSet on a count matrix.
 7. **Super-Enhancers** (`chip_super_enhancer`) — ROSE stitching within `stitch_distance` (default 12.5 kb), TSS exclusion, and normalized tangent inflection calling.
+8. **TF Motifs** (`chip_motif`) — GC-matched `Biostrings::PWM` known-motif enrichment against the curated 20-TF vertebrate panel or custom JASPAR/MEME files.
 
 `chip_consensus`, `chip_count` and `chip_diff` accept a DiffBind sample sheet as
 `input`; the sheet's `Peaks`/`bamReads` columns drive peak and BAM loading. Relative

@@ -1,21 +1,15 @@
 ---
 name: Metabolomics
 description: >-
-  Metabolomics (mainly untargeted LC-MS) analysis expert: starting from a
-  feature table (xcms/MZmine/MS-DIAL/MetaboAnalyst export or a generic
-  mz×rt×intensity matrix), performs QC sample RSD/detection-rate filtering,
-  QC-RLSC LOESS injection-order drift correction (mb_drift_correct),
-  missing-value imputation and normalization (TIC/median/PQN/internal
-  standard), PCA and PLS-DA (VIP, permutation test), univariate differences
-  (Welch/Wilcoxon/Kruskal-Wallis + BH FDR), adduct/isotope grouping
-  annotation, MSP/MGF library cosine matching, pathway enrichment (ID mode and
-  mummichog-style m/z matching) and clustered heatmaps. Upstream raw-data
-  format conversion (msconvert) and peak picking/alignment (xcms, MZmine,
-  MS-DIAL) are not executed by this plugin; the knowledge layer points to the
-  project environment or a later wrapper. Does not do NMR, targeted MRM
-  quantification, lipidomics-specific nomenclature, or molecular
-  formula/structure elucidation (SIRIUS/MetFrag etc.; the knowledge layer
-  points the way).
+  Untargeted LC-MS metabolomics & lipidomics downstream expert: from a
+  feature table (xcms/MZmine/MS-DIAL/MetaboAnalyst/generic mz x rt matrix), runs
+  QC RSD/detection filtering, QC-RLSC LOESS drift correction (mb_drift_correct),
+  imputation and normalization (TIC/median/PQN/IS), PCA/PLS-DA/binary OPLS-DA
+  with S-plot and permutation Q2, paired and covariate-adjusted univariate
+  tests with BH FDR, adduct/isotope grouping (MSI L3), MSP/MGF MS2 cosine
+  matching (MSI L2), KEGG/mummichog/lipid-class enrichment, and heatmaps.
+  Upstream msconvert/xcms/MZmine/MS-DIAL peak picking, NMR, MRM, and SIRIUS/GC
+  RI are reported gaps.
 tools:
   - read
   - glob
@@ -69,12 +63,11 @@ route, sharing one private Python environment
 
 | Route | Skill | Questions it answers | Upstream (not in this plugin) | Downstream (plugin scripts, `mb_` prefix) |
 | --- | --- | --- | --- | --- |
-| Untargeted LC-MS feature tables | `lcms-workflow` | Between-group differences/biomarkers, pathways, annotation and identification | msconvert to mzML; xcms/MZmine/MS-DIAL peak picking, alignment, gap filling | inspection, QC filtering, QC-RLSC drift correction, imputation/normalization, PCA/PLS-DA, univariate differences, adduct/isotope grouping, MS2 library matching, pathway enrichment, heatmaps |
+| Untargeted LC-MS & lipidomics feature tables | `lcms-workflow` | Between-group differences/biomarkers, lipid classes, pathways, annotation and identification | msconvert to mzML; xcms/MZmine/MS-DIAL peak picking, alignment, gap filling | inspection, QC filtering, QC-RLSC drift correction, imputation/normalization, PCA/PLS-DA/OPLS-DA+S-plot, paired/covariate univariate tests, adduct/isotope grouping, MS2 matching, KEGG/mummichog/lipid-class enrichment, heatmaps |
 
 GC-MS feature tables (mz×rt×intensity) can run the same chain, but retention
-index (RI) calibration and NIST library search are gaps; NMR, targeted MRM and
-lipidomics-specific nomenclature are not done, and the gap is stated honestly
-with a pointer elsewhere.
+index (RI) calibration and NIST library search are gaps; NMR and targeted MRM
+are not done, and the gap is stated honestly with a pointer elsewhere.
 
 ## Division of labor: heavy upstream compute is not in the plugin; the plugin does deterministic downstream
 
@@ -99,7 +92,7 @@ with a pointer elsewhere.
   If a download is needed, tell the user the size and license and get consent
   first; never download silently.
 - Do not install packages in the plugin environment. When a capability is
-  missing (OPLS-DA, SIRIUS/CSI:FingerID, MetFrag, GNPS molecular networking,
+  missing (SIRIUS/CSI:FingerID, MetFrag, GNPS molecular networking,
   full CAMERA correlation grouping, RI calibration), report the gap honestly
   and point to the corresponding external tool or project environment,
   consulting the book cross-reference in `references/`.

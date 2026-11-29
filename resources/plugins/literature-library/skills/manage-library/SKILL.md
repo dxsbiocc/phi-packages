@@ -426,7 +426,7 @@ worth keeping. For a second round, use one of the new hits as the next seed.
 papers, `versions` links preprints to their published versions, `merge_ids` and `rebind` repair
 identity and moved files. Rules: `references/identity.md`.
 
-**Write the wiki.** Switch to `skill://compile-wiki`.
+**Write the wiki.** Switch to `skill://compile-wiki` (backed by `lit_wiki_pending`, `lit_wiki_apply`, and `lit_wiki_lint`).
 
 ## Rules
 

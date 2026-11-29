@@ -316,6 +316,7 @@ def require_squidpy():
 def detect_kind(path):
     """Classify a spatial input. Sniffs HDF5 keys for .h5/.gef to tell platforms apart."""
     from readers import sniff_h5
+    from readers.imaging import find_imaging_files
 
     if os.path.isdir(path):
         if os.path.isdir(os.path.join(path, "spatial")):
@@ -323,6 +324,9 @@ def detect_kind(path):
         nested = os.path.join(path, "filtered_feature_bc_matrix")
         if os.path.isdir(nested) and os.path.isdir(os.path.join(path, "spatial")):
             return "visium-dir"
+        img_info = find_imaging_files(path)
+        if img_info:
+            return img_info["kind"]
         markers = ("features.tsv.gz", "genes.tsv.gz", "features.tsv", "genes.tsv")
         has_markers = any(os.path.exists(os.path.join(path, m)) for m in markers)
         has_matrix = os.path.exists(os.path.join(path, "matrix.mtx.gz")) or os.path.exists(

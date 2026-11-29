@@ -42,6 +42,7 @@ fail <- function(...) {
   "annotate_peaks.R" = "chip_annotate",
   "visualize.R" = "chip_visualize",
   "super_enhancer.R" = "chip_super_enhancer",
+  "motif_enrichment.R" = "chip_motif",
   "env_probe.R" = "chip_env_probe"
 )
 

@@ -8,6 +8,8 @@
     "n_features": { "type": "integer" },
     "groups": { "type": "object", "additionalProperties": { "type": "integer" } },
     "scaling": { "type": "string", "enum": ["none", "uv", "pareto"] },
+    "method": { "type": "string", "enum": ["auto", "plsda", "oplsda", "both"] },
+    "n_ortho": { "type": "integer" },
     "n_components": { "type": "integer" },
     "n_components_clamped": { "type": "boolean" },
     "cv_scheme": { "type": "string", "enum": ["loo", "7-fold"] },
@@ -37,6 +39,7 @@
         }
       }
     },
+    "oplsda": { "type": "object" },
     "vip_top": {
       "type": "array",
       "items": {

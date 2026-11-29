@@ -280,6 +280,66 @@
       "type": "string",
       "default": "communication/interactions.tsv",
       "comment": "output TSV path for tested ligand-receptor interactions"
+    },
+    "batch_column": {
+      "type": "string",
+      "default": "sample",
+      "comment": "metadata column identifying batch/donor for Seurat IntegrateLayers"
+    },
+    "integrate_method": {
+      "type": "string",
+      "default": "rpca",
+      "comment": "Seurat v5/v6 IntegrateLayers method: rpca, cca, or jpca"
+    },
+    "sample_column": {
+      "type": "string",
+      "default": "sample",
+      "comment": "metadata column identifying biological replicates (donors/samples)"
+    },
+    "cluster_column": {
+      "type": "string",
+      "default": "cell_type",
+      "comment": "metadata column naming cell types or clusters for composition DA testing"
+    },
+    "comp_transform": {
+      "type": "string",
+      "default": "logit",
+      "comment": "proportion variance-stabilizing transform for composition DA: logit or asin"
+    },
+    "comp_case": {
+      "type": "string",
+      "default": null,
+      "comment": "optional case condition label for two-group composition contrast"
+    },
+    "comp_control": {
+      "type": "string",
+      "default": null,
+      "comment": "optional control condition label for two-group composition contrast"
+    },
+    "comp_output": {
+      "type": "string",
+      "default": "composition/composition_da_stats.tsv",
+      "comment": "output TSV path for differential cell-type composition statistics"
+    },
+    "genesets_path": {
+      "type": "string",
+      "default": null,
+      "comment": "optional gene set file (.gmt/.json/2-col TSV); null uses curated 8-program starter panel"
+    },
+    "geneset_n_bins": {
+      "type": "int",
+      "default": 25,
+      "comment": "expression bins for Seurat::AddModuleScore"
+    },
+    "geneset_ctrl_size": {
+      "type": "int",
+      "default": 50,
+      "comment": "control genes per bin for Seurat::AddModuleScore"
+    },
+    "geneset_output": {
+      "type": "string",
+      "default": "geneset/cluster_geneset_scores.tsv",
+      "comment": "output TSV path for per-cluster gene set module scores"
     }
   },
   "steps": [
@@ -420,6 +480,27 @@
       "requires": [
         "cluster"
       ]
+    },
+    {
+      "id": "integrate",
+      "title": "Integrate batches (Seurat IntegrateLayers)",
+      "requires": [
+        "pca"
+      ]
+    },
+    {
+      "id": "composition",
+      "title": "Differential cell-type composition (propeller)",
+      "requires": [
+        "cluster"
+      ]
+    },
+    {
+      "id": "geneset",
+      "title": "Gene set module scoring (AddModuleScore)",
+      "requires": [
+        "cluster"
+      ]
     }
   ],
   "presets": {
@@ -447,7 +528,7 @@
     },
     "5": {
       "title": "Module 05 — Integrating single-cell transcriptomes from multiple samples",
-      "intro": "Batch effects appear when cells from different donors, protocols, or capture days\nare compared: the strongest split in the data reflects the batch, not the biology.\n\nThis notebook covers the preprocessing half of the module (normalize through clustering and\nembedding) and shows how to judge whether integration helped. Anchor-based integration needs\n`SeuratWrappers`/`SeuratData` and Harmony needs `harmony`; both are checked at the point of\nuse, so the notebook tells you what it cannot do instead of failing halfway.\n\nAdapted from the scNotebooks curriculum (CC BY 4.0).",
+      "intro": "Batch effects appear when cells from different donors, protocols, or capture days\nare compared: the strongest split in the data reflects the batch, not the biology.\n\nThis notebook splits RNA layers by batch, runs native Seurat `IntegrateLayers` (`RPCAIntegration`,\n`CCAIntegration`, or `JointPCAIntegration`), joins layers for marker/pseudobulk use, and compares\nbefore/after UMAPs.\n\nAdapted from the scNotebooks curriculum (CC BY 4.0).",
       "steps": [
         "setup",
         "load",
@@ -459,6 +540,7 @@
         "hvg",
         "scale",
         "pca",
+        "integrate",
         "cluster",
         "markers",
         "annotate",

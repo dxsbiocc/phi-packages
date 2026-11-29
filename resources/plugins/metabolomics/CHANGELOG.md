@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-11-28)
+
+- `mb_multivariate` 新增二分类 OPLS-DA（Trygg & Wold 2002 NIPALS 正交信号过滤）：支持 `--method`（`auto`/`plsda`/`oplsda`/`both`）与 `--n_ortho`，分离预测组分 `t_pred` 与正交组分 `t_orth`，输出 `oplsda-scores.tsv`、`oplsda-splot.tsv`（`p_cov` / `p_corr` / `vip_pred`）及 `oplsda-scores.png`、`oplsda-splot.png`，并带 LOO / 7-fold Q2 与置换检验。
+- `mb_univariate` 新增配对检验（`--paired_col`，支持配对 t 检验与 Wilcoxon 符号秩检验）与多协变量线性回归校正（`--covariates` / `--test ols`，自动校正批次、年龄、性别等混杂因素）。
+- `mb_pathway` 新增 `mode=lipid_class`（无需内置商业数据库即可从 `univariate-table.tsv` 或脂质列表解析 `PC`/`PE`/`TG`/`SM`/`Cer`/`LPC`/`CL` 等头基类别、`SFA/MUFA/PUFA` 不饱和度及碳链长度富集，执行超几何检验 + BH FDR）。
+
 ## 0.2.0 (2026-11-27)
 
 - 新增 `mb_drift_correct`（QC-RLSC 鲁棒 LOESS 信号漂移校正）：按进样顺序对每个特征在 QC 样本上拟合纯 NumPy tricube + bisquare IRLS 局部加权回归趋势，并归一化全样本信号，输出校正后特征矩阵（`valueSemantics: normalized`）、校正前后 QC RSD 对比与拯救特征统计，以及 QC RSD 散点/PCA 紧缩对比图。

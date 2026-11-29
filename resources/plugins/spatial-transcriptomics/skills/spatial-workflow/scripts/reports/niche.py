@@ -12,6 +12,7 @@ emit(
                 figure_paths.get("niche-spatial"),
                 figure_paths.get("niche-composition"),
                 figure_paths.get("niche-condition-dynamics"),
+                figure_paths.get("niche-replicate-proportions"),
             )
             if f
         ],

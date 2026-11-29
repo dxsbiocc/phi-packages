@@ -1,26 +1,111 @@
 ---
 name: rnaseq-workflow
 description: >-
-  Downstream bulk RNA-seq interpretation, identifier/GEO bridging, co-expression
-  networks, TME deconvolution, and pathway analysis: import NCBI GEO Series
-  Matrix cohorts; strip Ensembl versions and map gene IDs via GTF/GFF3 or tables;
-  inspect matrices, DE tables, metadata, and GMT sets; run sample QC/PCA; compare
-  multi-contrast DEGs; run hypergeometric ORA, pre-ranked GSEA, single-sample
-  pathway scoring, ULM/MLM TF and pathway regulon inference, rMATS/SUPPA2
-  differential alternative splicing harmonization, WGCNA-style weighted gene
-  co-expression module & hub-gene detection, ESTIMATE/NNLS tumor
-  microenvironment immune deconvolution, and cross-modal 9-quadrant integration
-  (RNA vs ATAC/ChIP/proteomics/methylation). Use for bulk RNA-seq, 转录组,
-  基因ID转换, GEO数据导入, 差异表达下游, GSEA, ORA, regulon, 转录因子活性,
-  可变剪接, rMATS, SUPPA2, WGCNA, 共表达网络, 枢纽基因, 免疫浸润,
-  肿瘤微环境去卷积, 九象限分析, 多组学联合. Raw alignment runs on nf-core/rna-seq,
-  splicing quantification on local/workflows/rnasplice, and core DE on
+  Downstream bulk RNA-seq interpretation and preprocessing: aggregate Salmon/kallisto
+  transcripts to genes (rna_tximport), import NCBI GEO Series Matrix cohorts,
+  strip Ensembl versions and map gene IDs via GTF/GFF3, run Empirical Bayes
+  ComBat batch correction for visualization/WGCNA/TME (rna_batch_correct),
+  inspect matrices and PCA/QC, compare multi-contrast DEGs, run ORA/GSEA/pathway
+  scoring, ULM/MLM regulon inference, rMATS/SUPPA2 splicing harmonization, WGCNA
+  co-expression modules, ESTIMATE/NNLS TME immune deconvolution, and 9-quadrant
+  multi-omics integration. Use for bulk RNA-seq, 转录组, tximport, 批次校正,
+  基因ID转换, GEO数据导入, 差异表达下游, GSEA, ORA, regulon, 可变剪接, WGCNA,
+  免疫浸润, 九象限分析. Alignment runs on nf-core/rna-seq and core DE on
   local/differential-expression wrappers.
 phi:
   environment: plugin:rnaseq
   attachTo:
     - BulkRnaSeq
   scripts:
+    - name: tximport
+      description: >-
+        Aggregate transcript-level Salmon (quant.sf) or kallisto (abundance.tsv)
+        quantifications into gene-level counts (lengthScaledTPM / scaledTPM / no),
+        gene TPM, and abundance-weighted effective lengths using a 2-column
+        tx2gene TSV or GTF/GFF3 annotation (Soneson et al. 2015).
+      run: [python, ./scripts/rna_tximport.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [tx2gene, output_dir]
+        properties:
+          quant_files:
+            type: array
+            items:
+              type: string
+            description: Paths to Salmon quant.sf or kallisto abundance.tsv files (repeatable or use quant_dir).
+          quant_dir:
+            type: string
+            format: input-path
+            description: Directory scanned recursively for */quant.sf or */abundance.tsv.
+          sample_names:
+            type: string
+            description: Optional comma-separated sample names aligned with quant_files.
+          tx2gene:
+            type: string
+            format: input-path
+            description: Two-column transcript_id -> gene_id TSV/CSV or GTF/GFF3 file.
+          gene_key:
+            type: string
+            enum: [gene_id, gene_name]
+            description: GTF attribute used as gene identifier (default gene_id).
+          counts_from_abundance:
+            type: string
+            enum: [lengthScaledTPM, scaledTPM, no]
+            description: Count-scaling strategy (default lengthScaledTPM for DESeq2/edgeR).
+          keep_version:
+            type: boolean
+            description: Retain Ensembl/RefSeq .version suffixes before lookup (default false).
+          output_dir:
+            type: string
+            format: project-path
+            description: Output directory for gene_counts.tsv, gene_tpm.tsv, and effective lengths.
+      approval: write
+      output: ./schemas/tximport-result.json
+      timeoutSeconds: 300
+    - name: batch_correct
+      description: >-
+        Apply parametric Empirical Bayes ComBat batch adjustment protecting
+        condition and clinical covariates, with PC1-5 batch vs group variance
+        metrics and before/after PCA. Output is continuous log expression for
+        PCA/clustering/WGCNA/pathway_score/TME ONLY -- never feed to DESeq2/edgeR.
+      run: [python, ./scripts/rna_batch_correct.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input, metadata, batch_col, output_dir]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Expression matrix TSV/CSV (raw counts, TPM/CPM, or log-normalized).
+          metadata:
+            type: string
+            format: input-path
+            description: Sample metadata TSV/CSV containing batch_col and optional protected columns.
+          batch_col:
+            type: string
+            description: Metadata column defining technical batches.
+          group_col:
+            type: string
+            description: Optional biological condition column protected during ComBat fitting.
+          covariates:
+            type: string
+            description: Optional comma-separated additional covariates to protect.
+          sample_col:
+            type: string
+            description: Optional sample ID column in metadata (default first column).
+          input_scale:
+            type: string
+            enum: [auto, counts, log]
+            description: Input scale hint; counts/TPM are converted to log2(CPM+1) before ComBat (default auto).
+          output_dir:
+            type: string
+            format: project-path
+            description: Output directory for batch_corrected_log_expr.tsv, metrics, and PCA plot.
+      approval: write
+      output: ./schemas/batch-correct-result.json
+      timeoutSeconds: 300
     - name: id_map
       description: >-
         Clean versioned Ensembl/RefSeq gene IDs (e.g. ENSG00000141510.18 ->
@@ -614,10 +699,14 @@ choosing between `DESeq2`, `edgeR`, `limma`, `timeseries`, `rna_ora`, and
 ## Chain
 
 ```
-FASTQ ──(nf-core/rna-seq wrapper)──▶ gene counts
+FASTQ ──(nf-core/rna-seq / salmon / kallisto)──▶ quant.sf / abundance.tsv / gene counts
+Salmon / kallisto ──rna_tximport──▶ lengthScaledTPM gene_counts.tsv + gene_tpm.tsv
+NCBI GEO cohort ────rna_geo_import──▶ expression_matrix.tsv + samplesheet.tsv
+Ensembl/RefSeq IDs ─rna_id_map──────▶ cleaned gene symbols (GTF / mapping table)
 counts + metadata ──rna_inspect──▶ verify raw counts & batch-group design
                   ──rna_qc───────▶ library sizes, PCA, correlation & outlier check
                   ──(local/differential-expression: deseq2 / edger / limma / timeseries)──▶ DE table(s)
+multi-batch expr ───rna_batch_correct──▶ ComBat log matrix (for PCA/WGCNA/GSVA/TME only)
 multiple DE tables ──rna_compare──▶ shared / discordant / specific DEGs
 full DE table + GMT ──┬─ rna_ora  (hypergeometric ORA with explicit universe)
                       └─ rna_gsea (threshold-free pre-ranked GSEA + leading-edge)
@@ -631,7 +720,7 @@ RNA DE + ATAC/ChIP DE ─rna_nine_quadrant──▶ 9-quadrant concordance/disco
 
 ## Hard red lines
 
-1. **Never pass TPM/FPKM/VST to DESeq2 or edgeR**: verify `inferred_kind == "raw_counts"` via `rna_inspect` first.
+1. **Never pass TPM/FPKM/VST or ComBat-adjusted matrices to DESeq2 or edgeR**: verify `inferred_kind == "raw_counts"` via `rna_inspect` first; model batches in DESeq2/edgeR via `~ batch + condition` and reserve `rna_batch_correct` for visualization, clustering, WGCNA, `rna_pathway_score`, and `rna_tme_deconv`.
 2. **Check batch-condition collinearity**: if `rna_inspect` flags `confounded: true`, do not silently fit `~ batch + condition` (rank-deficient).
 3. **Explicit background universe in ORA**: pass the full DE table (or explicit `--background` of expressed genes), never an unstated genome-wide default.
 4. **Unfiltered ranked table in GSEA**: never pre-filter the DE table to `padj < 0.05` before calling `rna_gsea`.

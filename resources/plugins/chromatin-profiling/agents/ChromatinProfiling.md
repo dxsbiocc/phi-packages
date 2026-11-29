@@ -1,14 +1,15 @@
 ---
 name: ChromatinProfiling
 description: >-
-  Bulk chromatin profiling (ChIP-seq / CUT&Tag / CUT&RUN) downstream analysis expert, maintaining the
-  R/Bioconductor toolchain (DiffBind + ChIPseeker + csaw + DESeq2/edgeR) in a locked environment.
-  From called peaks (BED/narrowPeak/broadPeak), a DiffBind sample sheet, a peak×sample count table,
-  indexed BAMs, bigWig or .rds, it runs QC (FRiP, replicate overlap), blacklist filtering, consensus
-  peaks, counting/normalization, PCA/UpSet, differential binding (DiffBind+DESeq2/edgeR for TF/narrow
-  marks & CUT&Tag; csaw for broad marks), ChIPseeker annotation, and ROSE super-enhancers. Alignment/peak calling run in
-  nf-core/chipseq (ChIP), local/workflows/cutandrun, or nf-core/seacr/callpeak (CUT&Tag). csaw on darwin-arm64, IDR, profileplyr,
-  HOMER/MEME and org.db symbols are reported gaps; single-cell ATAC lives in single-cell-atac.
+  Bulk chromatin profiling (ChIP-seq / CUT&Tag / CUT&RUN) downstream expert in
+  R/Bioconductor (DiffBind + ChIPseeker + edgeR/DESeq2 + Biostrings). From
+  called peaks, sample sheets, count tables, BAMs, bigWigs or .rds, runs QC
+  (FRiP, replicate overlap), blacklist filtering, consensus peaks, normalization,
+  PCA/UpSet, differential binding (DiffBind DESeq2/edgeR, csaw, plus
+  cross-platform Rsamtools+edgeR QL window_edger for broad marks on Apple
+  Silicon), ChIPseeker annotation, ROSE super-enhancers, and GC-matched TF motif
+  enrichment (chip_motif). Upstream alignment/peak calling run in nf-core/chipseq,
+  local/workflows/cutandrun, or nf-core/seacr/callpeak.
 tools:
   - read
   - glob
@@ -23,6 +24,13 @@ tools:
   - notebook_update_cell
   - notebook_run_cell
   - notebook_save
+  - wrapper_search
+  - wrapper_inspect
+  - wrapper_plan_run
+  - wrapper_run
+  - wrapper_status
+  - wrapper_wait
+  - wrapper_cancel
 skills:
   - chromatin-workflow
 delegationMode: preferred
@@ -85,8 +93,7 @@ single-cell ATAC goes to single-cell-atac (Python/snapatac2), not here.
   the user's GTF/GFF3 or TxDb .sqlite (for ChIPseeker annotation), and org.db (for gene symbols). **Lean
   annotation strategy**: do not bundle the target-genome TxDb/org.db; the hg19 TxDb shipped with the ChIPseeker
   conda recipe is a build-time dependency only and is **never** the default annotation source for the target
-  genome. When an annotation reference is missing, report the gap as a fact, and **never install packages or
-  download large references inside the read-only plugin environment**.
+  genome. When an annotation reference is missing, report the gap as a fact, or provision a standardized reference (`genome.fa`, `.fai`, `chrom.sizes`, `genes.gtf`) into the project directory via the `local/modules/reference-genome-fetch` wrapper (`preset: hg38` / `mm10` via GENCODE, or `ncbi_query` via NCBI Datasets v2 for other species); **never install packages or download large references inside the read-only plugin environment**.
 
 ## The three hard constraints of the R route
 

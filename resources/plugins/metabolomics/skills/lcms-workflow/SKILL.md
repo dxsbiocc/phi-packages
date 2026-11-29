@@ -158,12 +158,13 @@ phi:
       timeoutSeconds: 600
     - name: multivariate
       description: >-
-        PCA (SVD) and PLS-DA (NIPALS, one-hot group Y) on a processed feature
-        x sample matrix with scaling (none / uv / pareto). Reports PCA
-        variance explained, PLS-DA R2Y/Q2 cum (LOO cross-validation, 7-fold
-        when n>50), VIP scores, seeded label-permutation Q2 null, and score
-        plots colored by group. OPLS-DA is not implemented; report it as a
-        gap (ropls/mixOmics belong in a project environment).
+        PCA (SVD), PLS-DA (NIPALS, multi-class one-hot Y), and binary
+        OPLS-DA (Trygg & Wold 2002 NIPALS orthogonal signal filter + S-plot)
+        on a processed feature x sample matrix with scaling (none / uv /
+        pareto). Reports PCA variance explained, PLS-DA and OPLS-DA R2Y/Q2 cum
+        (LOO cross-validation, 7-fold when n>50), VIP scores, S-plot p[1] vs
+        p(corr)[1], seeded label-permutation Q2 null, and score plots colored
+        by group.
       run: [python, ./scripts/multivariate.py]
       args:
         type: object
@@ -184,15 +185,23 @@ phi:
           output_dir:
             type: string
             format: project-path
-            description: Directory for scores, VIP, model stats, and figures.
+            description: Directory for scores, VIP, S-plot, model stats, and figures.
           scaling:
             type: string
             enum: [none, uv, pareto]
             description: Feature scaling before fitting (default uv).
+          method:
+            type: string
+            enum: [auto, plsda, oplsda, both]
+            description: Supervised multivariate method; auto fits PLS-DA plus OPLS-DA when 2 groups exist (default auto).
           n_components:
             type: integer
             minimum: 1
             description: Components for PCA display and the PLS-DA model (default 2).
+          n_ortho:
+            type: integer
+            minimum: 1
+            description: Number of orthogonal components to extract in OPLS-DA (default 1).
           n_perm:
             type: integer
             minimum: 0
@@ -205,12 +214,12 @@ phi:
       timeoutSeconds: 1800
     - name: univariate
       description: >-
-        Per-feature group comparison on a processed matrix: Welch t-test or
-        two-sided Mann-Whitney U for two groups (case vs control),
-        Kruskal-Wallis for more, Benjamini-Hochberg FDR across features,
-        fold change (2^mean difference when logged), and a volcano plot.
-        Pass logged=true when the matrix is log-transformed. Writes a ranked
-        table and the volcano figure.
+        Per-feature group comparison on a processed matrix: Welch t-test,
+        two-sided Mann-Whitney U, paired tests (paired t-test / Wilcoxon
+        signed-rank via paired_col), Kruskal-Wallis (>2 groups), or OLS linear
+        regression adjusting for covariates (batch/age/sex/BMI), plus
+        Benjamini-Hochberg FDR, fold change (2^mean difference when logged),
+        and a volcano plot.
       run: [python, ./scripts/univariate.py]
       args:
         type: object
@@ -236,8 +245,14 @@ phi:
             description: Group label treated as control (required for two-group tests).
           test:
             type: string
-            enum: [welch, wilcoxon, kruskal]
-            description: Statistical test (default wilcoxon).
+            enum: [welch, wilcoxon, kruskal, ols]
+            description: Statistical test (default wilcoxon; forced to ols when covariates are passed).
+          paired_col:
+            type: string
+            description: Metadata column identifying matched subjects/blocks for paired t-test or Wilcoxon signed-rank.
+          covariates:
+            type: string
+            description: Comma-separated metadata column names to adjust for in per-feature OLS (numeric or categorical).
           logged:
             type: boolean
             description: True when input is log-transformed; FC = 2^mean difference (default false).
@@ -360,12 +375,12 @@ phi:
         properties:
           mode:
             type: string
-            enum: [ids, masses]
-            description: Enrichment strategy.
+            enum: [ids, masses, lipid_class]
+            description: Enrichment strategy (ids = hypergeometric IDs; masses = mummichog m/z; lipid_class = rule-based lipid headgroup/chain/unsaturation enrichment).
           input:
             type: string
             format: input-path
-            description: Significant compound IDs (ids) or m/z values (masses), one per line or first TSV column.
+            description: Significant compound IDs (ids), m/z values (masses), or univariate-table.tsv / lipid list (lipid_class).
           output_dir:
             type: string
             format: project-path
@@ -373,7 +388,7 @@ phi:
           mapping:
             type: string
             format: input-path
-            description: Two-column TSV pathway -> compound (header optional); required for both modes.
+            description: Two-column TSV pathway -> compound (header optional); required for ids and masses, optional extra terms for lipid_class.
           compound_db:
             type: string
             format: input-path
@@ -381,7 +396,7 @@ phi:
           background:
             type: string
             format: input-path
-            description: All-feature m/z list for permutation draws; required for mode=masses.
+            description: All-feature m/z list (mode=masses) or full lipid background list (optional when input is univariate-table.tsv in mode=lipid_class).
           ion_mode:
             type: string
             enum: [pos, neg]
@@ -394,6 +409,11 @@ phi:
             type: integer
             minimum: 1
             description: Permutations for mode=masses empirical p (default 100).
+          fdr_cutoff:
+            type: number
+            minimum: 0
+            maximum: 1
+            description: FDR cutoff to select significant lipids when input is univariate-table.tsv in mode=lipid_class (default 0.05).
           seed:
             type: integer
             description: RNG seed for permutations (default 12345).
@@ -464,13 +484,14 @@ as a gap and ask the user for the exported feature table.
 ```
 feature table ──[mb_drift_correct]──▶ ──mb_qc──▶ filtered ──mb_preprocess──▶ processed matrix
   (QC-RLSC LOESS drift)      (QC RSD + detection)    (impute → normalize → transform)
-processed ──┬─ mb_multivariate  (PCA, PLS-DA, VIP, permutation Q2)
-            ├─ mb_univariate    (Welch/Wilcoxon/KW + BH FDR, volcano)
+processed ──┬─ mb_multivariate  (PCA, PLS-DA, binary OPLS-DA + S-plot, VIP, permutation Q2)
+            ├─ mb_univariate    (Welch/Wilcoxon/KW, paired tests & covariate OLS + BH FDR, volcano)
             └─ mb_plot          (clustered heatmap)
 feature table (mz/rt) ──mb_annotate──▶ isotopes / adducts / pseudospectra
 MS2 (MGF) + library (MSP/MGF) ──mb_ms2_match──▶ cosine hits (MSI level 2)
 significant IDs + mapping ──mb_pathway(ids)──▶ hypergeometric + BH
 significant m/z + db + background + mapping ──mb_pathway(masses)──▶ permutation + BH
+univariate table / lipid names ──mb_pathway(lipid_class)──▶ lipid class/chain/unsaturation ORA + BH
 ```
 
 ## Rules
@@ -492,7 +513,7 @@ significant m/z + db + background + mapping ──mb_pathway(masses)──▶ pe
   compound mass lists, and MSP/MGF libraries come from the user; confirm
   licensing and provenance before use, and cite them in the report.
 - Every JSON return is the audit record — cite its counts, do not recompute.
-- Gaps to report honestly, not fake: upstream peak picking, OPLS-DA,
+- Gaps to report honestly, not fake: upstream peak picking,
   CAMERA-style full pseudospectra with peak-shape correlation, SIRIUS /
   MetFrag / GNPS molecular networking, GC-MS retention indices, NMR, and
   targeted MRM quantification. See the playbook's red lines.

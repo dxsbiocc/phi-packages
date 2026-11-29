@@ -44,6 +44,9 @@ fail <- function(...) {
   "annotate_clusters.R" = "sc_annotate",
   "pseudobulk.R" = "sc_pseudobulk",
   "communication.R" = "sc_communication",
+  "integrate_batches.R" = "sc_integrate",
+  "composition.R" = "sc_composition",
+  "geneset.R" = "sc_geneset",
   "env_probe.R" = "sc_env_probe"
 )
 

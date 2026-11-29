@@ -1,4 +1,5 @@
 # data_path and project_name are set in the config cell above.
+_sc_io = getattr(sc, "io", sc)
 lower = data_path.lower()
 if os.path.isdir(data_path):
     marker_files = ("features.tsv.gz", "genes.tsv.gz", "features.tsv", "genes.tsv")
@@ -19,19 +20,19 @@ if os.path.isdir(data_path):
             "expected a Cell Ranger filtered_feature_bc_matrix or raw_feature_bc_matrix folder"
         )
     info("reading 10x matrix directory " + directory)
-    adata = sc.io.read_10x_mtx(directory, var_names="gene_symbols")
+    adata = _sc_io.read_10x_mtx(directory, var_names="gene_symbols")
 elif lower.endswith(".h5ad"):
     loaded_kind = "anndata"
-    adata = sc.io.read_h5ad(data_path)
+    adata = _sc_io.read_h5ad(data_path)
 elif lower.endswith(".h5"):
     loaded_kind = "10x-h5"
-    adata = sc.io.read_10x_h5(data_path)
+    adata = _sc_io.read_10x_h5(data_path)
 elif lower.endswith(".loom"):
     loaded_kind = "loom"
     adata = sc.read_loom(data_path)
 elif lower.endswith((".csv", ".tsv", ".txt")):
     loaded_kind = "dense-table"
-    adata = sc.io.read_csv(data_path, delimiter="," if lower.endswith(".csv") else "\t")
+    adata = _sc_io.read_csv(data_path, delimiter="," if lower.endswith(".csv") else "\t")
 elif lower.endswith((".mtx", ".mtx.gz")):
     raise ValueError(
         "--input " + data_path + " is a bare Matrix Market file without feature/barcode "

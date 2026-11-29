@@ -32,6 +32,8 @@ TOOL_MAP = {
     "trajectory.py": "sc_py_trajectory",
     "communication.py": "sc_py_communication",
     "regulon.py": "sc_py_regulon",
+    "composition.py": "sc_py_composition",
+    "geneset.py": "sc_py_geneset",
     "build_notebook.py": "sc_py_notebook",
     "env_probe.py": "sc_py_env_probe",
 }

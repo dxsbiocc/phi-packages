@@ -23,7 +23,9 @@ from _common import (
     fail,
     infer_scale,
     load_metadata,
+    moderated_linear_model,
     moderated_t_test,
+    parse_covariates_arg,
     read_table,
     write_artifact,
 )
@@ -39,6 +41,8 @@ def main() -> None:
     parser.add_argument("--case", required=True)
     parser.add_argument("--control", required=True)
     parser.add_argument("--method", choices=["moderated_t", "welch", "mannwhitney"], default="moderated_t")
+    parser.add_argument("--covariates", action="append", default=None)
+    parser.add_argument("--paired_col", default=None)
     parser.add_argument("--fdr", type=float, default=0.05)
     parser.add_argument("--log2fc", type=float, default=1.0)
     parser.add_argument("--output_dir", required=True)
@@ -76,9 +80,41 @@ def main() -> None:
     x_case = mat[case_cols].to_numpy(dtype=float)
     x_ctrl = mat[ctrl_cols].to_numpy(dtype=float)
     ids = df[id_col].astype(str).str.strip().to_numpy()
+    covariates = parse_covariates_arg(args.covariates)
 
+    if covariates and args.method != "moderated_t":
+        fail("--covariates adjustment requires --method moderated_t")
+
+    meta_aligned = meta.drop_duplicates(subset=[scol]).set_index(scol).reindex(mat.columns)
     eb_meta = None
-    if args.method == "moderated_t":
+    n_pairs = 0
+    design_cols = ["intercept", f"{args.group_col}[{args.case}]"]
+    n_case_used = len(case_cols)
+    n_ctrl_used = len(ctrl_cols)
+
+    if args.method == "moderated_t" and (covariates or args.paired_col):
+        res = moderated_linear_model(
+            mat,
+            meta_aligned,
+            group_col=args.group_col,
+            case=args.case,
+            control=args.control,
+            covariates=covariates,
+            paired_col=args.paired_col,
+        )
+        log2fc = res["log2fc"]
+        mean_case = res["mean_case"]
+        mean_ctrl = res["mean_control"]
+        ave_expr = res["ave_expr"]
+        stat_vals = res["stat"]
+        pvals = res["pvalue"]
+        padj = res["padj"]
+        n_case_used = res["n_case"]
+        n_ctrl_used = res["n_control"]
+        n_pairs = res["n_pairs"]
+        design_cols = res["design_columns"]
+        eb_meta = {"d0": res["d0"], "s0": res["s0"], "shrunk": res["shrunk"]}
+    elif args.method == "moderated_t":
         res = moderated_t_test(x_case, x_ctrl)
         log2fc = res["log2fc"]
         mean_case = res["mean_case"]
@@ -88,6 +124,48 @@ def main() -> None:
         pvals = res["pvalue"]
         padj = res["padj"]
         eb_meta = {"d0": res["d0"], "s0": res["s0"], "shrunk": res["shrunk"]}
+    elif args.paired_col:
+        if args.paired_col not in meta_aligned.columns:
+            fail(f"paired_col '{args.paired_col}' not found in metadata")
+        sub_meta = meta_aligned[meta_aligned[args.group_col].astype(str).isin([args.case, args.control])].copy()
+        sub_meta[args.paired_col] = sub_meta[args.paired_col].astype(str).str.strip()
+        paired_case_cols, paired_ctrl_cols = [], []
+        for _, grp in sub_meta.groupby(args.paired_col):
+            c_s = [s for s in grp.index if str(grp.loc[s, args.group_col]) == args.case]
+            t_s = [s for s in grp.index if str(grp.loc[s, args.group_col]) == args.control]
+            if c_s and t_s:
+                paired_case_cols.append(c_s[0])
+                paired_ctrl_cols.append(t_s[0])
+        if len(paired_case_cols) < 2:
+            fail(f"paired_col '{args.paired_col}' has fewer than 2 complete {args.case}/{args.control} pairs")
+        n_pairs = len(paired_case_cols)
+        n_case_used = n_pairs
+        n_ctrl_used = n_pairs
+        xp_case = mat[paired_case_cols].to_numpy(dtype=float)
+        xp_ctrl = mat[paired_ctrl_cols].to_numpy(dtype=float)
+        mean_case = np.nanmean(xp_case, axis=1)
+        mean_ctrl = np.nanmean(xp_ctrl, axis=1)
+        log2fc = np.nanmean(xp_case - xp_ctrl, axis=1)
+        ave_expr = 0.5 * (mean_case + mean_ctrl)
+        n_feat = len(ids)
+        stat_vals = np.full(n_feat, np.nan)
+        pvals = np.full(n_feat, np.nan)
+        for i in range(n_feat):
+            valid = np.isfinite(xp_case[i]) & np.isfinite(xp_ctrl[i])
+            if int(valid.sum()) < 2:
+                continue
+            a, b = xp_case[i, valid], xp_ctrl[i, valid]
+            if args.method == "welch":
+                t_val, p_val = stats.ttest_rel(a, b)
+            else:
+                if np.allclose(a - b, 0.0):
+                    t_val, p_val = 0.0, 1.0
+                else:
+                    t_val, p_val = stats.wilcoxon(a, b, alternative="two-sided")
+            stat_vals[i] = float(t_val)
+            pvals[i] = float(p_val)
+        padj = bh_fdr(pvals)
+        design_cols.append(args.paired_col)
     else:
         n_feat = len(ids)
         mean_case = np.nanmean(x_case, axis=1)
@@ -185,6 +263,8 @@ def main() -> None:
     params_meta = {
         "contrast": f"{args.case}_vs_{args.control}",
         "method": args.method,
+        "covariates": covariates,
+        "paired_col": args.paired_col,
         "fdr": args.fdr,
         "log2fc": args.log2fc,
     }
@@ -221,8 +301,14 @@ def main() -> None:
             "de_table": de_abs,
             "contrast": f"{args.case}_vs_{args.control}",
             "method": args.method,
-            "n_case": len(case_cols),
-            "n_control": len(ctrl_cols),
+            "n_case": n_case_used,
+            "n_control": n_ctrl_used,
+            "design": {
+                "covariates": covariates,
+                "paired_col": args.paired_col,
+                "n_pairs": n_pairs,
+                "design_columns": design_cols,
+            },
             "n_tested": int(out_df["pvalue"].notna().sum()),
             "fdr_cutoff": args.fdr,
             "log2fc_cutoff": args.log2fc,
