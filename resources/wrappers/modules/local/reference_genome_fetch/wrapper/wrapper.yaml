@@ -1,0 +1,66 @@
+# Agent-facing wrapper adapter for the local reference_genome_fetch module at ../main.nf.
+# Follows docs/contracts/wrapper.md.
+id: local/modules/reference-genome-fetch
+name: Reference Genome & Annotation Fetch (GENCODE / NCBI)
+summary: Download and standardize primary reference FASTA, FAI index, chrom.sizes, GTF/GFF3 annotations, tx2gene.tsv, and chrom_alias.tsv from GENCODE (hg38/mm10 prioritized) or NCBI Datasets v2.
+params:
+  id:
+    kind: option
+    type: string
+    required: false
+    description: Run identifier used as Nextflow task tag.
+  preset:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - hg38
+      - mm10
+      - mm39
+      - hg19
+      - none
+    description: Tier-1 (hg38/mm10) or Tier-2 (mm39/hg19) GENCODE preset build; ignored when ncbi_query is set.
+  ncbi_query:
+    kind: option
+    type: string
+    required: false
+    description: NCBI assembly accession (GCF_*/GCA_*), organism name, or TaxID for non-human/mouse species.
+  chr_style:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - auto
+      - ucsc
+      - ensembl
+      - refseq
+    description: Chromosome naming convention (auto selects ucsc for GENCODE presets and refseq for NCBI).
+  assembly_source:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - refseq_preferred
+      - refseq_only
+      - genbank
+    description: Assembly preference when resolving a taxon or GenBank accession via NCBI Datasets v2.
+  primary_only:
+    kind: option
+    type: boolean
+    required: false
+    description: Drop alternate loci and fix/novel patch scaffolds from FASTA and annotations.
+  local_archive:
+    kind: input
+    type: file
+    required: false
+    description: Optional pre-downloaded NCBI Datasets .zip package for offline normalization.
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for genome.fa, genome.fa.fai, chrom.sizes, genes.gtf, tx2gene.tsv, and manifest.
+outputs:
+  reference_dir:
+    type: directory
+    path: ${outdir}
+    primary: true

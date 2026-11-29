@@ -1,0 +1,10 @@
+{
+  "id": "",
+  "preset": "hg38",
+  "ncbi_query": "",
+  "chr_style": "auto",
+  "assembly_source": "refseq_preferred",
+  "primary_only": true,
+  "local_archive": null,
+  "outdir": "results/reference_genome"
+}

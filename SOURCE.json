@@ -12,7 +12,7 @@
     "connectors": 25,
     "plugins": 24,
     "pluginSkills": 33,
-    "wrapperAdapters": 2207,
+    "wrapperAdapters": 2208,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -81,7 +81,8 @@
     "Completed P3 (MCP PubTator3 support + four biomedical MCP connectors in catalog) and zero-new-Conda-dependency plugin upgrades plus five heavy Nextflow wrappers (counts.wrapperAdapters 2202 to 2207): upgraded single-cell to 0.8.0 (+sc_py_regulon AUCell/ULM + Preset 9, +sc_communication + Preset 10), single-cell-atac to 0.2.0 (+scatac_tf_deviation chromVAR GC-matched Z-scores, +scatac_peak2gene cis linkage + Preset 7), chromatin-profiling to 0.2.0 (+chip_super_enhancer ROSE enhancer stitching & tangent inflection + Preset 7), and bulk-rna-seq to 0.5.0 (+rna_nine_quadrant cross-modal 9-quadrant DE integration); added local module wrappers autodock_vina, gnina, and fpocket (drug-discovery upstream) plus local workflow wrappers rnasplice (rMATS prep + SUPPA2) and cutandrun (Bowtie2 + SEACR + MACS2).",
     "Visualization plugin 1.3.1 lists preview_<name>.png drawings next to each catalog preview.png in template_gallery.json. A variant keeps the template id. Layout audit images and symlinks escaping the template directory stay out of the gallery.",
     "Added omics-sniffer across three decoupled layers (counts.connectors 24 to 25): data-pipelines/omics-sniffer (37 public repository scanners, incremental Parquet auto-sync pipeline, staging merger, DuckDB Parquet exporter, watchdog scripts, Docker sync container, and systemd timer, strictly separated from runtime SQLite/Parquet data via PHI_OMICS_SNIFFER_STATE_DIR / OMICS_SNIFFER_DATA_DIR / OMICS_SNIFFER_SERVING_DIR), mcp-servers/omics-sniffer (read-only @duckdb/node-api Parquet MCP server mounted at /omics-sniffer/mcp in phi-omics-gateway with live atomic serving/current symlink resolution), and resources/connectors/omics-sniffer (HTTP MCP connector pointing at https://phi.omicsagent.cn/omics-sniffer/mcp).",
-    "Withdrew the three Anthropic-hosted MCP connector endpoints (pubmed.mcp.claude.com, hcls.mcp.claude.com/biorxiv, hcls.mcp.claude.com/clinical_trials) along with their migrated icons, re-implemented all three as self-hosted TypeScript MCP servers in mcp-servers/{pubmed,biorxiv,clinical-trials} mounted on phi-omics-gateway (/pubmed/mcp, /biorxiv/mcp, /clinical-trials/mcp on phi.omicsagent.cn, connectors bumped to 2.0.0 with original SVG marks), and standardized all 25 MCP connector summaries and READMEs to English."
+    "Withdrew the three Anthropic-hosted MCP connector endpoints (pubmed.mcp.claude.com, hcls.mcp.claude.com/biorxiv, hcls.mcp.claude.com/clinical_trials) along with their migrated icons, re-implemented all three as self-hosted TypeScript MCP servers in mcp-servers/{pubmed,biorxiv,clinical-trials} mounted on phi-omics-gateway (/pubmed/mcp, /biorxiv/mcp, /clinical-trials/mcp on phi.omicsagent.cn, connectors bumped to 2.0.0 with original SVG marks), and standardized all 25 MCP connector summaries and READMEs to English.",
+    "Added local/modules/reference_genome_fetch (counts.wrapperAdapters 2207 to 2208): unified Nextflow reference genome and annotation fetcher prioritizing hg38 (GENCODE v47) and mm10 (GENCODE M25) presets alongside mm39/hg19 and NCBI Datasets v2 (GCF_*/GCA_*, scientific name, or TaxID) with MD5 verification, alt-patch filtering, sequence_report-based chromosome naming harmonization, streaming .fai/chrom.sizes generation, GFF3-to-GTF fallback, and tx2gene.tsv / reference_manifest.json emission."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -627,6 +628,12 @@
       "kind": "wrapper",
       "license": "MIT",
       "origin": "Vendored nf-core/quantms 1.2.0 quantitative mass-spectrometry workflow (https://github.com/nf-core/quantms, MIT) with a Phi wrapper adapter."
+    },
+    {
+      "path": "resources/wrappers/modules/local/reference_genome_fetch/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "origin": "Authored in phi-packages. Local reference genome and annotation fetcher/normalizer (id: local/modules/reference-genome-fetch) supporting GENCODE presets (hg38/mm10 prioritized, plus mm39/hg19) and NCBI Datasets v2 (GCF_*/GCA_*, organism name, or TaxID) with MD5 checksums, streaming FASTA/.fai/chrom.sizes, GTF/GFF3 chromosome harmonization, and tx2gene.tsv emission."
     }
   ],
   "iconMigration": {
