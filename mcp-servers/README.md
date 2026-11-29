@@ -22,7 +22,7 @@ Fifteen read-only MCP servers for public scientific databases and registries tha
 
 The same TypeScript runs locally over stdio or Streamable HTTP, and in Docker on one host. Packages are private workspace members. An npm scope and a publish workflow are intentionally not set up yet; `bin`, `files`, and `engines` are already in each package so that step can be added later without moving code.
 
-Public HTTPS endpoints for nine servers are live on `phi.omicsagent.cn`. Matching manifests live under `resources/connectors/` (`transcriptomics-single-cell`, `cancer-omics`, `epigenomics`, `proteomics`, `metabolomics`, `omics-sniffer`, `pubmed`, `biorxiv`, `clinical-trials`). Pharmacogenomics is mounted at `/pharmacogenomics/mcp` and reads local Parquet. Unified Literature is mounted at `/literature/mcp`.
+Public HTTPS endpoints for all fifteen servers are live on `phi.omicsagent.cn` (`/transcriptomics/mcp`, `/cancer/mcp`, `/epigenomics/mcp`, `/proteomics/mcp`, `/metabolomics/mcp`, `/pharmacogenomics/mcp`, `/literature/mcp`, `/pubmed/mcp`, `/biorxiv/mcp`, `/clinical-trials/mcp`, `/variants/mcp`, `/structures/mcp`, `/pathways/mcp`, `/chemistry/mcp`, and `/omics-sniffer/mcp`), with matching connector manifests under `resources/connectors/` (`transcriptomics-single-cell`, `cancer-omics`, `epigenomics`, `proteomics`, `metabolomics`, `pharmacogenomics`, `literature`, `pubmed`, `biorxiv`, `clinical-trials`, `clinical-variants`, `protein-structure`, `gene-pathway`, `drug-chemistry`, `omics-sniffer`).
 
 ## Build and test
 

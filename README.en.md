@@ -9,7 +9,7 @@ Phi's independent public content repository, containing source files for install
 | Content | Count |
 | --- | ---: |
 | Standalone skills | 19 |
-| MCP connector definitions | 25 |
+| MCP connector definitions | 31 |
 | Composite Phi plugins | 24 |
 | Skills within plugins | 33 |
 | Wrapper adapters | 2208 |
@@ -68,4 +68,4 @@ See [SOURCE.json](SOURCE.json) for the full scope and [VALIDATION.md](VALIDATION
 
 ## Omics MCP servers
 
-`mcp-servers/` holds fifteen self-hosted read-only biomedical and omics MCP servers (transcriptomics and single-cell, cancer omics, epigenomics, proteomics, metabolomics, pharmacogenomics, unified literature, PubMed, bioRxiv & medRxiv, Clinical Trials, clinical variants, protein structure, gene and pathway, drug chemistry, and the cross-repository Omics Sniffer catalog). Nine servers map to public HTTPS gateway routes at `https://phi.omicsagent.cn/{transcriptomics,cancer,epigenomics,proteomics,metabolomics,omics-sniffer,pubmed,biorxiv,clinical-trials}/mcp`, with matching English manifests under `resources/connectors/` (connector count is 25). Both Omics Sniffer and Pharmacogenomics keep code strictly separated from data, reading local Parquet snapshots produced by `data-pipelines/omics-sniffer` and `data-pipelines/pharmacogenomics`. Local stdio/HTTP, Docker co-deployment, and automated Parquet sync steps are in [mcp-servers/README.md](mcp-servers/README.md) and [data-pipelines/omics-sniffer/README.md](data-pipelines/omics-sniffer/README.md).
+`mcp-servers/` holds fifteen self-hosted read-only biomedical and omics MCP servers (transcriptomics and single-cell, cancer omics, epigenomics, proteomics, metabolomics, pharmacogenomics, unified literature, PubMed, bioRxiv & medRxiv, Clinical Trials, clinical variants, protein structure, gene and pathway, drug chemistry, and the cross-repository Omics Sniffer catalog). All fifteen servers map to public HTTPS gateway routes at `https://phi.omicsagent.cn/{transcriptomics,cancer,epigenomics,proteomics,metabolomics,pharmacogenomics,literature,pubmed,biorxiv,clinical-trials,variants,structures,pathways,chemistry,omics-sniffer}/mcp`, with matching English manifests under `resources/connectors/` (connector count is 31). Both Omics Sniffer and Pharmacogenomics keep code strictly separated from data, reading local Parquet snapshots produced by `data-pipelines/omics-sniffer` and `data-pipelines/pharmacogenomics`. Local stdio/HTTP, Docker co-deployment, and automated Parquet sync steps are in [mcp-servers/README.md](mcp-servers/README.md) and [data-pipelines/omics-sniffer/README.md](data-pipelines/omics-sniffer/README.md).

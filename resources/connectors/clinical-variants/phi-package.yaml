@@ -1,0 +1,13 @@
+schemaVersion: 1
+id: clinical-variants
+type: mcp
+version: 1.0.0
+title: Clinical Variants
+summary: Query ClinVar clinical significance, gnomAD population allele frequencies and gene constraint, and CIViC somatic cancer variant evidence
+connector:
+  transport: http
+  publisher: Phi Packages
+  category: 健康与生命科学
+  homepage: https://github.com/dxsbiocc/phi-packages
+  url: https://phi.omicsagent.cn/variants/mcp
+  auth: none
