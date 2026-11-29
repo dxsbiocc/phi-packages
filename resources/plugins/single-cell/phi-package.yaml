@@ -1,13 +1,13 @@
 schemaVersion: 1
 id: single-cell
 type: plugin
-version: 0.9.0
+version: 1.0.0
 title: Single-cell
 summary: >-
-  Parallel R/Seurat 6 (sc_) and Python/scanpy (sc_py_) scRNA-seq toolchains: QC,
-  IntegrateLayers/Harmony batch integration, clustering, markers, annotation,
-  pseudobulk, propeller composition DA, gene-set scoring, L-R communication,
-  plus Python PAGA/DPT and TF regulons.
+  Full-parity R/Seurat 6 (sc_) and Python/scanpy (sc_py_) scRNA-seq toolchains:
+  QC, IntegrateLayers/Harmony batch integration, clustering, markers, panel
+  annotation, pseudobulk, propeller composition DA, gene-set scoring, Diffusion/PAGA
+  trajectories, L-R communication, and AUCell/ULM TF regulons.
 toolPrefix: sc
 components:
   agents:

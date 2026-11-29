@@ -741,6 +741,39 @@ phi:
       approval: write
       output: ./schemas/step-result.json
       timeoutSeconds: 600
+    - name: py_fetch_genesets
+      description: >-
+        Download and cache MSigDB gene sets (GMT for hallmark, reactome, go_bp,
+        celltype) or OmniPath CollecTRI regulons / ligrecextra L-R pairs (TSV)
+        into the project directory for sc_py_geneset, sc_py_regulon, and
+        sc_py_communication. Pure stdlib with SHA-256 caching.
+      run: [python, ./scripts/fetch_genesets.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [output_dir]
+        properties:
+          collection:
+            type: string
+            enum: [hallmark, reactome, go_bp, celltype, collectri, ligrec]
+            description: Resource collection to fetch (default hallmark).
+          species:
+            type: string
+            enum: [human, mouse]
+            description: Target organism (default human).
+          source_url:
+            type: string
+            description: Optional custom or mirror URL override (supports file://).
+          force:
+            type: boolean
+            description: Re-download even when matching SHA-256 cache exists.
+          output_dir:
+            type: string
+            format: project-path
+            description: Directory to store the downloaded GMT/TSV and manifest JSON.
+      approval: write
+      output: ./schemas/fetch-genesets-result.json
+      timeoutSeconds: 300
     - name: py_env_probe
       description: >-
         Report which single-cell Python packages the current environment
@@ -804,6 +837,7 @@ step; never install packages inside the read-only environment.
 10. `sc_py_regulon` — AUCell or ULM TF regulon activity inference across single cells.
 11. `sc_py_composition` — replicate-level differential cell-type abundance (propeller logit/asin + EB FDR).
 12. `sc_py_geneset` — `sc.tl.score_genes` module scoring + Mann-Whitney cluster stats + marker ORA.
+13. `sc_py_fetch_genesets` — on-demand download & SHA-256 caching of MSigDB GMTs, CollecTRI regulons, and OmniPath L-R pairs.
 
 Skip a step only when the object already contains its result; `sc_py_inspect`
 says which results are present.

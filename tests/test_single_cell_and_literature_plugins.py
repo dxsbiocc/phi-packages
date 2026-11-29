@@ -200,7 +200,7 @@ class TestSingleCellPlugin(unittest.TestCase):
 
             dummy_rds = Path(tmp) / "sample.rds"
             dummy_rds.write_bytes(b"")
-            for mod in (4, 5, 8, 9, 10):
+            for mod in (4, 5, 6, 8, 9, 10, 11):
                 out_nb = Path(tmp) / f"seurat_m{mod}.ipynb"
                 res = _run_json(
                     [
@@ -570,6 +570,57 @@ class TestSingleCellPlugin(unittest.TestCase):
             self.assertTrue(gs_tsv.is_file())
             self.assertTrue((tdir / "figs_gs" / "geneset-heatmap.png").is_file())
 
+    def test_03d_fetch_genesets_offline(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            raw_gmt = tdir / "h.all.v2024.1.Hs.symbols.gmt"
+            raw_gmt.write_text(
+                "HALLMARK_INTERFERON_ALPHA_RESPONSE\tna\tISG15\tIFIT1\tMX1\tOAS1\n"
+                "HALLMARK_GLYCOLYSIS\tna\tLDHA\tHK2\tENO1\tPKM\n",
+                encoding="utf-8",
+            )
+            out_dir = tdir / "sc_cache"
+            for skill_dir in (SEURAT_SKILL, SCANPY_SKILL):
+                res1 = _run_json([
+                    sys.executable, "-B", str(skill_dir / "scripts" / "fetch_genesets.py"),
+                    "--collection", "hallmark",
+                    "--species", "human",
+                    "--source_url", raw_gmt.as_uri(),
+                    "--output_dir", str(out_dir / skill_dir.name),
+                ])
+                self.assertEqual(res1["format"], "gmt")
+                self.assertEqual(res1["n_sets"], 2)
+                self.assertFalse(res1["cached"])
+
+                res2 = _run_json([
+                    sys.executable, "-B", str(skill_dir / "scripts" / "fetch_genesets.py"),
+                    "--collection", "hallmark",
+                    "--species", "human",
+                    "--output_dir", str(out_dir / skill_dir.name),
+                ])
+                self.assertTrue(res2["cached"])
+
+            raw_col = tdir / "collectri.tsv"
+            raw_col.write_text(
+                "source_genesymbol\ttarget_genesymbol\tis_inhibition\tis_stimulation\n"
+                "STAT1\tISG15\t0\t1\n"
+                "STAT1\tIFIT1\t0\t1\n"
+                "STAT1\tGBP1\t0\t1\n"
+                "STAT1\tCXCL10\t0\t1\n"
+                "STAT1\tIRF1\t0\t1\n",
+                encoding="utf-8",
+            )
+            col_res = _run_json([
+                sys.executable, "-B", str(SEURAT_SKILL / "scripts" / "fetch_genesets.py"),
+                "--collection", "collectri",
+                "--species", "human",
+                "--source_url", raw_col.as_uri(),
+                "--output_dir", str(out_dir / "collectri"),
+            ])
+            self.assertEqual(col_res["format"], "tsv")
+            self.assertEqual(col_res["n_sets"], 1)
+            self.assertEqual(col_res["n_entries"], 5)
+
     def test_04_live_seurat_env_probe_when_seurat_installed(self) -> None:
         rscript = shutil.which("Rscript")
         if not rscript:
@@ -685,6 +736,74 @@ saveRDS(obj, "{raw_rds.as_posix()}")
             self.assertEqual(gs_res["n_genesets_scored"], 2)
             self.assertTrue(gs_tsv.is_file())
             self.assertTrue((tdir / "figs_gs" / "geneset-heatmap.png").is_file())
+
+            # Trajectory inference (Diffusion Map + DPT + PAGA)
+            traj_tsv = tdir / "pseudotime_cells.tsv"
+            traj_rds = tdir / "traj.rds"
+            traj_res = _run_json([
+                rscript, str(SEURAT_SKILL / "scripts" / "trajectory.R"),
+                "--input", str(int_rds),
+                "--output", str(traj_rds),
+                "--group_by", "cell_type",
+                "--root_cluster", "T_cell",
+                "--n_dcs", "5",
+                "--dims", "6",
+                "--trajectory_output", str(traj_tsv),
+                "--figures_dir", str(tdir / "figs_traj"),
+            ])
+            self.assertEqual(traj_res["root_cluster"], "T_cell")
+            self.assertEqual(traj_res["n_dcs"], 5)
+            self.assertTrue(traj_rds.is_file())
+            self.assertTrue(traj_tsv.is_file())
+            self.assertTrue((tdir / "paga_connectivities.tsv").is_file())
+            self.assertTrue((tdir / "figs_traj" / "trajectory-paga.png").is_file())
+            self.assertTrue((tdir / "figs_traj" / "trajectory-pseudotime.png").is_file())
+
+            # Regulon scoring (AUCell + ULM) with custom regulon table
+            reg_tbl = tdir / "custom_regulons.tsv"
+            reg_rows = ["source\ttarget\tweight"]
+            for i in range(1, 11):
+                reg_rows.append(f"TF_TCELL\tGENE{i:02d}\t1.0")
+            for i in range(11, 21):
+                reg_rows.append(f"TF_BCELL\tGENE{i:02d}\t1.0")
+            reg_tbl.write_text("\n".join(reg_rows) + "\n", encoding="utf-8")
+
+            reg_aucell_tsv = tdir / "reg_aucell" / "regulon_activity.tsv"
+            reg_aucell_res = _run_json([
+                rscript, str(SEURAT_SKILL / "scripts" / "regulon.R"),
+                "--input", str(traj_rds),
+                "--group_by", "cell_type",
+                "--regulons_path", str(reg_tbl),
+                "--regulon_method", "aucell",
+                "--top_frac", "0.2",
+                "--min_targets", "5",
+                "--regulon_output", str(reg_aucell_tsv),
+                "--figures_dir", str(tdir / "figs_reg_aucell"),
+            ])
+            self.assertEqual(reg_aucell_res["method"], "aucell")
+            self.assertEqual(reg_aucell_res["n_tfs_scored"], 2)
+            self.assertTrue(reg_aucell_tsv.is_file())
+            self.assertTrue((tdir / "reg_aucell" / "regulon_cluster_activity.tsv").is_file())
+            self.assertTrue((tdir / "figs_reg_aucell" / "regulon-heatmap.png").is_file())
+
+            reg_ulm_tsv = tdir / "reg_ulm" / "regulon_activity.tsv"
+            reg_ulm_rds = tdir / "reg_ulm.rds"
+            reg_ulm_res = _run_json([
+                rscript, str(SEURAT_SKILL / "scripts" / "regulon.R"),
+                "--input", str(traj_rds),
+                "--output", str(reg_ulm_rds),
+                "--group_by", "cell_type",
+                "--regulons_path", str(reg_tbl),
+                "--regulon_method", "ulm",
+                "--min_targets", "5",
+                "--regulon_output", str(reg_ulm_tsv),
+                "--figures_dir", str(tdir / "figs_reg_ulm"),
+            ])
+            self.assertEqual(reg_ulm_res["method"], "ulm")
+            self.assertEqual(reg_ulm_res["n_tfs_scored"], 2)
+            self.assertTrue(reg_ulm_rds.is_file())
+            self.assertTrue(reg_ulm_tsv.is_file())
+            self.assertTrue((tdir / "figs_reg_ulm" / "regulon-heatmap.png").is_file())
 
 
 if __name__ == "__main__":

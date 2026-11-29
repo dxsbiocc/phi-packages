@@ -6,9 +6,12 @@ description: >-
   native IntegrateLayers batch correction (RPCA/CCA/JPCA), clustering, UMAP,
   markers, panel annotation, pseudobulk DE handoff, propeller-style replicate
   composition DA (sc_composition), AddModuleScore gene set scoring (sc_geneset),
-  and heteromeric L-R cell communication. Use for 单细胞分析, scRNA-seq, Seurat,
-  质控, 降维聚类, 批次整合, 细胞比例差异, 基因集评分, marker, 细胞类型注释, 细胞通讯,
-  pseudobulk, scNotebooks. Not for spatial, scATAC-seq, or trajectory inference.
+  Diffusion Map/DPT/PAGA trajectory inference (sc_trajectory), heteromeric L-R
+  cell communication (sc_communication), AUCell/ULM TF regulons (sc_regulon),
+  and on-demand MSigDB/OmniPath fetching (sc_fetch_genesets). Use for 单细胞分析,
+  scRNA-seq, Seurat, 质控, 降维聚类, 批次整合, 细胞比例差异, 基因集评分, marker,
+  细胞类型注释, 轨迹推断, 细胞通讯, 转录因子活性, regulon, pseudobulk, scNotebooks.
+  Not for spatial transcriptomics or scATAC-seq.
 phi:
   environment: plugin:seurat
   attachTo:
@@ -396,13 +399,13 @@ phi:
         properties:
           module:
             type: integer
-            enum: [4, 5, 8, 9, 10]
+            enum: [4, 5, 6, 8, 9, 10, 11]
             description: scNotebooks/extended module preset. Pass module or steps, not both.
           steps:
             type: array
             items:
               type: string
-              enum: [setup, load, qc-metrics, qc-plots, doublets, filter, normalize, hvg, scale, pca, cluster, markers, annotate, assign-labels, pseudobulk, save, batch-compare, adt-assay, clonotypes, communication]
+              enum: [setup, load, qc-metrics, qc-plots, doublets, filter, normalize, hvg, scale, pca, integrate, cluster, markers, annotate, assign-labels, pseudobulk, composition, geneset, trajectory, communication, regulon, save, batch-compare, adt-assay, clonotypes]
             description: >-
               Steps to render instead of a preset; declared dependencies are
               added automatically. Pass module or steps, not both.
@@ -658,6 +661,149 @@ phi:
       approval: write
       output: ./schemas/step-result.json
       timeoutSeconds: 600
+    - name: trajectory
+      description: >-
+        Compute a transition-normalized PCA diffusion map, Diffusion Pseudotime
+        (DPT) from a root cluster medoid, and a PAGA-style cluster connectivity
+        graph in native R (Matrix, igraph, RSpectra). Saves 'diffmap' reduction
+        and 'dpt_pseudotime' metadata when output is set, plus TSVs and PNGs.
+      run: [Rscript, ./scripts/trajectory.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Input clustered Seurat .rds (must carry 'pca' reduction).
+          output:
+            type: string
+            format: project-path
+            description: Save updated .rds containing 'diffmap' reduction and dpt_pseudotime.
+          project:
+            type: string
+            description: Project label (default phi).
+          group_by:
+            type: string
+            description: Cluster/cell-type metadata column (default seurat_clusters).
+          root_cluster:
+            type: string
+            description: Biological root cluster label for DPT (defaults to first sorted level).
+          n_dcs:
+            type: integer
+            description: Number of diffusion components to keep (default 10).
+          dims:
+            type: integer
+            description: Number of PCA dimensions for k-NN graph (default 30).
+          trajectory_output:
+            type: string
+            format: project-path
+            description: Output TSV for cell pseudotime and DC coordinates.
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for trajectory PAGA and DPT PNG plots.
+          assay:
+            type: string
+            description: Assay name (default DefaultAssay).
+          seed:
+            type: integer
+            description: Random seed (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 600
+    - name: regulon
+      description: >-
+        Infer single-cell transcription factor regulon activity on the unscaled
+        RNA log-normalized layer via AUCell rank recovery or weighted ULM
+        t-statistic. Writes a 'Regulon' assay plus per-cluster Wilcoxon FDR
+        summaries and heatmap. Uses an 18-TF curated human panel by default or
+        custom TSV/CSV/GMT from sc_fetch_genesets.
+      run: [Rscript, ./scripts/regulon.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Input normalized/clustered Seurat .rds.
+          output:
+            type: string
+            format: project-path
+            description: Save updated .rds containing the 'Regulon' assay.
+          project:
+            type: string
+            description: Project label (default phi).
+          group_by:
+            type: string
+            description: Metadata column for per-group differential activity (default seurat_clusters).
+          regulons_path:
+            type: string
+            format: input-path
+            description: Optional TF regulon table (source/tf, target, weight) or .gmt file.
+          regulon_method:
+            type: string
+            enum: [aucell, ulm]
+            description: Scoring method (default aucell).
+          top_frac:
+            type: number
+            description: Top expressed gene fraction per cell for AUCell (default 0.05).
+          min_targets:
+            type: integer
+            description: Minimum detected target genes per TF (default 5).
+          regulon_output:
+            type: string
+            format: project-path
+            description: Output TSV for per-cell regulon scores.
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for regulon activity heatmap PNG.
+          assay:
+            type: string
+            description: Assay name to score (default DefaultAssay).
+          seed:
+            type: integer
+            description: Random seed (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 600
+    - name: fetch_genesets
+      description: >-
+        Download and cache MSigDB gene sets (GMT for hallmark, reactome, go_bp,
+        celltype) or OmniPath CollecTRI regulons / ligrecextra L-R pairs (TSV)
+        into the project directory for sc_geneset, sc_regulon, and
+        sc_communication. Pure stdlib with SHA-256 caching.
+      run: [python, ./scripts/fetch_genesets.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [output_dir]
+        properties:
+          collection:
+            type: string
+            enum: [hallmark, reactome, go_bp, celltype, collectri, ligrec]
+            description: Resource collection to fetch (default hallmark).
+          species:
+            type: string
+            enum: [human, mouse]
+            description: Target organism (default human).
+          source_url:
+            type: string
+            description: Optional custom or mirror URL override (supports file://).
+          force:
+            type: boolean
+            description: Re-download even when matching SHA-256 cache exists.
+          output_dir:
+            type: string
+            format: project-path
+            description: Directory to store the downloaded GMT/TSV and manifest JSON.
+      approval: write
+      output: ./schemas/fetch-genesets-result.json
+      timeoutSeconds: 300
     - name: env_probe
       description: >-
         Report which single-cell R packages the current environment provides,
@@ -694,14 +840,17 @@ record the parameters they used.
 ## Before the first step
 
 Call `sc_env_probe` on an unfamiliar machine, or whenever a requested
-workflow is trajectory, cell-cell communication, spatial, or scATAC-seq. It
+workflow is spatial transcriptomics or scATAC-seq (or requires optional
+packages not in the base image). It
 reports what the environment actually provides. The plugin environment
 (`plugin:seurat`, R 4.5 + Seurat 6) ships `Seurat`, `SeuratObject`,
-`SingleCellExperiment`, `jsonlite`, `ggplot2`, `patchwork`, and `ComplexHeatmap`
-(plus their dependencies, such as `Matrix` and `uwot`). It does **not** ship
-`monocle3`, `liana`, `SoupX`, `DropletUtils`, `semla`, `ArchR`, `scDblFinder`,
-`harmony`, or `pheatmap`. Report a gap as a fact and name the next step; never
-install packages inside the read-only environment.
+`SingleCellExperiment`, `jsonlite`, `ggplot2`, `patchwork`, `Matrix`, `igraph`,
+`RANN`, `RSpectra`, and `ComplexHeatmap`. It does **not** ship
+`monocle3`, `liana`, `semla`, `ArchR`, `scDblFinder`, `harmony`, or `pheatmap`;
+trajectory (`sc_trajectory`: Diffusion Map/DPT/PAGA), L-R communication
+(`sc_communication`), and AUCell/ULM regulons (`sc_regulon`) run natively in
+pure R + `Matrix`/`igraph`/`RSpectra`. Report external package gaps as facts
+and never install packages inside the read-only environment.
 
 ## The chain
 
@@ -714,7 +863,10 @@ install packages inside the read-only environment.
 7. `sc_pseudobulk` — sample-level counts for differential expression.
 8. `sc_composition` — replicate-level differential cell-type abundance (propeller logit/asin + EB FDR).
 9. `sc_geneset` — `AddModuleScore` gene-set activity scoring + Wilcoxon cluster summary.
-10. `sc_communication` — heteromeric ligand-receptor permutation screening across cell types.
+10. `sc_trajectory` — PCA diffusion map, Diffusion Pseudotime (DPT), and PAGA cluster connectivity.
+11. `sc_communication` — heteromeric ligand-receptor permutation screening across cell types.
+12. `sc_regulon` — AUCell or weighted ULM TF regulon activity scoring on the unscaled RNA data layer.
+13. `sc_fetch_genesets` — on-demand download & SHA-256 caching of MSigDB GMTs, CollecTRI regulons, and OmniPath L-R pairs.
 
 Skip a step only when the object already contains its result; `sc_inspect`
 says which results are present.

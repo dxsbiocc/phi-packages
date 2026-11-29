@@ -340,6 +340,46 @@
       "type": "string",
       "default": "geneset/cluster_geneset_scores.tsv",
       "comment": "output TSV path for per-cluster gene set module scores"
+    },
+    "root_cluster": {
+      "type": "string",
+      "default": null,
+      "comment": "optional root cluster label for sc_trajectory Diffusion Pseudotime (NULL = first sorted level)"
+    },
+    "n_dcs": {
+      "type": "int",
+      "default": 10,
+      "comment": "number of diffusion components for sc_trajectory"
+    },
+    "trajectory_output": {
+      "type": "string",
+      "default": "trajectory/pseudotime_cells.tsv",
+      "comment": "output TSV path for per-cell diffusion pseudotime and DCs"
+    },
+    "regulons_path": {
+      "type": "string",
+      "default": null,
+      "comment": "optional TF regulon table (TSV/CSV with tf/target[/weight]) or GMT path (NULL = 18 curated human TFs)"
+    },
+    "regulon_method": {
+      "type": "string",
+      "default": "aucell",
+      "comment": "sc_regulon scoring backend: aucell (rank recovery) or ulm (weighted univariate linear model)"
+    },
+    "regulon_top_frac": {
+      "type": "number",
+      "default": 0.05,
+      "comment": "top expressed-gene fraction per cell used by AUCell"
+    },
+    "regulon_min_targets": {
+      "type": "int",
+      "default": 5,
+      "comment": "minimum detected target genes per regulon"
+    },
+    "regulon_output": {
+      "type": "string",
+      "default": "regulon/regulon_activity.tsv",
+      "comment": "output TSV path for cluster-level mean regulon activity and AUCell/ULM rankings"
     }
   },
   "steps": [
@@ -501,6 +541,20 @@
       "requires": [
         "cluster"
       ]
+    },
+    {
+      "id": "trajectory",
+      "title": "Trajectory inference (Diffusion Map + DPT + PAGA)",
+      "requires": [
+        "cluster"
+      ]
+    },
+    {
+      "id": "regulon",
+      "title": "TF regulon activity (AUCell / ULM)",
+      "requires": [
+        "cluster"
+      ]
     }
   ],
   "presets": {
@@ -548,6 +602,28 @@
         "pseudobulk",
         "save",
         "batch-compare"
+      ]
+    },
+    "6": {
+      "title": "Module 06 — Trajectory inference and pseudotime",
+      "intro": "Clustered states only summarize discrete snapshots along a continuous differentiation or\nactivation process.\n\nThis notebook computes a transition-normalized PCA diffusion map, Diffusion Pseudotime\n(DPT) from a biologically chosen root cluster, and a PAGA-style cluster connectivity graph\nin native R (`Matrix`, `igraph`, `RSpectra`).",
+      "steps": [
+        "setup",
+        "load",
+        "qc-metrics",
+        "qc-plots",
+        "doublets",
+        "filter",
+        "normalize",
+        "hvg",
+        "scale",
+        "pca",
+        "cluster",
+        "markers",
+        "annotate",
+        "assign-labels",
+        "trajectory",
+        "save"
       ]
     },
     "8": {
@@ -615,6 +691,28 @@
         "annotate",
         "assign-labels",
         "communication",
+        "save"
+      ]
+    },
+    "11": {
+      "title": "Module 11 — TF regulon activity (AUCell / ULM)",
+      "intro": "Transcription factor activity inferred from downstream target expression (AUCell rank\nrecovery or weighted Univariate Linear Model on unscaled log-normalized RNA counts), stored\nas a `Regulon` Seurat assay alongside cluster-level summaries. Supply DoRothEA/CollecTRI tables\n(e.g., via `sc_fetch_genesets --source collectri`) or GMT files for broader TF coverage.",
+      "steps": [
+        "setup",
+        "load",
+        "qc-metrics",
+        "qc-plots",
+        "doublets",
+        "filter",
+        "normalize",
+        "hvg",
+        "scale",
+        "pca",
+        "cluster",
+        "markers",
+        "annotate",
+        "assign-labels",
+        "regulon",
         "save"
       ]
     }

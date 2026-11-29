@@ -45,6 +45,8 @@ ccc_info <- NULL
 integration_info <- NULL
 comp_info <- NULL
 gs_info <- NULL
+traj_info <- NULL
+reg_info <- NULL
 
 # Show a plot inline and, when figures_dir is set, also write a PNG so a run
 # leaves reviewable figures behind. Returns the path (or NULL) invisibly.

@@ -9,7 +9,7 @@
   ],
   "counts": {
     "standaloneSkills": 19,
-    "connectors": 25,
+    "connectors": 31,
     "plugins": 24,
     "pluginSkills": 33,
     "wrapperAdapters": 2208,
@@ -82,7 +82,9 @@
     "Visualization plugin 1.3.1 lists preview_<name>.png drawings next to each catalog preview.png in template_gallery.json. A variant keeps the template id. Layout audit images and symlinks escaping the template directory stay out of the gallery.",
     "Added omics-sniffer across three decoupled layers (counts.connectors 24 to 25): data-pipelines/omics-sniffer (37 public repository scanners, incremental Parquet auto-sync pipeline, staging merger, DuckDB Parquet exporter, watchdog scripts, Docker sync container, and systemd timer, strictly separated from runtime SQLite/Parquet data via PHI_OMICS_SNIFFER_STATE_DIR / OMICS_SNIFFER_DATA_DIR / OMICS_SNIFFER_SERVING_DIR), mcp-servers/omics-sniffer (read-only @duckdb/node-api Parquet MCP server mounted at /omics-sniffer/mcp in phi-omics-gateway with live atomic serving/current symlink resolution), and resources/connectors/omics-sniffer (HTTP MCP connector pointing at https://phi.omicsagent.cn/omics-sniffer/mcp).",
     "Withdrew the three Anthropic-hosted MCP connector endpoints (pubmed.mcp.claude.com, hcls.mcp.claude.com/biorxiv, hcls.mcp.claude.com/clinical_trials) along with their migrated icons, re-implemented all three as self-hosted TypeScript MCP servers in mcp-servers/{pubmed,biorxiv,clinical-trials} mounted on phi-omics-gateway (/pubmed/mcp, /biorxiv/mcp, /clinical-trials/mcp on phi.omicsagent.cn, connectors bumped to 2.0.0 with original SVG marks), and standardized all 25 MCP connector summaries and READMEs to English.",
-    "Added local/modules/reference_genome_fetch (counts.wrapperAdapters 2207 to 2208): unified Nextflow reference genome and annotation fetcher prioritizing hg38 (GENCODE v47) and mm10 (GENCODE M25) presets alongside mm39/hg19 and NCBI Datasets v2 (GCF_*/GCA_*, scientific name, or TaxID) with MD5 verification, alt-patch filtering, sequence_report-based chromosome naming harmonization, streaming .fai/chrom.sizes generation, GFF3-to-GTF fallback, and tx2gene.tsv / reference_manifest.json emission."
+    "Added local/modules/reference_genome_fetch (counts.wrapperAdapters 2207 to 2208): unified Nextflow reference genome and annotation fetcher prioritizing hg38 (GENCODE v47) and mm10 (GENCODE M25) presets alongside mm39/hg19 and NCBI Datasets v2 (GCF_*/GCA_*, scientific name, or TaxID) with MD5 verification, alt-patch filtering, sequence_report-based chromosome naming harmonization, streaming .fai/chrom.sizes generation, GFF3-to-GTF fallback, and tx2gene.tsv / reference_manifest.json emission.",
+    "Registered the remaining six self-hosted MCP gateway connectors under resources/connectors/ (counts.connectors 25 to 31: clinical-variants, protein-structure, gene-pathway, drug-chemistry, pharmacogenomics, literature) so all fifteen mcp-servers/ services have matching client connector manifests and original SVG marks.",
+    "Added pure-stdlib on-demand reference/knowledge fetchers across bulk-rna-seq (0.7.0 rna_fetch_genesets), proteomics (0.4.0 prot_fetch_db), genomics (0.4.0 gen_fetch_signatures), metabolomics (0.4.0 mb_fetch_pathways), and single-cell (1.0.0 sc_fetch_genesets / sc_py_fetch_genesets), and completed R/Python parity in single-cell seurat-workflow (sc_trajectory Diffusion Map/DPT/PAGA + Preset 6, sc_regulon AUCell/ULM + Preset 11) with zero Conda lock changes."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -285,6 +287,78 @@
       }
     },
     {
+      "path": "resources/connectors/clinical-variants/",
+      "kind": "connector",
+      "packageVersion": "1.0.0",
+      "note": "Self-hosted ClinVar, gnomAD & CIViC MCP server on phi.omicsagent.cn/variants/mcp",
+      "icon": {
+        "path": "resources/connectors/clinical-variants/icon.svg",
+        "format": "svg",
+        "sha256": "2c6ee3a4e94938f0f0fd07339aabaa7df15c4f98227b2aac6bbedeee576cf427",
+        "size": 400
+      }
+    },
+    {
+      "path": "resources/connectors/protein-structure/",
+      "kind": "connector",
+      "packageVersion": "1.0.0",
+      "note": "Self-hosted UniProtKB & AlphaFold DB MCP server on phi.omicsagent.cn/structures/mcp",
+      "icon": {
+        "path": "resources/connectors/protein-structure/icon.svg",
+        "format": "svg",
+        "sha256": "4d6f55dac3761f8594da11c5a82909bf1ec07012c096e87e8eabae034790df77",
+        "size": 429
+      }
+    },
+    {
+      "path": "resources/connectors/gene-pathway/",
+      "kind": "connector",
+      "packageVersion": "1.0.0",
+      "note": "Self-hosted Ensembl REST & Reactome MCP server on phi.omicsagent.cn/pathways/mcp",
+      "icon": {
+        "path": "resources/connectors/gene-pathway/icon.svg",
+        "format": "svg",
+        "sha256": "cca1de69fbcc57b2ebbc1022c24012d1ca8714ceaebdb52ebb13ba80bbc425bb",
+        "size": 486
+      }
+    },
+    {
+      "path": "resources/connectors/drug-chemistry/",
+      "kind": "connector",
+      "packageVersion": "1.0.0",
+      "note": "Self-hosted ChEMBL & openFDA MCP server on phi.omicsagent.cn/chemistry/mcp",
+      "icon": {
+        "path": "resources/connectors/drug-chemistry/icon.svg",
+        "format": "svg",
+        "sha256": "fc77b01d67fc9f4ef96f856c3840d674b8110f4a105bea197d1f37c0a6fe3c14",
+        "size": 392
+      }
+    },
+    {
+      "path": "resources/connectors/pharmacogenomics/",
+      "kind": "connector",
+      "packageVersion": "1.0.0",
+      "note": "Self-hosted DepMap, PRISM & GDSC Parquet MCP server on phi.omicsagent.cn/pharmacogenomics/mcp",
+      "icon": {
+        "path": "resources/connectors/pharmacogenomics/icon.svg",
+        "format": "svg",
+        "sha256": "e4ac83c6f733bc8d6191739f3ba7b7edbec58c0f605dcef049ca12a965739d59",
+        "size": 428
+      }
+    },
+    {
+      "path": "resources/connectors/literature/",
+      "kind": "connector",
+      "packageVersion": "1.0.0",
+      "note": "Self-hosted 10-source unified literature & PubTator 3.0 MCP server on phi.omicsagent.cn/literature/mcp",
+      "icon": {
+        "path": "resources/connectors/literature/icon.svg",
+        "format": "svg",
+        "sha256": "f332e11f46db77d4c95e86db60553bcaa633ef90d23f5266802005384f7d54c4",
+        "size": 356
+      }
+    },
+    {
       "path": "resources/skills/install-nextflow/",
       "kind": "skill",
       "origin": "Official Nextflow Agent Skill from https://github.com/nextflow-io/agent-skills (master, commit 5ed41d00a93442fa1b8973c80fb23b74f3af537e). Apache-2.0. Replaces the previous K-Dense resources/skills/nextflow/ skill together with create-workflow, run-module, launch-workflow, and migrate-nextflow-code.",
@@ -338,8 +412,8 @@
     },
     {
       "path": "resources/plugins/single-cell/",
-      "origin": "Authored in phi-packages. Ports the executable analysis steps of the scNotebooks single-cell curriculum (https://github.com/integrativebioinformatics/scNotebooks, commit 55229bb496f5b6b96eae266ac867e5068d600464) into a Phi plugin: seven Seurat script tools in skills/seurat-workflow, plus a reference-only curriculum map in skills/scnotebooks-curriculum. No notebook text, image, or data file is copied; the upstream notebooks remain CC BY 4.0 (Rojas-Hidalgo et al., Nat Genet, 2026). 0.2.0 adds a notebook path (tool sc_notebook): it generates a runnable R notebook in the user's project with real inline Seurat code plus explanations, for modules 4, 5, 8, and 9, and can execute every cell once as a self check. No .ipynb is stored in this repository: the skill contract forbids executing anything from assets/, and Phi's notebook tools operate on the user's project, so the notebook is generated there against the already-installed phi-r R kernel. 0.3.0 refactors sc_notebook into a fragment library (assets/fragments) plus a deterministic renderer: the agent passes steps and parameter values, the renderer fills placeholders into one finished notebook with a single config cell, inject/merge sources, relative paths, and render provenance; step selection and threshold decisions stay with the agent per SKILL.md rules. The plugin id is renamed from single-cell-training to single-cell to match its analysis scope, title, agent, and tool prefix. 0.4.0 ships a plugin-private environment (environments/seurat: R 4.5 + Seurat 6.0.0 + IRkernel, with three-platform explicit locks; Seurat 6.0.0, RcppThread 2.4.0 and GenomeInfoDbData pinned as sourcePackages because no usable conda build exists) instead of borrowing phi:r@1, so the script chain and the notebook stay on one pinned version. The notebook kernel becomes plugin-single-cell-seurat, synced by Phi's managed-kernel sync for enabled plugin environments that ship r-irkernel or ipykernel. 0.5.0 adds a parallel Python toolkit in the same plugin: skills/scanpy-workflow (ten sc_py_* tools) with its own private environment (environments/scanpy: Python 3.13 + scanpy 1.13 + ipykernel, three-platform explicit locks; bbknn reported as a gap because bioconda has no py313 build), notebook presets 1-7 adapted from the NBIS workshop-scRNAseq scanpy labs (https://nbisweden.github.io/workshop-scRNAseq/, CC-BY-4.0 per the repository LICENSE — the site footer's GPL-3 label contradicts it; reference-only: fragment code is original and attribution is carried in preset intros and these notes), and a byte-identical shared build_notebook.py renderer across both skills (asserted by a repository test). The SingleCell agent routes by the user's R/Python preference and declares no session environment, because each skill's phi.environment wins over the agent binding. The former standalone resources/skills/scanpy skill (K-Dense, BSD-3-Clause) is absorbed into scanpy-workflow and removed. 0.6.0 unifies each route on one analysis source: assets/fragments is the teaching code executed by both the notebook renderer and the script tools (scripts/_fragments runs the same fragments; tool scripts are thin flag-to-config adapters; scripts/reports only serializes JSON; fragment chatter goes to stderr so stdout stays one JSON). Field-by-field parity against the pre-refactor reports: R 7/7 and Python 10/10 identical modulo output paths. The scnotebooks-curriculum skill is folded into seurat-workflow/references (plugin skills 3 to 2, repo plugin skills 7 to 6, total skills 23 to 22). A knowledge layer is added: 30 per-step notes in references/step-notes/ (purpose/principle/interpretation/pitfalls, the notebook's teaching cells, paired to fragments by step id) and references/analysis-playbook.md in both skills — the agent's decision manual, per stage call/read/decide/red-lines with threshold starting points grounded in the tools' JSON contracts — plus references/README.md indexing by function (agent decision docs, step notes and cross-route handoff vs maintainers/ provenance); skill directories are organized by function (assets holds only render source material: flat assets/fragments code plus assets/steps.json presets; all Markdown lives in references); original prose distilled from OSCA (CC BY 4.0), sc-best-practices (Apache 2.0; Heumos, Schaar, Lance et al., Nat Rev Genet 2023, DOI 10.1038/s41576-023-00586-w), the Cambridge/Hemberg singlecellcourse.org course (GPL-3, not OSCA), and the NBIS labs. The NBIS license is corrected everywhere to CC-BY-4.0 per the repository LICENSE (the site footer's GPL-3 label contradicts it). The renderer gains bool/list parameter types and stays byte-identical across skills; show_plot prints inline only under IRkernel so Rscript runs no longer leave Rplots.pdf in the working directory. 0.8.0 adds sc_py_regulon (AUCell/ULM + Preset 9) and sc_communication (R L-R + Preset 10) with zero new Conda dependencies.",
-      "packageVersion": "0.9.0"
+      "origin": "Authored in phi-packages. Ports the executable analysis steps of the scNotebooks single-cell curriculum (https://github.com/integrativebioinformatics/scNotebooks, commit 55229bb496f5b6b96eae266ac867e5068d600464) into a Phi plugin: seven Seurat script tools in skills/seurat-workflow, plus a reference-only curriculum map in skills/scnotebooks-curriculum. No notebook text, image, or data file is copied; the upstream notebooks remain CC BY 4.0 (Rojas-Hidalgo et al., Nat Genet, 2026). 0.2.0 adds a notebook path (tool sc_notebook): it generates a runnable R notebook in the user's project with real inline Seurat code plus explanations, for modules 4, 5, 8, and 9, and can execute every cell once as a self check. No .ipynb is stored in this repository: the skill contract forbids executing anything from assets/, and Phi's notebook tools operate on the user's project, so the notebook is generated there against the already-installed phi-r R kernel. 0.3.0 refactors sc_notebook into a fragment library (assets/fragments) plus a deterministic renderer: the agent passes steps and parameter values, the renderer fills placeholders into one finished notebook with a single config cell, inject/merge sources, relative paths, and render provenance; step selection and threshold decisions stay with the agent per SKILL.md rules. The plugin id is renamed from single-cell-training to single-cell to match its analysis scope, title, agent, and tool prefix. 0.4.0 ships a plugin-private environment (environments/seurat: R 4.5 + Seurat 6.0.0 + IRkernel, with three-platform explicit locks; Seurat 6.0.0, RcppThread 2.4.0 and GenomeInfoDbData pinned as sourcePackages because no usable conda build exists) instead of borrowing phi:r@1, so the script chain and the notebook stay on one pinned version. The notebook kernel becomes plugin-single-cell-seurat, synced by Phi's managed-kernel sync for enabled plugin environments that ship r-irkernel or ipykernel. 0.5.0 adds a parallel Python toolkit in the same plugin: skills/scanpy-workflow (ten sc_py_* tools) with its own private environment (environments/scanpy: Python 3.13 + scanpy 1.13 + ipykernel, three-platform explicit locks; bbknn reported as a gap because bioconda has no py313 build), notebook presets 1-7 adapted from the NBIS workshop-scRNAseq scanpy labs (https://nbisweden.github.io/workshop-scRNAseq/, CC-BY-4.0 per the repository LICENSE — the site footer's GPL-3 label contradicts it; reference-only: fragment code is original and attribution is carried in preset intros and these notes), and a byte-identical shared build_notebook.py renderer across both skills (asserted by a repository test). The SingleCell agent routes by the user's R/Python preference and declares no session environment, because each skill's phi.environment wins over the agent binding. The former standalone resources/skills/scanpy skill (K-Dense, BSD-3-Clause) is absorbed into scanpy-workflow and removed. 0.6.0 unifies each route on one analysis source: assets/fragments is the teaching code executed by both the notebook renderer and the script tools (scripts/_fragments runs the same fragments; tool scripts are thin flag-to-config adapters; scripts/reports only serializes JSON; fragment chatter goes to stderr so stdout stays one JSON). Field-by-field parity against the pre-refactor reports: R 7/7 and Python 10/10 identical modulo output paths. The scnotebooks-curriculum skill is folded into seurat-workflow/references (plugin skills 3 to 2, repo plugin skills 7 to 6, total skills 23 to 22). A knowledge layer is added: 30 per-step notes in references/step-notes/ (purpose/principle/interpretation/pitfalls, the notebook's teaching cells, paired to fragments by step id) and references/analysis-playbook.md in both skills — the agent's decision manual, per stage call/read/decide/red-lines with threshold starting points grounded in the tools' JSON contracts — plus references/README.md indexing by function (agent decision docs, step notes and cross-route handoff vs maintainers/ provenance); skill directories are organized by function (assets holds only render source material: flat assets/fragments code plus assets/steps.json presets; all Markdown lives in references); original prose distilled from OSCA (CC BY 4.0), sc-best-practices (Apache 2.0; Heumos, Schaar, Lance et al., Nat Rev Genet 2023, DOI 10.1038/s41576-023-00586-w), the Cambridge/Hemberg singlecellcourse.org course (GPL-3, not OSCA), and the NBIS labs. The NBIS license is corrected everywhere to CC-BY-4.0 per the repository LICENSE (the site footer's GPL-3 label contradicts it). The renderer gains bool/list parameter types and stays byte-identical across skills; show_plot prints inline only under IRkernel so Rscript runs no longer leave Rplots.pdf in the working directory. 0.8.0 adds sc_py_regulon (AUCell/ULM + Preset 9) and sc_communication (R L-R + Preset 10) with zero new Conda dependencies. 1.0.0 completes full R/Python parity across sc_trajectory (Diffusion Map/DPT/PAGA + Preset 6), sc_regulon (AUCell/ULM + Preset 11), and on-demand sc_fetch_genesets / sc_py_fetch_genesets.",
+      "packageVersion": "1.0.0"
     },
     {
       "path": "resources/plugins/metagenomics/",
@@ -350,7 +424,7 @@
       "path": "resources/plugins/metabolomics/",
       "kind": "plugin",
       "origin": "Authored in phi-packages. Metabolomics plugin (toolPrefix mb, agent Metabolomics) with one downstream script-chain skill (lcms-workflow, ten mb_* tools: inspect/qc/drift_correct/preprocess/multivariate/univariate/annotate/ms2_match/pathway/plot) and one private locked environment (Python 3.13 + pandas/numpy/scipy/matplotlib-base; three-platform explicit locks solved with micromamba 2.1.1 dry-run against the tuna mirror and rewritten to official conda.anaconda.org URLs; only fontconfig differs from the metagenomics locks due to an upstream rebuild). Untargeted LC-MS feature tables only: vendor export recognition (xcms/MZmine/MS-DIAL/MetaboAnalyst), QC RSD/detection filtering, QC-RLSC robust NumPy LOESS injection-order drift correction (mb_drift_correct), deterministic impute->normalize->transform, PCA and original numpy NIPALS PLS-DA with VIP and seeded permutation Q2, Welch/Wilcoxon/Kruskal-Wallis + BH FDR + volcano, deterministic m/z relationship annotation (isotopes/adducts/neutral losses, union-find pseudospectra, MSI level 3), MSP/MGF cosine spectral matching (MSI level 2), and pathway enrichment without built-in databases (ID hypergeometric or mummichog-style m/z permutation against user-supplied licensed mappings). Upstream peak picking has no wrapper here and is reported as a gap; OPLS-DA, GSimp, CAMERA full, SIRIUS/MetFrag/GNPS, GC-MS RI, NMR and targeted MRM are documented gaps. Knowledge layer distilled from the RforMassSpectrometry Metabolomics Book (CC-BY-4.0; ideas and structure only, no text or code copied) plus idea-level classical citations; all scripts and prose are original; every produced file carries a contract-1.0.0 artifact descriptor.",
-      "packageVersion": "0.3.0"
+      "packageVersion": "0.4.0"
     },
     {
       "path": "resources/plugins/single-cell-atac/",
@@ -465,7 +539,7 @@
       "path": "resources/plugins/bulk-rna-seq/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.6.0",
+      "packageVersion": "0.7.0",
       "origin": "Authored in phi-packages. Downstream bulk RNA-seq interpretation, co-expression network, TME deconvolution, regulon/footprint, alternative splicing, cross-modal 9-quadrant integration, and pathway analysis plugin (toolPrefix rna, agent BulkRnaSeq, skill rnaseq-workflow) with thirteen deterministic Python tools (rna_id_map, rna_geo_import, rna_inspect, rna_qc, rna_compare, rna_ora, rna_gsea, rna_pathway_score, rna_coexpression, rna_tme_deconv, rna_regulon, rna_splicing, rna_nine_quadrant) in plugin:rnaseq (Python 3.13 + pandas/numpy/scipy/matplotlib-base). Raw FASTQ alignment stays on nf-core/rna-seq, alternative splicing quantification on local/workflows/rnasplice, and core DE/time-series modeling stays on local/differential-expression wrappers."
     },
     {
@@ -479,14 +553,14 @@
       "path": "resources/plugins/proteomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.3.0",
+      "packageVersion": "0.4.0",
       "origin": "Authored in phi-packages. Quantitative MS-based proteomics and PTM/phosphoproteomics downstream plugin (toolPrefix prot, agent Proteomics, skill proteomics-workflow) with seven deterministic Python tools (prot_rollup, prot_inspect, prot_qc_impute, prot_de, prot_ptm, prot_enrichment, prot_network) in plugin:proteomics (three-platform explicit locks). Raw spectrum searching stays on DIA-NN/MaxQuant/FragPipe or nf-core/quantms."
     },
     {
       "path": "resources/plugins/genomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.3.0",
+      "packageVersion": "0.4.0",
       "origin": "Authored in phi-packages. Somatic cancer genomics downstream plugin (toolPrefix gen, agent Genomics, skill genomics-workflow) with nine deterministic Python tools (gen_vcf2maf, gen_inspect, gen_summary, gen_tmb_ith, gen_interactions, gen_signatures, gen_cnv, gen_hrd_msi, gen_clonality) in plugin:genomics (three-platform explicit locks). Raw alignment and variant calling stay on nf-core/sarek."
     },
     {

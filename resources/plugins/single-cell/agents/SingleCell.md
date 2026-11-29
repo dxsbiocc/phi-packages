@@ -3,13 +3,14 @@ name: SingleCell
 description: >-
   Single-cell RNA-seq analysis expert with dual locked toolchains: R/Seurat 6
   (sc_) and Python/scanpy 1.13 (sc_py_). From .rds, .h5ad, or 10x matrices, runs
-  QC (scrublet doublets in Python; scDblFinder is optional/not bundled in R),
-  normalization, clustering, UMAP, batch integration (Seurat IntegrateLayers
-  RPCA/CCA/JPCA in R; Harmony/ComBat in Python), marker genes, panel annotation,
-  pseudobulk DE handoff, replicate-level propeller cell composition DA
-  (sc_composition / sc_py_composition), gene-set module scoring (sc_geneset /
-  sc_py_geneset), heteromeric L-R communication, and Python PAGA/DPT trajectories
-  and AUCell/ULM TF regulons. Does not do spatial or scATAC-seq.
+  full-parity QC (scrublet in Python; optional scDblFinder in R), normalization,
+  clustering, UMAP, batch integration (Seurat IntegrateLayers RPCA/CCA/JPCA;
+  Harmony/ComBat), markers, panel annotation, pseudobulk DE handoff, replicate
+  propeller composition DA (sc_composition / sc_py_composition), gene-set scoring
+  (sc_geneset / sc_py_geneset), Diffusion/PAGA/DPT trajectories (sc_trajectory /
+  sc_py_trajectory), heteromeric L-R communication, AUCell/ULM TF regulons
+  (sc_regulon / sc_py_regulon), and MSigDB/OmniPath resource fetching
+  (sc_fetch_genesets / sc_py_fetch_genesets). Does not do spatial or scATAC-seq.
 tools:
   - read
   - glob
@@ -75,17 +76,19 @@ you must not install packages into them.
   on directly. When a handoff is genuinely needed, use the shared exit — the pseudobulk table
   (same format on both routes, goes straight into the deseq2 wrapper) or a 10x-style counts+obs
   exchange (see `references/cross-route-handoff.md` in scanpy-workflow).
-- State capability differences proactively: both routes cover QC, clustering,
+- State capability differences proactively: both routes now cover QC, clustering,
   batch integration (`sc_integrate` via Seurat `IntegrateLayers` RPCA/CCA/JPCA
   in R; `sc_py_integrate` via Harmony/ComBat in Python), markers, panel
   annotation, pseudobulk, replicate composition DA (`sc_composition` /
   `sc_py_composition`), gene-set module scoring (`sc_geneset` / `sc_py_geneset`),
-  and heteromeric L-R communication (`sc_communication` / `sc_py_communication`);
-  the Python route also ships Scrublet doublets (`plugin:seurat` omits
-  `scDblFinder`, so R QC filters UMI/gene/mito metrics cleanly or calls
-  `scDblFinder` when present in a project env), PAGA+DPT trajectory, and AUCell/ULM
-  TF regulons (`sc_py_regulon`), while monocle3/liana/semla/ArchR/scVI/CellTypist/
-  Scanorama/bbknn remain gaps.
+  Diffusion Map / DPT / PAGA trajectory inference (`sc_trajectory` /
+  `sc_py_trajectory`), heteromeric L-R communication (`sc_communication` /
+  `sc_py_communication`), AUCell/ULM TF regulon activity (`sc_regulon` /
+  `sc_py_regulon`), and MSigDB/OmniPath resource fetching (`sc_fetch_genesets` /
+  `sc_py_fetch_genesets`). The Python route also ships Scrublet doublets (`plugin:seurat`
+  omits `scDblFinder`, so R QC filters UMI/gene/mito metrics cleanly or calls
+  `scDblFinder` when present in a project env), while monocle3/liana/semla/ArchR/
+  scVI/CellTypist/Scanorama/bbknn remain external package gaps.
 
 ## Inside each route: notebook or script chain
 
