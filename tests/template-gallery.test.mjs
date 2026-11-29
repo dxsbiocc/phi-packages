@@ -12,7 +12,7 @@ const VARIANT_PREVIEW = /^scripts\/[a-z0-9_]+\/[a-z0-9_]+\/preview_[A-Za-z0-9][A
 const CATALOG_PREVIEW = /^scripts\/[a-z0-9_]+\/[a-z0-9_]+\/preview\.png$/
 
 test('template gallery matches the omics-visualization catalogs', () => {
-  const check = spawnSync('python3', ['scripts/build_template_gallery.py', '--check'], {
+  const check = spawnSync('python3', ['-B', 'scripts/build_template_gallery.py', '--check'], {
     cwd: skillRoot,
     encoding: 'utf8'
   })
@@ -95,7 +95,7 @@ document, errors = gallery_document(${JSON.stringify(skill)})
 json.dump({"document": document, "errors": errors}, sys.stdout)
 `
   try {
-    const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' })
+    const result = spawnSync('python3', ['-B', '-c', script], { encoding: 'utf8' })
     assert.equal(result.status, 0, result.stderr)
     const parsed = JSON.parse(result.stdout)
     assert.deepEqual(parsed.errors, [])

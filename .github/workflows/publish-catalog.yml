@@ -18,6 +18,8 @@ permissions:
 jobs:
   verify-registry:
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - name: Checkout phi-packages
         uses: actions/checkout@v4
