@@ -144,9 +144,9 @@ material (`maintainers/`). All of it is original prose; no upstream text is copi
 - **scNotebooks** (CC BY 4.0, Rojas-Hidalgo et al., *Nat Genet*, 2026): the course is not a
   pipeline (Colab installs packages, `/content/` paths are hard-coded, state stays in the kernel).
   The plugin rewrites the runnable parts as scripts and fragments and says plainly what cannot run.
-  Runnable: the module 04 main line, half of the 05 preprocessing, the expression parts of 08/09;
-  not runnable: 06 (monocle3), 07 (liana), 10 (semla), 11 (ArchR) — the R environment lacks those
-  packages; 03 (Cell Ranger) belongs to the wrapper tree and 12 (SCAPE-APA) to separate tools. See
+  Runnable: the module 04 main line, Seurat `IntegrateLayers` for module 05, the expression parts of 08/09,
+  plus native R replacements (`sc_trajectory` Diffusion Map/DPT/PAGA for Preset 6, `sc_communication` L-R for Preset 10, `sc_regulon` AUCell/ULM for Preset 11);
+  the upstream Colab packages `06 (monocle3)`, `07 (liana)`, `10 (semla)`, and `11 (ArchR)` are absent from `plugin:seurat`, and 03 (Cell Ranger) belongs to the wrapper tree. See
   the [module map](skills/seurat-workflow/references/maintainers/scnotebooks-module-map.md).
 - **NBIS workshop-scRNAseq** (CC-BY-4.0, as stated in the repository LICENSE; the site footer's
   GPL-3 does not match the repository): the scanpy labs serve as a **reference** only, and their

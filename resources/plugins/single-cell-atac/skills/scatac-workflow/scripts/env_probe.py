@@ -7,10 +7,12 @@ environment already has and maps each gap to a concrete next step instead of
 failing mid-analysis. snapatac2 is the single engine and covers the whole
 in-plugin chain (fragment import, QC/TSSe, scrublet, spectral embedding,
 Leiden/UMAP, MACS3 peaks, marker regions, differential accessibility, gene
-activity, motif enrichment, harmony/scanorama integration). The R-route suites
-(ArchR, Signac, chromVAR) and pip-only tools (episcanpy under numpy 2, scvi-tools,
-magic-impute) cannot enter this pure-conda locked environment; they need a
-project environment, never an in-environment install.
+activity, motif enrichment, GC-matched per-cell chromVAR-style TF deviations
+(scatac_tf_deviation), cis Peak-to-Gene linkage (scatac_peak2gene), and
+harmony/scanorama/mnc integration). R-route packages (ArchR, Signac, chromVAR)
+and pip-only tools (episcanpy under numpy 2, scvi-tools, magic-impute) cannot
+enter this pure-conda locked environment; they need a project environment, never
+an in-environment install.
 """
 
 import importlib.util
@@ -30,23 +32,23 @@ write_panel = flag_str(flags, "write_panel")
 # (distribution, import name) -> role, modules that rely on it, core, required.
 # macs3 ships its Python module as MACS3 (uppercase); snapatac2.macs3 drives it.
 CATALOGUE = [
-    ("snapatac2", "snapatac2", "core scATAC engine (Rust file-backed AnnData)", [1, 2, 3, 4, 5, 6], True, True),
-    ("scanpy", "scanpy", "gene-activity downstream, panel scoring, scRNA reference exchange", [4, 5, 6], True, True),
-    ("anndata", "anndata", "AnnData container", [1, 2, 3, 4, 5, 6], True, True),
-    ("numpy", "numpy", "numeric core", [1, 2, 3, 4, 5, 6], True, True),
-    ("pandas", "pandas", "tables and marker handoff", [1, 2, 3, 4, 5, 6], True, True),
-    ("polars", "polars", "snapatac2 columnar backend, peak/diff tables", [1, 2, 3, 4, 5, 6], True, True),
-    ("pyarrow", "pyarrow", "fragment / peak matrix IO", [1, 2, 3, 4, 5, 6], True, True),
-    ("scipy", "scipy", "sparse matrices and statistics", [2, 3, 4, 5, 6], True, True),
-    ("h5py", "h5py", "h5ad reading and writing", [1, 2, 3, 4, 5, 6], True, True),
-    ("scikit-learn", "sklearn", "spectral helpers, neighbours, reference kNN transfer", [2, 3, 4, 5, 6], True, True),
-    ("leidenalg", "leidenalg", "Leiden clustering", [2, 3, 4, 5, 6], True, True),
-    ("python-igraph", "igraph", "graph backend for Leiden", [2, 3, 4, 5, 6], True, True),
-    ("umap-learn", "umap", "UMAP embedding", [2, 3, 4, 5, 6], True, True),
-    ("macs3", "MACS3", "per-cluster peak calling", [3, 4, 5, 6], True, True),
-    ("plotly", "plotly", "snapatac2 figures (HTML/SVG native)", [1, 2, 3, 4, 5, 6], True, True),
-    ("matplotlib-base", "matplotlib", "scanpy gene-activity / annotation figures", [4, 5, 6], True, True),
-    ("kaleido", "kaleido", "static PNG/PDF export of plotly figures (HTML works without it)", [1, 2, 3, 4, 5, 6], True, False),
+    ("snapatac2", "snapatac2", "core scATAC engine (Rust file-backed AnnData)", [1, 2, 3, 4, 5, 6, 7], True, True),
+    ("scanpy", "scanpy", "gene-activity downstream, panel scoring, scRNA reference exchange", [4, 5, 6, 7], True, True),
+    ("anndata", "anndata", "AnnData container", [1, 2, 3, 4, 5, 6, 7], True, True),
+    ("numpy", "numpy", "numeric core", [1, 2, 3, 4, 5, 6, 7], True, True),
+    ("pandas", "pandas", "tables and marker handoff", [1, 2, 3, 4, 5, 6, 7], True, True),
+    ("polars", "polars", "snapatac2 columnar backend, peak/diff tables", [1, 2, 3, 4, 5, 6, 7], True, True),
+    ("pyarrow", "pyarrow", "fragment / peak matrix IO", [1, 2, 3, 4, 5, 6, 7], True, True),
+    ("scipy", "scipy", "sparse matrices, statistics, GC-matched deviation & peak2gene", [2, 3, 4, 5, 6, 7], True, True),
+    ("h5py", "h5py", "h5ad reading and writing", [1, 2, 3, 4, 5, 6, 7], True, True),
+    ("scikit-learn", "sklearn", "spectral helpers, neighbours, reference kNN transfer", [2, 3, 4, 5, 6, 7], True, True),
+    ("leidenalg", "leidenalg", "Leiden clustering", [2, 3, 4, 5, 6, 7], True, True),
+    ("python-igraph", "igraph", "graph backend for Leiden", [2, 3, 4, 5, 6, 7], True, True),
+    ("umap-learn", "umap", "UMAP embedding", [2, 3, 4, 5, 6, 7], True, True),
+    ("macs3", "MACS3", "per-cluster peak calling", [3, 4, 5, 6, 7], True, True),
+    ("plotly", "plotly", "snapatac2 figures (HTML/SVG native)", [1, 2, 3, 4, 5, 6, 7], True, True),
+    ("matplotlib-base", "matplotlib", "scanpy gene-activity / annotation figures", [4, 5, 6, 7], True, True),
+    ("kaleido", "kaleido", "static PNG/PDF export of plotly figures (HTML works without it)", [1, 2, 3, 4, 5, 6, 7], True, False),
     ("episcanpy", "episcanpy", "alternative scATAC toolkit (bioconda, but numpy 2 incompatible)", [], False, False),
     ("chromvar", "chromvar", "per-cell TF deviation scoring (R/Bioconductor)", [], False, False),
     ("ArchR", "ArchR", "R scATAC suite (R/Bioconductor)", [], False, False),
@@ -79,7 +81,7 @@ packages = [probe(*entry) for entry in CATALOGUE]
 by_name = {entry["package"]: entry for entry in packages}
 
 modules = []
-for number in range(1, 7):
+for number in range(1, 8):
     needed = [entry for entry in CATALOGUE if number in entry[3]]
     missing_required = [
         dist for dist, _, _, _, _, required in needed if required and not by_name[dist]["installed"]
@@ -132,11 +134,13 @@ if installed_count < len(packages):
         "a project environment (env_request), not an in-environment install"
     )
 notes.append(
-    "snapatac2 is the single engine and covers the whole in-plugin chain; the TF layer "
-    "is motif_enrichment on marker regions, not chromVAR per-cell deviations"
+    "snapatac2 is the single engine and covers the whole in-plugin chain; "
+    "scatac_motif runs region-level motif enrichment, while scatac_tf_deviation "
+    "computes GC-matched chromVAR-style per-cell TF deviations and scatac_peak2gene "
+    "computes cis Peak-to-Gene enhancer links in Python"
 )
 notes.append(
-    "chromVAR / ArchR / Signac are R-route suites and episcanpy breaks under numpy 2; "
+    "R packages chromVAR / ArchR / Signac are R-route suites and episcanpy breaks under numpy 2; "
     "scvi-tools / magic-impute are pip-only — all need a project environment, never an "
     "in-environment install"
 )

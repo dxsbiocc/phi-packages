@@ -788,7 +788,7 @@ phi:
             type: array
             items:
               type: integer
-            description: Restrict the report to these preset numbers (1-6).
+            description: Restrict the report to these preset numbers (1-7).
       approval: read
       output: ./schemas/env-probe.json
       timeoutSeconds: 300

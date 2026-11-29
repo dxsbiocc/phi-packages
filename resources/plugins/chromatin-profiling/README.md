@@ -52,7 +52,8 @@ The same contract as the single-cell / spatial / single-cell-atac plugins:
 (summarizeOverlaps counting + normalization) → `chip_diff` (DiffBind DESeq2/edgeR for TF/narrow/CUT&Tag;
 csaw window method for broad marks) → `chip_annotate` (ChIPseeker genomic feature distribution/nearest gene/TSS
 distance + coverage profile/heatmap) → `chip_visualize` (sample PCA + peak overlap UpSet) →
-`chip_super_enhancer` (ROSE enhancer stitching within 12.5 kb and tangent inflection SE vs TE calling).
+`chip_super_enhancer` (ROSE enhancer stitching within 12.5 kb and tangent inflection SE vs TE calling) →
+`chip_motif` (Biostrings PWM known-motif scanning + GC-matched Fisher/binomial enrichment).
 `chip_notebook` is the parallel teaching path; `chip_env_probe` probes before you promise heavy-dependency capabilities.
 
 ## Genome references (lean strategy)
@@ -79,7 +80,7 @@ distance + coverage profile/heatmap) → `chip_visualize` (sample PCA + peak ove
 - [`red-line-cheatsheet.md`](skills/chromatin-workflow/references/red-line-cheatsheet.md) —
   12 hard red lines × common misreadings quick-reference table, for use at runtime.
 - [`step-notes/`](skills/chromatin-workflow/references/step-notes/) — the purpose/principle/interpretation/pitfalls
-  of each step, i.e. the notebook's teaching cells (19 steps).
+  of each step, i.e. the notebook's teaching cells (22 steps).
 - [`maintainers/implementation-notes.md`](skills/chromatin-workflow/references/maintainers/implementation-notes.md)
   — implementation notes and provenance (fragment library architecture, DiffBind/csaw/ChIPseeker API mapping,
   lean annotation and blacklist self-containment, JSON contract).
@@ -105,8 +106,7 @@ tuna mirror, then the host is rewritten back to the official one.
 - **IDR**: the formal reproducibility test needs the `idr` pip package, and the locked environment does not
   support pip; the plugin provides a transparent overlap-score proxy and does not pass it off as IDR.
 - **profileplyr**: r44 only, incompatible with the r-base 4.5 main line, not included.
-- **motif enrichment (HOMER/MEME)**: not in the R downstream stack, a gap; motif hits are sequence
-  predictions, not measured TF binding.
+- **de novo motif discovery (HOMER/MEME)**: `chip_motif` covers GC-matched known-motif PWM scanning in R, while de novo motif discovery remains external; motif hits are sequence predictions, not measured TF binding.
 - **org.db gene symbols**: needs the user's org.db; when missing, gene ids are reported.
 - **CUT&Tag upstream pipeline**: `local/workflows/cutandrun` orchestrates `bowtie2` + `seacr`/`macs2` alignment and peak calling, while `nf-core/seacr/callpeak` runs standalone low-background peak calling; this plugin consumes called peaks directly.
 

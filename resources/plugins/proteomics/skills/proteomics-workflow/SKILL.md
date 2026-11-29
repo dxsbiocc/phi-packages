@@ -451,6 +451,7 @@ strategies.
 
 ```
 Raw MS (.raw/.d/.mzML) ──(quantms / DIA-NN / MaxQuant / FragPipe)──▶ peptide / protein / PTM matrix
+public knowledge ──prot_fetch_db────▶ OmniPath kinase-substrate TSV or MSigDB GMT (SHA-256 cached)
 peptide matrix    ──prot_rollup─────▶ unique/razor peptide-to-protein rollup (rrollup/top3/median/sum)
 matrix + metadata ──prot_inspect────▶ detect format, contaminants, scale, missingness & design
                   ──prot_qc_impute──▶ filter contaminants, log2, norm, impute, optional ComBat & QC/PCA

@@ -24,12 +24,12 @@ write_panel = flag_str(flags, "write_panel")
 
 # (distribution, import name) -> role, and which NBIS labs rely on it.
 CATALOGUE = [
-    ("scanpy", "scanpy", "core single-cell workflow", [1, 2, 3, 4, 5, 6, 7], True, False),
-    ("anndata", "anndata", "AnnData container", [1, 2, 3, 4, 5, 6, 7], True, False),
-    ("numpy", "numpy", "numeric core", [1, 2, 3, 4, 5, 6, 7], True, False),
-    ("pandas", "pandas", "tables and pseudobulk handoff", [1, 5], True, False),
-    ("scipy", "scipy", "sparse matrices and statistics", [1, 2, 4], True, False),
-    ("matplotlib-base", "matplotlib", "figures", [1, 2, 3, 4, 6, 7], True, False),
+    ("scanpy", "scanpy", "core single-cell workflow", [1, 2, 3, 4, 5, 6, 7, 8, 9], True, False),
+    ("anndata", "anndata", "AnnData container", [1, 2, 3, 4, 5, 6, 7, 8, 9], True, False),
+    ("numpy", "numpy", "numeric core", [1, 2, 3, 4, 5, 6, 7, 8, 9], True, False),
+    ("pandas", "pandas", "tables and pseudobulk handoff", [1, 5, 8, 9], True, False),
+    ("scipy", "scipy", "sparse matrices and statistics", [1, 2, 4, 8, 9], True, False),
+    ("matplotlib-base", "matplotlib", "figures", [1, 2, 3, 4, 6, 7, 8, 9], True, False),
     ("scikit-learn", "sklearn", "scaling, PCA helpers, neighbours", [2], True, False),
     ("leidenalg", "leidenalg", "Leiden clustering", [2, 3], True, False),
     ("python-igraph", "igraph", "graph backend for Leiden and PAGA", [2, 3, 7], True, False),
@@ -68,7 +68,7 @@ packages = [probe(*entry) for entry in CATALOGUE]
 by_name = {entry["package"]: entry for entry in packages}
 
 modules = []
-for number in range(1, 8):
+for number in range(1, 10):
     needed = [entry for entry in CATALOGUE if number in entry[3]]
     missing_required = [
         dist for dist, _, _, _, _, required in needed if required and not by_name[dist]["installed"]

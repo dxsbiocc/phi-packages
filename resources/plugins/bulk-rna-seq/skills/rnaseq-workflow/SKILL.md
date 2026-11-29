@@ -742,6 +742,7 @@ counts + metadata ──rna_inspect──▶ verify raw counts & batch-group des
                   ──(local/differential-expression: deseq2 / edger / limma / timeseries)──▶ DE table(s)
 multi-batch expr ───rna_batch_correct──▶ ComBat log matrix (for PCA/WGCNA/GSVA/TME only)
 multiple DE tables ──rna_compare──▶ shared / discordant / specific DEGs
+public references ──rna_fetch_genesets──▶ MSigDB/WikiPathways GMT or CollecTRI TSV (SHA-256 cached)
 full DE table + GMT ──┬─ rna_ora  (hypergeometric ORA with explicit universe)
                       └─ rna_gsea (threshold-free pre-ranked GSEA + leading-edge)
 expression + GMT ──────rna_pathway_score──▶ sample-level pathway activity matrix + heatmap

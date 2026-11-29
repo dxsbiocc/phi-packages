@@ -696,7 +696,7 @@
     },
     "11": {
       "title": "Module 11 — TF regulon activity (AUCell / ULM)",
-      "intro": "Transcription factor activity inferred from downstream target expression (AUCell rank\nrecovery or weighted Univariate Linear Model on unscaled log-normalized RNA counts), stored\nas a `Regulon` Seurat assay alongside cluster-level summaries. Supply DoRothEA/CollecTRI tables\n(e.g., via `sc_fetch_genesets --source collectri`) or GMT files for broader TF coverage.",
+      "intro": "Transcription factor activity inferred from downstream target expression (AUCell rank\nrecovery or weighted Univariate Linear Model on unscaled log-normalized RNA counts), stored\nas a `Regulon` Seurat assay alongside cluster-level summaries. Supply DoRothEA/CollecTRI tables\n(e.g., via `sc_fetch_genesets --collection collectri`) or GMT files for broader TF coverage.",
       "steps": [
         "setup",
         "load",

@@ -437,7 +437,9 @@ HRD/MSI stratification, or CCF clonality.
 ## Chain
 
 ```
-FASTQ ──(nf-core/sarek / Mutect2 / VEP / vcf2maf)──▶ MAF + CNV .seg / ASCAT + MSI
+FASTQ ──(nf-core/sarek / Mutect2 / VEP / vcf2maf)──▶ annotated VCF / MAF + CNV .seg / ASCAT + MSI
+annotated VCF (+ FASTA) ──gen_vcf2maf──────────▶ standardized GDC MAF (with optional 3-mer Context)
+COSMIC SBS96 resource   ──gen_fetch_signatures─▶ GRCh38/GRCh37/mm10 96-channel reference TSV (SHA-256 cached)
 MAF (+ clinical + seg) ──gen_inspect───────▶ validate GDC MAF fields, VAF, sample overlap
                        ──gen_summary───────▶ cohort summary, Ti/Tv spectrum & oncoplot
                        ──gen_tmb_ith───────▶ FoCR TMB (explicit Mb) & MATH heterogeneity

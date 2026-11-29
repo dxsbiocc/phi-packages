@@ -290,11 +290,17 @@ are written to `tables_dir`.
   project-directory FASTA next step, do not download into the read-only env.
 
 **Red lines.** Motif hits are **sequence-level predictions**, not measured TF
-binding; they require experimental validation. This is motif enrichment, NOT
-chromVAR per-cell TF deviations — chromVAR is an R/pip gap, not shipped; do not
-impersonate it. A full TF-gene GRN is a snapatac2 extension via `inject`.
-*Why:* enrichment tests motif frequency in accessible sequence; it does not
-measure occupancy or per-cell activity.
+binding; they require experimental validation. Distinguish region-level motif
+enrichment (`scatac_motif`) from per-cell chromVAR-style deviation Z-scores
+(`scatac_tf_deviation`), and report whether GC matching used `peak_gc`/`genome_fasta`
+or accessibility bins. A full TF-gene GRN is a snapatac2 extension via `inject`.
+*Why:* enrichment tests motif frequency in accessible sequence; deviations score
+per-cell TF variability relative to GC/accessibility-matched background peaks.
+
+## 7b. Per-cell TF deviations & Peak-to-Gene linkage (`scatac_tf_deviation`, `scatac_peak2gene`)
+
+- **`scatac_tf_deviation`**: Pass peak matrices/markers (and `--genome_fasta` for exact peak GC bins) + JASPAR/MEME motif DB or curated starter panel to compute chromVAR-style per-cell Z-scores (`obsm["X_tf_deviation"]`), cluster-level mean Z-scores, and heatmap.
+- **`scatac_peak2gene`**: Links accessible peaks within the cis window around gene TSSs (via `--gene_anno` / `--gene_tss`) to paired/pseudo-bulk scRNA expression (`--reference_path`) by Pearson/Spearman correlation with distance-matched permutation FDR; does not infer physical chromatin looping without Hi-C/HiChIP.
 
 ## 8. Sample integration — `scatac_integrate`
 
@@ -325,10 +331,10 @@ condition-level inference needs biological replicates, not cells.
 ## 9. The notebook path — `scatac_notebook`
 
 **Call.** `scatac_notebook(output=<project>/scatac.ipynb, data=<input>,
-module=<1-6> | steps=[...], ...)`. Pass the *same* thresholds read in §2 as flags
+module=<1-7> | steps=[...], ...)`. Pass the *same* thresholds read in §2 as flags
 or a `config` JSON (keys mirror `assets/steps.json` parameters). Pick a preset:
 1 QC, 2 preprocess+cluster, 3 peaks+markers, 4 gene activity+annotation, 5
-motif+integration, 6 full chain; or name `steps` (dependencies are added
+motif+integration, 6 full chain, 7 +chromVAR TF deviations & Peak-to-Gene; or name `steps` (dependencies are added
 automatically — but a `module` preset uses its explicit list, so blacklist is
 already included where needed).
 
@@ -356,7 +362,7 @@ them is a bug, and the read-only env cannot install.
 
 ## 10. Environment probe — `scatac_env_probe`
 
-**Call.** `scatac_env_probe(module=<1-6>, write_panel=<project>/panel.json)`.
+**Call.** `scatac_env_probe(module=<1-7>, write_panel=<project>/panel.json)`.
 Call it before promising motif enrichment, gene activity, integration or any
 optional package. `write_panel` writes a starter marker-panel JSON for §6.
 
@@ -370,9 +376,11 @@ missing_optional, core_ready}`); `core_ready_modules`; `blocked_modules`;
   package and the project-environment next step. The core chain (snapatac2,
   scanpy, anndata, polars, pyarrow, macs3, leidenalg, igraph, umap-learn,
   scikit-learn, scipy, numpy, pandas, h5py, plotly, matplotlib) is shipped.
-- chromVAR / ArchR / Signac (R), episcanpy (numpy 2 incompatible), scvi-tools /
-  magic-impute (pip-only) are gaps: report them as facts with an `env_request`
-  project-environment next step, never an in-place install.
+- R suites (`chromVAR`, `ArchR`, `Signac`), episcanpy (numpy 2 incompatible),
+  scvi-tools / magic-impute (pip-only) are external gaps if R-route APIs are requested:
+  report them as facts with an `env_request` project-environment next step, never an
+  in-place install (meanwhile `scatac_tf_deviation` natively computes GC-matched
+  chromVAR-style per-cell deviations in Python).
 
 **Red lines.** The plugin environment is read-only and prebuilt — never install
 into it. A gap is a fact plus a next step, not a silent skip and not an
@@ -399,8 +407,7 @@ Before delivering, walk the table in
 7. Gene activity is a proxy, not RNA — annotation/marker viz only, no DE claims.
 8. Label transfer needs a scRNA reference (from the single-cell plugin); without
    one, only gene-activity inference, labelled as such.
-9. Motif enrichment is sequence prediction, needs FASTA + motif DB; chromVAR is
-   an R gap, not shipped — do not impersonate.
+9. Motif enrichment (`scatac_motif`) and GC-matched per-cell deviations (`scatac_tf_deviation`) reflect sequence/accessibility patterns, not direct physical ChIP binding; R suites `ArchR`/`Signac`/`chromVAR` are external R gaps if explicitly requested.
 10. The sample is the experimental unit; ≥2 biological replicates per condition
     for a condition-level claim.
 11. Integration is for clustering/viz only; do not over-correct; corrected values

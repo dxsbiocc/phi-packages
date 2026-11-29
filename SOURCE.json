@@ -138,7 +138,7 @@
     {
       "path": "resources/connectors/excalidraw/",
       "origin": "Authored in phi-packages after the initial Phi snapshot. Remote HTTP MCP endpoint https://mcp.excalidraw.com/mcp with no authentication.",
-      "packageVersion": "1.0.0",
+      "packageVersion": "1.0.2",
       "icon": {
         "path": "resources/connectors/excalidraw/icon.svg",
         "sourceUrl": "https://github.com/excalidraw/excalidraw/blob/master/public/favicon.svg",
@@ -150,7 +150,7 @@
     {
       "path": "resources/connectors/rcsb-mcp/",
       "origin": "Authored in phi-packages after the initial Phi snapshot. Remote HTTP MCP endpoint https://mcp-beta.rcsb.org/mcp with no authentication. Official beta server documented by https://github.com/rcsb/rcsb-mcp.",
-      "packageVersion": "1.0.0",
+      "packageVersion": "1.0.2",
       "icon": {
         "path": "resources/connectors/rcsb-mcp/icon.png",
         "sourceUrl": "https://cdn.rcsb.org/rcsb-pdb/v2/common/images/rcsb_logo2.png",
@@ -162,7 +162,7 @@
     {
       "path": "resources/connectors/string-db/",
       "origin": "Authored in phi-packages after the initial Phi snapshot. Remote HTTP MCP endpoint https://mcp.string-db.org/ with no authentication. Official server documented at https://mcp.string-db.org/.",
-      "packageVersion": "1.0.0",
+      "packageVersion": "1.0.2",
       "icon": {
         "path": "resources/connectors/string-db/icon.png",
         "sourceUrl": "https://mcp.string-db.org/favicon.png",
@@ -174,7 +174,7 @@
     {
       "path": "resources/connectors/ols4/",
       "origin": "Authored in phi-packages after the initial Phi snapshot. Remote HTTP MCP endpoint https://www.ebi.ac.uk/ols4/api/mcp with no authentication. Official docs page https://www.ebi.ac.uk/ols4/mcp builds this path as the Streamable HTTP server.",
-      "packageVersion": "1.0.0",
+      "packageVersion": "1.0.2",
       "icon": {
         "path": "resources/connectors/ols4/icon.png",
         "sourceUrl": "https://github.com/EBISPOT/ols4/blob/dev/backend/src/main/resources/static/icon-small.png",
@@ -186,6 +186,7 @@
     {
       "path": "resources/connectors/transcriptomics-single-cell/",
       "kind": "connector",
+      "packageVersion": "1.0.2",
       "note": "Phi omics MCP gateway over HTTPS on phi.omicsagent.cn",
       "icon": {
         "path": "resources/connectors/transcriptomics-single-cell/icon.svg",
@@ -197,6 +198,7 @@
     {
       "path": "resources/connectors/cancer-omics/",
       "kind": "connector",
+      "packageVersion": "1.0.2",
       "note": "Phi omics MCP gateway over HTTPS on phi.omicsagent.cn",
       "icon": {
         "path": "resources/connectors/cancer-omics/icon.svg",
@@ -208,6 +210,7 @@
     {
       "path": "resources/connectors/epigenomics/",
       "kind": "connector",
+      "packageVersion": "1.0.2",
       "note": "Phi omics MCP gateway over HTTPS on phi.omicsagent.cn",
       "icon": {
         "path": "resources/connectors/epigenomics/icon.svg",
@@ -219,6 +222,7 @@
     {
       "path": "resources/connectors/proteomics/",
       "kind": "connector",
+      "packageVersion": "1.0.2",
       "note": "Phi omics MCP gateway over HTTPS on phi.omicsagent.cn",
       "icon": {
         "path": "resources/connectors/proteomics/icon.svg",
@@ -230,6 +234,7 @@
     {
       "path": "resources/connectors/metabolomics/",
       "kind": "connector",
+      "packageVersion": "1.0.2",
       "note": "Phi omics MCP gateway over HTTPS on phi.omicsagent.cn",
       "icon": {
         "path": "resources/connectors/metabolomics/icon.svg",
@@ -417,25 +422,25 @@
     },
     {
       "path": "resources/plugins/metagenomics/",
-      "origin": "Authored in phi-packages. Metagenomics plugin (toolPrefix mg, agent Metagenomics) with two downstream script-chain skills and one private locked environment (Python 3.13 + pandas/numpy/scipy/matplotlib-base; three-platform explicit locks solved with micromamba against the tuna mirror and rewritten to official conda.anaconda.org URLs). profiling-workflow (seven tools): mg_inspect identifies Kraken2/Bracken/MetaPhlAn/MPA/HUMAnN reports, matrices, samplesheets, QUAST reports, bin quality tables, prokka/prodigal/eggNOG outputs and Newick trees; mg_merge builds one taxa x sample matrix per kind and rank (Kraken2 clade reads and Bracken re-estimated reads are counts, MetaPhlAn is relative abundance 0-100; kinds never mixed; rank T keeps MetaPhlAn/MPA SGB strain-level rows and returns an sgb_species mapping); mg_rarefaction draws seeded observed-richness rarefaction curves on integer-count matrices (sequential hypergeometric subsampling, mean +/- sd bands, optional group coloring, not-plateaued flags; rejects relative abundances and fractional estimates); mg_diversity computes observed/Chao1/Shannon/Simpson/InvSimpson (first two counts-only), Bray-Curtis, PCoA and seeded PERMANOVA; mg_differential runs Mann-Whitney U with tie correction (log2FC + effect r) or Kruskal-Wallis plus BH FDR and a volcano; mg_function normalizes/regroups/splits HUMAnN-style tables (plain column renormalization, not stratification-aware renorm; normalized/regrouped tables feed mg_differential with values=relative, mg_diversity and mg_plot); mg_plot draws composition barplots and heatmaps with optional log10 transform and average-linkage hierarchical clustering of rows/columns. mag-workflow (six tools): mg_assembly_stats parses QUAST report.tsv (>=0 bp rows); mg_bin_qc grades CheckM2/CheckM tables into MIMAG-style tiers with the caveat that strict HQ also needs rRNA/tRNA evidence; mg_bin_filter copies passing bins with a manifest; mg_mag_table left-joins quality + GTDB-Tk summary (rank columns) + CoverM + dRep Cdb clusters, masks CoverM Means below a covered-fraction floor (default 0.3) and optionally adds genome-size-weighted per-sample relative abundances (single- and multi-sample CoverM columns), and plots MAGs per phylum; mg_mag_function summarizes prokka per-bin directories (.txt counts + .tsv 5S/16S/23S rRNA and tRNA>=18 MIMAG structural evidence, prediction-level), prodigal .faa/.gff (.gz) gene counts and eggNOG-mapper .emapper.annotations into bin x KO / bin x COG matrices plus a COG stacked barplot (deterministic bin attribution with --bin_map override); mg_mag_tree parses GTDB-Tk classify.tree Newick in pure Python (no phylogenetics dependency) into a MAG patristic distance matrix and a nearest-reference table (--summary identifies user tips exactly, else a reference-pattern heuristic). Heavy steps stay on wrappers: module wrappers plus the vendored nf-core/mag 5.5.0 workflow, whose starter wrapper is expanded in the same change from 5 to 43 curated parameters (defaults in params.json); dRep and CoverM are documented as post-mag wrappers because mag 5.5.0 does not include them (mag does run prodigal/prokka; eggNOG-mapper is a separate post-mag wrapper). Knowledge layer: two analysis-playbooks (call/read/decide/red-lines), thirteen step-notes, references READMEs and maintainers/source-map.md with citations. Sources: EasyMetagenome v1.24/EasyMicrobiome (GPL-3.0; Liu et al., iMeta 2025, DOI 10.1002/imt2.70001) for stage ordering, QC defaults and dRep conventions; the local Snakemake Workflow Meta rules for tool pairing and file shapes; sib-swiss/metagenomics-data-analysis-training (GPL-3.0, ideas only, no text or code copied); cambiotraining/metagenomics (CC BY 4.0, attribution in both source-maps, no verbatim text); nf-core/mag nextflow_schema.json for parameter names/defaults. All scripts and prose are original; no upstream code, text, images or data are distributed. v0.1.0 is script chains plus knowledge only, no notebook renderer.",
+      "origin": "Authored in phi-packages. Metagenomics plugin (toolPrefix mg, agent Metagenomics) with three downstream script-chain skills (19 tools: 10 profiling-workflow + 8 mag-workflow + 1 amplicon-workflow) and one private locked environment (Python 3.13 + pandas/numpy/scipy/matplotlib-base; three-platform explicit locks solved with micromamba against the tuna mirror and rewritten to official conda.anaconda.org URLs). profiling-workflow covers Kraken2/Bracken/MetaPhlAn/MPA/HUMAnN merging, rarefaction, alpha/beta diversity + PERMDISP + multi-covariate PERMANOVA, Mann-Whitney/Kruskal differential testing, CLR+OLS covariate-adjusted multivariable testing (mg_multivariable), HUMAnN functional normalization/regrouping, barplots/heatmaps, Spearman co-occurrence networks, and leak-free CV classification; mag-workflow covers QUAST, CheckM/CheckM2 MIMAG QC & filtering, GTDB/CoverM/dRep joined MAG tables, prokka/prodigal/eggNOG functional matrices, AMRFinderPlus/ABRicate/RGI/antiSMASH trait summaries, KEGG/gapseq/SBML metabolic completeness (mg_mag_metabolism), and GTDB Newick patristic tree distances; amplicon-workflow covers Weighted/Unweighted UniFrac (mg_amplicon_unifrac). Upstream steps stay on nf-core/mag, nf-core/ampliseq, and module wrappers.",
       "packageVersion": "0.3.2"
     },
     {
       "path": "resources/plugins/metabolomics/",
       "kind": "plugin",
-      "origin": "Authored in phi-packages. Metabolomics plugin (toolPrefix mb, agent Metabolomics) with one downstream script-chain skill (lcms-workflow, ten mb_* tools: inspect/qc/drift_correct/preprocess/multivariate/univariate/annotate/ms2_match/pathway/plot) and one private locked environment (Python 3.13 + pandas/numpy/scipy/matplotlib-base; three-platform explicit locks solved with micromamba 2.1.1 dry-run against the tuna mirror and rewritten to official conda.anaconda.org URLs; only fontconfig differs from the metagenomics locks due to an upstream rebuild). Untargeted LC-MS feature tables only: vendor export recognition (xcms/MZmine/MS-DIAL/MetaboAnalyst), QC RSD/detection filtering, QC-RLSC robust NumPy LOESS injection-order drift correction (mb_drift_correct), deterministic impute->normalize->transform, PCA and original numpy NIPALS PLS-DA with VIP and seeded permutation Q2, Welch/Wilcoxon/Kruskal-Wallis + BH FDR + volcano, deterministic m/z relationship annotation (isotopes/adducts/neutral losses, union-find pseudospectra, MSI level 3), MSP/MGF cosine spectral matching (MSI level 2), and pathway enrichment without built-in databases (ID hypergeometric or mummichog-style m/z permutation against user-supplied licensed mappings). Upstream peak picking has no wrapper here and is reported as a gap; OPLS-DA, GSimp, CAMERA full, SIRIUS/MetFrag/GNPS, GC-MS RI, NMR and targeted MRM are documented gaps. Knowledge layer distilled from the RforMassSpectrometry Metabolomics Book (CC-BY-4.0; ideas and structure only, no text or code copied) plus idea-level classical citations; all scripts and prose are original; every produced file carries a contract-1.0.0 artifact descriptor.",
+      "origin": "Authored in phi-packages. Metabolomics plugin (toolPrefix mb, agent Metabolomics) with one downstream script-chain skill (lcms-workflow, eleven mb_* tools: inspect/qc/drift_correct/preprocess/multivariate/univariate/annotate/ms2_match/fetch_pathways/pathway/plot) and one private locked environment (Python 3.13 + pandas/numpy/scipy/matplotlib-base). Untargeted LC-MS & lipidomics feature tables: vendor export recognition (xcms/MZmine/MS-DIAL/MetaboAnalyst), QC-RLSC robust NumPy LOESS injection-order drift correction (mb_drift_correct), QC RSD/detection filtering, deterministic impute->normalize->transform, PCA + PLS-DA + binary OPLS-DA/S-plot with VIP and permutation Q2, Welch/Wilcoxon/Kruskal/paired/covariate-OLS + BH FDR + volcano, deterministic m/z isotopes/adducts/neutral-losses (MSI level 3), MSP/MGF cosine matching (MSI level 2), open Reactome CC0 ChEBI pathway fetching (mb_fetch_pathways), and ID/mummichog/lipid-class pathway enrichment (mb_pathway). Upstream peak picking, multi-group (>=3) OPLS-DA, GSimp, CAMERA full, SIRIUS/MetFrag/GNPS, GC-MS RI, NMR, and targeted MRM are documented gaps.",
       "packageVersion": "0.4.0"
     },
     {
       "path": "resources/plugins/single-cell-atac/",
       "kind": "plugin",
-      "origin": "Authored in phi-packages. Single-cell ATAC plugin (toolPrefix scatac, agent SingleCellAtac) with one Python-route skill (scatac-workflow, twelve scatac_* tools: inspect/qc/preprocess/peaks/markers/annotate/motif/tf_deviation/peak2gene/integrate/notebook/env_probe) and one private locked environment plugin:scatac (Python 3.12 + snapatac2 2.10 + scanpy 1.12 + ipykernel, pure conda, three-platform explicit locks solved against the tuna mirror and rewritten to official conda.anaconda.org URLs; macs3 3.1.0 ships as a snapatac2 dependency, no pip). Starts from 10x Cell Ranger ATAC fragments.tsv.gz (or BAM via make_fragment_file, a saved .h5ad, or a peak/tile matrix). assets/fragments (18 steps, 7 presets) is the single analysis source shared by thin flag-to-config script adapters and the language-neutral notebook renderer (RENDERER_VERSION=3): QC/TSSe, scrublet doublet removal, spectral embedding, kNN/Leiden/UMAP, per-cluster MACS3 peaks + merged peak set + peak-count matrix, marker_regions (cluster-vs-rest) with opt-in pairwise diff_test, gene-activity annotation (panel scoring / scRNA-reference kNN label transfer / explicit mapping), motif enrichment on marker regions, GC-matched per-cell/cluster chromVAR TF deviations (scatac_tf_deviation), cis Peak-to-Gene linkage (scatac_peak2gene), and harmony/scanorama/mnc integration. chrom_sizes bundled offline hg38/mm10/hg19/mm39; ENCODE hg38/mm10 blacklist inlined base64-gzip in assets/fragments/blacklist.py; gene annotation (GFF3 ~50MB) and genome FASTA (~845MB) are snapatac2 lazy downloads supplied by user input-path or reported as gaps, never installed/downloaded into the read-only environment. Knowledge layer originally distilled from SnapATAC2 documentation (MIT) and sc-best-practices (Apache 2.0; Heumos, Schaar, Lance et al., Nat Rev Genet 2023, DOI 10.1038/s41576-023-00586-w); ENCODE blacklist doi:10.1038/s41598-019-45839-z. All scripts and prose are original; no upstream text, images or data are copied. 0.2.0 adds scatac_tf_deviation + scatac_peak2gene + Preset 7 with zero new Conda dependencies.",
+      "origin": "Authored in phi-packages. Single-cell ATAC plugin (toolPrefix scatac, agent SingleCellAtac) with one Python-route skill (scatac-workflow, twelve scatac_* tools: inspect/qc/preprocess/peaks/markers/annotate/motif/tf_deviation/peak2gene/integrate/notebook/env_probe) and one private locked environment plugin:scatac (Python 3.12 + snapatac2 2.10 + scanpy 1.12 + ipykernel, pure conda, three-platform explicit locks). assets/fragments (18 steps, 7 presets) drives both script tools and the notebook renderer (RENDERER_VERSION=3). chrom_sizes bundled offline (hg38/mm10/hg19/mm39); ENCODE hg38/mm10 blacklist inlined base64-gzip in assets/fragments/blacklist.py; GFF3/FASTA are user input-path resources.",
       "packageVersion": "0.2.1"
     },
     {
       "path": "resources/plugins/chromatin-profiling/",
       "kind": "plugin",
-      "origin": "Authored in phi-packages. Chromatin profiling plugin (toolPrefix chip, agent ChromatinProfiling) with one R-route skill (chromatin-workflow, ten chip_* tools: inspect/qc/consensus/count/diff/annotate/super_enhancer/visualize/notebook/env_probe) and one private locked environment plugin:chip (R 4.5 + DiffBind 3.20 + DESeq2 + edgeR + csaw 1.44 + ChIPseeker 1.46 + GenomicAlignments + Rsamtools + GenomicFeatures + ComplexHeatmap + jsonlite, three-platform explicit locks; csaw platform-gated off darwin-arm64 because bioconda has no osx-arm64 build). Bulk ChIP-seq / CUT&Tag / CUT&RUN, PURE DOWNSTREAM: starts from already-called peaks (BED/narrowPeak/broadPeak), a DiffBind sample sheet, a peak x sample count table, indexed BAMs, a bigWig or a saved .rds; upstream ChIP runs on nf-core/chipseq and CUT&RUN/CUT&Tag SEACR runs on local/workflows/cutandrun. assets/fragments (20 steps, 7 presets) is the single analysis source shared by thin flag-to-config Rscript adapters and the language-neutral notebook renderer (RENDERER_VERSION=3): inspect -> QC -> blacklist filtering -> consensus peakset -> read counting + normalization -> PCA/UpSet -> differential binding -> ChIPseeker annotation / TSS profiles -> ROSE-style enhancer stitching and tangent inflection super-enhancer calling (chip_super_enhancer). ENCODE v2 hg38/mm10 blacklist inlined base64-gzip inside assets/fragments/blacklist-filter.R for offline self-containment (doi:10.1038/s41598-019-45839-z). Knowledge layer originally distilled from the DiffBind / csaw / ChIPseeker vignettes (Artistic-2.0) and ENCODE ChIP-seq guidelines (Landt doi:10.1101/gr.136184.111). All scripts and prose are original; no upstream text, images or data are copied. 0.2.0 adds chip_super_enhancer + Preset 7 and links local/workflows/cutandrun with zero new Conda dependencies.",
+      "origin": "Authored in phi-packages. Chromatin profiling plugin (toolPrefix chip, agent ChromatinProfiling) with one R-route skill (chromatin-workflow, eleven chip_* tools: inspect/qc/consensus/count/diff/annotate/super_enhancer/motif/visualize/notebook/env_probe) and one private locked environment plugin:chip (R 4.5 + DiffBind 3.20 + DESeq2 + edgeR + csaw 1.44 + ChIPseeker 1.46 + Biostrings + ComplexHeatmap; csaw gated off darwin-arm64). Bulk ChIP-seq / CUT&Tag / CUT&RUN downstream: assets/fragments (22 steps, 7 presets) drives scripts and notebooks (RENDERER_VERSION=3). Upstream ChIP uses nf-core/chipseq and CUT&RUN/CUT&Tag SEACR uses local/workflows/cutandrun. ENCODE v2 hg38/mm10 blacklist inlined base64-gzip in assets/fragments/blacklist-filter.R; 0.3.0 adds chip_motif + window_edger cross-platform broad-mark fallback + target-peak super-enhancer signal support.",
       "packageVersion": "0.3.0"
     },
     {
@@ -540,28 +545,28 @@
       "kind": "plugin",
       "license": "MIT",
       "packageVersion": "0.7.0",
-      "origin": "Authored in phi-packages. Downstream bulk RNA-seq interpretation, co-expression network, TME deconvolution, regulon/footprint, alternative splicing, cross-modal 9-quadrant integration, and pathway analysis plugin (toolPrefix rna, agent BulkRnaSeq, skill rnaseq-workflow) with thirteen deterministic Python tools (rna_id_map, rna_geo_import, rna_inspect, rna_qc, rna_compare, rna_ora, rna_gsea, rna_pathway_score, rna_coexpression, rna_tme_deconv, rna_regulon, rna_splicing, rna_nine_quadrant) in plugin:rnaseq (Python 3.13 + pandas/numpy/scipy/matplotlib-base). Raw FASTQ alignment stays on nf-core/rna-seq, alternative splicing quantification on local/workflows/rnasplice, and core DE/time-series modeling stays on local/differential-expression wrappers."
+      "origin": "Authored in phi-packages. Downstream bulk RNA-seq interpretation, co-expression network, TME deconvolution, regulon/footprint, alternative splicing, cross-modal 9-quadrant integration, and pathway analysis plugin (toolPrefix rna, agent BulkRnaSeq, skill rnaseq-workflow) with sixteen deterministic Python tools (rna_id_map, rna_geo_import, rna_tximport, rna_batch_correct, rna_inspect, rna_qc, rna_compare, rna_ora, rna_gsea, rna_pathway_score, rna_regulon, rna_splicing, rna_coexpression, rna_tme_deconv, rna_nine_quadrant, rna_fetch_genesets) in plugin:rnaseq (Python 3.13 + pandas/numpy/scipy/matplotlib-base). Raw FASTQ alignment stays on nf-core/rna-seq, alternative splicing quantification on local/workflows/rnasplice, and core DE/time-series modeling stays on local/differential-expression wrappers."
     },
     {
       "path": "resources/plugins/spatial-transcriptomics/",
       "kind": "plugin",
       "license": "MIT",
       "packageVersion": "0.3.0",
-      "origin": "Authored in phi-packages. Spatial transcriptomics downstream plugin (toolPrefix st, agent SpatialTranscriptomics, skill spatial-workflow) in plugin:spatial (Python 3.12 + scanpy 1.12 + squidpy 1.8 + spatialdata 0.8, three-platform explicit locks) covering 10x Visium/Visium HD and BGI Stereo-seq QC, spatial graphs, SVGs, neighborhood/interaction/Ripley topology, UTAG-style spatial niches, spatial PAGA/DPT trajectory, NNLS deconvolution, and stratified ligand-receptor communication. Knowledge layer originally distilled from OSTA (CC-BY-4.0) and seven Stereo-seq papers; no upstream text, figures, or data copied."
+      "origin": "Authored in phi-packages. Spatial transcriptomics downstream plugin (toolPrefix st, agent SpatialTranscriptomics, skill spatial-workflow, twelve st_py_* tools: inspect/qc/preprocess/integrate/markers/annotate/geneset/spatial/niche/trajectory/deconvolve/communication + st_py_notebook/env_probe) in plugin:spatial (Python 3.12 + scanpy 1.12 + squidpy 1.8 + spatialdata 0.8, three-platform explicit locks) covering 10x Visium/Visium HD and BGI Stereo-seq QC, multi-slice Harmony/ComBat integration, spatial gene-program scoring + Moran's I, SVGs, neighborhood/interaction/Ripley topology, UTAG-style spatial niches, spatial PAGA/DPT trajectory, NNLS deconvolution, and stratified ligand-receptor communication. Knowledge layer originally distilled from OSTA (CC-BY-4.0) and seven Stereo-seq papers; no upstream text, figures, or data copied."
     },
     {
       "path": "resources/plugins/proteomics/",
       "kind": "plugin",
       "license": "MIT",
       "packageVersion": "0.4.0",
-      "origin": "Authored in phi-packages. Quantitative MS-based proteomics and PTM/phosphoproteomics downstream plugin (toolPrefix prot, agent Proteomics, skill proteomics-workflow) with seven deterministic Python tools (prot_rollup, prot_inspect, prot_qc_impute, prot_de, prot_ptm, prot_enrichment, prot_network) in plugin:proteomics (three-platform explicit locks). Raw spectrum searching stays on DIA-NN/MaxQuant/FragPipe or nf-core/quantms."
+      "origin": "Authored in phi-packages. Quantitative MS-based proteomics and PTM/phosphoproteomics downstream plugin (toolPrefix prot, agent Proteomics, skill proteomics-workflow) with eight deterministic Python tools (prot_rollup, prot_inspect, prot_qc_impute, prot_de, prot_ptm, prot_enrichment, prot_network, prot_fetch_db) in plugin:proteomics (three-platform explicit locks). Raw spectrum searching stays on DIA-NN/MaxQuant/FragPipe or nf-core/quantms."
     },
     {
       "path": "resources/plugins/genomics/",
       "kind": "plugin",
       "license": "MIT",
       "packageVersion": "0.4.0",
-      "origin": "Authored in phi-packages. Somatic cancer genomics downstream plugin (toolPrefix gen, agent Genomics, skill genomics-workflow) with nine deterministic Python tools (gen_vcf2maf, gen_inspect, gen_summary, gen_tmb_ith, gen_interactions, gen_signatures, gen_cnv, gen_hrd_msi, gen_clonality) in plugin:genomics (three-platform explicit locks). Raw alignment and variant calling stay on nf-core/sarek."
+      "origin": "Authored in phi-packages. Somatic cancer genomics downstream plugin (toolPrefix gen, agent Genomics, skill genomics-workflow) with ten deterministic Python tools (gen_vcf2maf, gen_inspect, gen_summary, gen_tmb_ith, gen_interactions, gen_signatures, gen_cnv, gen_hrd_msi, gen_clonality, gen_fetch_signatures) in plugin:genomics (three-platform explicit locks). Raw alignment and variant calling stay on nf-core/sarek."
     },
     {
       "path": "resources/plugins/clinical/",

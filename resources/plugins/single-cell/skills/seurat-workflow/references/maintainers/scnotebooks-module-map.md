@@ -75,19 +75,20 @@ The largest module, and the one this plugin ports. Sections:
 `ifnb` dataset, `SplitObject`, `FindIntegrationAnchors`, `IntegrateData`, then
 Harmony, then `MixingMetric` / `LocalStruct` comparisons.
 
-*In Phi:* the normalization/scale/PCA/cluster half runs through
-`sc_preprocess`. Anchor integration and Harmony kernels need
-`SeuratWrappers`/`harmony` handling that the plugin does not expose as a script
-surface; a project environment could add it. `ifnb` comes from `SeuratData`,
-which downloads on first use — another read-only-environment blocker.
+*In Phi:* `sc_integrate` runs native Seurat `IntegrateLayers` (`RPCAIntegration`,
+`CCAIntegration`, `JointPCAIntegration`) + `JoinLayers` without requiring
+`harmony`; the `harmony` package and `SeuratData::ifnb` auto-download remain
+external to `plugin:seurat`.
 
 ### 06 — Trajectory and pseudotime (R, 24 cells)
 
 Monocle3: `as.cell_data_set`, `cluster_cells`, `learn_graph`, `order_cells`,
 `plot_cells`, `graph_test`.
 
-*In Phi:* **blocked.** `monocle3` is not in the plugin environment. The notebook also
-installs it from GitHub inside the session. Report the gap.
+*In Phi:* **`monocle3` itself is absent** (the upstream notebook installs it from
+GitHub at runtime), so report that specific package as a gap if requested;
+however, the R route natively provides `sc_trajectory` (Preset 6: PCA Diffusion
+Map, root-medoid DPT pseudotime, and PAGA-style cluster connectivity in `Matrix`/`igraph`/`RSpectra`).
 
 ### 07 — Cell-cell communication (R, 29 cells)
 
@@ -95,7 +96,10 @@ LIANA: `liana_wrap` across cellphonedb/natmi/sca/logfc, `liana_aggregate`,
 `liana_dotplot`, `heat_freq`. Installs `Seurat` 4.4.0 explicitly, which a
 read-only environment cannot honour.
 
-*In Phi:* **blocked.** `liana` is not in the plugin environment.
+*In Phi:* **`liana` itself is absent**, so report `liana` as a gap if multi-method
+consensus is required; meanwhile `sc_communication` (Preset 10) natively runs
+heteromeric CellPhoneDB-style subunit-minimum permutation screening and `sc_regulon`
+(Preset 11) natively runs AUCell/ULM TF activity in `plugin:seurat`.
 
 ### 08 — Multimodal / CITE-seq (R, 11 cells)
 

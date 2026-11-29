@@ -551,7 +551,7 @@ phi:
             type: array
             items:
               type: string
-              enum: [setup, load, qc-metrics, qc-plots, doublets, filter, normalize, hvg, scale, pca, integrate, batch-compare, cluster, markers, annotate, assign-labels, trajectory, communication, regulon, pseudobulk, save]
+              enum: [setup, load, qc-metrics, qc-plots, doublets, filter, normalize, hvg, scale, pca, integrate, batch-compare, cluster, markers, annotate, assign-labels, trajectory, communication, regulon, composition, geneset, pseudobulk, save]
             description: >-
               Steps to render instead of a preset; declared dependencies are
               added automatically. Pass module or steps, not both.
@@ -789,7 +789,7 @@ phi:
         properties:
           module:
             type: integer
-            description: Restrict the report to this lab number (1-7).
+            description: Restrict the report to this lab number (1-9).
           write_panel:
             type: string
             format: project-path

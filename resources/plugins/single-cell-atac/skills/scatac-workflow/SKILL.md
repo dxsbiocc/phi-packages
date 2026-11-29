@@ -853,7 +853,7 @@ phi:
         properties:
           module:
             type: integer
-            description: Restrict the report to this module number (1-6).
+            description: Restrict the report to this module number (1-7).
           write_panel:
             type: string
             format: project-path
@@ -922,7 +922,7 @@ and placeholders are filled from them and from the data path. It does not choose
 steps or thresholds and does not interpret the user's request — those decisions
 are yours (see Rules).
 
-- `module` renders a preset (1-6); `steps` renders the listed steps plus their
+- `module` renders a preset (1-7); `steps` renders the listed steps plus their
   declared dependencies (`assets/steps.json`).
 - Every tunable value lands in the first code cell (the config cell) with a
   source tag; the analysis cells reference those variables.

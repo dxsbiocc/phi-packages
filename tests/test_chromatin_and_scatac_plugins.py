@@ -386,7 +386,7 @@ class TestSingleCellAtacPlugin(unittest.TestCase):
         res = run_python(probe, ["--write_panel", panel_out])
         self.assertIn("packages", res)
         self.assertIn("modules", res)
-        self.assertEqual(len(res["modules"]), 6)
+        self.assertEqual(len(res["modules"]), 7)
         self.assertTrue(os.path.exists(panel_out))
         with open(panel_out, encoding="utf-8") as fh:
             panel = json.load(fh)

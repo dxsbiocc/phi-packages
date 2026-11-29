@@ -524,7 +524,7 @@ processed ──┬─ mb_multivariate  (PCA, PLS-DA, binary OPLS-DA + S-plot, V
             └─ mb_plot          (clustered heatmap)
 feature table (mz/rt) ──mb_annotate──▶ isotopes / adducts / pseudospectra
 MS2 (MGF) + library (MSP/MGF) ──mb_ms2_match──▶ cosine hits (MSI level 2)
-significant IDs + mapping ──mb_pathway(ids)──▶ hypergeometric + BH
+significant IDs + mapping/mb_fetch_pathways ──mb_pathway(ids)──▶ hypergeometric + BH
 significant m/z + db + background + mapping ──mb_pathway(masses)──▶ permutation + BH
 univariate table / lipid names ──mb_pathway(lipid_class)──▶ lipid class/chain/unsaturation ORA + BH
 ```
@@ -544,9 +544,10 @@ univariate table / lipid names ──mb_pathway(lipid_class)──▶ lipid clas
   level 3 (annotated), library MS2 matches are level 2 (putative); level 1
   requires an authentic standard measured on the same method. Say which
   level every claim rests on.
-- No built-in compound/pathway/spectral databases. KEGG/HMDB mappings,
-  compound mass lists, and MSP/MGF libraries come from the user; confirm
-  licensing and provenance before use, and cite them in the report.
+- Open Reactome CC0 `ChEBI2Reactome` mappings can be fetched on demand via
+  `mb_fetch_pathways`; KEGG/HMDB mappings, compound mass lists, and MSP/MGF
+  spectral libraries still come from the user (confirm licensing and provenance
+  and cite them in the report).
 - Every JSON return is the audit record — cite its counts, do not recompute.
 - Gaps to report honestly, not fake: upstream peak picking,
   CAMERA-style full pseudospectra with peak-shape correlation, SIRIUS /

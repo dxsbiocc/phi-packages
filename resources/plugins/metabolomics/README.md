@@ -1,14 +1,14 @@
 # metabolomics (metabolomic analysis) · 0.4.0
 
-**Downstream analysis chain + knowledge layer** for untargeted LC-MS feature
-tables: vendor export inspection (xcms/MZmine/MS-DIAL/MetaboAnalyst) → QC
-sample RSD/detection-rate filtering → imputation/normalization (TIC/median/
-PQN/internal standard)/log transform → PCA and PLS-DA (VIP + seeded
-permutation Q2) → univariate tests (Welch/Wilcoxon/Kruskal-Wallis + BH FDR +
-volcano plots) → deterministic m/z annotation (isotopes/adducts/neutral
-losses → pseudospectra) → MS2 library matching (MSP/MGF cosine) → pathway
-enrichment (ID hypergeometric / mummichog-style m/z permutation) → clustered
-heatmaps.
+**Downstream analysis chain + knowledge layer** for untargeted LC-MS and
+lipidomics feature tables: vendor export inspection (`mb_inspect`: xcms/MZmine/
+MS-DIAL/MetaboAnalyst) → QC-RLSC LOESS injection-order drift correction
+(`mb_drift_correct`) → QC RSD/detection filtering (`mb_qc`) → imputation/
+normalization/transform (`mb_preprocess`) → PCA, PLS-DA & binary OPLS-DA +
+S-plot (`mb_multivariate`) → univariate/paired/covariate-OLS tests (`mb_univariate`)
+→ m/z annotation (`mb_annotate`) → MS2 cosine matching (`mb_ms2_match`) →
+open Reactome ChEBI pathway fetcher (`mb_fetch_pathways`) & ID/mummichog/lipid-class
+enrichment (`mb_pathway`) → clustered heatmaps (`mb_plot`).
 Upstream (msconvert conversion, xcms/MZmine/MS-DIAL peak picking and
 alignment) is **not in this plugin**, and the repository has no corresponding
 wrapper yet — the knowledge layer states the gap plainly and asks the user for
@@ -46,13 +46,15 @@ v0.1.0 has only the script chain, with no notebook renderer.
 - Only raw `.raw`/`.mzML` → upstream gap: ask the user for an
   xcms/MZmine/MS-DIAL export table; do not pretend to do peak picking.
 - GC-MS feature tables work mechanically, but retention indices (RI) are not
-  supported; NMR, targeted MRM and lipid species naming are out of scope.
-- OPLS-DA, GSimp imputation, full CAMERA pseudospectra, molecular formula
-  elucidation, SIRIUS/MetFrag/GNPS →
+  supported; NMR and targeted MRM are out of scope (LIPID MAPS class shorthand
+  is parsed downstream via `mb_pathway --mode lipid_class`, whereas de novo MS2
+  lipid structural elucidation remains external).
+- Multi-group (≥3 group) OPLS-DA, GSimp imputation, full CAMERA pseudospectra,
+  molecular formula elucidation, SIRIUS/MetFrag/GNPS →
   the knowledge layer reports the gap instead of faking it.
-- Pathway/compound/spectral libraries are **not built in**: KEGG/HMDB
-  mappings, mass databases and MSP/MGF libraries come from the user; confirm
-  the license and version before use.
+- Open Reactome CC0 `ChEBI2Reactome` mappings can be fetched via `mb_fetch_pathways`;
+  KEGG/HMDB mappings, mass databases and MSP/MGF spectral libraries come from the user
+  (confirm license and version before use).
 
 ## Knowledge layer
 

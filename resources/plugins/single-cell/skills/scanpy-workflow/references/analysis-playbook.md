@@ -260,10 +260,16 @@ over-corrected integrated data can be an artifact — check §4 first.
 *Why:* PAGA abstracts the neighbour graph to cluster connectivity; DPT ranks
 cells by diffusion distance from the root.
 
+## 8b. Functional & multicellular extensions (`sc_py_communication`, `sc_py_regulon`, `sc_py_composition`, `sc_py_geneset`, `sc_py_fetch_genesets`)
+
+- **Resource fetching (`sc_py_fetch_genesets`)**: Download and SHA-256-cache MSigDB GMTs (`hallmark`, `reactome`, `go_bp`, `celltype`), OmniPath CollecTRI regulons, or `ligrecextra` L-R tables into the project directory when broader coverage than curated starter panels is needed.
+- **Cell-cell communication (`sc_py_communication`)** and **TF regulons (`sc_py_regulon`)**: Always read unscaled `layers["lognorm"]` (never scaled or batch-corrected values). `sc_py_communication` scores heteromeric complexes by subunit minimum with cell-label permutation FDR; `sc_py_regulon` computes AUCell recovery AUC or weighted ULM $t$-scores into `obsm["X_regulon"]`.
+- **Replicate composition (`sc_py_composition`)** and **gene-set scoring (`sc_py_geneset`)**: Use `sc_py_composition` (`propeller` logit / arcsin-sqrt + Empirical Bayes FDR on sample replicates) for abundance shifts, and `sc_py_geneset` (`sc.tl.score_genes` + Mann-Whitney cluster FDR + optional marker ORA) for program scores.
+
 ## 9. The notebook path — `sc_py_notebook`
 
 **Decide.** Preset (`module` 1 QC, 2 +clustering, 3 +integration, 4 +markers,
-5 +pseudobulk, 6 +annotation, 7 +trajectory) or `steps` with automatic
+5 +pseudobulk, 6 +annotation, 7 +trajectory, 8 +L-R communication, 9 +TF regulons) or `steps` with automatic
 dependency closure. Write the §2–§4 readings into `config` JSON
 (`min_genes`, `max_counts`, `mt_max`, `mt_pattern`, `n_hvg`, `n_pcs`, `dims`,
 `resolution`, `seed`, `batch_key`, `batch_method`, `hvg_flavor`) so the
