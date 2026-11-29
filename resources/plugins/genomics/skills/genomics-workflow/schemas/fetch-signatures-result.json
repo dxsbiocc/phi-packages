@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "tool",
+    "genome",
+    "cosmic_version",
+    "exclude_artifacts",
+    "n_signatures",
+    "n_channels",
+    "source_url",
+    "output_path",
+    "sha256",
+    "cached",
+    "artifacts"
+  ],
+  "properties": {
+    "tool": { "type": "string", "const": "gen_fetch_signatures" },
+    "genome": { "type": "string" },
+    "cosmic_version": { "type": "string" },
+    "exclude_artifacts": { "type": "boolean" },
+    "n_signatures": { "type": "integer" },
+    "n_artifacts_removed": { "type": "integer" },
+    "n_channels": { "type": "integer" },
+    "source_url": { "type": "string" },
+    "output_path": { "type": "string" },
+    "sha256": { "type": "string" },
+    "cached": { "type": "boolean" },
+    "downloaded_at": { "type": "string" },
+    "manifest_path": { "type": "string" },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

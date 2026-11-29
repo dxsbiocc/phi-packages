@@ -20,7 +20,7 @@
 
 ## 5. Mutational Signatures (`gen_signatures`)
 - **SBS96**: classifies each SNV into 96 pyrimidine-centered trinucleotide contexts `5'[Ref>Alt]3'`.
-- **NNLS Refitting**: solves `min_{x >= 0} || W x - y ||_2` via `scipy.optimize.nnls` against a user-supplied reference signature matrix (e.g. COSMIC v3.4 SBS96), reporting both relative exposures and cosine similarity between observed and reconstructed 96-channel spectra (cosine < 0.8 indicates poor reconstruction or low mutation count).
+- **NNLS Refitting**: solves `min_{x >= 0} || W x - y ||_2` via `scipy.optimize.nnls` against a user-supplied or `gen_fetch_signatures`-downloaded COSMIC v3.4 SBS96 matrix, reporting both relative exposures and cosine similarity between observed and reconstructed 96-channel spectra (cosine < 0.8 indicates poor reconstruction or low mutation count).
 
 ## 6. Copy-Number Segments (`gen_cnv`)
 - **Fraction Genome Altered (FGA)**: sum of segment lengths with `|Segment_Mean| >= gain/loss_threshold` divided by total profiled genomic length per sample.

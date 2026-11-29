@@ -5,7 +5,8 @@
 # (project environment via env_request), never an in-environment install.
 #
 # Presets mirror assets/steps.json: 1 TF/narrow DiffBind+DESeq2, 2 broad csaw,
-# 3 CUT&Tag DiffBind+edgeR, 4 consensus, 5 annotation, 6 count exploration.
+# 3 CUT&Tag DiffBind+edgeR, 4 consensus, 5 annotation, 6 count exploration,
+# 7 ROSE super-enhancers & known-motif scanning.
 
 args <- commandArgs(trailingOnly = FALSE)
 here <- sub("^--file=", "", args[startsWith(args, "--file=")])
@@ -17,8 +18,9 @@ have <- function(pkg) requireNamespace(pkg, quietly = TRUE)
 
 # package -> role, the presets that rely on it, and whether it is core/required.
 catalogue <- list(
-  list(package = "GenomicRanges", role = "peak/interval container and overlap algebra", modules = 1:6, core = TRUE),
-  list(package = "rtracklayer", role = "import/export BED, narrowPeak, broadPeak, GFF, bigWig", modules = 1:6, core = TRUE),
+  list(package = "GenomicRanges", role = "peak/interval container and overlap algebra", modules = 1:7, core = TRUE),
+  list(package = "rtracklayer", role = "import/export BED, narrowPeak, broadPeak, GFF, bigWig", modules = 1:7, core = TRUE),
+  list(package = "Biostrings", role = "PWM known-motif scanning and GC-matched enrichment (chip_motif)", modules = c(1, 3, 7), core = TRUE),
   list(package = "Rsamtools", role = "BAM access and index checks", modules = c(1, 2, 3, 6), core = TRUE),
   list(package = "GenomicAlignments", role = "summarizeOverlaps read counting and FRiP", modules = c(1, 3, 6), required = TRUE),
   list(package = "SummarizedExperiment", role = "assay() container for count matrices (transitive)", modules = c(1, 3, 6), core = TRUE),
@@ -32,8 +34,8 @@ catalogue <- list(
   list(package = "txdbmaker", role = "makeTxDbFromGFF for user GTF/GFF3 annotation (split out of GenomicFeatures in Bioc >= 3.22)", modules = c(1, 3, 5), required = TRUE),
   list(package = "AnnotationDbi", role = "loadDb for a user prebuilt TxDb .sqlite (transitive)", modules = c(1, 3, 5), core = TRUE),
   list(package = "ComplexHeatmap", role = "peak-overlap UpSet plot", modules = c(4), required = TRUE),
-  list(package = "ggplot2", role = "sample PCA and exploration figures", modules = c(6), required = TRUE),
-  list(package = "ragg", role = "high-quality PNG figure device", modules = 1:6, required = FALSE),
+  list(package = "ggplot2", role = "sample PCA and exploration figures", modules = c(6, 7), required = TRUE),
+  list(package = "ragg", role = "high-quality PNG figure device", modules = 1:7, required = FALSE),
   list(package = "ggupset", role = "ChIPseeker upsetplot fallback for a single annotated set (a Suggests, not shipped)", modules = c(1, 3, 5), required = FALSE),
   list(package = "TxDb.Hsapiens.UCSC.hg19.knownGene", role = "build-time ChIPseeker conda dependency; NOT a target-genome annotation source", modules = integer(0), required = FALSE),
   list(package = "idr", role = "formal IDR reproducibility test (pip)", modules = c(1, 3), required = FALSE),
@@ -67,7 +69,7 @@ absent <- function(entries) {
 # A preset's core path needs only its required packages; optional ones stay
 # unavailable here. core_ready avoids both overclaiming and refusing a preset
 # whose main workflow works.
-modules <- lapply(1:6, function(number) {
+modules <- lapply(1:7, function(number) {
   needed <- Filter(function(entry) number %in% entry$modules, catalogue)
   required <- Filter(function(entry) isTRUE(entry$required), needed)
   optional <- Filter(function(entry) !isTRUE(entry$required), needed)
@@ -111,8 +113,8 @@ if (!have("org.Hs.eg.db") && !have("org.Mm.eg.db")) {
           "lean annotation strategy bundles no org.db; annotation reports gene ids without symbols",
           "pass --org-db with a user-installed org.db, or request a project environment (env_request)")
 }
-add_gap("motif enrichment (HOMER / MEME)",
-        "motif discovery is outside the R downstream stack",
+add_gap("de novo motif discovery (HOMER / MEME)",
+        "known-motif PWM enrichment runs in R via chip_motif; de novo motif discovery is outside the R downstream stack",
         "run HOMER/MEME upstream or request a project environment (env_request)")
 add_gap("upstream FASTQ -> BAM -> peak calling",
         "this plugin is pure downstream: it starts from called peaks / counts / BAM / bigWig",

@@ -109,10 +109,115 @@ if os.path.isdir(data_path):
         adata = sc.read_visium(data_path, var_names="gene_symbols")
         platform_info = {"platform": "visium", "input_kind": "visium-dir"}
     else:
-        raise ValueError(
-            "--input is a directory with no spatial/ folder; expected a Space Ranger "
-            "output (spatial/ + matrix) for Visium, or pass a Stereo-seq .gef/.gem file"
+        import re as _re
+        import anndata as _ad
+
+        _entries = sorted(os.listdir(data_path))
+        _x_cells = next(
+            (os.path.join(data_path, fn) for fn in ("cells.parquet", "cells.csv.gz", "cells.csv")
+             if os.path.isfile(os.path.join(data_path, fn))),
+            None,
         )
+        _x_h5 = os.path.join(data_path, "cell_feature_matrix.h5")
+        _x_mtx = os.path.join(data_path, "cell_feature_matrix")
+        _m_expr = next(
+            (os.path.join(data_path, fn) for fn in ("cell_by_gene.csv.gz", "cell_by_gene.csv")
+             if os.path.isfile(os.path.join(data_path, fn))),
+            None,
+        )
+        _m_meta = next(
+            (os.path.join(data_path, fn) for fn in ("cell_metadata.csv.gz", "cell_metadata.csv")
+             if os.path.isfile(os.path.join(data_path, fn))),
+            None,
+        )
+        _c_expr = next(
+            (os.path.join(data_path, fn) for fn in _entries
+             if "exprmat" in fn.lower() and fn.lower().endswith((".csv", ".csv.gz"))),
+            None,
+        )
+        _c_meta = next(
+            (os.path.join(data_path, fn) for fn in _entries
+             if "metadata" in fn.lower() and fn.lower().endswith((".csv", ".csv.gz"))),
+            None,
+        )
+        if _x_cells and (os.path.isfile(_x_h5) or os.path.isdir(_x_mtx)):
+            loaded_kind = "xenium-dir"
+            if os.path.isfile(_x_h5):
+                adata = sc.read_10x_h5(_x_h5)
+            elif os.path.isfile(os.path.join(_x_mtx, "matrix.mtx.gz")):
+                adata = sc.read_10x_mtx(_x_mtx, var_names="gene_symbols")
+            else:
+                from scipy.io import mmread as _mmread
+                _mat = sparse.csr_matrix(_mmread(os.path.join(_x_mtx, "matrix.mtx")).T.astype(np.float32))
+                _bc = pd.read_csv(os.path.join(_x_mtx, "barcodes.tsv"), sep="\t", header=None, dtype=str).iloc[:, 0].tolist()
+                _ft = pd.read_csv(next(os.path.join(_x_mtx, fn) for fn in ("features.tsv", "genes.tsv") if os.path.isfile(os.path.join(_x_mtx, fn))), sep="\t", header=None, dtype=str)
+                _genes = (_ft.iloc[:, 1] if _ft.shape[1] >= 2 else _ft.iloc[:, 0]).tolist()
+                adata = _ad.AnnData(X=_mat, obs=pd.DataFrame(index=pd.Index(_bc)), var=pd.DataFrame(index=pd.Index(_genes)))
+            adata.var_names_make_unique()
+            _cdf = pd.read_parquet(_x_cells) if _x_cells.endswith(".parquet") else pd.read_csv(_x_cells)
+            if "cell_id" in _cdf.columns:
+                _cdf["cell_id"] = _cdf["cell_id"].astype(str)
+                _cdf = _cdf.set_index("cell_id")
+            else:
+                _cdf.index = _cdf.index.astype(str)
+            adata.obs_names = adata.obs_names.astype(str)
+            _shared = [c for c in adata.obs_names if c in _cdf.index]
+            adata = adata[_shared].copy()
+            _al = _cdf.loc[_shared]
+            _xc = next((c for c in ("x_centroid", "x", "center_x") if c in _al.columns), None)
+            _yc = next((c for c in ("y_centroid", "y", "center_y") if c in _al.columns), None)
+            adata.obsm["spatial"] = _al[[_xc, _yc]].to_numpy(dtype=np.float64)
+            _cmask = np.array([bool(_re.match(r"^(negcontrol|blank|unassigned|deprecatedcodeword)", str(g), _re.I)) for g in adata.var_names])
+            if _cmask.any():
+                adata.obs["control_probe_counts"] = np.asarray(adata.X[:, _cmask].sum(axis=1)).ravel()
+                adata = adata[:, ~_cmask].copy()
+            platform_info = {"platform": "xenium", "input_kind": "xenium-dir", "unit": "segmented_cell"}
+        elif _m_expr and _m_meta:
+            loaded_kind = "merscope-dir"
+            _edf = pd.read_csv(_m_expr, index_col=0)
+            _mdf = pd.read_csv(_m_meta, index_col=0)
+            _edf.index = _edf.index.astype(str)
+            _mdf.index = _mdf.index.astype(str)
+            _shared = [c for c in _edf.index if c in _mdf.index]
+            _sub_e = _edf.loc[_shared].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+            _sub_m = _mdf.loc[_shared]
+            _xc = next((c for c in ("center_x", "x", "x_centroid") if c in _sub_m.columns), None)
+            _yc = next((c for c in ("center_y", "y", "y_centroid") if c in _sub_m.columns), None)
+            adata = _ad.AnnData(X=sparse.csr_matrix(_sub_e.to_numpy(dtype=np.float32)), obs=pd.DataFrame(index=pd.Index(_shared)), var=pd.DataFrame(index=pd.Index([str(g) for g in _sub_e.columns])))
+            adata.obsm["spatial"] = _sub_m[[_xc, _yc]].to_numpy(dtype=np.float64)
+            _cmask = np.array([bool(_re.match(r"^blank[-_]", str(g), _re.I)) for g in adata.var_names])
+            if _cmask.any():
+                adata.obs["blank_counts"] = np.asarray(adata.X[:, _cmask].sum(axis=1)).ravel()
+                adata = adata[:, ~_cmask].copy()
+            platform_info = {"platform": "merscope", "input_kind": "merscope-dir", "unit": "segmented_cell"}
+        elif _c_expr and _c_meta:
+            loaded_kind = "cosmx-dir"
+            _edf = pd.read_csv(_c_expr)
+            _mdf = pd.read_csv(_c_meta)
+            _ec = {c.lower(): c for c in _edf.columns}
+            _mc = {c.lower(): c for c in _mdf.columns}
+            _ecid = _ec.get("cell_id") or _ec.get("cell") or _edf.columns[0]
+            _mcid = _mc.get("cell_id") or _mc.get("cell") or _mdf.columns[0]
+            _efov, _mfov = _ec.get("fov"), _mc.get("fov")
+            _edf.index = [f"fov{f}_cell{c}" for f, c in zip(_edf[_efov].astype(str), _edf[_ecid].astype(str))] if _efov else _edf[_ecid].astype(str).tolist()
+            _mdf.index = [f"fov{f}_cell{c}" for f, c in zip(_mdf[_mfov].astype(str), _mdf[_mcid].astype(str))] if _mfov else _mdf[_mcid].astype(str).tolist()
+            _gcols = [c for c in _edf.columns if c not in {_efov, _ecid}]
+            _shared = [c for c in _edf.index if c in _mdf.index]
+            _sub_e = _edf.loc[_shared, _gcols].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+            _sub_m = _mdf.loc[_shared]
+            _xc = next((c for c in ("CenterX_global_px", "CenterX_local_px", "x_centroid", "x") if c in _sub_m.columns), None)
+            _yc = next((c for c in ("CenterY_global_px", "CenterY_local_px", "y_centroid", "y") if c in _sub_m.columns), None)
+            adata = _ad.AnnData(X=sparse.csr_matrix(_sub_e.to_numpy(dtype=np.float32)), obs=pd.DataFrame(index=pd.Index(_shared)), var=pd.DataFrame(index=pd.Index([str(g) for g in _gcols])))
+            adata.obsm["spatial"] = _sub_m[[_xc, _yc]].to_numpy(dtype=np.float64)
+            _cmask = np.array([bool(_re.match(r"^(negprb|systemcontrol|falsecode)", str(g), _re.I)) for g in adata.var_names])
+            if _cmask.any():
+                adata.obs["negprobe_counts"] = np.asarray(adata.X[:, _cmask].sum(axis=1)).ravel()
+                adata = adata[:, ~_cmask].copy()
+            platform_info = {"platform": "cosmx", "input_kind": "cosmx-dir", "unit": "segmented_cell"}
+        else:
+            raise ValueError(
+                "--input is a directory with no spatial/, Xenium, CosMx, or MERSCOPE files"
+            )
 elif lower.endswith(".h5ad"):
     loaded_kind = "anndata"
     adata = sc.read_h5ad(data_path)

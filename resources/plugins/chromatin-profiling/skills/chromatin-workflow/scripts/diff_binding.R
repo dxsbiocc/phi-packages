@@ -10,16 +10,25 @@ source(file.path(here, "_fragments.R"))
 source(file.path(here, "_config.R"))
 
 method <- flag_str(flags, "method", "deseq2")
-if (!method %in% c("deseq2", "edger", "csaw")) {
-  fail(paste0("unknown --method '", method, "'; expected deseq2, edger or csaw"))
+if (!method %in% c("deseq2", "edger", "csaw", "window_edger")) {
+  fail(paste0("unknown --method '", method, "'; expected deseq2, edger, csaw, or window_edger"))
 }
-if (method == "csaw") require_csaw() else require_diffbind()
+if (method == "csaw") {
+  require_csaw()
+} else if (method == "window_edger") {
+  require_bioc("edgeR")
+  require_bioc("Rsamtools")
+} else {
+  require_diffbind()
+}
 tool_input <- data_path
 tool_output <- NULL
 
 sink(stderr())
 if (method == "csaw") {
   steps <- c("setup", "load-sample-sheet", "load-bam", "csaw")
+} else if (method == "window_edger") {
+  steps <- c("setup", "window-edger")
 } else {
   steps <- c(
     "setup", "load-sample-sheet", "load-peaks", "load-bam",

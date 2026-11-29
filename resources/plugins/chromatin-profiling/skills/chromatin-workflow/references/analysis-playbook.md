@@ -249,10 +249,15 @@ is installed); `figures` (feature-distribution bar, TSS-distance); `steps`.
 
 **Red lines.** No annotation without a user GTF/GFF3 or TxDb — the step reports
 the gap and must not invent a target-genome annotation. The bundled hg19 TxDb is
-never the default source. Annotation is inference; motif enrichment (HOMER/MEME)
-is a separate gap, not part of this R downstream stack.
+never the default source. Annotation is inference; de novo motif discovery
+(HOMER/MEME) is a separate external gap, while known-motif PWM enrichment runs in R via `chip_motif`.
 *Why:* ChIPseeker annotates by genomic position relative to a transcript model;
 the model must match the genome the peaks were called on.
+
+## 6b. Super-enhancers & known-motif enrichment (`chip_super_enhancer`, `chip_motif`)
+
+- **`chip_super_enhancer`**: Stitches enhancer peaks (typically H3K27ac/BRD4/MED1) within `stitch_distance` (default `12500` bp), optionally excludes promoter TSS windows (`tss_bed` or `gtf`/`txdb` + `tss_exclude_bp`), and separates Super-Enhancers (SE) from Typical Enhancers (TE) by normalized tangent inflection (`>1` geometric slope cutoff), writing `super_enhancers.tsv`, `super_enhancers.bed`, and a hockey-stick PNG.
+- **`chip_motif`**: Scans foreground peaks vs GC-matched background peaks (`Biostrings::PWM`) against the curated 20-TF vertebrate panel or custom JASPAR/MEME files using Fisher/binomial tests and BH FDR; requires `--fasta` genome FASTA matching the peak coordinates.
 
 ## 7. Exploration & visualization — `chip_visualize`
 
@@ -286,10 +291,10 @@ calibrate p-values.
 ## 8. The notebook path — `chip_notebook`
 
 **Call.** `chip_notebook(output=<project>/chip.ipynb, data=<input>,
-module=<1-6> | steps=[…], …)`. Pass the *same* thresholds read in §2–§5 as flags
+module=<1-7> | steps=[…], …)`. Pass the *same* thresholds read in §2–§5 as flags
 or a `config` JSON (keys mirror `assets/steps.json` parameters). Pick a preset:
 1 TF/narrow DiffBind+DESeq2, 2 broad csaw, 3 CUT&Tag edgeR, 4 consensus, 5
-annotation, 6 count exploration; or name `steps` (dependencies are added
+annotation, 6 count exploration, 7 ROSE super-enhancers & known motifs; or name `steps` (dependencies are added
 automatically — a `module` preset uses its explicit list, so blacklist is already
 included where needed).
 
@@ -318,7 +323,7 @@ them is a bug, and the read-only env cannot install.
 
 ## 9. Environment probe — `chip_env_probe`
 
-**Call.** `chip_env_probe(module=[1-6])`. Call it before promising differential
+**Call.** `chip_env_probe(module=[1-7])`. Call it before promising differential
 binding, annotation, csaw or any optional package.
 
 **Read.** `environment` (R version); `packages_total`/`packages_installed`;
@@ -333,9 +338,9 @@ next_step}`); `notes`.
   rtracklayer, Rsamtools, GenomicAlignments, SummarizedExperiment, S4Vectors,
   DiffBind, DESeq2, edgeR, ChIPseeker, GenomicFeatures, ComplexHeatmap, ggplot2)
   is shipped in the managed `plugin:chip` env.
-- csaw (darwin-arm64), IDR (idr pip), profileplyr, HOMER/MEME motif enrichment,
-  and org.db gene symbols are gaps: report them as facts with an `env_request`
-  project-environment next step, never an in-place install. The bundled
+- csaw (darwin-arm64), IDR (idr pip), profileplyr, de novo motif discovery (HOMER/MEME;
+  known-motif PWM scanning runs via `chip_motif`), and org.db gene symbols are gaps: report
+  them as facts with an `env_request` project-environment next step, never an in-place install. The bundled
   TxDb.Hsapiens.UCSC.hg19.knownGene is a build-time ChIPseeker dependency, not a
   target-genome annotation source.
 
@@ -368,8 +373,9 @@ Before delivering, walk the table in
    normalize internally on raw counts.
 9. Consensus/min_occupancy is a region-universe decision — blacklist first, then
    choose occupancy from replicate count and biology.
-10. Annotation/motif are inference/prediction, not measured regulation; motif
-    enrichment (HOMER/MEME) is a gap outside this R downstream stack.
+10. Annotation/motif are inference/prediction, not measured regulation; known-motif
+    PWM enrichment runs via `chip_motif`, while de novo motif discovery (HOMER/MEME)
+    is an external gap outside this R downstream stack.
 11. DiffBind needs a sample sheet + indexed BAM; relative paths resolve against
     the sheet directory; missing .bai blocks counting/FRiP.
 12. The JSON is the audit record — quote its numbers; a "skipped"/gap note did

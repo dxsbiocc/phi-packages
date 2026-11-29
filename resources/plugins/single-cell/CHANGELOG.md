@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0 (2026-11-29)
+
+- **R/Python 全面对等（Full Parity）**：为 R 路（`seurat-workflow`）补齐单细胞轨迹推断 `sc_trajectory`（原生 R `Matrix`/`igraph`/`RSpectra` 实现 PCA 扩散图 Diffusion Map、root cluster medoid 锚定的 Diffusion Pseudotime `dpt_pseudotime` 与 PAGA 簇间连通性图，对应 Notebook Preset 6）与 TF 调控子活性推断 `sc_regulon`（基于未缩放 RNA `data` 层实现 AUCell 恢复曲线与加权 ULM 线性模型 $t$ 检验，写入 `Regulon` Seurat assay 与簇间 Wilcoxon FDR 热图，对应 Notebook Preset 11）。
+- **按需公开知识库下载与缓存（双路线）**：`seurat-workflow` 与 `scanpy-workflow` 新增纯标准库脚本 `sc_fetch_genesets` / `sc_py_fetch_genesets`（`scripts/fetch_genesets.py`，SHA-256 幂等缓存），支持按需拉取 MSigDB `hallmark`/`reactome`/`go_bp`/`celltype` GMT 以及 OmniPath CollecTRI TF 调控网与 `ligrecextra` 配受体表供下游评分/调控子/细胞通讯工具直接消费；零修改现有 Conda 锁文件。
+
+## 0.9.0 (2026-11-28)
+
+- 双路线补齐细胞比例差异与基因集功能评分：新增 Python 路 `sc_py_composition` 与 R 路 `sc_composition`（`propeller` 式生物重复样本 `logit` / `arcsin-sqrt` 比例变换 + Empirical Bayes 方差收缩 + BH FDR，含堆叠柱状图与重复样本点图）；新增 Python 路 `sc_py_geneset`（`sc.tl.score_genes` + 簇间检验 + 可选 marker ORA）与 R 路 `sc_geneset`（`Seurat::AddModuleScore` + 簇间 Wilcoxon 检验）。
+- R 路（`seurat-workflow`）新增原生批次整合工具 `sc_integrate`（`assets/fragments/integrate.R`、`scripts/integrate_batches.R`）：基于 Seurat v5/v6 原生 `IntegrateLayers` 支持 `RPCAIntegration` / `CCAIntegration` / `JointPCAIntegration`、`JoinLayers`、整合前后对比 UMAP 与 k-NN 批次熵评估，无需外部 `harmony` 包；同步更新 `steps.json` Preset 5。
+- 修复 P0 文档漂移：对齐 `agents/SingleCell.md` 与 `seurat-workflow/SKILL.md` 中关于 `scDblFinder` 在 `plugin:seurat` 中默认不随包预装、按需调用或回退的准确描述。
+
 ## 0.8.0 (2026-11-27)
 
 - Python 路（`scanpy-workflow`）新增单细胞 TF 调控子活性推断能力：新增片段 `assets/fragments/regulon.py`、教学笔记 `references/step-notes/regulon.md`、工具 `sc_py_regulon` 及 Notebook Preset 9（基于未缩放 `lognorm` 层实现纯向量化 AUCell 恢复曲线 AUC 与 ULM 单变量线性模型 $t$ 检验，内置 18-TF 精选靶基因面板并支持自定义 TSV/CSV/GMT，结果写入 `adata.obsm["X_regulon"]` 并计算组间 Mann-Whitney U + BH FDR 与热图）。

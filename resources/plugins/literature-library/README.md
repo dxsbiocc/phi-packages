@@ -1,4 +1,4 @@
-# literature-library (Literature Library) · 0.7.0
+# literature-library (Literature Library) · 0.7.2
 
 Project-level literature library for Phi: search open sources, import your own files, deduplicate,
 export citations, and compile saved papers into a wiki. No API keys, no embeddings.
@@ -11,7 +11,7 @@ automatically, export citations, and compile the papers already saved into a wik
 | Component | Role |
 |--|--|
 | Agent `LiteratureLibrary` | Role and boundaries, about 40 lines; the workflows all live in the skills |
-| Skill `manage-library` | Create the library, search, import, expand, query, export, maintain (9 tools) |
+| Skill `manage-library` | Create the library, search, import, expand, query, export, maintain, and compile wiki batches (12 tools: 9 library + 3 wiki tools) |
 | Skill `compile-wiki` | Write papers into a wiki: summaries, key claims, concept pages, thematic index (using the 3 wiki tools in `manage-library`) |
 
 `manage-library` ships all the scripts and `compile-wiki` is documentation only, so there is no

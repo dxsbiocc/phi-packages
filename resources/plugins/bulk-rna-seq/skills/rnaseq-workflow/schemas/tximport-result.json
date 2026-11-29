@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "tool",
+    "quant_format",
+    "n_samples",
+    "n_transcripts_total",
+    "n_transcripts_mapped",
+    "mapping_rate",
+    "n_genes",
+    "counts_from_abundance",
+    "outputs",
+    "artifacts"
+  ],
+  "properties": {
+    "tool": { "type": "string", "const": "rna_tximport" },
+    "quant_format": { "type": "string", "enum": ["salmon", "kallisto"] },
+    "n_samples": { "type": "integer" },
+    "samples": { "type": "array", "items": { "type": "string" } },
+    "n_transcripts_total": { "type": "integer" },
+    "n_transcripts_mapped": { "type": "integer" },
+    "mapping_rate": { "type": "number" },
+    "n_genes": { "type": "integer" },
+    "counts_from_abundance": { "type": "string", "enum": ["lengthScaledTPM", "scaledTPM", "no"] },
+    "gene_key": { "type": "string" },
+    "outputs": { "type": "object" },
+    "scientificContext": { "type": "object" },
+    "artifacts": { "type": "array", "items": { "type": "string" } }
+  }
+}

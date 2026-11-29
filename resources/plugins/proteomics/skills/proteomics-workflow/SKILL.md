@@ -155,6 +155,13 @@ phi:
             type: integer
             minimum: 1
             description: Number of neighbours for kNN imputation (default 5).
+          batch_col:
+            type: string
+            description: Optional metadata batch column for Empirical Bayes ComBat or per-batch centering after imputation.
+          batch_method:
+            type: string
+            enum: [auto, combat, center, none]
+            description: Batch correction strategy (default auto = combat when batch_col is supplied, else none).
           seed:
             type: integer
             description: Random seed for reproducible MinProb imputation (default 42).
@@ -205,6 +212,12 @@ phi:
             type: string
             enum: [moderated_t, welch, mannwhitney]
             description: Statistical test (default moderated_t).
+          covariates:
+            type: string
+            description: Optional comma-separated metadata covariates (e.g. age,sex,batch) for moderated linear model adjustment (requires method=moderated_t).
+          paired_col:
+            type: string
+            description: Optional metadata subject/donor column for paired-sample fixed-effect or paired t/Wilcoxon modeling.
           fdr:
             type: number
             description: BH FDR cutoff for calling regulated proteins (default 0.05).
@@ -264,6 +277,12 @@ phi:
             type: string
             format: input-path
             description: Optional TSV/CSV with kinase and substrate (or site_id) columns for KSEA.
+          covariates:
+            type: string
+            description: Optional comma-separated metadata covariates for moderated linear model adjustment.
+          paired_col:
+            type: string
+            description: Optional metadata subject/donor column for paired-sample PTM modeling.
           min_substrates:
             type: integer
             minimum: 2
@@ -380,6 +399,46 @@ phi:
       approval: write
       output: ./schemas/network-result.json
       timeoutSeconds: 600
+    - name: fetch_db
+      description: >-
+        Download and SHA-256-cache OmniPath enzyme-substrate site tables (ready
+        for prot_ptm --kinase_table KSEA) or MSigDB 2024.1 Hs/Mm GMT gene sets
+        (for prot_enrichment --gmt) into the user project directory.
+      run: [python, ./scripts/prot_fetch_db.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [output_dir]
+        properties:
+          resource:
+            type: string
+            enum: [kinase_substrates, hallmark, reactome, go_bp]
+            description: Knowledge resource to download (default kinase_substrates).
+          species:
+            type: string
+            enum: [human, mouse, rat]
+            description: Target organism (default human; MSigDB GMTs support human/mouse).
+          modification:
+            type: string
+            enum: [phosphorylation, ubiquitination, acetylation, all]
+            description: PTM type filter for kinase_substrates (default phosphorylation).
+          site_sep:
+            type: string
+            enum: ["_", ":"]
+            description: Separator between substrate symbol and residue position in site_id (default "_").
+          source_url:
+            type: string
+            description: Optional override download URL (supports file:// for offline use).
+          force:
+            type: boolean
+            description: Re-download even if a cached file already passes SHA-256 verification.
+          output_dir:
+            type: string
+            format: project-path
+            description: Project directory where the formatted TSV/GMT and manifest are written.
+      approval: write
+      output: ./schemas/fetch-db-result.json
+      timeoutSeconds: 300
 ---
 
 # Proteomics — quantitative MS & PTM downstream chain
@@ -392,11 +451,12 @@ strategies.
 
 ```
 Raw MS (.raw/.d/.mzML) ──(quantms / DIA-NN / MaxQuant / FragPipe)──▶ peptide / protein / PTM matrix
+public knowledge ──prot_fetch_db────▶ OmniPath kinase-substrate TSV or MSigDB GMT (SHA-256 cached)
 peptide matrix    ──prot_rollup─────▶ unique/razor peptide-to-protein rollup (rrollup/top3/median/sum)
 matrix + metadata ──prot_inspect────▶ detect format, contaminants, scale, missingness & design
-                  ──prot_qc_impute──▶ filter contaminants, log2, normalize, impute & QC/PCA
-                  ──prot_de─────────▶ empirical-Bayes moderated t-test + volcano/MA
-PTM + total prot  ──prot_ptm────────▶ protein-normalized PTM DE + KSEA kinase activity
+                  ──prot_qc_impute──▶ filter contaminants, log2, norm, impute, optional ComBat & QC/PCA
+                  ──prot_de─────────▶ empirical-Bayes moderated t / linear model (+ covariates/paired) + volcano/MA
+PTM + total prot  ──prot_ptm────────▶ protein-normalized PTM DE (+ covariates/paired) + KSEA kinase activity
 full DE + GMT     ──prot_enrichment─▶ detected-proteome ORA + pre-ranked GSEA
 processed matrix  ──prot_network────▶ co-abundance modules & hub proteins
 ```

@@ -1,12 +1,14 @@
-# mb_multivariate — PCA, PLS-DA, VIP, permutation Q2
+# mb_multivariate — PCA, PLS-DA, OPLS-DA, S-plot, VIP, permutation Q2
 
 ## Principle
 
 PCA (SVD on centered/scaled data) is unsupervised: it shows the dominant
 variance structure — batches, outliers, gradients — without labels.
-PLS-DA (NIPALS PLS2 against one-hot group Y) is supervised: it finds
-directions that maximize covariance with the labels. Supervised separation
-is easy to fake; validation is the point (Westerhuis 2008).
+PLS-DA (NIPALS PLS2 against one-hot group Y) is supervised and supports >=2
+groups. For two-group contrasts, OPLS-DA (Trygg & Wold 2002 NIPALS orthogonal
+signal filtering) separates predictive group variation (`t_pred`) from
+correlated within-group orthogonal variation (`t_orth`), yielding an S-plot
+(`p[1]` covariance vs `p(corr)[1]` correlation) to pinpoint reliable markers.
 
 ## Scaling
 
@@ -38,5 +40,6 @@ ranking to intersect with univariate FDR/FC — never as sole evidence.
 
 - Drop QC/blank columns before fitting; they are not biological groups.
 - Small n makes Q2 noisy; a negative Q2 with n=6 is a power statement.
-- OPLS-DA (ropls/mixOmics) is a gap. Do not relabel PLS-DA output as OPLS-DA.
+- OPLS-DA applies strictly to two-group contrasts; for >=3 groups `auto`
+  falls back to multi-class PLS-DA (`plsda`). Never skip permutation Q2.
 - Same seed → identical permutations and folds; cite the seed in reports.

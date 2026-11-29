@@ -1,0 +1,13 @@
+schemaVersion: 1
+id: protein-structure
+type: mcp
+version: 1.0.0
+title: Protein Structure
+summary: Retrieve UniProtKB sequences, functional domains, and disease annotations alongside AlphaFold DB 3D structure models and pLDDT scores
+connector:
+  transport: http
+  publisher: Phi Packages
+  category: 健康与生命科学
+  homepage: https://github.com/dxsbiocc/phi-packages
+  url: https://phi.omicsagent.cn/structures/mcp
+  auth: none

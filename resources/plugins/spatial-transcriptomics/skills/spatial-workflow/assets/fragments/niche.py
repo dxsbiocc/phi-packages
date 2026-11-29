@@ -110,8 +110,9 @@ if group_by in adata.obs.columns:
 else:
     ct = None
 
-# Cross-condition / stage niche dynamics when group_column is provided.
+# Cross-condition / stage niche dynamics + replicate-aware propeller DA.
 condition_dynamics = None
+diff_abundance = None
 if group_column and group_column in adata.obs.columns:
     conds = sorted_levels(adata.obs[group_column].astype(str))
     if len(conds) >= 2:
@@ -124,10 +125,126 @@ if group_column and group_column in adata.obs.columns:
                 "by_condition": {str(c): round(float(vals.loc[c]), 4) for c in dyn_ct.index},
                 "range": round(float(vals.max() - vals.min()), 4),
             }
+
+        _samp_col = sample_column if ("sample_column" in globals() and sample_column and sample_column in adata.obs.columns) else None
+        if _samp_col:
+            from scipy import special as _sp_spec
+            from scipy import stats as _sp_stats
+
+            _df_rep = adata.obs[[_samp_col, group_column, _niche_col]].dropna().copy()
+            _df_rep["_s"] = _df_rep[_samp_col].astype(str)
+            _df_rep["_g"] = _df_rep[group_column].astype(str)
+            _df_rep["_n"] = _df_rep[_niche_col].astype(str)
+            _df_rep["_unit"] = _df_rep["_s"] + "|" + _df_rep["_g"]
+            _u_grp = _df_rep.groupby("_unit")["_g"].first()
+            _rep_per_cond = {str(c): int((_u_grp == c).sum()) for c in conds}
+            if min(_rep_per_cond.values()) >= 2:
+                _units = sorted(_u_grp.index.tolist(), key=lambda u: (conds.index(_u_grp.loc[u]), u))
+                _niches = sorted_levels(adata.obs[_niche_col].astype(str))
+                _cnt_tab = pd.crosstab(_df_rep["_unit"], _df_rep["_n"]).reindex(index=_units, columns=_niches, fill_value=0)
+                _cnt_m = _cnt_tab.to_numpy(dtype=float)
+                _tot = _cnt_m.sum(axis=1, keepdims=True)
+                _prop_m = _cnt_m / np.maximum(_tot, 1.0)
+                _Y = np.log((_cnt_m + 0.5) / np.maximum(_tot - _cnt_m + 0.5, 0.5))
+                _ug = np.array([_u_grp.loc[u] for u in _units])
+                _df_r = len(_units) - len(conds)
+                _gmeans = np.zeros((len(conds), len(_niches)), dtype=float)
+                _s2 = np.zeros(len(_niches), dtype=float)
+                for _gi, _c in enumerate(conds):
+                    _mk = _ug == _c
+                    _gmeans[_gi] = _Y[_mk].mean(axis=0)
+                    _s2 += np.sum((_Y[_mk] - _gmeans[_gi]) ** 2, axis=0)
+                _s2 /= max(1, _df_r)
+                _pos = np.isfinite(_s2) & (_s2 > 1e-12)
+                if _pos.sum() >= 3 and _df_r > 0:
+                    _z = np.log(_s2[_pos])
+                    _ev = float(np.var(_z, ddof=1)) - float(_sp_spec.polygamma(1, 0.5 * _df_r))
+                    if _ev <= 0.02:
+                        _d0, _s0 = 1e6, float(np.exp(np.mean(_z) - _sp_spec.digamma(0.5 * _df_r) + np.log(0.5 * _df_r)))
+                        _s2_mod = np.full_like(_s2, _s0)
+                    else:
+                        _lo, _hi = 0.05, 500.0
+                        for _ in range(50):
+                            _mid = 0.5 * (_lo + _hi)
+                            if float(_sp_spec.polygamma(1, 0.5 * _mid)) > _ev:
+                                _lo = _mid
+                            else:
+                                _hi = _mid
+                        _d0 = 0.5 * (_lo + _hi)
+                        _s0 = float(np.exp(np.mean(_z) - (_sp_spec.digamma(0.5 * _df_r) - np.log(0.5 * _df_r)) + (_sp_spec.digamma(0.5 * _d0) - np.log(0.5 * _d0))))
+                        _s2_mod = (_d0 * _s0 + _df_r * _s2) / (_d0 + _df_r)
+                else:
+                    _d0, _s2_mod = 0.0, np.where(_s2 > 1e-12, _s2, 1e-6)
+                _df_tot = _df_r + (_d0 if np.isfinite(_d0) and _d0 < 1e5 else 0.0)
+                _da_rows, _da_p = [], []
+                for _ni, _nm in enumerate(_niches):
+                    if len(conds) == 2:
+                        _n0, _n1 = int((_ug == conds[0]).sum()), int((_ug == conds[1]).sum())
+                        _se = float(np.sqrt(_s2_mod[_ni] * (1.0 / _n0 + 1.0 / _n1)))
+                        _tstat = float((_gmeans[1, _ni] - _gmeans[0, _ni]) / max(_se, 1e-12))
+                        _pv = float(2.0 * _sp_stats.t.sf(abs(_tstat), df=max(1.0, _df_tot)))
+                        _p0 = float(_prop_m[_ug == conds[0], _ni].mean())
+                        _p1 = float(_prop_m[_ug == conds[1], _ni].mean())
+                        _row = {"niche": _nm, f"mean_prop_{conds[0]}": round(_p0, 5), f"mean_prop_{conds[1]}": round(_p1, 5),
+                                "log2_fold_prop": round(float(np.log2((_p1 + 1e-4) / (_p0 + 1e-4))), 4),
+                                "t_moderated": round(_tstat, 4), "pvalue": _pv}
+                    else:
+                        _gm = float(_Y[:, _ni].mean())
+                        _ssb = sum(int((_ug == _c).sum()) * (_gmeans[_gi, _ni] - _gm) ** 2 for _gi, _c in enumerate(conds))
+                        _fstat = float((_ssb / max(1, len(conds) - 1)) / max(_s2_mod[_ni], 1e-12))
+                        _pv = float(_sp_stats.f.sf(_fstat, dfn=len(conds) - 1, dfd=max(1.0, _df_tot)))
+                        _row = {"niche": _nm, "f_moderated": round(_fstat, 4), "pvalue": _pv}
+                        for _gi, _c in enumerate(conds):
+                            _row[f"mean_prop_{_c}"] = round(float(_prop_m[_ug == _c, _ni].mean()), 5)
+                    _da_p.append(_pv)
+                    _da_rows.append(_row)
+                _ord = np.argsort(_da_p)
+                _rk = np.asarray(_da_p)[_ord] * len(_da_p) / np.arange(1, len(_da_p) + 1)
+                _rk = np.minimum.accumulate(_rk[::-1])[::-1]
+                _fdrs = np.empty(len(_da_p))
+                _fdrs[_ord] = np.clip(_rk, 0.0, 1.0)
+                for _r, _q in zip(_da_rows, _fdrs):
+                    _r["fdr"] = float(_q)
+                    _r["significant"] = bool(_q < 0.05)
+                _da_df = pd.DataFrame(_da_rows).sort_values("pvalue").reset_index(drop=True)
+                _da_out = niche_da_output if ("niche_da_output" in globals() and niche_da_output) else "niche/niche_differential_abundance.tsv"
+                os.makedirs(os.path.dirname(os.path.abspath(_da_out)), exist_ok=True)
+                _da_df.to_csv(_da_out, sep="\t", index=False)
+
+                _fig_r, _ax_r = plt.subplots(figsize=(max(5.5, 0.9 * len(_niches) + 2.0), 4.2))
+                _offs = np.linspace(-0.2, 0.2, len(conds))
+                _cols_c = plt.cm.Set2(np.linspace(0, 1, max(3, len(conds))))
+                for _gi, _c in enumerate(conds):
+                    _mk = _ug == _c
+                    for _ni, _nm in enumerate(_niches):
+                        _vals_r = _prop_m[_mk, _ni]
+                        _ax_r.scatter(np.full(len(_vals_r), _ni + _offs[_gi]), _vals_r, color=_cols_c[_gi],
+                                      s=40, edgecolor="black", linewidth=0.4, label=_c if _ni == 0 else None)
+                _ax_r.set_xticks(np.arange(len(_niches)))
+                _ax_r.set_xticklabels(_niches, rotation=25, ha="right", fontsize=8)
+                _ax_r.set_ylabel("Niche fraction per sample")
+                _ax_r.set_title(f"Replicate niche proportions ({_samp_col} by {group_column})")
+                _ax_r.legend(frameon=False, fontsize=8)
+                show_plot(_fig_r, "niche-replicate-proportions")
+
+                diff_abundance = {
+                    "method": "propeller_logit_eb",
+                    "sample_column": _samp_col,
+                    "replicates_per_condition": _rep_per_cond,
+                    "n_significant": int(_da_df["significant"].sum()),
+                    "table": _da_out,
+                    "top_niches": _da_df.head(10).to_dict(orient="records"),
+                }
+            else:
+                diff_abundance = {"skipped": f"fewer than 2 biological replicates per condition ({_rep_per_cond})", "sample_column": _samp_col}
+        else:
+            diff_abundance = {"skipped": "sample_column missing or not in obs"}
+
         condition_dynamics = {
             "group_column": group_column,
             "conditions": [str(c) for c in dyn_ct.index],
             "niche_proportions": shifts,
+            "differential_abundance": diff_abundance,
         }
         fig, ax = plt.subplots(figsize=(max(4.5, len(dyn_ct.index) * 1.4), 4.0))
         dyn_ct.plot(kind="bar", stacked=True, ax=ax, colormap="tab20")
@@ -147,6 +264,7 @@ niche_results = {
     "niche_sizes": {str(k): int(v) for k, v in niche_counts.items()},
     "composition": niche_composition,
     "condition_dynamics": condition_dynamics,
+    "differential_abundance": diff_abundance,
 }
 adata.uns["niche_summary"] = {
     "niche_column": _niche_col,

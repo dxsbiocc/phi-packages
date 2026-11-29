@@ -1,0 +1,13 @@
+schemaVersion: 1
+id: pharmacogenomics
+type: mcp
+version: 1.0.0
+title: Pharmacogenomics
+summary: Query DepMap CRISPR dependencies, expression, copy number, and mutations alongside PRISM and GDSC cell-line drug response profiles
+connector:
+  transport: http
+  publisher: Phi Packages
+  category: 健康与生命科学
+  homepage: https://github.com/dxsbiocc/phi-packages
+  url: https://phi.omicsagent.cn/pharmacogenomics/mcp
+  auth: none

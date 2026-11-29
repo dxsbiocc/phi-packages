@@ -172,6 +172,7 @@ class TestP3BWrappers(unittest.TestCase):
             "resources/wrappers/modules/local/autodock_vina",
             "resources/wrappers/modules/local/gnina",
             "resources/wrappers/modules/local/fpocket",
+            "resources/wrappers/modules/local/reference_genome_fetch",
             "resources/wrappers/workflows/local/rnasplice",
             "resources/wrappers/workflows/local/cutandrun",
         ]

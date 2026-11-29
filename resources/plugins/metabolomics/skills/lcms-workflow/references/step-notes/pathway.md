@@ -2,7 +2,9 @@
 
 ## Principle
 
-Two strategies, both requiring user-supplied, licensed reference data:
+Three strategies: two (`ids`, `masses`) use user-supplied mappings or
+open Reactome CC0 ChEBI mappings downloaded on demand via `mb_fetch_pathways`,
+and one (`lipid_class`) uses rule-based lipid shorthand parsing:
 
 - **ids**: classical over-representation. Input = putatively identified
   compound IDs; mapping = pathway→compound TSV. One-sided hypergeometric
@@ -16,6 +18,13 @@ Two strategies, both requiring user-supplied, licensed reference data:
   sets. Significance comes from permutation: draw random m/z lists of the
   same size from the **full detected background**, rematch, recount;
   empirical p = (1 + #null ≥ observed) / (1 + n_perm), then BH FDR.
+- **lipid_class**: rule-based lipidomics over-representation (LION/LipidMaps
+  style) parsing shorthand lipid names (`PC 34:1`, `PE(P-18:0/20:4)`,
+  `TG 54:3`, `SM(d18:1/16:0)`, `Cer d18:1/24:0`, etc.) into headgroup
+  classes (`Class:*`), unsaturation (`Unsat:SFA/MUFA/PUFA`), and acyl-chain
+  length (`Chain:SC/MCFA`, `Chain:LCFA`, `Chain:VLCFA`, `Chain:LC-PUFA`)
+  sets, then running one-sided hypergeometric + BH FDR against all parsed
+  background lipids (directly from `univariate-table.tsv` or explicit lists).
 
 ## Why permutation over m/z, not compounds
 

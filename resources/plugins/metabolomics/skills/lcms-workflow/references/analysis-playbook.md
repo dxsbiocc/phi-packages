@@ -12,8 +12,10 @@ This chain starts at an exported feature table, not at raw instrument files.
   is **not** in this plugin (see §1). Do not pretend to read them.
 - GC-MS feature tables work mechanically (mz/rt columns), but retention
   indices — the GC-MS identification anchor — are not supported. Say so.
-- NMR spectra, targeted MRM quantification, and lipid-species naming
-  (e.g. PC(16:0/18:1)) are out of scope. Report them as gaps.
+- NMR spectra and targeted MRM quantification are out of scope; lipidomics
+  MS-DIAL/LIPID MAPS class shorthand is supported downstream via `mb_pathway
+  --mode lipid_class`, whereas full MS2-based lipid structural elucidation
+  remains an external gap.
 
 ## 1. Upstream (a gap, not a wrapper)
 
@@ -94,12 +96,12 @@ vendor export before trusting the inference.
   and fold change, never VIP alone.
 - Small n (<10/group) makes Q2 unstable; the tool uses LOO CV (7-fold
   above n=50). Say which scheme ran.
-- OPLS-DA (ropls / mixOmics) is a gap — do not fake it with PLS-DA output.
+- **Binary OPLS-DA (`--method both` or `oplsda`)**: Trygg & Wold (2002) NIPALS orthogonal signal filter + S-plot applies strictly to two-group contrasts (`>=3` groups fall back to PLS-DA). Report orthogonal components (`n_ortho`), predictive `R2Y`/`Q2`, and permutation p honesty.
 
 ## 6. Univariate — `mb_univariate`
 
 - Two groups: `wilcoxon` (robust, default) or `welch` (more power when
-  roughly normal, e.g. after log). More than two: `kruskal`.
+  roughly normal, e.g. after log); add `--paired_col` for matched designs or `--covariates` for covariate-adjusted OLS. More than two: `kruskal`.
 - Significance = BH FDR < 0.05 **and** |log2FC| ≥ 1 by convention; both
   thresholds are decisions, pass them explicitly.
 - `logged: true` after a log transform (FC = 2^mean difference). Without
@@ -135,11 +137,9 @@ vendor export before trusting the inference.
 - No MS2 in the data → this step is impossible; say so instead of
   guessing from m/z alone.
 
-## 9. Pathway enrichment — `mb_pathway`
+## 9. Pathway & lipid-class enrichment — `mb_pathway` & `mb_fetch_pathways`
 
-- No built-in database. The user supplies the pathway→compound mapping
-  (KEGG, Reactome, HMDB, MetaboAnalyst libraries) and, for `masses` mode,
-  a compound mass table. Confirm licensing and version; cite them.
+- **Open Reactome fetcher**: call `mb_fetch_pathways` to download and SHA-256-cache open CC0 Reactome `ChEBI2Reactome` mappings by species (`--species`) for direct use with `mb_pathway --mode ids`. Commercial or custom mappings (KEGG, HMDB, MetaboAnalyst) and `masses`-mode compound tables still come from the user — confirm licensing and version and cite them.
 - `ids`: use when features are already putatively identified (level 2/3
   with names). Background = all compounds in the mapping — keep it
   consistent with what the platform could have detected.
@@ -147,6 +147,7 @@ vendor export before trusting the inference.
   m/z → adduct hypotheses → candidate compound sets, permutation over
   random m/z lists from the **full detected background**. The background
   must be all features, not just the significant ones.
+- `lipid_class`: parses LIPID MAPS shorthand names (`PC`, `PE`, `SM`, `TG`, `Cer`, etc.) directly from a univariate table for class, carbon-chain length, and unsaturation ORA.
 - Enrichment is a hypothesis generator on ambiguous matches; report
   overlap counts and empirical p, and keep the MSI caveat attached.
 - FELLA-style network diffusion and topology-aware enrichment are gaps.
@@ -162,12 +163,12 @@ vendor export before trusting the inference.
 ## Red lines (report, never fake)
 
 - Upstream peak picking / alignment (msconvert, xcms, MZmine, MS-DIAL).
-- OPLS-DA; multi-batch crmn modeling; GSimp/QRILC imputation.
+- Multi-group (≥3 group) OPLS-DA; multi-batch crmn modeling; GSimp/QRILC imputation.
 - CAMERA full pseudospectra, formula assignment (Rdisop/enviPat),
-  SIRIUS / MetFrag / GNPS networking.
-- GC-MS retention indices; NMR; targeted MRM; lipid-species naming.
+  SIRIUS / MetFrag / GNPS molecular networking.
+- GC-MS retention indices; NMR; targeted MRM; de novo MS2 lipid structure elucidation.
 - Level-1 identification without a standard; pathway results without a
-  user-supplied, licensed mapping.
+  user-supplied licensed mapping or fetched open Reactome CC0 mapping (`mb_fetch_pathways`).
 
 ## Reporting rules
 

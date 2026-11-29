@@ -1,13 +1,16 @@
-# bulk-rna-seq · 0.5.0
+# bulk-rna-seq · 0.7.0
 
-Downstream bulk RNA-seq interpretation, identifier/GEO bridging, regulon activity, alternative splicing, co-expression network, TME deconvolution, multi-omics 9-quadrant integration, and pathway analysis plugin (`toolPrefix: rna`, agent `BulkRnaSeq`) in a lightweight Python environment (`plugin:rnaseq`: Python 3.13 + `pandas/numpy/scipy/matplotlib-base`).
+Downstream bulk RNA-seq interpretation, identifier/GEO bridging, on-demand MSigDB/Reactome/CollecTRI fetching, regulon activity, alternative splicing, co-expression network, TME deconvolution, multi-omics 9-quadrant integration, and pathway analysis plugin (`toolPrefix: rna`, agent `BulkRnaSeq`) in a lightweight Python environment (`plugin:rnaseq`: Python 3.13 + `pandas/numpy/scipy/matplotlib-base`).
 
 ## Division of work with wrappers
 
 - **Upstream alignment & quantification**: `nf-core/rna-seq` wrapper.
 - **Alternative splicing quantification**: `local/workflows/rnasplice` wrapper (`rMATS` prep + `SUPPA2` PSI/diffSplice; feeds `rna_splicing`).
 - **Core differential expression & time-series modeling**: `local/modules/differential-expression-{qc,deseq2,edger,limma,timeseries}` and `visualization/{pca,heatmap,volcano}` wrappers.
-- **Downstream interpretation, network/TME, splicing & regulon layer (this plugin, 13 `rna_*` tools)**:
+- **Downstream interpretation, network/TME, splicing & regulon layer (this plugin, 16 `rna_*` tools)**:
+  - `rna_fetch_genesets`: download & SHA-256-cache public MSigDB `2024.1` Hs/Mm `.gmt` collections, Reactome/WikiPathways GMTs, or OmniPath `CollecTRI` signed TF-target regulon TSVs into the project directory.
+  - `rna_tximport`: Soneson et al. (2015) Salmon `quant.sf` and kallisto `abundance.tsv` transcript-to-gene aggregation.
+  - `rna_batch_correct`: Parametric Empirical Bayes ComBat batch adjustment (visualization/WGCNA/TME only).
   - `rna_geo_import`: parse NCBI GEO `GSE*_series_matrix.txt/.gz` files into structured `samplesheet.tsv` (`!Sample_characteristics_ch1` key-value columns) and `expression_matrix.tsv` (with optional GPL probe-to-symbol collapse).
   - `rna_id_map`: strip Ensembl/RefSeq `.version` suffixes, optionally filter by GTF `gene_biotype`, and map gene IDs via reference GTF/GFF3 or custom 2-column tables with collision-aware aggregation (`sum` / `max_mean` / `min_pvalue`).
   - `rna_inspect`: infer matrix value kind (`raw_counts` vs TPM/FPKM/log), validate sample alignment, detect low replicates and batch-condition collinearity.

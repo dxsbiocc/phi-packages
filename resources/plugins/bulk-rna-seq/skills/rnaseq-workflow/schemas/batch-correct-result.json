@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "tool",
+    "method",
+    "inferred_input_kind",
+    "n_genes",
+    "n_samples",
+    "batches",
+    "metrics_before",
+    "metrics_after",
+    "outputs",
+    "artifacts"
+  ],
+  "properties": {
+    "tool": { "type": "string", "const": "rna_batch_correct" },
+    "method": { "type": "string" },
+    "inferred_input_kind": { "type": "string" },
+    "n_genes": { "type": "integer" },
+    "n_samples": { "type": "integer" },
+    "batches": { "type": "object", "additionalProperties": { "type": "integer" } },
+    "protected_design_columns": { "type": "array", "items": { "type": "string" } },
+    "metrics_before": { "type": "object" },
+    "metrics_after": { "type": "object" },
+    "warning_count_model": { "type": "string" },
+    "outputs": { "type": "object" },
+    "scientificContext": { "type": "object" },
+    "artifacts": { "type": "array", "items": { "type": "string" } }
+  }
+}

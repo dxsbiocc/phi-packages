@@ -47,22 +47,23 @@ def run_tool(script_name, args):
 
 
 class TestGenomicsContract(unittest.TestCase):
-    def test_manifest_docs_skills_and_schemas_v030(self):
+    def test_manifest_docs_skills_and_schemas_v040(self):
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
-        self.assertRegex(manifest, re.compile(r"^version:\s*0\.3\.0\s*$", re.M))
+        self.assertRegex(manifest, re.compile(r"^version:\s*0\.4\.0\s*$", re.M))
         m_sum = re.search(r"^summary:\s*>-\n((?:\s+.*\n)+)", manifest, re.M)
         self.assertIsNotNone(m_sum)
         summary_text = " ".join(line.strip() for line in m_sum.group(1).splitlines())
         self.assertLessEqual(len(summary_text), 260)
 
         readme = (PLUGIN_DIR / "README.md").read_text(encoding="utf-8")
-        self.assertIn("0.3.0", readme)
-        self.assertIn("9 tools", readme)
+        self.assertIn("0.4.0", readme)
+        self.assertIn("10 tools", readme)
         self.assertIn("gen_hrd_msi", readme)
         self.assertIn("gen_clonality", readme)
+        self.assertIn("gen_fetch_signatures", readme)
 
         changelog = (PLUGIN_DIR / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## 0.3.0 (2026-11-26)", changelog)
+        self.assertIn("## 0.4.0", changelog)
 
         agent_md = (PLUGIN_DIR / "agents" / "Genomics.md").read_text(encoding="utf-8")
         for kw in (
@@ -87,10 +88,11 @@ class TestGenomicsContract(unittest.TestCase):
         self.assertNotRegex(fm, re.compile(r"^\s+toolPrefix:", re.M))
         tool_names = re.findall(r"^    - name:\s+(\S+)", fm, re.M)
         output_schemas = re.findall(r"^      output:\s+(\S+)", fm, re.M)
-        self.assertEqual(len(tool_names), 9)
-        self.assertEqual(len(output_schemas), 9)
+        self.assertEqual(len(tool_names), 10)
+        self.assertEqual(len(output_schemas), 10)
         self.assertIn("hrd_msi", tool_names)
         self.assertIn("clonality", tool_names)
+        self.assertIn("fetch_signatures", tool_names)
         for rel in output_schemas:
             schema_path = SKILL_DIR / rel
             self.assertTrue(schema_path.is_file(), f"missing schema {rel}")
@@ -421,6 +423,62 @@ class TestGenomicsPlugin(unittest.TestCase):
         self.assertGreater(clon_res["median_r2_neutral"], 0.80)
         for art in clon_res["artifacts"]:
             self.assertTrue(os.path.exists(art + ".phi-artifact.json"))
+
+    def test_04_fetch_signatures_offline_and_chain(self):
+        sys.path.insert(0, SCRIPTS_DIR)
+        from _common import all_sbs96_channels
+
+        channels = all_sbs96_channels()
+        cosmic_df = pd.DataFrame({
+            "Type": channels,
+            "SBS1": [0.2 if "[C>T]G" in c else (1.0 - 0.2 * 4) / 92.0 for c in channels],
+            "SBS4": [0.15 if "[C>A]" in c else (1.0 - 0.15 * 16) / 80.0 for c in channels],
+            "SBS43": [1.0 / 96.0 for _ in channels],  # known sequencing artifact
+        })
+        raw_cosmic = Path(self.work) / "COSMIC_v3.4_SBS_GRCh38.txt"
+        cosmic_df.to_csv(raw_cosmic, sep="\t", index=False)
+
+        fetch_dir = os.path.join(self.work, "fetched_cosmic")
+        res1 = run_tool(
+            "gen_fetch_signatures.py",
+            [
+                "--genome", "GRCh38",
+                "--cosmic_version", "3.4",
+                "--exclude_artifacts",
+                "--source_url", raw_cosmic.as_uri(),
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertEqual(res1["tool"], "gen_fetch_signatures")
+        self.assertFalse(res1["cached"])
+        self.assertEqual(res1["n_channels"], 96)
+        self.assertEqual(res1["n_signatures"], 2)
+        self.assertEqual(res1["n_artifacts_removed"], 1)
+        self.assertTrue(os.path.exists(res1["output_path"] + ".phi-artifact.json"))
+
+        # Repeat without --force hits SHA-256 cache
+        res2 = run_tool(
+            "gen_fetch_signatures.py",
+            [
+                "--genome", "GRCh38",
+                "--cosmic_version", "3.4",
+                "--exclude_artifacts",
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertTrue(res2["cached"])
+
+        # Chain into gen_signatures
+        sig2 = run_tool(
+            "gen_signatures.py",
+            [
+                "--maf", self.maf_path,
+                "--ref_signatures", res1["output_path"],
+                "--min_snvs", "10",
+                "--output_dir", os.path.join(self.work, "signatures_from_fetch"),
+            ],
+        )
+        self.assertEqual(sig2["refitting"]["n_samples_fitted"], 20)
 
 
 if __name__ == "__main__":

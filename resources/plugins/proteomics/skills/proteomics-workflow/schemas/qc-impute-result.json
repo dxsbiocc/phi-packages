@@ -27,6 +27,7 @@
     "min_valid_frac": { "type": "number" },
     "normalization": { "type": "string" },
     "imputation": { "type": "string" },
+    "batch_correction": { "type": "object" },
     "missing_fraction_before_impute": { "type": "number" },
     "pca": { "type": ["object", "null"] },
     "figures": { "type": "array", "items": { "type": "string" } },

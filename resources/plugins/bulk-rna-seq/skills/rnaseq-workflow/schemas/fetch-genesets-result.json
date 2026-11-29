@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "tool",
+    "collection",
+    "species",
+    "source_url",
+    "output_path",
+    "format",
+    "n_sets",
+    "n_entries",
+    "sha256",
+    "cached",
+    "artifacts"
+  ],
+  "properties": {
+    "tool": { "type": "string", "const": "rna_fetch_genesets" },
+    "collection": { "type": "string" },
+    "species": { "type": "string" },
+    "source_label": { "type": "string" },
+    "source_url": { "type": "string" },
+    "output_path": { "type": "string" },
+    "format": { "type": "string", "enum": ["gmt", "tsv"] },
+    "n_sets": { "type": "integer" },
+    "n_entries": { "type": "integer" },
+    "sha256": { "type": "string" },
+    "cached": { "type": "boolean" },
+    "downloaded_at": { "type": "string" },
+    "manifest_path": { "type": "string" },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

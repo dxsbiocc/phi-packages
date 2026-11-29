@@ -1,5 +1,14 @@
 # Changelog — proteomics
 
+## 0.4.0 (2026-11-29)
+
+- Add `prot_fetch_db`: downloads and SHA-256-caches OmniPath enzyme-substrate PTM tables (`kinase\tsite_id\tsubstrate_gene\tresidue\tmodification` directly compatible with `prot_ptm --kinase_table` KSEA) and MSigDB `2024.1` Hs/Mm GMT files (`hallmark`, `reactome`, `go_bp` for `prot_enrichment --gmt`) into the user project directory.
+
+## 0.3.0 (2026-11-28)
+
+- `prot_qc_impute` 新增 `--batch_col` 与 `--batch_method`（支持参数化经验贝叶斯 **ComBat** 批次校正并保护生物学分组，或每批次中心化）。
+- `prot_de` 与 `prot_ptm` 新增 `--covariates`（连续/分类协变量线性调整）与 `--paired_col`（配对样本受试者固定效应），在保留 Smyth 经验贝叶斯方差收缩的同时严格检验设计矩阵满秩性。
+
 ## 0.2.2 (2026-11-25)
 
 - Fix pandas 3.0 Copy-on-Write read-only NumPy array mutation in `prot_qc_impute` (`minprob_impute`).

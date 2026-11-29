@@ -1,18 +1,17 @@
 ---
 name: seurat-workflow
 description: >-
-  Run a Seurat single-cell RNA-seq workflow on a Seurat object or 10x matrix:
-  inspect the input, quality control and doublet detection, normalization,
-  variable features, PCA, clustering, UMAP/t-SNE, marker genes, cell-type
-  annotation from a marker panel, heteromeric ligand-receptor cell-cell
-  communication screening, and pseudobulk aggregation for sample-level
-  comparison. Use for 单细胞分析, scRNA-seq, Seurat, 质控, 降维聚类, marker 基因,
-  细胞类型注释, 细胞通讯, 配受体, pseudobulk, or when a .rds / 10x matrix needs a
-  reproducible analysis chain. Not for spatial transcriptomics, scATAC-seq, or
-  trajectory inference (those need packages the plugin environment omits; run
-  env_probe first and see the module notes). Also indexes the scNotebooks
-  teaching curriculum: use for 单细胞课程, scNotebooks, 教学, 培训材料, 模块 1-13,
-  学习路径 (references/maintainers/scnotebooks-curriculum.md).
+  Run a Seurat v5/v6 single-cell RNA-seq workflow on .rds or 10x matrices:
+  QC (with optional scDblFinder when installed), normalization, HVG, PCA,
+  native IntegrateLayers batch correction (RPCA/CCA/JPCA), clustering, UMAP,
+  markers, panel annotation, pseudobulk DE handoff, propeller-style replicate
+  composition DA (sc_composition), AddModuleScore gene set scoring (sc_geneset),
+  Diffusion Map/DPT/PAGA trajectory inference (sc_trajectory), heteromeric L-R
+  cell communication (sc_communication), AUCell/ULM TF regulons (sc_regulon),
+  and on-demand MSigDB/OmniPath fetching (sc_fetch_genesets). Use for 单细胞分析,
+  scRNA-seq, Seurat, 质控, 降维聚类, 批次整合, 细胞比例差异, 基因集评分, marker,
+  细胞类型注释, 轨迹推断, 细胞通讯, 转录因子活性, regulon, pseudobulk, scNotebooks.
+  Not for spatial transcriptomics or scATAC-seq.
 phi:
   environment: plugin:seurat
   attachTo:
@@ -400,13 +399,13 @@ phi:
         properties:
           module:
             type: integer
-            enum: [4, 5, 8, 9, 10]
+            enum: [4, 5, 6, 8, 9, 10, 11]
             description: scNotebooks/extended module preset. Pass module or steps, not both.
           steps:
             type: array
             items:
               type: string
-              enum: [setup, load, qc-metrics, qc-plots, doublets, filter, normalize, hvg, scale, pca, cluster, markers, annotate, assign-labels, pseudobulk, save, batch-compare, adt-assay, clonotypes, communication]
+              enum: [setup, load, qc-metrics, qc-plots, doublets, filter, normalize, hvg, scale, pca, integrate, cluster, markers, annotate, assign-labels, pseudobulk, composition, geneset, trajectory, communication, regulon, save, batch-compare, adt-assay, clonotypes]
             description: >-
               Steps to render instead of a preset; declared dependencies are
               added automatically. Pass module or steps, not both.
@@ -491,6 +490,320 @@ phi:
       approval: write
       output: ./schemas/notebook-result.json
       timeoutSeconds: 1800
+    - name: integrate
+      description: >-
+        Integrate multi-batch Seurat objects natively with Seurat v5/v6
+        IntegrateLayers (RPCAIntegration, CCAIntegration, or
+        JointPCAIntegration) without external Harmony packages: splits RNA
+        layers by batch_column, aligns embeddings, joins layers, re-clusters,
+        computes UMAP and k-NN batch entropy before vs after, and writes a
+        before/after comparison PNG.
+      run: [Rscript, ./scripts/integrate_batches.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Seurat object (.rds) with counts and batch_column metadata.
+          output:
+            type: string
+            format: project-path
+            description: Output integrated Seurat object (.rds).
+          batch_column:
+            type: string
+            description: Metadata column defining batches/donors (default sample).
+          method:
+            type: string
+            enum: [rpca, cca, jpca]
+            description: Seurat IntegrateLayers method (default rpca).
+          n_pcs:
+            type: integer
+            description: Principal components to compute (default 30).
+          dims_use:
+            type: integer
+            description: Dimensions used for integration and UMAP (default 30).
+          resolution:
+            type: array
+            items:
+              type: number
+            description: Clustering resolutions on the integrated graph (default [0.8]).
+          n_variable_features:
+            type: integer
+            description: Highly variable features count (default 2000).
+          scale_factor:
+            type: number
+            description: LogNormalize target scale factor (default 10000).
+          selection_method:
+            type: string
+            description: Variable feature selection method (default vst).
+          cluster_algorithm:
+            type: integer
+            description: Graph clustering algorithm (1=Louvain, 4=Leiden; default 1).
+          assay:
+            type: string
+            description: Assay name to integrate (default DefaultAssay).
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for before/after integration UMAP PNG.
+          seed:
+            type: integer
+            description: Random seed (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 1800
+    - name: composition
+      description: >-
+        Replicate-aware differential cell-type composition analysis
+        (propeller-style logit / arcsin-sqrt transformed proportions across
+        biological replicates with Empirical Bayes variance moderation and BH FDR;
+        requires >=2 replicates in >=2 conditions). Writes proportions, stats
+        TSV, stacked barplot, and replicate proportion plot.
+      run: [Rscript, ./scripts/composition.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input, group_column]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Clustered/annotated Seurat object (.rds).
+          sample_column:
+            type: string
+            description: Metadata column identifying biological replicates (default sample).
+          group_column:
+            type: string
+            description: Metadata condition column for differential abundance testing.
+          cluster_column:
+            type: string
+            description: Metadata cell-type / cluster column (default cell_type).
+          case:
+            type: string
+            description: Optional case condition label for explicit two-group contrast.
+          control:
+            type: string
+            description: Optional control condition label for explicit two-group contrast.
+          transform:
+            type: string
+            enum: [logit, asin]
+            description: Proportion variance-stabilizing transform (default logit).
+          min_cells:
+            type: integer
+            minimum: 1
+            description: Minimum total cells for a replicate sample to be included (default 10).
+          comp_output:
+            type: string
+            format: project-path
+            description: Output TSV path for composition statistics (default composition/composition_da_stats.tsv).
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for stacked bar and replicate composition PNG plots.
+          seed:
+            type: integer
+            description: Random seed (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 600
+    - name: geneset
+      description: >-
+        Score single cells for functional gene sets (Seurat::AddModuleScore on
+        RNA data layer) from a .gmt/.json/TSV signature file or the curated
+        starter panel, test cluster-level differences via Wilcoxon + BH FDR, and
+        draw a summary heatmap PNG.
+      run: [Rscript, ./scripts/geneset.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Normalized/clustered Seurat object (.rds).
+          output:
+            type: string
+            format: project-path
+            description: Optional output .rds storing score_* metadata columns.
+          group_by:
+            type: string
+            description: Metadata column defining groups/clusters (default seurat_clusters).
+          genesets_path:
+            type: string
+            format: input-path
+            description: Optional gene sets (.gmt, .json, or 2-col TSV); omit to use curated starter panel.
+          n_bins:
+            type: integer
+            minimum: 2
+            description: Expression bins for AddModuleScore control sampling (default 25).
+          ctrl_size:
+            type: integer
+            minimum: 5
+            description: Control genes sampled per bin (default 50).
+          geneset_output:
+            type: string
+            format: project-path
+            description: Output TSV path for cluster summary scores (default geneset/cluster_geneset_scores.tsv).
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for the gene set score heatmap PNG.
+          assay:
+            type: string
+            description: Assay name to score (default DefaultAssay).
+          seed:
+            type: integer
+            description: Random seed (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 600
+    - name: trajectory
+      description: >-
+        Compute a transition-normalized PCA diffusion map, Diffusion Pseudotime
+        (DPT) from a root cluster medoid, and a PAGA-style cluster connectivity
+        graph in native R (Matrix, igraph, RSpectra). Saves 'diffmap' reduction
+        and 'dpt_pseudotime' metadata when output is set, plus TSVs and PNGs.
+      run: [Rscript, ./scripts/trajectory.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Input clustered Seurat .rds (must carry 'pca' reduction).
+          output:
+            type: string
+            format: project-path
+            description: Save updated .rds containing 'diffmap' reduction and dpt_pseudotime.
+          project:
+            type: string
+            description: Project label (default phi).
+          group_by:
+            type: string
+            description: Cluster/cell-type metadata column (default seurat_clusters).
+          root_cluster:
+            type: string
+            description: Biological root cluster label for DPT (defaults to first sorted level).
+          n_dcs:
+            type: integer
+            description: Number of diffusion components to keep (default 10).
+          dims:
+            type: integer
+            description: Number of PCA dimensions for k-NN graph (default 30).
+          trajectory_output:
+            type: string
+            format: project-path
+            description: Output TSV for cell pseudotime and DC coordinates.
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for trajectory PAGA and DPT PNG plots.
+          assay:
+            type: string
+            description: Assay name (default DefaultAssay).
+          seed:
+            type: integer
+            description: Random seed (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 600
+    - name: regulon
+      description: >-
+        Infer single-cell transcription factor regulon activity on the unscaled
+        RNA log-normalized layer via AUCell rank recovery or weighted ULM
+        t-statistic. Writes a 'Regulon' assay plus per-cluster Wilcoxon FDR
+        summaries and heatmap. Uses an 18-TF curated human panel by default or
+        custom TSV/CSV/GMT from sc_fetch_genesets.
+      run: [Rscript, ./scripts/regulon.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Input normalized/clustered Seurat .rds.
+          output:
+            type: string
+            format: project-path
+            description: Save updated .rds containing the 'Regulon' assay.
+          project:
+            type: string
+            description: Project label (default phi).
+          group_by:
+            type: string
+            description: Metadata column for per-group differential activity (default seurat_clusters).
+          regulons_path:
+            type: string
+            format: input-path
+            description: Optional TF regulon table (source/tf, target, weight) or .gmt file.
+          regulon_method:
+            type: string
+            enum: [aucell, ulm]
+            description: Scoring method (default aucell).
+          top_frac:
+            type: number
+            description: Top expressed gene fraction per cell for AUCell (default 0.05).
+          min_targets:
+            type: integer
+            description: Minimum detected target genes per TF (default 5).
+          regulon_output:
+            type: string
+            format: project-path
+            description: Output TSV for per-cell regulon scores.
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for regulon activity heatmap PNG.
+          assay:
+            type: string
+            description: Assay name to score (default DefaultAssay).
+          seed:
+            type: integer
+            description: Random seed (default 42).
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 600
+    - name: fetch_genesets
+      description: >-
+        Download and cache MSigDB gene sets (GMT for hallmark, reactome, go_bp,
+        celltype) or OmniPath CollecTRI regulons / ligrecextra L-R pairs (TSV)
+        into the project directory for sc_geneset, sc_regulon, and
+        sc_communication. Pure stdlib with SHA-256 caching.
+      run: [python, ./scripts/fetch_genesets.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [output_dir]
+        properties:
+          collection:
+            type: string
+            enum: [hallmark, reactome, go_bp, celltype, collectri, ligrec]
+            description: Resource collection to fetch (default hallmark).
+          species:
+            type: string
+            enum: [human, mouse]
+            description: Target organism (default human).
+          source_url:
+            type: string
+            description: Optional custom or mirror URL override (supports file://).
+          force:
+            type: boolean
+            description: Re-download even when matching SHA-256 cache exists.
+          output_dir:
+            type: string
+            format: project-path
+            description: Directory to store the downloaded GMT/TSV and manifest JSON.
+      approval: write
+      output: ./schemas/fetch-genesets-result.json
+      timeoutSeconds: 300
     - name: env_probe
       description: >-
         Report which single-cell R packages the current environment provides,
@@ -527,24 +840,33 @@ record the parameters they used.
 ## Before the first step
 
 Call `sc_env_probe` on an unfamiliar machine, or whenever a requested
-workflow is trajectory, cell-cell communication, spatial, or scATAC-seq. It
+workflow is spatial transcriptomics or scATAC-seq (or requires optional
+packages not in the base image). It
 reports what the environment actually provides. The plugin environment
 (`plugin:seurat`, R 4.5 + Seurat 6) ships `Seurat`, `SeuratObject`,
-`SingleCellExperiment`, `jsonlite`, `ggplot2`, `patchwork`, and `ComplexHeatmap`
-(plus their dependencies, such as `Matrix` and `uwot`). It does **not** ship
-`monocle3`, `liana`, `SoupX`, `DropletUtils`, `semla`, `ArchR`, `scDblFinder`,
-`harmony`, or `pheatmap`. Report a gap as a fact and name the next step; never
-install packages inside the read-only environment.
+`SingleCellExperiment`, `jsonlite`, `ggplot2`, `patchwork`, `Matrix`, `igraph`,
+`RANN`, `RSpectra`, and `ComplexHeatmap`. It does **not** ship
+`monocle3`, `liana`, `semla`, `ArchR`, `scDblFinder`, `harmony`, or `pheatmap`;
+trajectory (`sc_trajectory`: Diffusion Map/DPT/PAGA), L-R communication
+(`sc_communication`), and AUCell/ULM regulons (`sc_regulon`) run natively in
+pure R + `Matrix`/`igraph`/`RSpectra`. Report external package gaps as facts
+and never install packages inside the read-only environment.
 
 ## The chain
 
 1. `sc_inspect` — what is in the file? Which steps is it ready for?
-2. `sc_qc` — doublets, mitochondrial fraction, thresholds, distributions.
+2. `sc_qc` — mitochondrial/ribosomal fraction, thresholds, distributions (plus optional `scDblFinder` when installed in a project environment; `plugin:seurat` omits `scDblFinder`).
 3. `sc_preprocess` — normalize, variable features, PCA, clusters, UMAP.
-4. `sc_markers` — marker genes per cluster, as tables.
-5. `sc_annotate` — labels from a marker panel or an explicit mapping.
-6. `sc_pseudobulk` — sample-level counts for differential expression.
-7. `sc_communication` — heteromeric ligand-receptor permutation screening across cell types.
+4. `sc_integrate` — native Seurat `IntegrateLayers` (RPCA/CCA/JPCA) batch correction, `JoinLayers`, and before/after batch UMAP.
+5. `sc_markers` — marker genes per cluster, as tables.
+6. `sc_annotate` — labels from a marker panel or an explicit mapping.
+7. `sc_pseudobulk` — sample-level counts for differential expression.
+8. `sc_composition` — replicate-level differential cell-type abundance (propeller logit/asin + EB FDR).
+9. `sc_geneset` — `AddModuleScore` gene-set activity scoring + Wilcoxon cluster summary.
+10. `sc_trajectory` — PCA diffusion map, Diffusion Pseudotime (DPT), and PAGA cluster connectivity.
+11. `sc_communication` — heteromeric ligand-receptor permutation screening across cell types.
+12. `sc_regulon` — AUCell or weighted ULM TF regulon activity scoring on the unscaled RNA data layer.
+13. `sc_fetch_genesets` — on-demand download & SHA-256 caching of MSigDB GMTs, CollecTRI regulons, and OmniPath L-R pairs.
 
 Skip a step only when the object already contains its result; `sc_inspect`
 says which results are present.

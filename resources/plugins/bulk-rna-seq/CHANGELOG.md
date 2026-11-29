@@ -1,5 +1,14 @@
 # Changelog — bulk-rna-seq
 
+## 0.7.0 (2026-11-29)
+
+- Add `rna_fetch_genesets`: downloads and SHA-256-caches public MSigDB `2024.1` human/mouse GMT collections (`hallmark`, `reactome`, `kegg_medicus`, `go_bp`, `go_mf`, `go_cc`, `celltype`), WikiPathways multi-species GMTs, and OmniPath `CollecTRI` signed TF-target regulons (`source\ttarget\tweight`) directly into the user's project directory for zero-friction `rna_ora`, `rna_gsea`, `rna_pathway_score`, and `rna_regulon` execution.
+
+## 0.6.0 (2026-11-28)
+
+- Add `rna_tximport`: Soneson et al. (2015) transcript-to-gene quantification aggregation from Salmon `quant.sf` or kallisto `abundance.tsv` with 2-column `tx2gene` or GTF/GFF3 mapping, automatic Ensembl/RefSeq `.version` stripping, `lengthScaledTPM` / `scaledTPM` / `no` gene counts, gene TPM, and abundance-weighted effective lengths.
+- Add `rna_batch_correct`: Parametric Empirical Bayes ComBat batch correction (Johnson et al. 2007) protecting biological condition & covariates, outputting continuous log expression strictly for PCA/clustering/WGCNA/pathway scoring/TME, PC1–5 batch-vs-group $R^2$ diagnostics, and before/after PCA plot.
+
 ## 0.5.0 (2026-11-27)
 
 - Add `rna_nine_quadrant`: cross-modal 9-quadrant integration (`Q1_rna_up_other_up`–`Q9_rna_down_other_down`) linking bulk RNA-seq DEGs with ATAC-seq/ChIP-seq/CUT&Tag/proteomics/methylation tables, with peak-to-gene aggregation (`max_abs`, `mean`, `nearest_tss`), Pearson $r$, Spearman $\rho$, 2×2 directional Fisher exact test, summary/gene tables, and labeled 3×3 scatter plot.

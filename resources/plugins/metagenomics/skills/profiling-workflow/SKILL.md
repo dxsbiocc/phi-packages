@@ -484,12 +484,13 @@ orchestrates them with `wrapper_search` / `wrapper_inspect` /
 ## Chain
 
 ```
-reports ──mg_merge──▶ matrix ──┬─ mg_rarefaction  (depth adequacy, counts only)
-                               ├─ mg_diversity   (alpha, Bray-Curtis, PCoA, PERMANOVA, PERMDISP, covariates)
-                               ├─ mg_differential (Wilcoxon/KW + BH FDR, volcano)
-                               ├─ mg_network      (Spearman co-occurrence network + hubs)
-                               ├─ mg_classify     (in-fold mRMR + L2 logistic CV + ROC/AUROC)
-                               ├─ mg_plot         (barplot / heatmap, optional clustering)
+reports ──mg_merge──▶ matrix ──┬─ mg_rarefaction   (depth adequacy, counts only)
+                               ├─ mg_diversity     (alpha, Bray-Curtis, PCoA, PERMANOVA, PERMDISP, covariates)
+                               ├─ mg_differential  (Wilcoxon/KW + BH FDR, volcano)
+                               ├─ mg_multivariable (CLR linear models adjusting for exposure + confounders + BH FDR)
+                               ├─ mg_network       (Spearman co-occurrence network + hubs)
+                               ├─ mg_classify      (in-fold mRMR + L2 logistic CV + ROC/AUROC)
+                               ├─ mg_plot          (barplot / heatmap, optional clustering)
                                └─ (via lefse + graphlan wrappers for cladograms)
 HUMAnN tables ──mg_function──▶ normalized / regrouped / unstratified
                                ──┬─ mg_differential (values=relative)
@@ -517,9 +518,12 @@ MetaPhlAn rank T ──mg_merge──▶ SGB matrix + sgb_species (strain-level 
 - Thresholds (FDR, fold change, top N, PERMANOVA permutations) are the agent's
   decision, passed explicitly; defaults are starting points, not verdicts.
 - Every JSON return is the audit record — cite its counts, do not recompute.
+- Use `mg_multivariable` for compositional CLR multivariable abundance modeling
+  adjusting for confounding covariates (e.g., sex, age, BMI); empirical-Bayes
+  bias-corrected `ANCOM-BC2` / `MaAsLin 3` remain external R-environment options.
 - Gaps to report honestly, not fake: LEfSe LDA/cladogram (lefse + graphlan
-  wrappers), Krona (krona wrapper), ANCOM-BC / MaAsLin 3 (R-based multivariable
-  abundance models not in the Python environment). See the playbook's red lines.
+  wrappers), Krona (krona wrapper), and R-based ANCOM-BC2 / MaAsLin 3 models.
+  See the playbook's red lines.
 
 ## Sources
 

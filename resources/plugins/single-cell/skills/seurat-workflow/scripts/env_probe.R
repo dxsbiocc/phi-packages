@@ -21,7 +21,7 @@ catalogue <- list(
   list(package = "Seurat", role = "core single-cell object and workflow", modules = c(4, 5, 6, 7, 8, 9, 10, 11), core = TRUE),
   list(package = "SeuratObject", role = "Seurat class definitions", modules = c(4, 5, 6), core = TRUE),
   list(package = "SingleCellExperiment", role = "Bioconductor interchange container", modules = c(4, 7, 8), core = TRUE),
-  list(package = "harmony", role = "batch correction (Module 05)", modules = c(4, 5, 6, 11), required = FALSE),
+  list(package = "harmony", role = "upstream scNotebooks package (batch integration; native R sc_integrate runs via Seurat IntegrateLayers without it)", modules = c(4, 5, 6, 11), required = FALSE),
   list(package = "pheatmap", role = "marker and correlation heatmaps", modules = c(4, 10), required = FALSE),
   list(package = "clusterProfiler", role = "GO and pathway enrichment", modules = c(4, 10), required = FALSE),
   list(package = "org.Hs.eg.db", role = "human gene annotation for enrichment", modules = c(4, 10), required = FALSE),
@@ -34,8 +34,10 @@ catalogue <- list(
   list(package = "miloR", role = "differential abundance (Milo)", modules = c(4), required = FALSE),
   list(package = "SoupX", role = "ambient RNA correction", modules = c(4), required = FALSE),
   list(package = "DropletUtils", role = "10x counts input and output for SoupX", modules = c(4), required = FALSE),
-  list(package = "monocle3", role = "trajectory and pseudotime", modules = c(6), required = TRUE),
-  list(package = "liana", role = "cell-cell communication", modules = c(7), required = TRUE),
+  list(package = "monocle3", role = "upstream scNotebooks package (trajectory; native R sc_trajectory Diffusion Map/DPT/PAGA runs without it)", modules = c(6), required = TRUE),
+  list(package = "liana", role = "upstream scNotebooks package (cell-cell communication; native R sc_communication CellPhoneDB permutation runs without it)", modules = c(7), required = TRUE),
+  list(package = "igraph", role = "kNN/PAGA graph backend for sc_trajectory", modules = c(6), core = TRUE),
+  list(package = "RSpectra", role = "truncated eigensolver for sc_trajectory diffusion maps", modules = c(6), required = FALSE),
   list(package = "scDblFinder", role = "doublet detection", modules = c(4), required = FALSE),
   list(package = "scater", role = "single-cell QC helpers", modules = c(4), required = FALSE),
   list(package = "hdf5r", role = "reading Cell Ranger .h5 matrices", modules = c(4, 8, 9, 10), required = FALSE),
@@ -144,6 +146,7 @@ emit(list(
   notes = chr(c(
     if (installed_count < length(packages))
       "the plugin environment is read-only and prebuilt: a missing package needs a project environment (env_request), not an in-environment install",
+    "sc_integrate (Seurat IntegrateLayers), sc_trajectory (Diffusion Map/DPT/PAGA), sc_communication (CellPhoneDB L-R permutation), and sc_regulon (AUCell/ULM) run natively in plugin:seurat without harmony/monocle3/liana",
     "scNotebooks installs packages inside Colab on every run; these scripts never do"
   ))
 ))

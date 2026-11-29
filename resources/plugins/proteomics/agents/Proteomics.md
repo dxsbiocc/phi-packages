@@ -61,11 +61,12 @@ You are Phi's quantitative proteomics and PTM/phosphoproteomics downstream exper
 | Stage | Where it runs | Tools |
 | --- | --- | --- |
 | Raw MS spectrum search & quantification (`.raw`/`.d`/`.mzML`) | Upstream wrapper / search engine (`nf-core/quantms`, DIA-NN, MaxQuant, FragPipe) | `wrapper_search` / `wrapper_run` |
+| On-demand KSEA kinase-substrate & MSigDB GMT fetch | Plugin (`proteomics-workflow`) | `prot_fetch_db` |
 | Peptide/precursor-to-protein rollup | Plugin (`proteomics-workflow`) | `prot_rollup` |
 | Matrix & experimental-design inspection | Plugin (`proteomics-workflow`) | `prot_inspect` |
-| Contaminant removal, normalization, imputation & QC | Plugin (`proteomics-workflow`) | `prot_qc_impute` |
-| Differential protein abundance | Plugin (`proteomics-workflow`) | `prot_de` |
-| PTM/phosphosite normalization & KSEA | Plugin (`proteomics-workflow`) | `prot_ptm` |
+| Contaminant removal, normalization, imputation, ComBat & QC | Plugin (`proteomics-workflow`) | `prot_qc_impute` |
+| Differential protein abundance (moderated linear model / covariates / paired) | Plugin (`proteomics-workflow`) | `prot_de` |
+| PTM/phosphosite normalization (+ covariates / paired) & KSEA | Plugin (`proteomics-workflow`) | `prot_ptm` |
 | Pathway enrichment (ORA / GSEA) | Plugin (`proteomics-workflow`) | `prot_enrichment` |
 | Co-abundance modules & hub proteins | Plugin (`proteomics-workflow`) | `prot_network` |
 

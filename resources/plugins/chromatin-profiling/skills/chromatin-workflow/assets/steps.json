@@ -172,6 +172,46 @@
       "type": "string",
       "default": "super_enhancers.tsv",
       "comment": "output TSV path for ranked ROSE stitched domains (and .bed for SEs)"
+    },
+    "window_width": {
+      "type": "int",
+      "default": 2000,
+      "comment": "sliding/tiled window width (bp) for window_edger broad-mark differential testing"
+    },
+    "window_spacing": {
+      "type": "int",
+      "default": 2000,
+      "comment": "window step size (bp) and merge gap tolerance for window_edger"
+    },
+    "fasta_path": {
+      "type": "string",
+      "default": null,
+      "comment": "reference genome FASTA (.fa/.fa.gz) for TF motif scanning"
+    },
+    "motifs_path": {
+      "type": "string",
+      "default": null,
+      "comment": "optional JASPAR/MEME motif library file; null uses curated 20-TF vertebrate panel"
+    },
+    "background_peaks_path": {
+      "type": "string",
+      "default": null,
+      "comment": "optional control background BED; null builds 5-bin GC-matched genomic background"
+    },
+    "motif_window": {
+      "type": "int",
+      "default": 200,
+      "comment": "centered window width (bp) around each peak for motif scanning"
+    },
+    "motif_min_score": {
+      "type": "string",
+      "default": "80%",
+      "comment": "Biostrings::countPWM match score cutoff (default 80%)"
+    },
+    "motif_output": {
+      "type": "string",
+      "default": "motif_enrichment.tsv",
+      "comment": "output TSV path for Fisher exact TF motif enrichment results"
     }
   },
   "steps": [
@@ -190,10 +230,12 @@
     { "id": "diff-deseq2", "title": "Differential binding (DESeq2)", "requires": ["load-sample-sheet", "count"] },
     { "id": "diff-edger", "title": "Differential binding (edgeR)", "requires": ["load-sample-sheet", "count"] },
     { "id": "csaw", "title": "Window-based differential binding (csaw)", "requires": ["load-bam", "load-sample-sheet"] },
+    { "id": "window-edger", "title": "Cross-platform window edgeR QL", "requires": ["setup"] },
     { "id": "annotate", "title": "Annotate peaks to features", "requires": ["load-peaks"] },
     { "id": "coverage-profile", "title": "TSS profile and peak heatmap", "requires": ["annotate"] },
     { "id": "upset", "title": "Peak overlap UpSet", "requires": ["setup"] },
     { "id": "super-enhancer", "title": "ROSE super-enhancer calling", "requires": ["load-peaks"] },
+    { "id": "motif", "title": "TF motif enrichment", "requires": ["setup"] },
     { "id": "save", "title": "Save object and tables", "requires": ["setup"] }
   ],
   "presets": {

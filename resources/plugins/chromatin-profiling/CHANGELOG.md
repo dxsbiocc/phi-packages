@@ -1,5 +1,10 @@
 # Changelog — chromatin-profiling
 
+## 0.3.0 (2026-11-28)
+
+- 新增跨平台滑动窗口广谱标记差异引擎 `chip_diff --method window_edger`（`assets/fragments/window-edger.R`）：基于环境内置 `Rsamtools + GenomicRanges + edgeR` 拟似然模型（TMM 归一化 + `glmQLFit`/`glmQLFTest` + 邻近窗口合并与 Simes 检验合并 $p$ 值），补齐 Apple Silicon（`darwin-arm64`）上缺失 `csaw` 时的免 Peak 广谱组蛋白修饰差异分析路线。
+- 新增 TF 基序富集工具 `chip_motif`（`assets/fragments/motif.R`、`scripts/motif_enrichment.R`）：以 `Biostrings::PWM` 双链扫描 peak 中心窗口并与 5 分位 GC 匹配背景区（或用户背景 BED）作单侧 Fisher 精确检验 + BH FDR，内置 20 个脊椎动物核心 TF JASPAR PFM 面板并支持导入自定义 `.jaspar`/`.pfm`/MEME 文件。
+
 ## 0.2.0 (2026-11-27)
 
 - 新增 ROSE 超级增强子识别能力（零新增 Conda 依赖）：

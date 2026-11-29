@@ -42,8 +42,14 @@ def sniff_h5(path):
 
 def read_spatial(path, kind, platform="auto", bin_size=None, cellbin=False, var_names="gene_symbols"):
     """Dispatch to the format reader for ``kind``; return (adata, meta)."""
-    from . import stereoseq, visium, visium_hd
+    from . import imaging, stereoseq, visium, visium_hd
 
+    if platform == "xenium" or kind == "xenium-dir":
+        return imaging.read_xenium_dir(path, var_names=var_names)
+    if platform == "cosmx" or kind == "cosmx-dir":
+        return imaging.read_cosmx_dir(path)
+    if platform == "merscope" or kind == "merscope-dir":
+        return imaging.read_merscope_dir(path)
     if kind == "visium-dir":
         return visium.read_visium_dir(path, var_names=var_names)
     if kind == "visium-h5":

@@ -448,8 +448,9 @@ phi:
         with a binomial or hypergeometric test against a background. Needs a
         genome FASTA and a motif database; without genome_fasta the step reports
         the gap and continues. motif_db null uses snapatac2 cis_bp (a download).
-        This is sequence-level prediction, not measured TF binding; chromVAR
-        per-cell TF deviations are an R-route gap, not implemented here.
+        This is sequence-level prediction, not measured TF binding; use
+        scatac_tf_deviation for GC-matched chromVAR-style per-cell TF
+        deviation z-scores.
       run: [python, ./scripts/motif_enrichment.py]
       args:
         type: object
@@ -852,7 +853,7 @@ phi:
         properties:
           module:
             type: integer
-            description: Restrict the report to this module number (1-6).
+            description: Restrict the report to this module number (1-7).
           write_panel:
             type: string
             format: project-path
@@ -921,7 +922,7 @@ and placeholders are filled from them and from the data path. It does not choose
 steps or thresholds and does not interpret the user's request — those decisions
 are yours (see Rules).
 
-- `module` renders a preset (1-6); `steps` renders the listed steps plus their
+- `module` renders a preset (1-7); `steps` renders the listed steps plus their
   declared dependencies (`assets/steps.json`).
 - Every tunable value lands in the first code cell (the config cell) with a
   source tag; the analysis cells reference those variables.
@@ -976,8 +977,12 @@ are yours (see Rules).
   transfer — only gene-activity marker inference, labelled as such.
 - **Motif enrichment is prediction, not binding.** It needs a genome FASTA and a
   motif database; report which database (e.g. JASPAR/cis_bp) and background you
-  used. Motif hits are sequence-level predictions requiring experimental
-  validation. chromVAR per-cell TF deviations are an R-route gap, not shipped.
+  used. Motif hits and deviations reflect chromatin accessibility patterns
+  rather than direct physical ChIP occupancy requiring experimental validation.
+  For per-cell TF motif activity, run `scatac_tf_deviation` (GC- and
+  accessibility-matched chromVAR-style deviation z-scores in Python); report the
+  motif source and whether GC matching used `peak_gc`/`genome_fasta` or fallback
+  accessibility bins. R suites `ArchR`/`Signac` remain separate R-route gaps.
 - **Cross-sample comparisons need replicates.** The sample is the experimental
   unit, not the cell. Fewer than two biological replicates per condition means no
   condition-level claim. Do not over-correct biology away during integration.

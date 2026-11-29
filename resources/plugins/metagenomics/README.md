@@ -1,21 +1,23 @@
-# metagenomics (metagenomic analysis) · 0.3.1
+# metagenomics (metagenomic analysis) · 0.3.2
 
 **Downstream analysis chains + knowledge layer** for three microbiome routes
 sharing one private locked Python environment (`plugin:metagenomics`, Python
 3.13 + pandas/numpy/scipy/matplotlib):
 
-1. **Read-based profiling** (`profiling-workflow`, 9 `mg_*` tools): Kraken2 /
+1. **Read-based profiling** (`profiling-workflow`, 10 `mg_*` tools): Kraken2 /
    Bracken / MetaPhlAn / HUMAnN reports → abundance matrix → rarefaction
    curves → alpha/beta diversity (Bray-Curtis, PCoA, PERMANOVA, **PERMDISP**,
    and **multi-covariate marginal PERMANOVA**) → differential abundance →
+   **CLR+OLS covariate-adjusted multivariable testing (`mg_multivariable`)** →
    **Spearman co-occurrence networks** → **leak-free cross-validated biomarker
    classification (mRMR + L2 logistic regression)** → functional normalization
    / regrouping → composition barplots and clustered heatmaps.
-2. **Assembly / MAG** (`mag-workflow`, 7 `mg_*` tools): QUAST statistics →
+2. **Assembly / MAG** (`mag-workflow`, 8 `mg_*` tools): QUAST statistics →
    CheckM/CheckM2 MIMAG quality tiers → filtering → joined MAG table (GTDB-Tk
    + CoverM reliability masking/normalization + dRep clusters) →
    prokka/prodigal/eggNOG gene/KO/COG summaries → **AMR, virulence, stress,
-   and antiSMASH BGC trait summaries (`mg_mag_traits`)** → GTDB Newick
+   and antiSMASH BGC trait summaries (`mg_mag_traits`)** → **KEGG/gapseq/SBML
+   metabolic completeness (`mg_mag_metabolism`)** → GTDB Newick
    patristic tree distances.
 3. **16S / ITS amplicon** (`amplicon-workflow`, 1 `mg_*` tool + shared
    `profiling-workflow` tools): ASV count table + rooted phylogenetic tree
@@ -32,13 +34,13 @@ plugin scripts only perform deterministic downstream statistics and reporting.
 | Component | Role |
 | --- | --- |
 | Agent `Metagenomics` | Route selection (read-based, assembly/MAG, 16S/ITS amplicon), wrapper/plugin division of work, database disk and download confirmation, threshold and red-line rules |
-| Skill `profiling-workflow` | Read-based downstream: 9 `mg_*` tools (`inspect`, `merge`, `rarefaction`, `diversity`, `differential`, `function`, `plot`, `network`, `classify`) |
-| Skill `mag-workflow` | Assembly/MAG downstream: 7 `mg_*` tools (`assembly_stats`, `bin_qc`, `bin_filter`, `mag_table`, `mag_function`, `mag_tree`, `mag_traits`) |
+| Skill `profiling-workflow` | Read-based downstream: 10 `mg_*` tools (`inspect`, `merge`, `rarefaction`, `diversity`, `differential`, `multivariable`, `function`, `plot`, `network`, `classify`) |
+| Skill `mag-workflow` | Assembly/MAG downstream: 8 `mg_*` tools (`assembly_stats`, `bin_qc`, `bin_filter`, `mag_table`, `mag_function`, `mag_tree`, `mag_traits`, `mag_metabolism`) |
 | Skill `amplicon-workflow` | 16S/ITS amplicon downstream: `mg_amplicon_unifrac` (Weighted & Unweighted UniFrac + PCoA/PERMANOVA/PERMDISP) + hand-off to `profiling-workflow` |
 | Environment `metagenomics` | Python 3.13 + pandas/numpy/scipy/matplotlib-base, explicit locks for three platforms |
 
 All three skills share `plugin:metagenomics`. The spec and three-platform locks
-live in `environments/metagenomics/`. v0.2.0 ships deterministic script chains
+live in `environments/metagenomics/`. v0.3.2 ships deterministic script chains
 with `contract-1.0.0` artifact descriptors (no notebook renderer yet).
 
 ## Routes (the agent's job)
@@ -106,7 +108,8 @@ with `contract-1.0.0` artifact descriptors (no notebook renderer yet).
 ## Boundaries
 
 - Locked environment contains `pandas`, `numpy`, `scipy`, and `matplotlib-base`
-  only; R-based multivariable differential abundance (`MaAsLin 3`, `ANCOM-BC`),
+  only; `mg_multivariable` covers CLR+OLS multivariable covariate adjustment in Python,
+  while R-based packages (`MaAsLin 3`, `ANCOM-BC2`),
   LEfSe cladograms (`lefse` + `graphlan` wrappers), Krona (`krona` wrapper),
   and phylogenetic tree rendering remain outside this Python environment.
 - Keep MetaPhlAn `--unknown_estimation` flags and database versions identical

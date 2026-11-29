@@ -4,7 +4,10 @@
   "required": ["input", "test", "groups", "logged", "n_features", "n_tested", "n_significant", "fdr_threshold", "fc_threshold", "top", "output_dir", "artifacts"],
   "properties": {
     "input": { "type": "string" },
-    "test": { "type": "string", "enum": ["welch", "wilcoxon", "kruskal"] },
+    "test": { "type": "string", "enum": ["welch", "wilcoxon", "kruskal", "ols"] },
+    "paired_col": { "type": ["string", "null"] },
+    "covariates": { "type": "array", "items": { "type": "string" } },
+    "n_pairs": { "type": "integer" },
     "case": { "type": ["string", "null"] },
     "control": { "type": ["string", "null"] },
     "groups": { "type": "object", "additionalProperties": { "type": "integer" } },

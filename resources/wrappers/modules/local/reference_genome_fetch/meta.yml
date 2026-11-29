@@ -1,0 +1,92 @@
+name: reference_genome_fetch
+description: Download and standardize reference genome FASTA, FAI index, chrom.sizes, GTF/GFF3 annotations, tx2gene.tsv, and chromosome alias tables using GENCODE presets (hg38/mm10 prioritized) or NCBI Datasets v2.
+keywords:
+  - reference-genome
+  - gencode
+  - ncbi-datasets
+  - hg38
+  - mm10
+  - tx2gene
+  - chrom-sizes
+tools:
+  - prepare_reference_genome:
+      description: Pure-Python reference genome fetcher and normalizer supporting GENCODE primary assemblies and NCBI Datasets v2
+      homepage: https://www.gencodegenes.org/
+      license: ["MIT"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing run information e.g. [ id:'hg38' ]
+    - local_archive:
+        type: file
+        description: Optional offline NCBI Datasets .zip package
+        pattern: "*.zip"
+  - preset:
+      type: string
+      description: Preset build (hg38, mm10, mm39, hg19, or none)
+  - ncbi_query:
+      type: string
+      description: NCBI assembly accession (GCF_*/GCA_*), organism name, or TaxID
+  - chr_style:
+      type: string
+      description: Chromosome naming style (auto, ucsc, ensembl, or refseq)
+  - assembly_source:
+      type: string
+      description: NCBI assembly selection preference (refseq_preferred, refseq_only, genbank)
+  - primary_only:
+      type: boolean
+      description: Exclude alt-scaffolds and fix/novel patches
+output:
+  - fasta:
+      - meta:
+          type: map
+      - "genome.fa":
+          type: file
+          description: Normalized 60-bp wrapped genomic FASTA
+  - fai:
+      - meta:
+          type: map
+      - "genome.fa.fai":
+          type: file
+          description: FASTA index aligned with genome.fa
+  - chrom_sizes:
+      - meta:
+          type: map
+      - "chrom.sizes":
+          type: file
+          description: Two-column chromosome lengths TSV
+  - gtf:
+      - meta:
+          type: map
+      - "genes.gtf":
+          type: file
+          description: Chromosome-synchronized GTF annotation
+  - gff3:
+      - meta:
+          type: map
+      - "genes.gff3":
+          type: file
+          description: Chromosome-synchronized GFF3 annotation (when provided by NCBI)
+  - tx2gene:
+      - meta:
+          type: map
+      - "tx2gene.tsv":
+          type: file
+          description: Transcript-to-gene table for rna_tximport and nf-core/rna-seq
+  - chrom_alias:
+      - meta:
+          type: map
+      - "chrom_alias.tsv":
+          type: file
+          description: Contig ID alias mapping table
+  - manifest:
+      - meta:
+          type: map
+      - "reference_manifest.json":
+          type: file
+          description: Provenance, checksums, and annotation summary
+  - versions:
+      - "versions.yml":
+          type: file
+authors:
+  - "@phi-packages"

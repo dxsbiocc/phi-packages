@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -333,6 +334,162 @@ class TestProteomicsPlugin(unittest.TestCase):
             ],
         )
         self.assertGreaterEqual(de_res["n_up"], 5)
+
+    def test_03_combat_batch_correction_and_paired_covariate_de(self):
+        rng = np.random.default_rng(2026)
+        # 10 paired samples (5 donors x 2 conditions) across 2 batches + age covariate
+        donors = [f"D{i}" for i in range(1, 6)]
+        samples = [f"{d}_PRE" for d in donors] + [f"{d}_POST" for d in donors]
+        meta = pd.DataFrame(
+            {
+                "sample": samples,
+                "condition": ["control"] * 5 + ["treated"] * 5,
+                "donor": donors + donors,
+                "batch": ["B1", "B1", "B2", "B2", "B1", "B2", "B2", "B1", "B1", "B2"],
+                "age": [42, 55, 38, 61, 49, 42, 55, 38, 61, 49],
+            }
+        )
+        meta_path = os.path.join(self.work, "paired_meta.tsv")
+        meta.to_csv(meta_path, sep="\t", index=False)
+
+        n_prot = 60
+        donor_eff = rng.normal(0.0, 2.0, size=(n_prot, 5))
+        mat = np.zeros((n_prot, 10))
+        for j in range(5):
+            mat[:, j] = 20.0 + donor_eff[:, j] + rng.normal(0, 0.15, size=n_prot)
+            mat[:, j + 5] = 20.0 + donor_eff[:, j] + rng.normal(0, 0.15, size=n_prot)
+        # True treatment signal in first 10 proteins
+        mat[:10, 5:] += 2.2
+        # Strong batch shift on B2 samples
+        b2_idx = [i for i, b in enumerate(meta["batch"]) if b == "B2"]
+        mat[:, b2_idx] += rng.normal(2.5, 0.6, size=(n_prot, 1))
+
+        df = pd.DataFrame(mat, columns=samples)
+        df.insert(0, "protein_id", [f"G{i:03d}" for i in range(n_prot)])
+        mat_path = os.path.join(self.work, "batch_paired_mat.tsv")
+        df.to_csv(mat_path, sep="\t", index=False)
+
+        # ComBat batch correction via prot_qc_impute
+        qc_dir = os.path.join(self.work, "qc_combat")
+        qc_res = run_tool(
+            "prot_qc_impute.py",
+            [
+                "--input", mat_path,
+                "--metadata", meta_path,
+                "--normalization", "none",
+                "--imputation", "none",
+                "--batch_col", "batch",
+                "--batch_method", "combat",
+                "--output_dir", qc_dir,
+            ],
+        )
+        self.assertTrue(qc_res["batch_correction"]["applied"])
+        self.assertEqual(qc_res["batch_correction"]["method"], "combat")
+        adj = pd.read_csv(qc_res["processed_matrix"], sep="\t").set_index("protein_id")
+        b1_cols = [s for s, b in zip(samples, meta["batch"]) if b == "B1"]
+        b2_cols = [s for s, b in zip(samples, meta["batch"]) if b == "B2"]
+        batch_gap_after = abs(float(adj[b2_cols].mean().mean() - adj[b1_cols].mean().mean()))
+        self.assertLess(batch_gap_after, 0.4)
+
+        # Paired + batch-covariate moderated linear model on unadjusted matrix
+        de_dir = os.path.join(self.work, "de_paired")
+        de_res = run_tool(
+            "prot_de.py",
+            [
+                "--input", mat_path,
+                "--metadata", meta_path,
+                "--case", "treated",
+                "--control", "control",
+                "--method", "moderated_t",
+                "--paired_col", "donor",
+                "--covariates", "batch",
+                "--output_dir", de_dir,
+            ],
+        )
+        self.assertEqual(de_res["design"]["n_pairs"], 5)
+        self.assertEqual(de_res["design"]["paired_col"], "donor")
+        self.assertGreaterEqual(de_res["n_up"], 8)
+
+        # PTM paired moderated linear model
+        ptm_dir = os.path.join(self.work, "ptm_paired")
+        ptm_res = run_tool(
+            "prot_ptm.py",
+            [
+                "--ptm_matrix", mat_path,
+                "--metadata", meta_path,
+                "--site_col", "protein_id",
+                "--case", "treated",
+                "--control", "control",
+                "--paired_col", "donor",
+                "--covariates", "batch",
+                "--output_dir", ptm_dir,
+            ],
+        )
+        self.assertEqual(ptm_res["design"]["n_pairs"], 5)
+        self.assertGreaterEqual(ptm_res["n_up"], 8)
+
+    def test_04_fetch_db_gmt_and_ksea_offline(self):
+        fetch_dir = os.path.join(self.work, "prot_fetch_cache")
+
+        # 1) GMT fetch + SHA-256 repeat cache
+        raw_gmt = Path(self.work) / "reactome_sample.gmt"
+        raw_gmt.write_text(
+            "REACTOME_SIGNALING\tna\tAKT1\tMAPK1\tEGFR\tMTOR\n"
+            "REACTOME_CELL_CYCLE\tna\tCDK1\tCDK2\tRB1\tTP53\n",
+            encoding="utf-8",
+        )
+        res1 = run_tool(
+            "prot_fetch_db.py",
+            [
+                "--resource", "reactome",
+                "--species", "human",
+                "--source_url", raw_gmt.as_uri(),
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertEqual(res1["tool"], "prot_fetch_db")
+        self.assertFalse(res1["cached"])
+        self.assertEqual(res1["format"], "gmt")
+        self.assertEqual(res1["n_groups"], 2)
+
+        res2 = run_tool(
+            "prot_fetch_db.py",
+            [
+                "--resource", "reactome",
+                "--species", "human",
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertTrue(res2["cached"])
+
+        # 2) OmniPath enz_sub kinase-substrate normalization + artifact descriptor
+        raw_enz = Path(self.work) / "omnipath_enz_sub.tsv"
+        raw_enz.write_text(
+            "enzyme_genesymbol\tsubstrate_genesymbol\tresidue_type\tresidue_offset\tmodification\n"
+            "CDK1\tLMNA\tS\t22\tphosphorylation\n"
+            "CDK1\tRB1\tS\t795\tphosphorylation\n"
+            "MAPK1\tELK1\tS\t383\tphosphorylation\n"
+            "EP300\tTP53\tK\t382\tacetylation\n",
+            encoding="utf-8",
+        )
+        ksea_res = run_tool(
+            "prot_fetch_db.py",
+            [
+                "--resource", "kinase_substrates",
+                "--species", "human",
+                "--modification", "phosphorylation",
+                "--site_sep", "_",
+                "--source_url", raw_enz.as_uri(),
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertEqual(ksea_res["format"], "tsv")
+        self.assertEqual(ksea_res["n_groups"], 2)
+        self.assertEqual(ksea_res["n_entries"], 3)
+        self.assertTrue(os.path.exists(ksea_res["output_path"] + ".phi-artifact.json"))
+        kdf = pd.read_csv(ksea_res["output_path"], sep="\t")
+        self.assertEqual(list(kdf.columns), ["kinase", "site_id", "substrate_gene", "residue", "modification"])
+        self.assertIn("LMNA_S22", set(kdf["site_id"]))
 
 
 if __name__ == "__main__":

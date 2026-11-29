@@ -22,8 +22,10 @@ from _common import (
     emit,
     fail,
     load_metadata,
+    moderated_linear_model,
     moderated_t_test,
     normalize_gene_id,
+    parse_covariates_arg,
     read_table,
     write_artifact,
 )
@@ -50,6 +52,8 @@ def main() -> None:
     parser.add_argument("--case", required=True)
     parser.add_argument("--control", required=True)
     parser.add_argument("--kinase_table", default=None)
+    parser.add_argument("--covariates", action="append", default=None)
+    parser.add_argument("--paired_col", default=None)
     parser.add_argument("--min_substrates", type=int, default=3)
     parser.add_argument("--fdr", type=float, default=0.05)
     parser.add_argument("--log2fc", type=float, default=1.0)
@@ -115,7 +119,24 @@ def main() -> None:
             f"need >= 2 samples per group; found {len(case_cols)} for '{args.case}' and {len(ctrl_cols)} for '{args.control}'"
         )
 
-    res = moderated_t_test(mat[case_cols].to_numpy(dtype=float), mat[ctrl_cols].to_numpy(dtype=float))
+    covariates = parse_covariates_arg(args.covariates)
+    n_pairs = 0
+    design_cols = ["intercept", f"{args.group_col}[{args.case}]"]
+    if covariates or args.paired_col:
+        meta_aligned = meta.drop_duplicates(subset=[scol]).set_index(scol).reindex(mat.columns)
+        res = moderated_linear_model(
+            mat,
+            meta_aligned,
+            group_col=args.group_col,
+            case=args.case,
+            control=args.control,
+            covariates=covariates,
+            paired_col=args.paired_col,
+        )
+        n_pairs = res["n_pairs"]
+        design_cols = res["design_columns"]
+    else:
+        res = moderated_t_test(mat[case_cols].to_numpy(dtype=float), mat[ctrl_cols].to_numpy(dtype=float))
     direction = np.where(
         (res["padj"] <= args.fdr) & (res["log2fc"] >= args.log2fc),
         "up",
@@ -285,6 +306,12 @@ def main() -> None:
             "protein_normalized": protein_normalized,
             "n_sites_protein_normalized": n_sites_normalized,
             "contrast": f"{args.case}_vs_{args.control}",
+            "design": {
+                "covariates": covariates,
+                "paired_col": args.paired_col,
+                "n_pairs": n_pairs,
+                "design_columns": design_cols,
+            },
             "n_sites_tested": int(ptm_out["pvalue"].notna().sum()),
             "n_up": int((ptm_out["regulation"] == "up").sum()),
             "n_down": int((ptm_out["regulation"] == "down").sum()),

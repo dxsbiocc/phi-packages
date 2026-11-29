@@ -1,5 +1,9 @@
 # Changelog — methylation
 
+## 0.1.2 (2026-11-29)
+
+- Synced `README.md` version header and incremented patch version to preserve immutable registry archive digests.
+
 ## 0.1.1 (2026-11-25)
 
 - Aligned `agents/Methylation.md` YAML frontmatter with the Phi Agent contract (`name`, `tools`, `skills`, `delegationMode`, `delegation`, `fallback`).

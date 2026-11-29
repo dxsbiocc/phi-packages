@@ -5,8 +5,9 @@
 # genome FASTA (genome_fasta; snapatac2's lazy download is ~845 MB from a slow host,
 # so pass a local file), and a motif database (motif_db .meme, else snapatac2 cis_bp,
 # itself a download). Missing any of them, the cell reports the gap and continues.
-# This is motif enrichment, not chromVAR deviation scores (chromVAR is R/pip and lives
-# in a project environment); a full TF-gene GRN is a snapatac2 extension via inject.
+# This is per-cluster motif enrichment; for GC-matched chromVAR-style per-cell
+# TF motif deviation z-scores run the `tf-deviation` step (`scatac_tf_deviation`).
+# A full TF-gene GRN can be added as a snapatac2 extension via inject.
 if not markers:
     analysis_notes.append("motif skipped: no marker regions; run the markers step first")
     info("motif skipped: no marker regions")

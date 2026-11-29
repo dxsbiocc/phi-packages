@@ -280,6 +280,106 @@
       "type": "string",
       "default": "communication/interactions.tsv",
       "comment": "output TSV path for tested ligand-receptor interactions"
+    },
+    "batch_column": {
+      "type": "string",
+      "default": "sample",
+      "comment": "metadata column identifying batch/donor for Seurat IntegrateLayers"
+    },
+    "integrate_method": {
+      "type": "string",
+      "default": "rpca",
+      "comment": "Seurat v5/v6 IntegrateLayers method: rpca, cca, or jpca"
+    },
+    "sample_column": {
+      "type": "string",
+      "default": "sample",
+      "comment": "metadata column identifying biological replicates (donors/samples)"
+    },
+    "cluster_column": {
+      "type": "string",
+      "default": "cell_type",
+      "comment": "metadata column naming cell types or clusters for composition DA testing"
+    },
+    "comp_transform": {
+      "type": "string",
+      "default": "logit",
+      "comment": "proportion variance-stabilizing transform for composition DA: logit or asin"
+    },
+    "comp_case": {
+      "type": "string",
+      "default": null,
+      "comment": "optional case condition label for two-group composition contrast"
+    },
+    "comp_control": {
+      "type": "string",
+      "default": null,
+      "comment": "optional control condition label for two-group composition contrast"
+    },
+    "comp_output": {
+      "type": "string",
+      "default": "composition/composition_da_stats.tsv",
+      "comment": "output TSV path for differential cell-type composition statistics"
+    },
+    "genesets_path": {
+      "type": "string",
+      "default": null,
+      "comment": "optional gene set file (.gmt/.json/2-col TSV); null uses curated 8-program starter panel"
+    },
+    "geneset_n_bins": {
+      "type": "int",
+      "default": 25,
+      "comment": "expression bins for Seurat::AddModuleScore"
+    },
+    "geneset_ctrl_size": {
+      "type": "int",
+      "default": 50,
+      "comment": "control genes per bin for Seurat::AddModuleScore"
+    },
+    "geneset_output": {
+      "type": "string",
+      "default": "geneset/cluster_geneset_scores.tsv",
+      "comment": "output TSV path for per-cluster gene set module scores"
+    },
+    "root_cluster": {
+      "type": "string",
+      "default": null,
+      "comment": "optional root cluster label for sc_trajectory Diffusion Pseudotime (NULL = first sorted level)"
+    },
+    "n_dcs": {
+      "type": "int",
+      "default": 10,
+      "comment": "number of diffusion components for sc_trajectory"
+    },
+    "trajectory_output": {
+      "type": "string",
+      "default": "trajectory/pseudotime_cells.tsv",
+      "comment": "output TSV path for per-cell diffusion pseudotime and DCs"
+    },
+    "regulons_path": {
+      "type": "string",
+      "default": null,
+      "comment": "optional TF regulon table (TSV/CSV with tf/target[/weight]) or GMT path (NULL = 18 curated human TFs)"
+    },
+    "regulon_method": {
+      "type": "string",
+      "default": "aucell",
+      "comment": "sc_regulon scoring backend: aucell (rank recovery) or ulm (weighted univariate linear model)"
+    },
+    "regulon_top_frac": {
+      "type": "number",
+      "default": 0.05,
+      "comment": "top expressed-gene fraction per cell used by AUCell"
+    },
+    "regulon_min_targets": {
+      "type": "int",
+      "default": 5,
+      "comment": "minimum detected target genes per regulon"
+    },
+    "regulon_output": {
+      "type": "string",
+      "default": "regulon/regulon_activity.tsv",
+      "comment": "output TSV path for cluster-level mean regulon activity and AUCell/ULM rankings"
     }
   },
   "steps": [
@@ -420,6 +520,41 @@
       "requires": [
         "cluster"
       ]
+    },
+    {
+      "id": "integrate",
+      "title": "Integrate batches (Seurat IntegrateLayers)",
+      "requires": [
+        "pca"
+      ]
+    },
+    {
+      "id": "composition",
+      "title": "Differential cell-type composition (propeller)",
+      "requires": [
+        "cluster"
+      ]
+    },
+    {
+      "id": "geneset",
+      "title": "Gene set module scoring (AddModuleScore)",
+      "requires": [
+        "cluster"
+      ]
+    },
+    {
+      "id": "trajectory",
+      "title": "Trajectory inference (Diffusion Map + DPT + PAGA)",
+      "requires": [
+        "cluster"
+      ]
+    },
+    {
+      "id": "regulon",
+      "title": "TF regulon activity (AUCell / ULM)",
+      "requires": [
+        "cluster"
+      ]
     }
   ],
   "presets": {
@@ -447,7 +582,31 @@
     },
     "5": {
       "title": "Module 05 — Integrating single-cell transcriptomes from multiple samples",
-      "intro": "Batch effects appear when cells from different donors, protocols, or capture days\nare compared: the strongest split in the data reflects the batch, not the biology.\n\nThis notebook covers the preprocessing half of the module (normalize through clustering and\nembedding) and shows how to judge whether integration helped. Anchor-based integration needs\n`SeuratWrappers`/`SeuratData` and Harmony needs `harmony`; both are checked at the point of\nuse, so the notebook tells you what it cannot do instead of failing halfway.\n\nAdapted from the scNotebooks curriculum (CC BY 4.0).",
+      "intro": "Batch effects appear when cells from different donors, protocols, or capture days\nare compared: the strongest split in the data reflects the batch, not the biology.\n\nThis notebook splits RNA layers by batch, runs native Seurat `IntegrateLayers` (`RPCAIntegration`,\n`CCAIntegration`, or `JointPCAIntegration`), joins layers for marker/pseudobulk use, and compares\nbefore/after UMAPs.\n\nAdapted from the scNotebooks curriculum (CC BY 4.0).",
+      "steps": [
+        "setup",
+        "load",
+        "qc-metrics",
+        "qc-plots",
+        "doublets",
+        "filter",
+        "normalize",
+        "hvg",
+        "scale",
+        "pca",
+        "integrate",
+        "cluster",
+        "markers",
+        "annotate",
+        "assign-labels",
+        "pseudobulk",
+        "save",
+        "batch-compare"
+      ]
+    },
+    "6": {
+      "title": "Module 06 — Trajectory inference and pseudotime",
+      "intro": "Clustered states only summarize discrete snapshots along a continuous differentiation or\nactivation process.\n\nThis notebook computes a transition-normalized PCA diffusion map, Diffusion Pseudotime\n(DPT) from a biologically chosen root cluster, and a PAGA-style cluster connectivity graph\nin native R (`Matrix`, `igraph`, `RSpectra`).",
       "steps": [
         "setup",
         "load",
@@ -463,9 +622,8 @@
         "markers",
         "annotate",
         "assign-labels",
-        "pseudobulk",
-        "save",
-        "batch-compare"
+        "trajectory",
+        "save"
       ]
     },
     "8": {
@@ -533,6 +691,28 @@
         "annotate",
         "assign-labels",
         "communication",
+        "save"
+      ]
+    },
+    "11": {
+      "title": "Module 11 — TF regulon activity (AUCell / ULM)",
+      "intro": "Transcription factor activity inferred from downstream target expression (AUCell rank\nrecovery or weighted Univariate Linear Model on unscaled log-normalized RNA counts), stored\nas a `Regulon` Seurat assay alongside cluster-level summaries. Supply DoRothEA/CollecTRI tables\n(e.g., via `sc_fetch_genesets --collection collectri`) or GMT files for broader TF coverage.",
+      "steps": [
+        "setup",
+        "load",
+        "qc-metrics",
+        "qc-plots",
+        "doublets",
+        "filter",
+        "normalize",
+        "hvg",
+        "scale",
+        "pca",
+        "cluster",
+        "markers",
+        "annotate",
+        "assign-labels",
+        "regulon",
         "save"
       ]
     }

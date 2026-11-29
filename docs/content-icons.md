@@ -115,7 +115,7 @@ These hashes preserve the original image bytes without a frontend asset dependen
 
 ## Phi omics MCP gateway icons
 
-Nine original SVG marks are used for the Phi-hosted omics and biomedical MCP
+Fifteen original SVG marks are used for the Phi-hosted omics and biomedical MCP
 connectors. They are not part of the initial icon migration. Each file sits beside its
 `phi-package.yaml` and is recorded in `SOURCE.json` `addedContent`.
 
@@ -130,4 +130,10 @@ connectors. They are not part of the initial icon migration. Each file sits besi
 | `resources/connectors/pubmed/icon.svg` | `400404ddc6ed5778e34041c3e77f3315aeffae953187dd4ed80cfc3ce68a5ba1` | 389 |
 | `resources/connectors/biorxiv/icon.svg` | `3450545ba54d2c8e8f3966f86191b29127389803a5fd7d4c97008894ab1ec875` | 430 |
 | `resources/connectors/clinical-trials/icon.svg` | `d2fad068c419fdbcb7479313889034bbde73757ec16ecc1c76d023fef7241525` | 448 |
+| `resources/connectors/clinical-variants/icon.svg` | `2c6ee3a4e94938f0f0fd07339aabaa7df15c4f98227b2aac6bbedeee576cf427` | 400 |
+| `resources/connectors/protein-structure/icon.svg` | `4d6f55dac3761f8594da11c5a82909bf1ec07012c096e87e8eabae034790df77` | 429 |
+| `resources/connectors/gene-pathway/icon.svg` | `cca1de69fbcc57b2ebbc1022c24012d1ca8714ceaebdb52ebb13ba80bbc425bb` | 486 |
+| `resources/connectors/drug-chemistry/icon.svg` | `fc77b01d67fc9f4ef96f856c3840d674b8110f4a105bea197d1f37c0a6fe3c14` | 392 |
+| `resources/connectors/pharmacogenomics/icon.svg` | `e4ac83c6f733bc8d6191739f3ba7b7edbec58c0f605dcef049ca12a965739d59` | 428 |
+| `resources/connectors/literature/icon.svg` | `f332e11f46db77d4c95e86db60553bcaa633ef90d23f5266802005384f7d54c4` | 356 |
 

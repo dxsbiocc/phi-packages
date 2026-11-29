@@ -1,13 +1,12 @@
 schemaVersion: 1
 id: proteomics
 type: plugin
-version: 0.2.2
+version: 0.4.0
 title: Proteomics
 summary: >-
-  Downstream MS proteomics and PTM/phosphoproteomics (prot_): peptide-to-protein
-  rollup, MaxQuant/DIA-NN/FragPipe inspection, median/quantile norm, MinProb/kNN
-  imputation, moderated t-test DE, PTM normalization + KSEA, ORA/GSEA, and
-  co-abundance hub networks.
+  Downstream MS proteomics and PTM/phosphoproteomics (prot_): peptide rollup,
+  MaxQuant/DIA-NN/FragPipe QC, MinProb/kNN imputation, ComBat batch correction,
+  moderated linear models (covariates/paired), PTM + KSEA, ORA/GSEA, and hubs.
 toolPrefix: prot
 components:
   agents:

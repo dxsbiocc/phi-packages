@@ -1,13 +1,13 @@
 schemaVersion: 1
 id: single-cell
 type: plugin
-version: 0.8.0
+version: 1.0.0
 title: Single-cell
 summary: >-
-  Two parallel single-cell toolchains: R/Seurat 6 (sc_) and Python/scanpy 1.13
-  (sc_py_), privately locked. Both routes cover QC, clustering, markers,
-  annotation, pseudobulk and L-R communication, plus PAGA trajectory and
-  AUCell/ULM TF regulons in Python.
+  Full-parity R/Seurat 6 (sc_) and Python/scanpy (sc_py_) scRNA-seq toolchains:
+  QC, IntegrateLayers/Harmony batch integration, clustering, markers, panel
+  annotation, pseudobulk, propeller composition DA, gene-set scoring, Diffusion/PAGA
+  trajectories, L-R communication, and AUCell/ULM TF regulons.
 toolPrefix: sc
 components:
   agents:

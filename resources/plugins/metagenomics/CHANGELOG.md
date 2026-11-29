@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 (2026-11-28)
+
+- 同步文档与流程图：在 `Metagenomics.md`、`profiling-workflow/SKILL.md` 和 `mag-workflow/SKILL.md` 中补齐 `mg_multivariable`、`mg_mag_traits` 与 `mg_mag_metabolism` 的流程链与边界说明，避免 Agent 遗漏已有下游工具。
+
 ## 0.3.1 (2026-11-24)
 
 - `mg_merge`、`mg_differential` 与 `mg_multivariable` 新增 `scientificContext` 语义输出（区分 `raw_counts` 与 `relative_abundance` 并附带 `sampleIds`，差异分析表标记 `de_stats`），同步更新对应输出 JSON Schema。

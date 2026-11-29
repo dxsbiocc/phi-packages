@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 (2026-11-28)
+
+- 同步 `LiteratureLibrary.md` 与 `manage-library/SKILL.md`，显式列出 `lit_wiki_pending`、`lit_wiki_apply`、`lit_wiki_lint` 等全量 12 个工具入口。
+
 ## 0.7.1 (2026-11-25)
 
 - Added `output: ./schemas/tool-result.json` JSON Schema validation across all 12 script tools in `skills/manage-library`.

@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "tool",
+    "species",
+    "level",
+    "id_style",
+    "source_url",
+    "output_path",
+    "n_pathways",
+    "n_compounds",
+    "n_mappings",
+    "sha256",
+    "cached",
+    "artifacts"
+  ],
+  "properties": {
+    "tool": { "type": "string", "const": "mb_fetch_pathways" },
+    "species": { "type": "string" },
+    "level": { "type": "string" },
+    "id_style": { "type": "string" },
+    "source_url": { "type": "string" },
+    "output_path": { "type": "string" },
+    "n_pathways": { "type": "integer" },
+    "n_compounds": { "type": "integer" },
+    "n_mappings": { "type": "integer" },
+    "sha256": { "type": "string" },
+    "cached": { "type": "boolean" },
+    "downloaded_at": { "type": "string" },
+    "manifest_path": { "type": "string" },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

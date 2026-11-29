@@ -224,6 +224,135 @@ class TestChromatinProfilingPlugin(unittest.TestCase):
         self.assertGreaterEqual(se_res["n_typical_enhancers"], 10)
         self.assertTrue(os.path.isfile(se_tsv))
 
+    def test_03b_live_window_edger_and_motif(self):
+        rscript = shutil.which("Rscript")
+        if not rscript:
+            self.skipTest("Rscript not installed")
+        chk = subprocess.run(
+            [
+                rscript,
+                "-e",
+                'quit(status = if (requireNamespace("Biostrings", quietly=TRUE) && requireNamespace("Rsamtools", quietly=TRUE) && requireNamespace("GenomicRanges", quietly=TRUE) && requireNamespace("edgeR", quietly=TRUE)) 0 else 1)',
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if chk.returncode != 0:
+            self.skipTest("Biostrings/Rsamtools/GenomicRanges/edgeR not installed in active R environment")
+
+        # 1) Live chip_motif on synthetic 40 kb FASTA + 25 CTCF-spiked peaks
+        import random
+        rng = random.Random(99)
+        bases = ["A", "C", "G", "T"]
+        seq_list = [rng.choice(bases) for _ in range(40000)]
+        ctcf_seq = list("CCACCAGGGGGCGC")
+        peak_lines = []
+        for idx in range(25):
+            center = 1000 + idx * 1400
+            start = center - 100
+            end = center + 100
+            for j, ch in enumerate(ctcf_seq):
+                seq_list[center - 7 + j] = ch
+            peak_lines.append(f"chr1\t{start}\t{end}\tp_{idx}\t100\t.")
+        fa_path = os.path.join(self.work, "synth_hg.fa")
+        with open(fa_path, "w", encoding="utf-8") as fh:
+            fh.write(">chr1\n" + "".join(seq_list) + "\n")
+        pk_bed = os.path.join(self.work, "ctcf_peaks.bed")
+        with open(pk_bed, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(peak_lines) + "\n")
+
+        motif_tsv = os.path.join(self.work, "motif_enrichment.tsv")
+        motif_script = os.path.join(CHIP_SKILL, "scripts", "motif_enrichment.R")
+        m_proc = subprocess.run(
+            [
+                rscript,
+                motif_script,
+                "--input", pk_bed,
+                "--fasta", fa_path,
+                "--window", "150",
+                "--min_score", "80%",
+                "--motif_output", motif_tsv,
+                "--figures_dir", os.path.join(self.work, "figs_motif"),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        self.assertEqual(m_proc.returncode, 0, f"STDOUT:\n{m_proc.stdout}\nSTDERR:\n{m_proc.stderr}")
+        m_res = json.loads(m_proc.stdout)
+        self.assertEqual(m_res["n_peaks_scanned"], 25)
+        self.assertEqual(m_res["n_motifs_tested"], 20)
+        self.assertGreaterEqual(m_res["n_significant"], 1)
+        self.assertTrue(m_res["top_motifs"][0]["motif"].startswith("CTCF"))
+        self.assertLess(m_res["top_motifs"][0]["fdr"], 0.01)
+        self.assertTrue(os.path.isfile(motif_tsv))
+        self.assertTrue(os.path.isfile(os.path.join(self.work, "figs_motif", "motif-enrichment-dotplot.png")))
+
+        # 2) Live chip_diff --method window_edger across 4 synthetic indexed BAMs
+        bam_dir = os.path.join(self.work, "bams_we")
+        os.makedirs(bam_dir, exist_ok=True)
+        sheet_csv = os.path.join(self.work, "we_sheet.csv")
+        sample_specs = [
+            ("T1", "treat", 1),
+            ("T2", "treat", 2),
+            ("C1", "ctrl", 1),
+            ("C2", "ctrl", 2),
+        ]
+        sheet_lines = ["SampleID,Condition,Replicate,bamReads"]
+        seq40 = "ACGT" * 10
+        qual40 = "I" * 40
+        for sid, cond, rep in sample_specs:
+            sam_p = os.path.join(bam_dir, f"{sid}.sam")
+            bam_prefix = os.path.join(bam_dir, sid)
+            lines = ["@HD\tVN:1.6\tSO:coordinate", "@SQ\tSN:chr1\tLN:20000"]
+            # Uniform background windows 1..20000 (~12 reads/2kb window) + strong broad boost in 4001..8000 for treat
+            r_id = 0
+            for win_start in range(100, 19500, 200):
+                lines.append(f"r_{r_id}\t0\tchr1\t{win_start}\t60\t40M\t*\t0\t0\t{seq40}\t{qual40}")
+                r_id += 1
+            if cond == "treat":
+                for extra in range(120):
+                    pos = 4100 + (extra * 30) % 3800
+                    lines.append(f"b_{extra}\t0\tchr1\t{pos}\t60\t40M\t*\t0\t0\t{seq40}\t{qual40}")
+            with open(sam_p, "w", encoding="utf-8") as fh:
+                fh.write("\n".join(lines) + "\n")
+            subprocess.run(
+                [rscript, "-e", f'Rsamtools::asBam("{sam_p}", destination="{bam_prefix}", overwrite=TRUE, indexDestination=TRUE)'],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            sheet_lines.append(f"{sid},{cond},{rep},{bam_prefix}.bam")
+        with open(sheet_csv, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(sheet_lines) + "\n")
+
+        we_out_rds = os.path.join(self.work, "we_out", "dba.rds")
+        diff_script = os.path.join(CHIP_SKILL, "scripts", "diff_binding.R")
+        we_proc = subprocess.run(
+            [
+                rscript,
+                diff_script,
+                "--input", sheet_csv,
+                "--output", we_out_rds,
+                "--method", "window_edger",
+                "--window_width", "2000",
+                "--window_spacing", "2000",
+                "--fdr", "0.1",
+                "--figures_dir", os.path.join(self.work, "figs_we"),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        self.assertEqual(we_proc.returncode, 0, f"STDOUT:\n{we_proc.stdout}\nSTDERR:\n{we_proc.stderr}")
+        we_res = json.loads(we_proc.stdout)
+        self.assertEqual(we_res["method"], "window_edger")
+        self.assertGreaterEqual(we_res["n_regions"], 2)
+        self.assertGreaterEqual(we_res["n_significant"], 1)
+        self.assertTrue(os.path.isfile(we_res["table"]))
+        self.assertTrue(os.path.isfile(os.path.join(self.work, "figs_we", "window-edger-ma.png")))
+
 
 class TestSingleCellAtacPlugin(unittest.TestCase):
     @classmethod
@@ -257,7 +386,7 @@ class TestSingleCellAtacPlugin(unittest.TestCase):
         res = run_python(probe, ["--write_panel", panel_out])
         self.assertIn("packages", res)
         self.assertIn("modules", res)
-        self.assertEqual(len(res["modules"]), 6)
+        self.assertEqual(len(res["modules"]), 7)
         self.assertTrue(os.path.exists(panel_out))
         with open(panel_out, encoding="utf-8") as fh:
             panel = json.load(fh)

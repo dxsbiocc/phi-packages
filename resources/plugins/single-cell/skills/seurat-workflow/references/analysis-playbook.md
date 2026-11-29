@@ -190,25 +190,18 @@ per group → no condition-level claim; say so. Cell-level tests on one donor's
 cells are pseudoreplication.
 *Why:* the donor, not the cell, is the experimental unit.
 
-## 7. Batch effects — capability boundary of this route
+## 7. Multi-sample batch integration & downstream modules
 
-Diagnose with the notebook's `batch-compare` step (UMAP colored by
-`sample_column`): one donor sitting in one corner is the uncorrected-batch
-signature. **The R script chain has no integration tool**, and the plugin
-environment lacks `harmony`. Options, in order: hand the object to the Python
-route (`sc_py_integrate`, see scanpy-workflow `references/cross-route-handoff.md`), or
-use a project environment with harmony/Seurat integration. Never install
-inside the plugin environment.
+- **Batch integration (`sc_integrate`)**: Diagnose batch splits by coloring the PCA/UMAP by `sample_column`; one donor sitting alone indicates an uncorrected batch effect. `sc_integrate` runs native Seurat v5/v6 `IntegrateLayers` (`RPCAIntegration`, `CCAIntegration`, or `JointPCAIntegration`), calls `JoinLayers`, and reports before/after UMAPs and k-NN batch entropy without needing the `harmony` R package.
+- **Replicate composition (`sc_composition`) & gene-set scoring (`sc_geneset`)**: Use `sc_composition` (`propeller` logit / arcsin-sqrt + Empirical Bayes FDR across biological replicates) for cell-type abundance shifts, and `sc_geneset` (`AddModuleScore` on the unscaled `RNA` `data` layer) for pathway/program activity.
+- **Trajectory (`sc_trajectory`)**: Runs native R Diffusion Map (`diffmap`), Diffusion Pseudotime (`dpt_pseudotime`) rooted in a biologically chosen `root_cluster`, and a PAGA-style cluster connectivity graph; `monocle3` remains an optional external project-env gap.
+- **Communication (`sc_communication`) & TF regulons (`sc_regulon`)**: Run heteromeric CellPhoneDB-style L-R permutation screening (`sc_communication`) and AUCell/weighted-ULM regulon activity inference (`sc_regulon`, stored in the `Regulon` assay) directly on the unscaled `RNA` `data` layer; use `sc_fetch_genesets` to download and SHA-256-cache MSigDB GMTs, CollecTRI TF networks, or OmniPath `ligrecextra` pairs.
 
-**Red lines.** Corrected values never feed marker tests or differential
-expression — test on uncorrected values with sample as the unit. Judge
-correction by before/after embeddings: mixing **and** biology conservation;
-a vanished biological group means over-correction.
+**Red lines.** Corrected values never feed marker tests, gene-set/regulon scoring, L-R screening, or pseudobulk differential expression — test on uncorrected counts/lognorm with sample as the replicate unit. Judge integration by before/after embeddings and batch entropy: mixing **and** biology conservation; a vanished biological group means over-correction.
 
 ## 8. The notebook path — `sc_notebook`
 
-**Decide.** Preset (`module` 4 QC→pseudobulk, 5 +batch compare, 8 +ADT,
-9 +clonotypes) or `steps` with automatic dependency closure. Write the §2–§3
+**Decide.** Preset (`module` 4 QC→pseudobulk, 5 +`IntegrateLayers` batch compare, 6 +Diffusion/DPT/PAGA trajectory, 8 +ADT, 9 +clonotypes, 10 +L-R communication, 11 +AUCell/ULM regulons) or `steps` with automatic dependency closure. Write the §2–§3
 readings into `config` JSON (`min_genes`, `max_counts`, `mt_max`,
 `mt_pattern`, `n_hvg`, `n_pcs`, `dims`, `resolution`, `seed`) so the notebook
 and the script chain agree by construction. `self_check=true` before
@@ -226,13 +219,11 @@ source tag — a `[default]` tag on a threshold means you skipped a decision.
 - No counts layer → re-import raw before QC/pseudobulk/HVG-on-counts.
 - `kept_fraction` < 0.5 or zero cells → stop, re-read distributions.
 - `percent.mt` median 0 → wrong regex/identifier type, fix before gating.
-- Never test or sum scaled/corrected values; markers and DE read pre-scale
-  log-normalized expression (this route: the `RNA` assay data slot).
+- Never test or sum scaled/corrected values; markers, gene-set scoring, L-R communication, regulons, and DE read pre-scale expression (this route: the `RNA` assay `data`/`counts` slots).
 - Marker p-values descriptive; `avg_log2FC` not portable.
 - Unassigned clusters and absent panel genes are reported, not hidden.
 - <2 replicates per group → no condition claim.
-- Gaps (scDblFinder, harmony, SingleR, monocle3, liana…) → project
-  environment, never an in-place install.
+- Missing external R packages (`scDblFinder`, `harmony`, `SingleR`, `monocle3`, `liana`) → project environment if specifically requested, never an in-place install (while native `sc_integrate`, `sc_trajectory`, `sc_communication`, `sc_regulon`, `sc_composition`, and `sc_geneset` run out of the box in `plugin:seurat`).
 
 ## Sources and licenses
 

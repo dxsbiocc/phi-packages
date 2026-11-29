@@ -1,4 +1,4 @@
-# single-cell (single-cell analysis) · 0.8.0
+# single-cell (single-cell analysis) · 1.0.0
 
 Two parallel single-cell RNA-seq toolchains: **R/Seurat 6** and **Python/scanpy 1.13**, each
 with a private locked environment, routed by user preference. Includes a map of the 13 teaching
@@ -15,8 +15,8 @@ scNotebooks teaching modules; Python notebook presets adapt the NBIS scanpy labs
 | Component | Role |
 |--|--|
 | Agent `SingleCell` | Role, boundaries, and the **R/Python route rules**; binds no environment and builds only the chosen route's environment |
-| Skill `seurat-workflow` | The R route's executable chain: 9 `sc_*` tools (including `sc_communication` and notebook rendering) |
-| Skill `scanpy-workflow` | The Python route's executable chain: 12 `sc_py_*` tools (including `sc_py_communication`, `sc_py_regulon`, and notebook rendering) |
+| Skill `seurat-workflow` | The R route's executable chain: 15 `sc_*` tools (including batch integration, composition DA, gene-set scoring, trajectory, L-R communication, TF regulons, `sc_fetch_genesets`, and notebook rendering) |
+| Skill `scanpy-workflow` | The Python route's executable chain: 15 `sc_py_*` tools (including composition DA, gene-set scoring, PAGA/DPT trajectory, L-R communication, TF regulons, `sc_py_fetch_genesets`, and notebook rendering) |
 | Reference `scnotebooks-curriculum` | Module-by-module map of the 13 modules, tucked into `seurat-workflow/references/maintainers/`; documentation only |
 | Environment `seurat` | R 4.5 + Seurat 6.0.0 + IRkernel, locked for three platforms |
 | Environment `scanpy` | Python 3.13 + scanpy 1.13 + ipykernel, locked for three platforms |
@@ -44,12 +44,18 @@ R route (prefix `sc`, environment `plugin:seurat`):
 | `sc_inspect` | Read a `.rds`, a 10x matrix directory, or a counts table, report shape, assay/layer, reductions, and metadata columns, and list the steps it can already do |
 | `sc_qc` | Mitochondrial/ribosomal/hemoglobin fractions, doublet detection, threshold filtering; reports how many cells each filter removed and writes violin plots |
 | `sc_preprocess` | Normalization (LogNormalize or SCTransform), variable features, scale, PCA, neighbor graph, multi-resolution clustering, UMAP/t-SNE |
+| `sc_integrate` | Native Seurat `IntegrateLayers` (`RPCAIntegration`/`CCAIntegration`/`JointPCAIntegration`), `JoinLayers`, before/after UMAP & k-NN batch entropy |
 | `sc_markers` | `FindAllMarkers`, one CSV per cluster plus a marker heatmap |
 | `sc_annotate` | Marker-panel scoring annotation or an explicit mapping; writes a dot plot |
 | `sc_pseudobulk` | Per-sample (or sample×group) aggregate counts table and sample sheet, with column names following the DE wrapper convention, and a returned `wrapper_hint` |
+| `sc_composition` | Replicate-level differential cell-type abundance (`propeller` logit/arcsin-sqrt transform + Empirical Bayes shrinkage + BH FDR; stacked bar & replicate jitter plots) |
+| `sc_geneset` | `Seurat::AddModuleScore` gene-set activity scoring on the unscaled RNA data layer + per-cluster Wilcoxon rank-sum FDR summary and heatmap |
+| `sc_trajectory` | PCA diffusion map, Diffusion Pseudotime (`dpt_pseudotime`) from a root cluster medoid, and PAGA-style cluster connectivity graph in native R (`Matrix`/`igraph`/`RSpectra`) |
 | `sc_communication` | Heteromeric ligand-receptor permutation screening across cell types on the normalized RNA data layer (CellPhoneDB subunit-minimum rule + BH FDR; writes interactions TSV, hub heatmap, and dotplot) |
+| `sc_regulon` | Single-cell TF regulon activity scoring via AUCell or weighted ULM on the unscaled RNA data layer (`Regulon` assay, per-cluster Wilcoxon FDR summary, and heatmap) |
+| `sc_fetch_genesets` | On-demand download & SHA-256 caching of MSigDB GMTs (`hallmark`/`reactome`/`go_bp`/`celltype`) and OmniPath CollecTRI regulons or `ligrecextra` L-R pairs |
 | `sc_env_probe` | Reports missing packages and the parts that cannot run, module by module |
-| `sc_notebook` | Renders an R notebook: preset modules 4/5/8/9/10 or a steps array, dependencies filled in automatically, parameters gathered in a config cell, injectable/mergeable |
+| `sc_notebook` | Renders an R notebook: preset modules 4/5/6/8/9/10/11 or a steps array, dependencies filled in automatically, parameters gathered in a config cell, injectable/mergeable |
 
 Python route (prefix `sc_py`, environment `plugin:scanpy`):
 
@@ -62,9 +68,12 @@ Python route (prefix `sc_py`, environment `plugin:scanpy`):
 | `sc_py_markers` | `rank_genes_groups`, one CSV per cluster plus a marker heatmap |
 | `sc_py_annotate` | Marker-panel scoring annotation or an explicit mapping; writes a dot plot |
 | `sc_py_pseudobulk` | The sample-level counts table, isomorphic to the R route (expression filtering works on unit counts, same semantics), with a returned `wrapper_hint` |
+| `sc_py_composition` | Replicate-level differential cell-type abundance (`propeller` logit/arcsin-sqrt transform + Empirical Bayes shrinkage + BH FDR; stacked bar & replicate jitter plots) |
+| `sc_py_geneset` | `sc.tl.score_genes` gene-set module scoring on unscaled `lognorm` + per-cluster Mann-Whitney FDR summary and optional marker ORA |
 | `sc_py_trajectory` | PAGA abstract graph plus diffusion pseudotime (DPT), with a chosen root cell |
 | `sc_py_communication` | Heteromeric ligand-receptor permutation screening across cell types on the unscaled `lognorm` layer (CellPhoneDB subunit-minimum rule + BH FDR; writes interactions TSV, hub heatmap, and dotplot) |
 | `sc_py_regulon` | Single-cell TF regulon activity scoring via AUCell or weighted ULM on the unscaled `lognorm` layer (writes `obsm["X_regulon"]`, per-group Mann-Whitney FDR summary, and heatmap) |
+| `sc_py_fetch_genesets` | On-demand download & SHA-256 caching of MSigDB GMTs (`hallmark`/`reactome`/`go_bp`/`celltype`) and OmniPath CollecTRI regulons or `ligrecextra` L-R pairs |
 | `sc_py_env_probe` | Reports missing packages in the scanpy ecosystem (bbknn, scVI, CellTypist, and so on) and the parts that cannot run |
 | `sc_py_notebook` | Renders a Python notebook: preset NBIS labs 1–7 plus Presets 8–9 (communication, regulon), or a steps array; the remaining capabilities are the same as the R renderer |
 
@@ -135,9 +144,9 @@ material (`maintainers/`). All of it is original prose; no upstream text is copi
 - **scNotebooks** (CC BY 4.0, Rojas-Hidalgo et al., *Nat Genet*, 2026): the course is not a
   pipeline (Colab installs packages, `/content/` paths are hard-coded, state stays in the kernel).
   The plugin rewrites the runnable parts as scripts and fragments and says plainly what cannot run.
-  Runnable: the module 04 main line, half of the 05 preprocessing, the expression parts of 08/09;
-  not runnable: 06 (monocle3), 07 (liana), 10 (semla), 11 (ArchR) — the R environment lacks those
-  packages; 03 (Cell Ranger) belongs to the wrapper tree and 12 (SCAPE-APA) to separate tools. See
+  Runnable: the module 04 main line, Seurat `IntegrateLayers` for module 05, the expression parts of 08/09,
+  plus native R replacements (`sc_trajectory` Diffusion Map/DPT/PAGA for Preset 6, `sc_communication` L-R for Preset 10, `sc_regulon` AUCell/ULM for Preset 11);
+  the upstream Colab packages `06 (monocle3)`, `07 (liana)`, `10 (semla)`, and `11 (ArchR)` are absent from `plugin:seurat`, and 03 (Cell Ranger) belongs to the wrapper tree. See
   the [module map](skills/seurat-workflow/references/maintainers/scnotebooks-module-map.md).
 - **NBIS workshop-scRNAseq** (CC-BY-4.0, as stated in the repository LICENSE; the site footer's
   GPL-3 does not match the repository): the scanpy labs serve as a **reference** only, and their
@@ -156,8 +165,7 @@ material (`maintainers/`). All of it is original prose; no upstream text is copi
   lacks monocle3/liana/semla/ArchR/scDblFinder; the Python route lacks bbknn (no py313 build on
   bioconda), scVI/CellTypist/Scanorama/gseapy/spatial. `sc_env_probe` / `sc_py_env_probe` report
   them module by module.
-- The Python route can do trajectory (PAGA+DPT) and doublets (Scrublet); the R route still marks
-  the corresponding modules as missing packages and does not pretend to run them.
+- The Python route ships Scrublet doublets by default (`plugin:seurat` omits `scDblFinder`, which can run optionally in a project environment), while both routes now provide full parity across integration (`sc_integrate`/`sc_py_integrate`), replicate composition DA (`sc_composition`/`sc_py_composition`), gene-set scoring (`sc_geneset`/`sc_py_geneset`), Diffusion/PAGA/DPT trajectory (`sc_trajectory`/`sc_py_trajectory`), L-R communication (`sc_communication`/`sc_py_communication`), AUCell/ULM TF regulons (`sc_regulon`/`sc_py_regulon`), and MSigDB/OmniPath resource fetching (`sc_fetch_genesets`/`sc_py_fetch_genesets`).
 - Spatial transcriptomics and scATAC-seq are out of scope.
 
 ## Why not a Nextflow wrapper

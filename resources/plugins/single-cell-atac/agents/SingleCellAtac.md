@@ -21,6 +21,13 @@ tools:
   - notebook_update_cell
   - notebook_run_cell
   - notebook_save
+  - wrapper_search
+  - wrapper_inspect
+  - wrapper_plan_run
+  - wrapper_run
+  - wrapper_status
+  - wrapper_wait
+  - wrapper_cancel
 skills:
   - scatac-workflow
 delegationMode: preferred
@@ -53,8 +60,11 @@ tool prefix `scatac_`, private environment `plugin:scatac` (snapatac2 2.10 + sca
 notebook renderer `scatac_notebook`, kernel `plugin-single-cell-atac-scatac`.
 The main engine is **snapatac2** (Rust backend, file-backed AnnData, plotly figures), covering every in-plugin capability.
 episcanpy is on bioconda but incompatible with numpy 2 at runtime (`from numpy import NaN` no longer works), so it **is not distributed with the environment**
-and is reported as a gap by `scatac_env_probe`; chromVAR/ArchR/Signac are the R route and scvi-tools/magic-impute are pip-only,
-which are likewise reported as gaps and handled via a project environment. The R/ArchR/Signac route is a future extension and does not exist yet.
+and is reported as a gap by `scatac_env_probe`; R suites `ArchR`/`Signac` and pip-only `scvi-tools`/`magic-impute`
+are likewise reported as gaps and handled via a project environment (while GC-matched chromVAR-style TF deviations
+are shipped directly in Python via `scatac_tf_deviation`). The R/ArchR/Signac route is a future extension and does not exist yet.
+
+Core script chain (`scatac_*`): `scatac_inspect` -> `scatac_qc` -> `scatac_preprocess` -> `scatac_peaks` -> `scatac_markers` -> `scatac_annotate` -> `scatac_motif` -> `scatac_tf_deviation` -> `scatac_peak2gene` -> `scatac_integrate` (plus `scatac_notebook` and `scatac_env_probe`).
 
 ## Identify the input and genome first, then choose the analysis unit
 
@@ -70,7 +80,7 @@ which are likewise reported as gaps and handled via a project environment. The R
   GTF/GFF3 gene annotation (for TSSe and gene activity), FASTA (for motif sequence extraction), JASPAR/cis_bp motif library.
   Small static resources are available offline: the blacklist (ENCODE hg38/mm10) is inlined in `assets/fragments/blacklist.py`,
   and chrom_sizes come with snapatac2; large files (FASTA ~845MB, GFF3 ~50MB) are supplied by the user as an input-path
-  or downloaded once into the project directory. When genome resources are missing, report the gap as a fact — **never install packages or download large references inside the read-only plugin environment**.
+  or downloaded once into the project directory (for automated `hg38`/`mm10` GENCODE or non-human/mouse NCBI `GCF_*` reference provisioning, invoke the `local/modules/reference-genome-fetch` wrapper to emit aligned `genome.fa`, `.fai`, `chrom.sizes`, and `genes.gtf`/`genes.gff3`). When genome resources are missing, report the gap as a fact — **never install packages or download large references inside the read-only plugin environment**.
 
 ## Two hard constraints of snapatac2
 

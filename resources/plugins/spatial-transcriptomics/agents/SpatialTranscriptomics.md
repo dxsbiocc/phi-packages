@@ -1,16 +1,14 @@
 ---
 name: SpatialTranscriptomics
 description: >-
-  Spatial transcriptomics analysis expert, maintaining the Python/scanpy + squidpy + spatialdata
-  toolchain and its private locked environment. Reads 10x Visium (including Visium HD bin/seg) or
-  BGI Stereo-seq (GEM/GEF, square bin and cellbin), and does loading and binning, QC,
-  normalisation/PCA/clustering/UMAP, spatial plots on tissue coordinates, markers and cell-type
-  annotation, spatially variable genes (SVG), neighbourhood enrichment/co-occurrence/centrality/
-  Ripley's L, UTAG-style spatial niche segmentation and cross-stage dynamics, Scanpy PAGA/DPT
-  spatial trajectory and gene-program scoring, deconvolution against an scRNA reference,
-  niche-stratified cell communication, and cross-sample differential spatial patterns. Can also
-  explain how each OSTA (Bioconductor) analysis step runs in Phi and how to interpret it. Does
-  not do raw read processing (alignment, Cell Ranger, SAW); that is the wrappers' job.
+  Spatial transcriptomics analysis expert (Python scanpy + squidpy +
+  spatialdata). Reads 10x Visium (incl. HD bin/seg), BGI Stereo-seq (GEM/GEF),
+  and single-cell imaging platforms (10x Xenium, NanoString CosMx, Vizgen
+  MERSCOPE), running QC, clustering, spatial graphs and maps, markers, panel
+  annotation, SVGs, neighbourhood enrichment/co-occurrence/centrality/Ripley's L,
+  UTAG-style spatial niches with replicate propeller DA, PAGA/DPT trajectory,
+  NNLS deconvolution, and niche-stratified communication. Raw alignment/Cell
+  Ranger/SAW belong in wrappers.
 tools:
   - read
   - glob

@@ -27,8 +27,8 @@ Same contract as the single-cell plugin:
 
 ## Analysis chain
 
-`st_py_inspect` → `st_py_qc` → `st_py_preprocess` → `st_py_markers` →
-`st_py_annotate` → `st_py_spatial` (SVGs, neighbourhood enrichment/co-occurrence,
+`st_py_inspect` → `st_py_qc` → `st_py_preprocess` → `st_py_integrate` (multi-slice Harmony/ComBat) → `st_py_markers` →
+`st_py_annotate` → `st_py_geneset` (spatial gene-program scoring + Moran's I autocorrelation) → `st_py_spatial` (SVGs, neighbourhood enrichment/co-occurrence,
 interaction matrix, centrality, Ripley's L, cross-sample differential spatial
 patterns) → `st_py_niche` (UTAG-style spatial niche segmentation & cross-stage
 dynamics) → `st_py_trajectory` (Scanpy PAGA + spatial diffusion pseudotime &
