@@ -586,7 +586,7 @@
       "path": "resources/plugins/methylation/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.1",
+      "packageVersion": "0.1.2",
       "origin": "Authored in phi-packages. Downstream DNA methylation analysis plugin (toolPrefix meth, agent Methylation, skill methylation-workflow) with five deterministic Python tools (meth_inspect, meth_merge, meth_qc, meth_dmr, meth_annotate) in plugin:methylation (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Pairs with upstream nf-core/methylseq, bismark, and methyldackel wrappers (plus Illumina 450K/EPIC beta matrices) for coverage-filtered beta/depth merging, bimodal beta & logit M-value PCA QC, confounder-adjusted empirical-Bayes M-value DMC and Stouffer DMR calling with delta-beta cutoffs, and GTF promoter/gene-body + CpG Island/Shore/Shelf annotation with GMT ORA."
     },
     {

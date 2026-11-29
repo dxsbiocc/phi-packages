@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract, layout, AST, and end-to-end tests for multi-omics (0.2.0) and methylation (0.1.1)."""
+"""Contract, layout, AST, and end-to-end tests for multi-omics (0.2.0) and methylation (0.1.2)."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ class TestMultiOmicsAndMethylationContracts(unittest.TestCase):
     def test_methylation_layout_locks_schemas_and_ast(self):
         manifest = (METH_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: methylation", manifest)
-        self.assertIn("version: 0.1.1", manifest)
+        self.assertIn("version: 0.1.2", manifest)
         self.assertIn("toolPrefix: meth", manifest)
         for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/Methylation.md"):
             self.assertTrue((METH_DIR / req).is_file(), f"missing {req}")
