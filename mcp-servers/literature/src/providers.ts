@@ -5,6 +5,7 @@ import {
   InputError,
   numberOrNull,
   text,
+  UpstreamError,
   type JsonClient,
 } from "phi-omics-runtime";
 import type { Publication } from "phi-omics-schemas";
@@ -116,6 +117,11 @@ export async function fetchPubmed(client: JsonClient, ids: string[]): Promise<Pu
 function pubmedArticles(xml: string): unknown[] {
   const root = asRecord(parseXml(xml));
   const set = asRecord(root.PubmedArticleSet ?? root);
+  const efetchError = plain(asRecord(root.eFetchResult ?? set).ERROR).trim();
+  if (efetchError && !root.PubmedArticleSet) {
+    const retryable = /rate[\s_-]*limit|too many requests|temporarily/i.test(efetchError);
+    throw new UpstreamError(retryable ? 429 : 502, `NCBI EFetch error: ${efetchError}`, retryable);
+  }
   return list(set.PubmedArticle);
 }
 
@@ -194,6 +200,11 @@ export async function searchPubmed(client: JsonClient, query: Query): Promise<Hi
     retmode: "json",
   })));
   const result = runtimeRecord(body.esearchresult);
+  const apiError = text(body.error) ?? text(result.ERROR);
+  if (apiError) {
+    const retryable = /rate[\s_-]*limit|too many requests|temporarily/i.test(apiError);
+    throw new UpstreamError(retryable ? 429 : 502, `NCBI ESearch error: ${apiError}`, retryable);
+  }
   const ids = asArray(result.idlist).map(text).filter((id): id is string => id != null);
   const items = await fetchPubmed(client, ids);
   return page("pubmed", items, numberOrNull(result.count), { query_translation: text(result.querytranslation) });
@@ -337,7 +348,7 @@ export function fromOpenAlex(node: unknown): OpenAlexHit | null {
   const publication = tryPublication({
     doi: ownDoi,
     pmid: text(ids.pmid)?.match(/(\d{1,9})$/)?.[1] ?? null,
-    pmcid: text(ids.pmcid)?.match(/(PMC\d+)/i)?.[1] ?? null,
+    pmcid: normalizePmcid(text(ids.pmcid)),
     openalex: openAlexId,
     title: text(work.display_name),
     authors: asArray(work.authorships).flatMap((row) => {
@@ -734,7 +745,8 @@ export async function europePmcXml(client: JsonClient, pmcid: string): Promise<s
     return xml.includes("<article") ? xml : null;
   } catch (error) {
     if (error instanceof Error && "status" in error && error.status === 404) return null;
-    throw error;
+    const fallback = await readText(client, ncbiUrl("efetch.fcgi", { db: "pmc", id: id.replace(/^PMC/i, ""), retmode: "xml" }));
+    return fallback.includes("<article") ? fallback : null;
   }
 }
 

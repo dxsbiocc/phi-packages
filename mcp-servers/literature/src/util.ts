@@ -268,8 +268,11 @@ export function classifyReference(input: string): ParsedId {
 
 export function normalizePmcid(value: string | null | undefined): string | null {
   if (!value) return null;
-  const match = value.toUpperCase().match(/(PMC\d+)/);
-  return match?.[1] ?? null;
+  const explicit = value.toUpperCase().match(/(PMC\d+)/);
+  if (explicit?.[1]) return explicit[1];
+  const articleDigits = value.match(/\/pmc\/articles\/(\d+)(?:[/?#]|$)/i);
+  if (articleDigits?.[1]) return `PMC${articleDigits[1]}`;
+  return null;
 }
 
 export function openAlexWindow(offset: number, limit: number): { perPage: number; page: number; skip: number } {

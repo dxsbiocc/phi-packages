@@ -41,7 +41,8 @@ function collect(node: unknown, out: TextSection[]): void {
 export function parseJats(xml: string): { sections: TextSection[]; license: string | null } {
   const license = licenseFromXml(xml);
   const root = asRecord(parseXml(xml));
-  const article = asRecord(root.article ?? root);
+  const pmcSet = asRecord(root["pmc-articleset"]);
+  const article = asRecord(root.article ?? list(pmcSet.article)[0] ?? root);
   const meta = asRecord(asRecord(article.front)["article-meta"]);
   const sections: TextSection[] = [];
   const abstract = plain(meta.abstract).replace(/\s+/g, " ").trim();

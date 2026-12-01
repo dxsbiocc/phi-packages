@@ -139,6 +139,15 @@ export async function searchPublications(client: JsonClient, input: SearchInput)
   }, { providers: hits.map((hit) => hit.extra.provider), warnings });
 }
 
+async function tryEuropePmcByQuery(client: JsonClient, textQuery: string): Promise<Publication | null> {
+  try {
+    return await getEuropePmcByQuery(client, textQuery);
+  } catch (error) {
+    if (error instanceof InputError) throw error;
+    return null;
+  }
+}
+
 async function loadParsed(client: JsonClient, parsed: ParsedId): Promise<Loaded | null> {
   if (parsed.kind === "doi" && parsed.value.startsWith("10.1101/")) {
     const publication = await getBiorxiv(client, parsed.value);
@@ -152,7 +161,7 @@ async function loadParsed(client: JsonClient, parsed: ParsedId): Promise<Loaded 
     return null;
   }
   if (parsed.kind === "pmid") {
-    const publication = await getEuropePmcByQuery(client, `EXT_ID:${parsed.value} AND SRC:MED`) ?? (await fetchPubmed(client, [parsed.value]))[0] ?? null;
+    const publication = (await tryEuropePmcByQuery(client, `EXT_ID:${parsed.value} AND SRC:MED`)) ?? (await fetchPubmed(client, [parsed.value]))[0] ?? null;
     return publication ? { publication, provider: publication.source_extra.provider === "pubmed" ? "pubmed" : "europepmc", openAlexId: null, referencedWorks: [], relatedWorks: [] } : null;
   }
   if (parsed.kind === "pmcid") {
@@ -289,7 +298,7 @@ async function withEuropePmcFullText(client: JsonClient, publication: Publicatio
   const pmid = publication.id.startsWith("pmid:") ? publication.id.slice(5) : publication.xrefs.find((id) => id.startsWith("pmid:"))?.slice(5);
   const query = publication.doi ? `DOI:${publication.doi}` : pmid ? `EXT_ID:${pmid} AND SRC:MED` : null;
   if (!query) return publication;
-  const europe = await getEuropePmcByQuery(client, query);
+  const europe = await tryEuropePmcByQuery(client, query);
   if (!europe?.xrefs.some((id) => id.startsWith("pmcid:"))) return publication;
   return combinePublications(publication, europe);
 }
@@ -417,7 +426,7 @@ export async function getEntityAnnotations(client: JsonClient, input: { id: stri
     ? publication.id.slice(5)
     : publication.xrefs.find((id) => id.startsWith("pmid:"))?.slice(5) ?? null;
   if (!pmid && publication.doi) {
-    const europe = await getEuropePmcByQuery(client, `DOI:${publication.doi}`);
+    const europe = await tryEuropePmcByQuery(client, `DOI:${publication.doi}`);
     if (europe) {
       publication = combinePublications(publication, europe);
       pmid = publication.id.startsWith("pmid:")

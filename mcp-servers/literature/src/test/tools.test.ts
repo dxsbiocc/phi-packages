@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ToolResultSchema } from "phi-omics-schemas";
-import type { JsonClient } from "phi-omics-runtime";
+import { UpstreamError, type JsonClient } from "phi-omics-runtime";
 import { tools } from "../server.js";
 
 const longAbstract = "Clustered regularly interspaced short palindromic repeats provide adaptive immunity in bacteria and archaea. ".repeat(12);
@@ -383,5 +383,122 @@ test("PubTator 3.0 routes @GENE_ queries and deduplicates BioCJSON entities", as
     assert.equal(entities.diseases[0]?.text, "melanoma");
     assert.equal(entities.chemicals[0]?.text, "vemurafenib");
     assert.equal(entities.variants[0]?.text, "V600E");
+  }
+});
+
+test("PMID lookup falls back to NCBI PubMed when Europe PMC times out or fails", async () => {
+  const base = client();
+  const degraded: JsonClient = {
+    async getJson(url: string) {
+      if (url.includes("europepmc")) {
+        throw new UpstreamError(null, "The operation was aborted due to timeout", true);
+      }
+      return base.getJson(url);
+    },
+    postJson: base.postJson,
+    getText: base.getText,
+  };
+  const result = ToolResultSchema.parse(
+    await tools.find((tool) => tool.name === "get_publication")!.call(degraded, { id: "pmid:22745249" }),
+  );
+  assert.equal(result.entity_type, "page");
+  if (result.entity_type === "page" && result.items[0]?.entity_type === "publication") {
+    assert.equal(result.items[0].id, "doi:10.1126/science.1225829");
+    assert.ok(result.items[0].xrefs.includes("pmid:22745249"));
+    assert.equal(result.source.id, "pubmed");
+  }
+});
+
+test("OpenAlex numeric PMC article URLs populate pmcid without extra Europe PMC search", async () => {
+  let europeSearchCalls = 0;
+  const base = client();
+  const spy: JsonClient = {
+    async getJson(url: string) {
+      if (url.includes("europepmc/webservices/rest/search")) europeSearchCalls += 1;
+      if (url.includes("api.openalex.org/works") && url.includes("scs.70325")) {
+        return work("10.1111/scs.70325", {
+          pmcid: "https://www.ncbi.nlm.nih.gov/pmc/articles/13633696",
+          title: "Collaboration for healthy ageing",
+        });
+      }
+      return base.getJson(url);
+    },
+    postJson: base.postJson,
+    getText: base.getText,
+  };
+  const open = ToolResultSchema.parse(
+    await tools.find((tool) => tool.name === "get_fulltext")!.call(spy, {
+      id: "10.1111/scs.70325",
+      section: "methods",
+      max_chars: 800,
+    }),
+  );
+  assert.equal(open.entity_type, "page");
+  if (open.entity_type === "page") {
+    assert.equal(open.source_extra.fulltext, "sections");
+    assert.equal(
+      open.items[0]?.entity_type === "publication" && open.items[0].xrefs.includes("pmcid:PMC13633696"),
+      true,
+    );
+  }
+  assert.equal(europeSearchCalls, 0);
+});
+
+test("NCBI HTTP 200 rate-limit payloads surface retryable errors instead of empty pages", async () => {
+  const throttledSearch: JsonClient = {
+    async getJson(url: string) {
+      if (url.includes("esearch.fcgi")) {
+        return { error: "API rate limit exceeded", count: "4" };
+      }
+      throw new Error(`unexpected ${url}`);
+    },
+    async postJson() { return {}; },
+    async getText() { return ""; },
+  };
+  const res = ToolResultSchema.parse(
+    await tools.find((tool) => tool.name === "search_publications")!.call(throttledSearch, { query: "CRISPR[ti]", limit: 2 }),
+  );
+  assert.equal(res.entity_type, "error");
+  if (res.entity_type === "error") {
+    assert.equal(res.retryable, true);
+    assert.match(res.message, /rate limit/i);
+  }
+});
+
+test("get_fulltext falls back to NCBI PMC JATS XML when Europe PMC fullTextXML times out", async () => {
+  const base = client();
+  const fallbackClient: JsonClient = {
+    async getJson(url: string) {
+      if (url.includes("api.openalex.org/works") && url.includes("scs.70325")) {
+        return work("10.1111/scs.70325", {
+          pmcid: "https://www.ncbi.nlm.nih.gov/pmc/articles/13633696",
+          title: "Collaboration for healthy ageing",
+        });
+      }
+      return base.getJson(url);
+    },
+    postJson: base.postJson,
+    async getText(url: string) {
+      if (url.includes("europepmc") && url.includes("fullTextXML")) {
+        throw new UpstreamError(null, "The operation was aborted due to timeout", true);
+      }
+      if (url.includes("efetch.fcgi") && url.includes("db=pmc")) {
+        return `<?xml version="1.0"?><pmc-articleset>${jats.replace(/^<\?xml[^>]*\?>\s*/, "")}</pmc-articleset>`;
+      }
+      return base.getText!(url);
+    },
+  };
+  const open = ToolResultSchema.parse(
+    await tools.find((tool) => tool.name === "get_fulltext")!.call(fallbackClient, {
+      id: "10.1111/scs.70325",
+      section: "methods",
+      max_chars: 800,
+    }),
+  );
+  assert.equal(open.entity_type, "page");
+  if (open.entity_type === "page") {
+    assert.equal(open.source_extra.fulltext, "sections");
+    const sections = open.source_extra.sections as Array<{ heading: string; text: string }>;
+    assert.ok(sections.some((section) => /method/i.test(section.heading)));
   }
 });

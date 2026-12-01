@@ -263,3 +263,30 @@ test("a tool call over HTTP returns provenance from the real fetch time and skip
 test("InputError keeps its name for the MCP wrapper", () => {
   assert.equal(new InputError("bad").name, "InputError");
 });
+
+test("HTTP 400/403 rate-limit responses and transient non-JSON gateway pages are retryable", async () => {
+  const dir = await tempDir();
+  try {
+    let calls = 0;
+    const client = new UpstreamClient(config(dir, { retries: 2 }), async () => {
+      calls += 1;
+      if (calls === 1) {
+        return new Response(JSON.stringify({ error: "API rate limit exceeded", count: "4" }), {
+          status: 400,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (calls === 2) {
+        return new Response("<html><body>503 Service Temporarily Unavailable - rate limit</body></html>", {
+          status: 200,
+          headers: { "content-type": "text/html" },
+        });
+      }
+      return json({ ok: true });
+    });
+    assert.deepEqual(await client.getJson("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"), { ok: true });
+    assert.equal(calls, 3);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

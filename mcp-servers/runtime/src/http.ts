@@ -233,7 +233,9 @@ export class UpstreamClient implements JsonClient {
         wait = retryAfterMs(response) ?? 0;
         const text = await readBounded(response, this.config.maxBodyBytes);
         if (!response.ok) {
-          const retryable = response.status === 429 || response.status >= 500;
+          const rateLimited = (response.status === 400 || response.status === 403)
+            && /rate[\s_-]*limit|too many requests|daily budget|quota exceeded/i.test(text);
+          const retryable = response.status === 408 || response.status === 429 || response.status >= 500 || rateLimited;
           throw new UpstreamError(response.status, `${response.status} ${text.slice(0, 300)}`, retryable);
         }
         let parsed: unknown = text;
@@ -241,7 +243,13 @@ export class UpstreamClient implements JsonClient {
           try {
             parsed = text.length === 0 ? null : JSON.parse(text) as unknown;
           } catch {
-            throw new UpstreamError(response.status, "upstream response was not JSON", false);
+            const transient = /rate[\s_-]*limit|too many requests|service(?: temporarily)? unavailable|bad gateway|gateway time-?out/i.test(text);
+            const snippet = text.slice(0, 160).replace(/\s+/g, " ").trim();
+            throw new UpstreamError(
+              response.status,
+              snippet ? `upstream response was not JSON: ${snippet}` : "upstream response was not JSON",
+              transient,
+            );
           }
         }
         const storedAt = Date.now();
