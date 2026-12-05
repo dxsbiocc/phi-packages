@@ -128,8 +128,8 @@ class TestClinicalPluginContract(unittest.TestCase):
             (
                 SURV_DIR,
                 "survival-workflow",
-                {"inspect-result.json", "table1-result.json", "km-result.json", "cox-result.json", "time-roc-result.json", "competing-risk-result.json"},
-                {"_common.py", "clin_inspect.py", "clin_table1.py", "clin_km.py", "clin_cox.py", "clin_time_roc.py", "clin_competing_risk.py"},
+                {"inspect-result.json", "table1-result.json", "km-result.json", "cox-result.json", "time-roc-result.json", "competing-risk-result.json", "deidentify-result.json"},
+                {"_common.py", "clin_inspect.py", "clin_table1.py", "clin_km.py", "clin_cox.py", "clin_time_roc.py", "clin_competing_risk.py", "clin_deidentify.py"},
             ),
             (
                 PRED_DIR,

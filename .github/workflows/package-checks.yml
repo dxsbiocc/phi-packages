@@ -63,6 +63,11 @@ jobs:
           python tests/test_single_cell_and_literature_plugins.py -v
           python tests/test_statistical_genetics_plugin.py -v
           python tests/test_wetlab_assay_plugin.py -v
+          python tests/test_stage1_audit_skills.py -v
+          python tests/test_stage2_run_chain.py -v
+          python tests/test_stage3_gates_and_graph.py -v
+          python tests/test_stage4_fair_and_bench.py -v
+          python tests/benchmarks/phi_bench/run_phi_bench.py
 
   chem-plugin-tests:
     runs-on: ubuntu-latest
