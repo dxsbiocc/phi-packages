@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "status",
+    "check_only",
+    "phi_detected",
+    "flagged_columns",
+    "value_pattern_counts",
+    "network_calls",
+    "summary"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["CLEAN", "PHI_DETECTED", "DEIDENTIFIED"]
+    },
+    "check_only": { "type": "boolean" },
+    "phi_detected": { "type": "boolean" },
+    "n_rows": { "type": "integer", "minimum": 0 },
+    "n_columns": { "type": "integer", "minimum": 0 },
+    "n_columns_in": { "type": "integer", "minimum": 0 },
+    "n_columns_out": { "type": "integer", "minimum": 0 },
+    "dropped_columns": { "type": "array", "items": { "type": "string" } },
+    "pseudonymized_columns": { "type": "array", "items": { "type": "string" } },
+    "date_shifted_columns": { "type": "array", "items": { "type": "string" } },
+    "n_ids_pseudonymized": { "type": "integer", "minimum": 0 },
+    "n_dates_shifted": { "type": "integer", "minimum": 0 },
+    "flagged_columns": { "type": "array", "items": { "type": "object" } },
+    "value_pattern_counts": { "type": "object" },
+    "output": { "type": ["string", "null"] },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "network_calls": { "type": "integer", "const": 0 },
+    "summary": { "type": "string" }
+  }
+}

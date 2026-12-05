@@ -108,7 +108,7 @@ class SkillTests(unittest.TestCase):
                 if tool["approval"] == "read":
                     for prop, spec in props.items():
                         self.assertNotEqual(spec.get("format"), "project-path", f"{name}.{prop}")
-        self.assertEqual(len(seen), 12, sorted(seen))
+        self.assertEqual(len(seen), 13, sorted(seen))
 
     def test_skill_text_mentions_every_tool(self):
         fm = frontmatter(SKILLS / "manage-library" / "SKILL.md")

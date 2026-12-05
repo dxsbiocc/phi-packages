@@ -829,6 +829,62 @@ phi:
       approval: read
       output: ./schemas/env-probe.json
       timeoutSeconds: 300
+    - name: run_chain
+      description: >-
+        Execute multiple Seurat fragments in a single R process in memory
+        (zero repeated Rscript cold starts or intermediate .rds serialization).
+        Accepts a preset module (4/5/6/8/9/10/11) or explicit steps array with
+        automatic dependency resolution from assets/steps.json, optional JSON
+        config overrides, optional intermediate checkpoints, and dry_run mode.
+      run: [Rscript, ./scripts/run_chain.R]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Seurat .rds, 10x matrix directory, or count table.
+          output:
+            type: string
+            format: project-path
+            description: Final output .rds path (written once at end of chain).
+          module:
+            type: integer
+            enum: [4, 5, 6, 8, 9, 10, 11]
+            description: Preset module number (mutually exclusive with steps).
+          steps:
+            type: array
+            items:
+              type: string
+            description: Explicit fragment step IDs (dependencies auto-resolved; mutually exclusive with module).
+          config:
+            type: string
+            format: input-path
+            description: Optional JSON file of parameter overrides matching steps.json keys.
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for generated PNG plots.
+          tables_dir:
+            type: string
+            format: project-path
+            description: Directory for marker/summary TSV/CSV tables.
+          checkpoint_after:
+            type: array
+            items:
+              type: string
+            description: Optional step IDs after which to save an intermediate checkpoint_<step>.rds.
+          seed:
+            type: integer
+            description: Random seed (default 42).
+          dry_run:
+            type: boolean
+            description: Resolve step order and skipped cold starts without running Seurat.
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 3600
 ---
 
 # Seurat single-cell workflow

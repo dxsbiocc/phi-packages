@@ -9,6 +9,7 @@ description: >-
   ACMG/AMP 2015 + Tavtigian Bayesian scoring, HPO phenotype ranking, CPIC
   star-allele dosing alerts, and germline CNV/SV + SNV integration in
   plugin:germ.
+thinkingLevel: high
 tools:
   - read
   - glob

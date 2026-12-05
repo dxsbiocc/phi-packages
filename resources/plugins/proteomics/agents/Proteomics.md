@@ -10,6 +10,7 @@ description: >-
   proteome ORA/GSEA, and co-abundance hub network analysis. Raw spectrum search
   and quantification belong to upstream wrappers (e.g. quantms / DIA-NN /
   MaxQuant / FragPipe).
+thinkingLevel: medium
 tools:
   - read
   - glob

@@ -8,6 +8,7 @@ description: >-
   diversity & homeostasis, Morisita-Horn & Fisher clonotype tracking, 2-field
   HLA consensus & approximate HED, and IC50/DAI/TESLA neoantigen prioritization
   in plugin:imm.
+thinkingLevel: high
 tools:
   - read
   - glob

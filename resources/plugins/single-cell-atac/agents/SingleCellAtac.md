@@ -7,6 +7,7 @@ description: >-
   marker regions, gene activity, scRNA label transfer, motif enrichment, GC-matched chromVAR TF deviations,
   cis Peak-to-Gene linkage, and Harmony/Scanorama/MNN integration. Raw alignment is handled by wrappers;
   bulk ChIP/CUT&Tag belongs to chromatin-profiling; ArchR/Signac (R) and episcanpy (numpy 2) are reported gaps.
+thinkingLevel: high
 tools:
   - read
   - glob

@@ -6,6 +6,7 @@ description: >-
   stripping, Lipinski/Veber/QED/PAINS/Butina medchem triage, LE/LLE/SALI
   activity-cliff SAR analysis, BOILED-Egg/ESOL/CNS-MPO/hERG ADMET profiling,
   and size-normalized docking/co-folding hit evaluation.
+thinkingLevel: medium
 tools:
   - read
   - glob

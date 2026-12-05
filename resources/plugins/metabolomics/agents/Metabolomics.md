@@ -10,6 +10,7 @@ description: >-
   matching (MSI L2), KEGG/mummichog/lipid-class enrichment, and heatmaps.
   Upstream msconvert/xcms/MZmine/MS-DIAL peak picking, NMR, MRM, and SIRIUS/GC
   RI are reported gaps.
+thinkingLevel: medium
 tools:
   - read
   - glob

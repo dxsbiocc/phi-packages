@@ -2,7 +2,39 @@
 name: statistical-review
 description: Audit statistical methods, study design, experimental units, survival/omics/ML assumptions, uncertainty reporting, and figure statistics in scientific manuscripts, analysis notebooks, or reviewer responses. Catches pseudoreplication, PH/competing-risk/immortal-time bias, compositional and scRNA-seq double-dipping errors, data leakage, and p-value misuse. Use for 统计审查, 统计方法核查, 图注统计, biostatistics audit, and reviewer statistical defense. Not for general manuscript prose editing (use manuscript-polishing) or full editorial novelty review (use manuscript-review).
 license: MIT
-metadata: {"version": "1.1.0", "category": "科学分析", "license": "MIT"}
+metadata: {"version": "1.2.0", "category": "科学分析", "license": "MIT"}
+phi:
+  environment: phi:python@1
+  attachTo:
+    - main
+  toolPrefix: stat
+  scripts:
+    - name: grim_pcheck
+      description: >-
+        Run deterministic GRIM integer-mean consistency checks and exact P-value
+        recomputation for t(df), z, chi2(df), F(df1, df2), and r(df) statistics
+        from a manuscript or CSV/TSV table. Detects mathematically impossible
+        means, P-value mismatches, inequality contradictions, and alpha-threshold
+        decision errors.
+      run: [python, ./scripts/grim_pcheck.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: Path to Markdown/text manuscript or CSV/TSV statistics table.
+          alpha:
+            type: number
+            description: Significance threshold for decision-error checks (default 0.05).
+          p_tolerance:
+            type: number
+            description: Allowed absolute difference between reported and recomputed P-values (default 0.01).
+      approval: read
+      output: ./schemas/grim-pcheck-result.json
+      timeoutSeconds: 120
 ---
 
 # Scientific Statistical & Methodological Audit

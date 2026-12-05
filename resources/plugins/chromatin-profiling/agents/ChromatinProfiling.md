@@ -10,6 +10,7 @@ description: >-
   Silicon), ChIPseeker annotation, ROSE super-enhancers, and GC-matched TF motif
   enrichment (chip_motif). Upstream alignment/peak calling run in nf-core/chipseq,
   local/workflows/cutandrun, or nf-core/seacr/callpeak.
+thinkingLevel: medium
 tools:
   - read
   - glob

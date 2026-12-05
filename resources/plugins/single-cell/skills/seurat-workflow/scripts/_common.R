@@ -47,6 +47,7 @@ fail <- function(...) {
   "integrate_batches.R" = "sc_integrate",
   "composition.R" = "sc_composition",
   "geneset.R" = "sc_geneset",
+  "run_chain.R" = "sc_run_chain",
   "env_probe.R" = "sc_env_probe"
 )
 

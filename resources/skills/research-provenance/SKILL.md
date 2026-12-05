@@ -2,7 +2,77 @@
 name: research-provenance
 description: "Manage multi-step scientific investigation state, falsifiable hypothesis tracking, end-to-end data-to-claim lineage, cross-literature and cross-modality contradiction matrices, and formal stopping criteria across Phi workflows. Maintains lightweight research_ledger.json and PROVENANCE.md artifacts mapping input SHA-256 hashes, tools, parameters, artifacts, and effect sizes to manuscript claims to prevent orphan numbers or silent goal-post shifting. Use for 研究溯源, 假说台账, 证据链审计, 矛盾调和, research provenance, hypothesis ledger, evidence lineage, and contradiction matrix. Not for initial study design (use study-design) or standalone paper critique (use literature-review)."
 license: MIT
-metadata: {"version": "1.0.0", "category": "科学分析", "license": "MIT"}
+metadata: {"version": "1.2.0", "category": "科学分析", "license": "MIT"}
+phi:
+  environment: phi:python@1
+  attachTo:
+    - main
+  toolPrefix: prov
+  scripts:
+    - name: verify_lineage
+      description: >-
+        Deterministically verify manuscript quantitative claims against project
+        *.phi-artifact.json sidecars, research_ledger.json, and .tsv/.csv
+        result tables. Flags ungrounded claims as [ORPHAN_NUMBER] and modified
+        or missing upstream inputs (SHA-256 mismatch) as [STALE_LINEAGE].
+      run: [python, ./scripts/verify_lineage.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [manuscript]
+        properties:
+          manuscript:
+            type: string
+            format: input-path
+            description: Path to the Markdown/text manuscript or report to audit.
+          project_root:
+            type: string
+            format: input-path
+            description: Project root directory to scan for artifacts and tables (default manuscript parent).
+          ledger:
+            type: string
+            format: input-path
+            description: Optional explicit path to research_ledger.json.
+          tolerance:
+            type: number
+            description: Matching tolerance for rounded numeric values (default 0.005).
+      approval: read
+      output: ./schemas/verify-lineage-result.json
+      timeoutSeconds: 120
+    - name: export_bundle
+      description: >-
+        Export a self-contained FAIR reproducibility archive and Material
+        Passport (manifest.json with canonical passport_hash, checksums.sha256,
+        environment_locks.json, replay.sh, EQUATOR reporting checklist, and
+        CITATION.cff, plus optional .zip) for journal submission and fresh-session
+        context reset.
+      run: [python, ./scripts/export_bundle.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [project_root, output_dir]
+        properties:
+          project_root:
+            type: string
+            format: input-path
+            description: Project root directory to aggregate artifacts and ledger from.
+          output_dir:
+            type: string
+            format: project-path
+            description: Destination directory for the reproducibility bundle.
+          title:
+            type: string
+            description: Manuscript or study title.
+          guideline:
+            type: string
+            enum: [STROBE, CONSORT, TRIPOD+AI, PRISMA, ARRIVE, STARD, STROBE-MR]
+            description: EQUATOR reporting checklist template (default STROBE).
+          zip:
+            type: boolean
+            description: Also package the exported bundle into a .zip archive.
+      approval: write
+      output: ./schemas/export-bundle-result.json
+      timeoutSeconds: 180
 ---
 
 # Scientific Investigation Provenance & Hypothesis Ledger

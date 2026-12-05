@@ -1,6 +1,6 @@
 # Artifact contract
 
-contractVersion: 1.0.0
+contractVersion: 1.1.0
 
 An artifact is a result file a tool produced for the user (a figure, a table, a
 report …) plus a small descriptor that says what it is and how it was made. Script
@@ -71,3 +71,7 @@ not write it.
 `contractVersion` follows the content distribution design §4.4: minor versions are
 additive only (new kinds, new optional fields); anything else needs a decision record
 and a deprecation window.
+
+## Changes
+
+- **1.1.0** (2026-12-05): standardized optional `x-scientificContext` keys (`valueSemantics`, `sampleIds`, `donorBySample`, `genomeBuild`, `ancestryGroup`, `deidentified`) for cross-plugin precondition gates (`scripts/lib/scientific_context_gate.py`). Additive.

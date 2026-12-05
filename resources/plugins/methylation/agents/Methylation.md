@@ -6,6 +6,7 @@ description: >-
   matrices: coverage merging, bimodal beta & logit M-value PCA QC,
   confounder-adjusted moderated M-value DMC & Stouffer DMR calling, and
   promoter/CpG island annotation.
+thinkingLevel: medium
 tools:
   - read
   - glob

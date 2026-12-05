@@ -9,6 +9,7 @@ description: >-
   while executing fast deterministic guide & PE2/PE3/PE3b pegRNA design,
   MIT/CFD off-target scoring, library QC, screen QC (Gini, NNMD), alpha-RRA &
   DrugZ hit calling, and indel/HDR/base-editing quantification in plugin:crispr.
+thinkingLevel: medium
 tools:
   - read
   - glob

@@ -8,6 +8,7 @@ description: >-
   post-GWAS harmonization, LDSC h2/rg, SuSiE-RSS credible sets, FE/RE
   meta-analysis, and PRS stratification in plugin:gwas, and hands off causal
   instrument inference to mendelian-randomization (mr_).
+thinkingLevel: high
 tools:
   - read
   - glob

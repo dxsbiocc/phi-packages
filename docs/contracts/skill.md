@@ -1,6 +1,6 @@
 # Skill contract
 
-contractVersion: 1.1.0
+contractVersion: 1.2.0
 
 This contract defines a Phi skill: its files, its frontmatter, how its scripts run
 (`skill_run`), and how it declares **script tools**. It builds on the
@@ -201,3 +201,4 @@ a deprecation window.
 ## Changes
 
 - **1.1.0** (2026-10-02): optional `phi.deprecated` message. Additive.
+- **1.2.0** (2026-12-05): optional `phi.networkHosts` declaration (`[{ host, purpose, dataSent }]`) for auditing external endpoints contacted by skill scripts. Additive.

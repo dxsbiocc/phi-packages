@@ -15,6 +15,7 @@ description: >-
   run in Phi. Does not do 16S amplicons (use the ampliseq wrapper), dedicated
   virome pipelines or pangenomes (the knowledge layer points the way; no
   dedicated tools).
+thinkingLevel: medium
 tools:
   - read
   - glob

@@ -9,6 +9,7 @@ description: >-
   inference runs exclusively through Nextflow wrappers; plugin tools (`pd_*`)
   handle deterministic structure inspection, RFD3 config validation, and
   campaign funnel reporting.
+thinkingLevel: medium
 tools:
   - read
   - glob

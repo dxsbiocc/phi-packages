@@ -311,6 +311,43 @@ phi:
       approval: write
       output: ./schemas/competing-risk-result.json
       timeoutSeconds: 600
+    - name: deidentify
+      description: >-
+        Offline zero-network PHI scanner and deterministic de-identification
+        tool for Chinese and English clinical CSV/TSV tables. Drops direct
+        identifiers (names, national IDs, phones, emails), pseudonymizes MRNs
+        into salted SUBJ_* IDs, and applies consistent per-patient date shifts
+        so derived follow-up/survival intervals remain exact. Supports
+        --check_only gate mode before survival modeling.
+      run: [python, ./scripts/clin_deidentify.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [clinical]
+        properties:
+          clinical:
+            type: string
+            format: input-path
+            description: Input clinical CSV/TSV table.
+          output:
+            type: string
+            format: project-path
+            description: Output path for de-identified CSV/TSV (required unless check_only is true).
+          check_only:
+            type: boolean
+            description: Scan for PHI without writing a modified table.
+          subject_col:
+            type: string
+            description: Optional subject ID column used to keep per-patient date shifts consistent.
+          salt:
+            type: string
+            description: Salt string for deterministic pseudonymization.
+          max_shift_days:
+            type: integer
+            description: Maximum per-patient date shift in days (default 90).
+      approval: write
+      output: ./schemas/deidentify-result.json
+      timeoutSeconds: 180
 ---
 
 # Clinical & Survival Biostatistics Workflow

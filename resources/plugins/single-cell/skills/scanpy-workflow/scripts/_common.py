@@ -35,6 +35,7 @@ TOOL_MAP = {
     "composition.py": "sc_py_composition",
     "geneset.py": "sc_py_geneset",
     "build_notebook.py": "sc_py_notebook",
+    "run_chain.py": "sc_py_run_chain",
     "env_probe.py": "sc_py_env_probe",
 }
 

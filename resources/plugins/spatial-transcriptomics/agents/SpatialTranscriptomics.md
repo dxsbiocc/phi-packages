@@ -9,6 +9,7 @@ description: >-
   UTAG-style spatial niches with replicate propeller DA, PAGA/DPT trajectory,
   NNLS deconvolution, and niche-stratified communication. Raw alignment/Cell
   Ranger/SAW belong in wrappers.
+thinkingLevel: high
 tools:
   - read
   - glob

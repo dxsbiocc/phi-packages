@@ -7,6 +7,7 @@ description: >-
   a wiki, and exports BibTeX/RIS/CSL-JSON. Does not do citation fact-checking, evidence scoring or
   omics analysis.
 environment: phi:python@1
+thinkingLevel: low
 tools:
   - read
   - glob

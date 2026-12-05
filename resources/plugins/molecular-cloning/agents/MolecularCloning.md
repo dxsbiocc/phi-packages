@@ -7,6 +7,7 @@ description: >-
   host-specific CAI codon optimization with restriction-site removal, virtual
   GoldenGate/Gibson/RestrictionLigation plasmid assembly, and pure-Python ABIF
   .ab1 trace alignment & mixed-peak deconvolution in plugin:mc.
+thinkingLevel: low
 tools:
   - read
   - glob

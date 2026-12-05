@@ -7,6 +7,7 @@ description: >-
   beyond-tested-range censoring guards), 2D drug-combination synergy analysis
   (ZIP, Bliss, Loewe, HSA), multi-omics drug sensitivity biomarker discovery,
   and RidgeCV cross-cohort patient drug sensitivity prediction.
+thinkingLevel: high
 tools:
   - read
   - glob

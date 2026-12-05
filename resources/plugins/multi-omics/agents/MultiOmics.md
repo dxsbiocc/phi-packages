@@ -7,6 +7,7 @@ description: >-
   covariate-adjusted partial correlation networks, block-balanced joint
   latent factor decomposition, and Similarity Network Fusion (SNF) patient
   subtyping.
+thinkingLevel: high
 tools:
   - read
   - glob

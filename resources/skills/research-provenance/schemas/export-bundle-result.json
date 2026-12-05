@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "status",
+    "bundle_dir",
+    "passport_hash",
+    "artifacts_bundled",
+    "checksums_recorded",
+    "ledger_included",
+    "guideline",
+    "files",
+    "summary"
+  ],
+  "properties": {
+    "status": { "type": "string", "const": "EXPORTED" },
+    "bundle_dir": { "type": "string" },
+    "zip_archive": { "type": ["string", "null"] },
+    "passport_hash": { "type": "string" },
+    "artifacts_bundled": { "type": "integer", "minimum": 0 },
+    "checksums_recorded": { "type": "integer", "minimum": 0 },
+    "ledger_included": { "type": "boolean" },
+    "guideline": { "type": "string" },
+    "files": { "type": "array", "items": { "type": "string" } },
+    "summary": { "type": "string" }
+  }
+}

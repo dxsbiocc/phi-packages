@@ -7,6 +7,7 @@ description: >-
   risks (Aalen-Johansen & Fine-Gray), DeLong diagnostic ROC, TRIPOD calibration
   & DCA, PSM/IPTW, Harrell restricted cubic splines (RCS), meta-analysis,
   sample-size/power calculation, subgroup interaction forest plots, and nomograms.
+thinkingLevel: high
 tools:
   - read
   - glob

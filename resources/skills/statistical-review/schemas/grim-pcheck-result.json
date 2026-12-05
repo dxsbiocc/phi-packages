@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "status",
+    "input",
+    "grim_checked",
+    "grim_failures",
+    "pcheck_checked",
+    "pcheck_discrepancies",
+    "decision_errors",
+    "summary"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL"]
+    },
+    "input": { "type": "string" },
+    "alpha": { "type": "number" },
+    "p_tolerance": { "type": "number" },
+    "grim_checked": { "type": "integer", "minimum": 0 },
+    "grim_failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["line", "mean", "n", "reason"],
+        "properties": {
+          "line": { "type": "integer" },
+          "mean": { "type": "string" },
+          "n": { "type": "integer" },
+          "reason": { "type": "string" },
+          "snippet": { "type": "string" }
+        }
+      }
+    },
+    "pcheck_checked": { "type": "integer", "minimum": 0 },
+    "pcheck_discrepancies": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "decision_errors": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "summary": { "type": "string" }
+  }
+}

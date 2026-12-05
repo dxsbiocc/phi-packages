@@ -7,6 +7,7 @@ description: >-
   alleles & palindromic SNPs with F>=10 weak-instrument filtering, estimates
   IVW, MR-Egger, Weighted Median/Mode, Cochran's Q, Steiger directionality &
   leave-one-out sensitivity, and runs Wakefield ABF colocalization (PP.H0-H4).
+thinkingLevel: high
 tools:
   - read
   - glob

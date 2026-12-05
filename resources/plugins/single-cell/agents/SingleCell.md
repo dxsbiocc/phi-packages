@@ -11,6 +11,7 @@ description: >-
   sc_py_trajectory), heteromeric L-R communication, AUCell/ULM TF regulons
   (sc_regulon / sc_py_regulon), and MSigDB/OmniPath resource fetching
   (sc_fetch_genesets / sc_py_fetch_genesets). Does not do spatial or scATAC-seq.
+thinkingLevel: high
 tools:
   - read
   - glob
@@ -97,9 +98,13 @@ you must not install packages into them.
   cell is real code plus explanation, so the user can change a threshold and re-run a single
   cell. This is the path for learning and exploration, and the form the courses themselves take.
   The kernels are `plugin-single-cell-seurat` and `plugin-single-cell-scanpy`.
-- **Run it through in one go, reproducibly** → use that route's script tools
-  (`sc_inspect`/`sc_qc`/… or `sc_py_inspect`/`sc_py_qc`/…); each step writes one object file and
-  records its parameters in the returned JSON.
+- **Run it through in one go, reproducibly** → once QC thresholds are confirmed, prefer the
+  single-process in-memory chain runner (`sc_run_chain` or `sc_py_run_chain`) with `--module`
+  or `--steps` + `--config` (and optional `--checkpoint_after`), which executes fragments from
+  `assets/fragments/` inside one R/Python process and eliminates repeated interpreter cold
+  starts and intermediate `.rds`/`.h5ad` disk serialization. Use individual step tools
+  (`sc_inspect`/`sc_qc`/… or `sc_py_inspect`/`sc_py_qc`/…) when inspecting distributions or
+  re-running a single isolated step.
 
 Within one route the two forms should reach the same conclusions (the same thresholds, the same
 cluster count). Pass the thresholds read from one QC run to both forms — parameters for the

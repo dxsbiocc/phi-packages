@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "status",
+    "manuscript",
+    "artifacts_checked",
+    "stale_lineage",
+    "claims_checked",
+    "verified_claims",
+    "orphan_numbers",
+    "summary"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL"]
+    },
+    "manuscript": { "type": "string" },
+    "project_root": { "type": "string" },
+    "ledger_checked": { "type": "boolean" },
+    "artifacts_checked": { "type": "integer", "minimum": 0 },
+    "tables_indexed": { "type": "integer", "minimum": 0 },
+    "stale_lineage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tag", "source", "input_path", "reason"],
+        "properties": {
+          "tag": { "type": "string" },
+          "source": { "type": "string" },
+          "input_path": { "type": "string" },
+          "reason": { "type": "string" },
+          "expected_sha256": { "type": ["string", "null"] },
+          "actual_sha256": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "claims_checked": { "type": "integer", "minimum": 0 },
+    "verified_claims": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "orphan_numbers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tag", "line", "label", "value"],
+        "properties": {
+          "tag": { "type": "string" },
+          "line": { "type": "integer" },
+          "label": { "type": "string" },
+          "operator": { "type": "string" },
+          "raw_value": { "type": "string" },
+          "value": { "type": "number" },
+          "snippet": { "type": "string" }
+        }
+      }
+    },
+    "summary": { "type": "string" }
+  }
+}

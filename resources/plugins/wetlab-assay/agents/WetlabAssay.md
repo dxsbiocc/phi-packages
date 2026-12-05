@@ -6,6 +6,7 @@ description: >-
   reference stability), weighted 4PL/5PL ELISA/Luminex/BCA standard-curve
   calibration (LOD/LLOQ/ULOQ), Michaelis-Menten & reversible inhibitor kinetics,
   and global 1:1 Langmuir SPR/BLI binding kinetics.
+thinkingLevel: medium
 tools:
   - read
   - glob

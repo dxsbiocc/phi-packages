@@ -797,6 +797,62 @@ phi:
       approval: read
       output: ./schemas/env-probe.json
       timeoutSeconds: 300
+    - name: py_run_chain
+      description: >-
+        Execute multiple scanpy fragments in a single Python process in memory
+        (zero repeated interpreter cold starts or intermediate .h5ad I/O).
+        Accepts a preset module (1-9) or explicit steps array with automatic
+        dependency resolution from assets/steps.json, optional JSON config
+        overrides, optional intermediate checkpoints, and dry_run mode.
+      run: [python, ./scripts/run_chain.py]
+      args:
+        type: object
+        additionalProperties: false
+        required: [input]
+        properties:
+          input:
+            type: string
+            format: input-path
+            description: AnnData .h5ad, 10x matrix directory/.h5, .loom, or count table.
+          output:
+            type: string
+            format: project-path
+            description: Final output .h5ad path (written once at end of chain).
+          module:
+            type: integer
+            enum: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+            description: NBIS/extended lab preset number (mutually exclusive with steps).
+          steps:
+            type: array
+            items:
+              type: string
+            description: Explicit fragment step IDs (dependencies auto-resolved; mutually exclusive with module).
+          config:
+            type: string
+            format: input-path
+            description: Optional JSON file of parameter overrides matching steps.json keys.
+          figures_dir:
+            type: string
+            format: project-path
+            description: Directory for generated PNG plots.
+          tables_dir:
+            type: string
+            format: project-path
+            description: Directory for marker/summary TSV/CSV tables.
+          checkpoint_after:
+            type: array
+            items:
+              type: string
+            description: Optional step IDs after which to save an intermediate checkpoint_<step>.h5ad.
+          seed:
+            type: integer
+            description: Random seed (default 42).
+          dry_run:
+            type: boolean
+            description: Resolve step order and skipped cold starts without running scanpy.
+      approval: write
+      output: ./schemas/step-result.json
+      timeoutSeconds: 3600
 ---
 
 # scanpy single-cell workflow

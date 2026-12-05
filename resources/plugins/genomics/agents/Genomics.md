@@ -8,6 +8,7 @@ description: >-
   signatures, CNV FGA, scarHRD (LOH/TAI/LST) & MSI stratification, and CCF
   clonal architecture. Upstream calling runs in nf-core/sarek; live public
   queries use cancer-omics MCP.
+thinkingLevel: high
 tools:
   - read
   - glob

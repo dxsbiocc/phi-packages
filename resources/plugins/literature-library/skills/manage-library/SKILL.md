@@ -383,6 +383,42 @@ phi:
       approval: read
       output: ./schemas/tool-result.json
       timeoutSeconds: 60
+    - name: verify_citations
+      description: >-
+        Cross-verify citations from a .bib, Markdown manuscript, or reference
+        list against local SQLite cache, library.sqlite, and PubMed, Crossref,
+        OpenAlex, and arXiv. Classifies each reference as VERIFIED,
+        DOI_MISMATCH, PREPRINT_UPGRADED, UNVERIFIED, or FABRICATED without
+        mutating input files.
+      run: [python, ./scripts/verify_citations.py]
+      args:
+        type: object
+        additionalProperties: false
+        properties:
+          project_root:
+            type: string
+            format: project-path
+          input_path:
+            type: string
+            format: input-path
+            description: Path to .bib, Markdown manuscript, or reference text file
+          audit_output:
+            type: string
+            format: project-path
+            description: Optional path to write read-only citation_audit.json
+          sources:
+            type: string
+            description: "Comma-separated subset of pubmed,crossref,openalex,arxiv (default all four)"
+          offline:
+            type: boolean
+            description: Query only local SQLite cache and library.sqlite with zero HTTP calls
+          cache_ttl_days:
+            type: integer
+            description: SQLite verification cache TTL in days (default 30)
+        required: [project_root, input_path]
+      approval: write
+      output: ./schemas/tool-result.json
+      timeoutSeconds: 180
 ---
 
 # Manage Library
@@ -421,6 +457,11 @@ worth keeping. For a second round, use one of the new hits as the next seed.
 `with_fulltext` when a PDF is saved and the abstract is not enough).
 
 **Cite or hand off.** `lit_export` with `bibtex`, `ris`, `csl-json` or `csv`.
+
+**Verify citations.** `lit_verify_citations` cross-checks a `.bib` or manuscript against local
+SQLite cache, `library.sqlite`, and PubMed/Crossref/OpenAlex/arXiv, emitting a read-only
+`citation_audit.json` (`VERIFIED`, `DOI_MISMATCH`, `PREPRINT_UPGRADED`, `UNVERIFIED`,
+`FABRICATED`) without modifying input files.
 
 **Clean up.** `lit_curate`: `queue` shows what needs a human decision, `enrich` fills ID-only
 papers, `versions` links preprints to their published versions, `merge_ids` and `rebind` repair
