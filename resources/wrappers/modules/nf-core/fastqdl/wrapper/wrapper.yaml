@@ -2,8 +2,8 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 # Curated: val input(s) genuinely required (no safe default); caller must supply.
 id: nf-core/modules/fastqdl
-name: fastqdl
-summary: Download FASTQ files from SRA or ENA repositories.
+name: fastq-dl Single Accession CLI
+summary: Single-accession fastq-dl CLI wrapper for SRA or ENA FASTQ download. Single-accession primitive without GSE expansion, AWS S3 ODP fallback, or 10x --include-technical orchestration; prefer local/modules/sra-fastq-fetch for bulk/GEO/10x downloads.
 params:
   accession:
     kind: option

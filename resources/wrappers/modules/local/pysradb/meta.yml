@@ -1,13 +1,13 @@
 name: pysradb
-description: Query SRA/ENA/DDBJ metadata with pysradb.
+description: Query SRA/GEO/ENA/DDBJ study, sample, and run metadata tables with pysradb (metadata lookup only; does not download FASTQ/SRA sequencing reads).
 keywords:
 - sra
+- geo
 - metadata
-- download
 - public data
 tools:
 - pysradb:
-    description: 'pysradb: SRA metadata queries.'
+    description: 'pysradb: SRA/GEO metadata queries.'
     homepage: https://github.com/saketkc/pysradb
 input:
 - meta:
@@ -15,7 +15,7 @@ input:
     description: Sample meta map
 - command:
     type: string
-    description: pysradb subcommand (e.g. metadata, search, download)
+    description: pysradb metadata/search subcommand (e.g. metadata, search, gse-to-srp, srp-to-gse)
 - query:
     type: string
     description: Accession or search query

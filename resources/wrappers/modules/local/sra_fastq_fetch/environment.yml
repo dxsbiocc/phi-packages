@@ -1,0 +1,9 @@
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - conda-forge::python>=3.10,<3.13
+  - conda-forge::curl
+  - bioconda::sra-tools>=3.0.0
+  - conda-forge::pigz

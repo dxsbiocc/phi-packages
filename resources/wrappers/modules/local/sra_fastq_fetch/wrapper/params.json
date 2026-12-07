@@ -1,0 +1,14 @@
+{
+  "id": "",
+  "accessions": "",
+  "accessions_file": null,
+  "source_priority": "ena_first",
+  "max_concurrent": 2,
+  "threads": 4,
+  "include_technical": true,
+  "verify_gzip": true,
+  "max_retries": 5,
+  "existing_dir": null,
+  "publish_mode": "symlink",
+  "outdir": "results/sra_fastq"
+}

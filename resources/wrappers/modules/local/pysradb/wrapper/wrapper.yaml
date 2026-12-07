@@ -2,14 +2,14 @@
 # ported from the Snakemake Workflow project (no nf-core equivalent).
 # Follows docs/design/phi-wrapper-agent-composition-design.md section 3.
 id: local/modules/pysradb
-name: pysradb
-summary: Query SRA metadata (or search/download) with pysradb and save the result table.
+name: SRA / GEO Metadata Query (pysradb)
+summary: Query SRA/GEO/ENA study, sample, and run metadata tables (GSE/SRP/SRX/SRR mapping, layout, attributes) with pysradb and save TSV output. Metadata lookup only — does not download FASTQ/SRA read files (use local/modules/sra-fastq-fetch for read downloads).
 params:
   command:
     kind: option
     type: string
     required: true
-    description: pysradb subcommand, e.g. metadata, search.
+    description: pysradb metadata/search subcommand (e.g. metadata, search, gse-to-srp, srp-to-gse); metadata tables only, not for downloading FASTQ/SRA reads.
   query:
     kind: option
     type: string

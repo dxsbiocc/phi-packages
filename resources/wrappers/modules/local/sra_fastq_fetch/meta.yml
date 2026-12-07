@@ -1,0 +1,80 @@
+name: sra_fastq_fetch
+description: Download and verify raw sequencing reads (FASTQ.gz) for GEO/SRA/ENA accessions (GSE/GSM/SRP/PRJNA/SRX/SRR/ERR/DRR) with resumable ENA HTTPS, AWS S3 ODP, and NCBI prefetch failover, 10x --include-technical support, and samplesheet emission.
+keywords:
+  - sra
+  - ena
+  - geo
+  - fastq
+  - sequencing-reads
+  - 10x
+  - resumable
+  - multi-mirror
+  - aws-odp
+  - bulk-download
+tools:
+  - fetch_sra_fastq:
+      description: Resumable multi-mirror SRA/ENA/GEO FASTQ downloader with HTTP Range resume, MD5/gzip verification, and automatic ENA HTTPS -> AWS S3 ODP -> NCBI prefetch failover
+      homepage: https://www.ebi.ac.uk/ena/portal/api/
+      license: ["MIT"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing run information e.g. [ id:'GSE123456' ]
+    - accessions_file:
+        type: file
+        description: Optional txt/csv/tsv file containing GEO/SRA/ENA accessions
+        pattern: "*.{txt,csv,tsv}"
+    - existing_dir:
+        type: directory
+        description: Optional directory of previously downloaded verified *.fastq.gz files for idempotent reuse
+  - accessions:
+      type: string
+      description: Comma/semicolon/whitespace-separated GEO/SRA/ENA accessions (GSE/GSM/PRJNA/SRP/SRX/SRR/ERR/DRR)
+  - source_priority:
+      type: string
+      description: Mirror failover order (ena_first, aws_first, ena_only, or ncbi_only)
+  - max_concurrent:
+      type: integer
+      description: Maximum concurrent run downloads (clamped to 1..4)
+  - threads:
+      type: integer
+      description: Threads for fasterq-dump and pigz compression
+  - include_technical:
+      type: boolean
+      description: Include technical reads (--include-technical) for 10x single-cell and spatial barcode/UMI reads
+  - verify_gzip:
+      type: boolean
+      description: Verify gzip CRC/ISIZE integrity before atomic publish
+  - max_retries:
+      type: integer
+      description: Maximum retry attempts per request/file with jittered exponential backoff
+output:
+  - reads:
+      - meta:
+          type: map
+      - "*.fastq.gz":
+          type: file
+          description: Verified gzipped FASTQ sequencing read files
+  - samplesheet:
+      - meta:
+          type: map
+      - "samplesheet.csv":
+          type: file
+          description: Downstream-ready samplesheet (sample,fastq_1,fastq_2)
+  - run_metadata:
+      - meta:
+          type: map
+      - "run_metadata.tsv":
+          type: file
+          description: Per-run SRA/ENA metadata, source mirror used, status, file list, and byte totals
+  - manifest:
+      - meta:
+          type: map
+      - "download_manifest.json":
+          type: file
+          description: Structured download report with per-file MD5, gzip status, and mirror attempt logs
+  - versions:
+      - "versions.yml":
+          type: file
+authors:
+  - "@phi-packages"

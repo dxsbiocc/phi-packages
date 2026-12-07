@@ -12,7 +12,7 @@ Phi's independent public content repository, containing source files for install
 | MCP connector definitions | 31 |
 | Composite Phi plugins | 24 |
 | Skills within plugins | 33 |
-| Wrapper adapters | 2208 |
+| Wrapper adapters | 2209 |
 
 ```text
 resources/

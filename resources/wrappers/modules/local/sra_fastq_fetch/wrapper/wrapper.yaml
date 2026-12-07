@@ -1,0 +1,93 @@
+# Agent-facing wrapper adapter for the local sra_fastq_fetch module at ../main.nf.
+# Follows docs/contracts/wrapper.md.
+id: local/modules/sra-fastq-fetch
+name: SRA / ENA FASTQ Bulk Fetch (Resumable Multi-Mirror)
+summary: Download & verify raw sequencing reads (FASTQ.gz) for GEO/SRA/ENA accessions (GSE/SRP/PRJNA/SRR/ERR) with ENA HTTPS, AWS S3 ODP, and NCBI prefetch fallback, 10x --include-technical support, resume, and samplesheet output. Bulk read download only; not for genome assemblies or metadata-only queries.
+params:
+  id:
+    kind: option
+    type: string
+    required: false
+    description: Run identifier used as Nextflow task tag.
+  accessions:
+    kind: option
+    type: string
+    required: false
+    description: Comma, semicolon, or whitespace-separated GEO/SRA/ENA accessions (GSE/GSM/PRJNA/PRJEB/PRJDB/SRP/ERP/DRP/SRX/ERX/DRX/SRR/ERR/DRR).
+  accessions_file:
+    kind: input
+    type: file
+    required: false
+    description: Optional txt/csv/tsv file listing accessions (one per line or column named accession/run_accession/srr/id).
+  source_priority:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - ena_first
+      - aws_first
+      - ena_only
+      - ncbi_only
+    description: Mirror failover order (ena_first tries ENA HTTPS -> AWS S3 ODP -> NCBI prefetch; aws_first tries AWS S3 -> ENA HTTPS -> NCBI prefetch).
+  max_concurrent:
+    kind: option
+    type: integer
+    required: false
+    minimum: 1
+    maximum: 4
+    description: Maximum concurrent run downloads (clamped to 1..4 to avoid ENA/NCBI rate limiting).
+  threads:
+    kind: option
+    type: integer
+    required: false
+    minimum: 1
+    description: CPU threads for fasterq-dump and pigz compression when converting .sra archives.
+  include_technical:
+    kind: option
+    type: boolean
+    required: false
+    description: Pass --include-technical to fasterq-dump (essential for 10x single-cell/spatial barcode, UMI, and index reads).
+  verify_gzip:
+    kind: option
+    type: boolean
+    required: false
+    description: Verify gzip CRC/ISIZE integrity before atomically publishing each FASTQ.gz file.
+  max_retries:
+    kind: option
+    type: integer
+    required: false
+    minimum: 1
+    description: Maximum retry attempts per request/file with jittered exponential backoff and HTTP Range resume.
+  existing_dir:
+    kind: input
+    type: path
+    required: false
+    description: Optional directory of already-downloaded verified *.fastq.gz files to reuse idempotently without re-downloading.
+  publish_mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - symlink
+      - copy
+      - link
+    description: Nextflow publishDir mode (default symlink avoids duplicating large FASTQ files on disk).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for verified *.fastq.gz files, samplesheet.csv, run_metadata.tsv, and download_manifest.json.
+outputs:
+  fastq_dir:
+    type: directory
+    path: ${outdir}
+    primary: true
+  samplesheet:
+    type: csv
+    path: ${outdir}/samplesheet.csv
+  run_metadata:
+    type: tsv
+    path: ${outdir}/run_metadata.tsv
+  download_manifest:
+    type: json
+    path: ${outdir}/download_manifest.json

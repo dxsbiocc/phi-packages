@@ -2,8 +2,8 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 # Curated: take shapes verified against the subworkflow nf-tests; the adapter maps flat params onto the required [meta, ...] channel shapes.
 id: nf-core/subworkflows/fastq-download-prefetch-fasterqdump-sratools
-name: fastq download prefetch fasterqdump sratools
-summary: Download FASTQ sequencing reads from the NCBI's Sequence Read Archive (SRA).
+name: NCBI SRA Single-Run Prefetch & Fasterq-Dump (dbGaP / sra-tools)
+summary: Download a single NCBI SRA run (SRR/ERR/DRR) via sra-tools prefetch + fasterq-dump, including controlled-access dbGaP (.cart/.ngc/.jwt) runs. Single-run NCBI-only primitive; prefer local/modules/sra-fastq-fetch for public bulk/10x ENA/AWS/NCBI FASTQ downloads.
 params:
   id:
     kind: option

@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md.
 id: local/modules/reference-genome-fetch
 name: Reference Genome & Annotation Fetch (GENCODE / NCBI)
-summary: Download and standardize primary reference FASTA, FAI index, chrom.sizes, GTF/GFF3 annotations, tx2gene.tsv, and chrom_alias.tsv from GENCODE (hg38/mm10 prioritized) or NCBI Datasets v2.
+summary: Download and standardize reference genome FASTA, FAI index, chrom.sizes, GTF/GFF3 annotations, tx2gene.tsv, and chrom_alias.tsv from GENCODE (hg38/mm10 prioritized) or NCBI Datasets v2. Reference assemblies & annotations only — not for sequencing reads.
 params:
   id:
     kind: option
