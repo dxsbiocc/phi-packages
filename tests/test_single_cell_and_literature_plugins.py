@@ -148,7 +148,7 @@ def _scanpy_compat_skip() -> tuple[bool, str]:
     import scanpy as sc
     ver = tuple(int(p) for p in sc.__version__.split(".")[:2] if p.isdigit())
     if ver < (1, 12):
-        return True, f"scanpy {sc.__version__} < 1.12 lacks sc.pp.calculate_qc_metrics(out=...) (plugin:scanpy ships 1.13)"
+        return True, f"scanpy {sc.__version__} < 1.12 lacks sc.pp.calculate_qc_metrics(out=...) (plugin:single-cell-scanpy ships 1.13)"
     return False, ""
 
 

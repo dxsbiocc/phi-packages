@@ -241,7 +241,7 @@ optional_package <- function(name) {
 # gap is actionable (project environment via env_request), never an install here.
 require_bioc <- function(name) {
   if (!requireNamespace(name, quietly = TRUE)) {
-    fail(name, " is not installed in this environment; use the plugin:chip environment")
+    fail(name, " is not installed in this environment; use the plugin:chromatin-profiling environment")
   }
   suppressPackageStartupMessages(library(name, character.only = TRUE))
   invisible(TRUE)

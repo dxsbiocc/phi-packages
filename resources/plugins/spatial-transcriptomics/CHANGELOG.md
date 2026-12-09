@@ -1,5 +1,9 @@
 # Changelog — spatial-transcriptomics
 
+## 0.4.0 (2026-12-09)
+
+- Rename the private environment to the plugin's full name (`spatial` → `spatial-transcriptomics`); skills and agents now reference `plugin:spatial-transcriptomics`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.
+
 ## 0.3.1 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

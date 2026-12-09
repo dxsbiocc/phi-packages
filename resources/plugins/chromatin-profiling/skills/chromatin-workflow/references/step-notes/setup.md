@@ -1,7 +1,7 @@
 Purpose: load the R/Bioconductor stack and initialize the bookkeeping every later
 step writes into. Principle: a single `setup` fragment is the common preamble for
 both the script adapters and the rendered notebook, so the two paths share one
-analysis source; `need()` fails loudly with a "use the plugin:chip environment"
+analysis source; `need()` fails loudly with a "use the plugin:chromatin-profiling environment"
 hint when a core package is absent, while csaw is optional (a platform gap, not a
 hard requirement). Interpretation: it creates the shared variables — peak_list,
 consensus_peaks, occupancy_matrix, count_matrix, normalized_counts, dba_object,

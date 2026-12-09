@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 (2026-12-09)
+
+- Rename the private environment to the plugin's full name (`viz` → `visualization`); skills and agents now reference `plugin:visualization`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.
+
 ## 1.3.2 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

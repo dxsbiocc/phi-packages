@@ -40,4 +40,4 @@ The ENCODE hg38/mm10 blacklist is inlined as base64-gzip in `assets/fragments/bl
 script tools and the rendered notebook can filter artifact regions offline. The target-genome annotation
 (GTF/GFF3 or TxDb) and org.db are supplied by the user via `input-path` or through a project environment, and are
 never bundled for the target genome nor installed into the read-only plugin environment. The code is original to
-this plugin and runs in the private `plugin:chip` environment.
+this plugin and runs in the private `plugin:chromatin-profiling` environment.

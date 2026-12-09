@@ -1,6 +1,6 @@
 # pharmacogenomics · 0.2.1
 
-Pharmacogenomics, high-throughput drug screening, cross-cohort drug sensitivity prediction, and combination therapy synergy plugin (`toolPrefix: pgx`, agent `Pharmacogenomics`) in a locked offline Python environment (`plugin:pgx`: Python 3.13 + `pandas/numpy/scipy/scikit-learn/matplotlib-base`).
+Pharmacogenomics, high-throughput drug screening, cross-cohort drug sensitivity prediction, and combination therapy synergy plugin (`toolPrefix: pgx`, agent `Pharmacogenomics`) in a locked offline Python environment (`plugin:pharmacogenomics`: Python 3.13 + `pandas/numpy/scipy/scikit-learn/matplotlib-base`).
 
 ## Relationship with `pharmacogenomics` MCP connector
 

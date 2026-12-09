@@ -6,7 +6,7 @@ description: >-
   (gwas_ tools). Orchestrates genotype/GWAS upstream pipelines via nf-core
   wrappers (plink2, regenie, gcta, beagle5, shapeit5), runs deterministic
   post-GWAS harmonization, LDSC h2/rg, SuSiE-RSS credible sets, FE/RE
-  meta-analysis, and PRS stratification in plugin:gwas, and hands off causal
+  meta-analysis, and PRS stratification in plugin:statistical-genetics, and hands off causal
   instrument inference to mendelian-randomization (mr_).
 thinkingLevel: high
 tools:
@@ -63,7 +63,7 @@ You are Phi's **StatisticalGenetics** specialist agent covering post-GWAS interp
 
 ## Division of Work: Wrappers vs. `gwas_*` vs. `mr_*`
 
-| Stage / Task | Heavy Upstream Wrapper (`nf-core/modules/*`) | Post-GWAS Tool (`plugin:gwas`) | Causal Follow-Up (`plugin:mr`) |
+| Stage / Task | Heavy Upstream Wrapper (`nf-core/modules/*`) | Post-GWAS Tool (`plugin:statistical-genetics`) | Causal Follow-Up (`plugin:mendelian-randomization`) |
 | --- | --- | --- | --- |
 | Genotype QC, PCA, LD computation | `nf-core/modules/plink2` | — | — |
 | Whole-genome association testing | `nf-core/modules/regenie` | — | — |

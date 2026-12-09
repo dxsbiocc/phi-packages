@@ -199,7 +199,7 @@ additionalProperties:false). Absent packages are project-environment next steps
 
 ## Environment lock ordering
 
-The `environments/chip/locks/*.txt` files are NOT in Phi's native solve order — they are
+The `environments/chromatin-profiling/locks/*.txt` files are NOT in Phi's native solve order — they are
 **stably re-partitioned into three groups, in this order**: (1) all **conda-forge** URLs,
 (2) **bioconda** regular packages, (3) **bioconda data packages** (go.db, org.*.db, txdb.*,
 kegg.db, reactome.db, BSgenome.*). Relative order within each group is preserved, and a

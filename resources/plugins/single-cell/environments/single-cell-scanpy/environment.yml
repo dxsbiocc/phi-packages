@@ -1,4 +1,4 @@
-name: scanpy
+name: single-cell-scanpy
 description: >-
   Private single-cell environment: Python 3.13 + scanpy 1.13 + ipykernel, shared by the script
   chain and notebooks.

@@ -72,12 +72,12 @@ class TestStatisticalGeneticsContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: statistical-genetics", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.1.1", manifest)
+        self.assertIn("version: 0.2.0", manifest)
         self.assertIn("title: Statistical Genetics", manifest)
         self.assertIn("toolPrefix: gwas", manifest)
         self.assertIn("- agents/StatisticalGenetics.md", manifest)
         self.assertIn("- skills/gwas-workflow", manifest)
-        self.assertIn("spec: environments/gwas/environment.yml", manifest)
+        self.assertIn("spec: environments/statistical-genetics/environment.yml", manifest)
 
         m_sum = re.search(r"^summary:\s*>-\n((?:  .*\n)+)", manifest, re.M)
         self.assertIsNotNone(m_sum)
@@ -106,17 +106,17 @@ class TestStatisticalGeneticsContract(unittest.TestCase):
             self.assertIn(f"- {wtool}", agent_txt)
 
         for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/gwas/locks/{plat}.txt"
+            lock = PLUGIN_DIR / f"environments/statistical-genetics/locks/{plat}.txt"
             self.assertTrue(lock.is_file(), f"missing lock {plat}")
             ltxt = lock.read_text(encoding="utf-8")
             self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/statistical-genetics/environments/gwas/environment.yml", ltxt)
+            self.assertIn("# spec: resources/plugins/statistical-genetics/environments/statistical-genetics/environment.yml", ltxt)
 
         stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         sfm = stext[4 : stext.index("\n---\n", 4)]
         sbody = stext[stext.index("\n---\n", 4) + 5 :]
         self.assertIn("name: gwas-workflow", sfm)
-        self.assertIn("  environment: plugin:gwas", sfm)
+        self.assertIn("  environment: plugin:statistical-genetics", sfm)
         self.assertIn("    - StatisticalGenetics", sfm)
         self.assertIsNone(re.search(r"^\s*toolPrefix:", sfm, re.M))
         self.assertIn("[references/analysis-playbook.md](references/analysis-playbook.md)", sbody)

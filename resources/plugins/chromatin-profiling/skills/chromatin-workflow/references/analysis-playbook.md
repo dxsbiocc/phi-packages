@@ -337,7 +337,7 @@ next_step}`); `notes`.
   package and the project-environment next step. The core chain (GenomicRanges,
   rtracklayer, Rsamtools, GenomicAlignments, SummarizedExperiment, S4Vectors,
   DiffBind, DESeq2, edgeR, ChIPseeker, GenomicFeatures, ComplexHeatmap, ggplot2)
-  is shipped in the managed `plugin:chip` env.
+  is shipped in the managed `plugin:chromatin-profiling` env.
 - csaw (darwin-arm64), IDR (idr pip), profileplyr, de novo motif discovery (HOMER/MEME;
   known-motif PWM scanning runs via `chip_motif`), and org.db gene symbols are gaps: report
   them as facts with an `env_request` project-environment next step, never an in-place install. The bundled
@@ -404,4 +404,4 @@ notebook filter artifact regions offline. The target-genome annotation (GTF/GFF3
 or TxDb) and org.db are provided by the user via `input-path` or a project
 environment, never bundled for the target genome and never installed into the
 read-only plugin environment. The code is original to this plugin and runs in the
-private `plugin:chip` environment.
+private `plugin:chromatin-profiling` environment.

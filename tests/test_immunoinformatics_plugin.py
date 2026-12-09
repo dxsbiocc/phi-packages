@@ -68,11 +68,11 @@ class TestImmunoinformaticsContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: immunoinformatics", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.1.1", manifest)
+        self.assertIn("version: 0.2.0", manifest)
         self.assertIn("toolPrefix: imm", manifest)
         self.assertIn("- agents/Immunoinformatics.md", manifest)
         self.assertIn("- skills/immuno-workflow", manifest)
-        self.assertIn("spec: environments/imm/environment.yml", manifest)
+        self.assertIn("spec: environments/immunoinformatics/environment.yml", manifest)
 
         # Check summary <= 260 characters
         m_sum = re.search(r"^summary:\s*>-\n((?:  .*\n)+)", manifest, re.M)
@@ -98,17 +98,17 @@ class TestImmunoinformaticsContract(unittest.TestCase):
             self.assertIn(f"- {wtool}", agent_txt)
 
         for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/imm/locks/{plat}.txt"
+            lock = PLUGIN_DIR / f"environments/immunoinformatics/locks/{plat}.txt"
             self.assertTrue(lock.is_file(), f"missing lock {plat}")
             ltxt = lock.read_text(encoding="utf-8")
             self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/immunoinformatics/environments/imm/environment.yml", ltxt)
+            self.assertIn("# spec: resources/plugins/immunoinformatics/environments/immunoinformatics/environment.yml", ltxt)
 
         stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         sfm = stext[4 : stext.index("\n---\n", 4)]
         sbody = stext[stext.index("\n---\n", 4) + 5 :]
         self.assertIn("name: immuno-workflow", sfm)
-        self.assertIn("  environment: plugin:imm", sfm)
+        self.assertIn("  environment: plugin:immunoinformatics", sfm)
         self.assertIn("    - Immunoinformatics", sfm)
         self.assertIsNone(re.search(r"^\s*toolPrefix:", sfm, re.M))
         self.assertIn("[references/analysis-playbook.md](references/analysis-playbook.md)", sbody)

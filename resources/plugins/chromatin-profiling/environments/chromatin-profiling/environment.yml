@@ -1,4 +1,4 @@
-name: chip
+name: chromatin-profiling
 description: >-
   Private environment for the chromatin profiling (ChIP/CUT&Tag) downstream plugin: R 4.5 +
   DiffBind/ChIPseeker/csaw + DESeq2/edgeR + GenomicRanges stack + IRkernel, shared by the script

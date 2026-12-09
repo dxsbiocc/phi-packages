@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: single-cell
 type: plugin
-version: 1.0.1
+version: 1.1.0
 title: Single-cell
 summary: >-
   Full-parity R/Seurat 6 (sc_) and Python/scanpy (sc_py_) scRNA-seq toolchains:
@@ -16,7 +16,7 @@ components:
     - skills/seurat-workflow
     - skills/scanpy-workflow
 environments:
-  seurat:
-    spec: environments/seurat/environment.yml
-  scanpy:
-    spec: environments/scanpy/environment.yml
+  single-cell-seurat:
+    spec: environments/single-cell-seurat/environment.yml
+  single-cell-scanpy:
+    spec: environments/single-cell-scanpy/environment.yml

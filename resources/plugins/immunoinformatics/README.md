@@ -1,12 +1,12 @@
 # immunoinformatics · 0.1.1
 
-Downstream TCR/BCR immune repertoire, HLA genotyping consensus, and neoantigen prioritization plugin (`toolPrefix: imm`, agent `Immunoinformatics`) running in a locked MIT/BSD `conda-forge` environment (`plugin:imm`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
+Downstream TCR/BCR immune repertoire, HLA genotyping consensus, and neoantigen prioritization plugin (`toolPrefix: imm`, agent `Immunoinformatics`) running in a locked MIT/BSD `conda-forge` environment (`plugin:immunoinformatics`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
 
-All code in `plugin:imm` is 100% original MIT-licensed Python with zero AGPL (`immunarch`/`immcantation`) or NPOSL (`pVACtools`) dependencies.
+All code in `plugin:immunoinformatics` is 100% original MIT-licensed Python with zero AGPL (`immunarch`/`immcantation`) or NPOSL (`pVACtools`) dependencies.
 
 ## Division of Work: Upstream `nf-core` Wrappers vs. `imm_*` Tools
 
-| Stage / Task | Heavy Upstream Wrapper (`nf-core/modules/*`) | Deterministic Downstream Tool (`plugin:imm`) |
+| Stage / Task | Heavy Upstream Wrapper (`nf-core/modules/*`) | Deterministic Downstream Tool (`plugin:immunoinformatics`) |
 | --- | --- | --- |
 | Raw RNA-seq / scRNA-seq TCR & BCR de novo assembly | `nf-core/modules/trust4` | — |
 | Class I HLA typing from DNA/RNA BAMs (ILP) | `nf-core/modules/optitype` | — |

@@ -1,4 +1,4 @@
-name: pgx
+name: pharmacogenomics
 description: >-
   Private pharmacogenomics and drug-response environment: Python 3.13 +
   pandas/numpy/scipy/scikit-learn/matplotlib-base for 4PL Hill dose-response

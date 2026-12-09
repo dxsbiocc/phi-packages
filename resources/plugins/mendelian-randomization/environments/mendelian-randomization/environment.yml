@@ -1,4 +1,4 @@
-name: mr
+name: mendelian-randomization
 description: >-
   Private genetic epidemiology and Mendelian randomization environment: Python
   3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base for GWAS summary-stat

@@ -1,4 +1,4 @@
-name: mc
+name: molecular-cloning
 description: >-
   Private molecular cloning, primer design, codon optimization, construct
   assembly, and Sanger ABIF verification environment: Python 3.13 +

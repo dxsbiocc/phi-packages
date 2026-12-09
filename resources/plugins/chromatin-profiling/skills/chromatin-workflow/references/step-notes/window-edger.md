@@ -11,5 +11,5 @@ Peak-free sliding-window differential binding implemented natively with
 
 ## When to use
 
-- **Broad marks (`H3K27me3`, `H3K9me3`, `H3K36me3`) on Apple Silicon (`darwin-arm64`)**: `csaw` has no `osx-arm64` bioconda build, so `chip_diff --method window_edger` provides a zero-dependency cross-platform replacement without leaving `plugin:chip`.
+- **Broad marks (`H3K27me3`, `H3K9me3`, `H3K36me3`) on Apple Silicon (`darwin-arm64`)**: `csaw` has no `osx-arm64` bioconda build, so `chip_diff --method window_edger` provides a zero-dependency cross-platform replacement without leaving `plugin:chromatin-profiling`.
 - **Peakless / threshold-free comparisons**: avoids merging asymmetric peaks into overly wide consensus intervals.

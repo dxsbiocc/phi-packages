@@ -2,7 +2,7 @@
 
 ## Dual-Engine Architecture (`rdkit` vs `pure_python_smiles`)
 
-Every script in `chem-workflow` reports `"backend": "rdkit"` when RDKit is importable (`plugin:chem` runtime environment) and automatically falls back to `"backend": "pure_python_smiles"` in minimal Python environments lacking RDKit:
+Every script in `chem-workflow` reports `"backend": "rdkit"` when RDKit is importable (`plugin:drug-discovery` runtime environment) and automatically falls back to `"backend": "pure_python_smiles"` in minimal Python environments lacking RDKit:
 
 - **RDKit Engine**: `MolStandardize` (`LargestFragmentChooser`, `Uncharger`), canonical isomeric SMILES, `InChIKey`, `Crippen.MolLogP`, `rdMolDescriptors.CalcTPSA`, `QED.qed`, `FilterCatalog` (`PAINS` + `BRENK`), `MurckoScaffold`, and 1024-bit radius-2 Morgan fingerprints (`rdFingerprintGenerator` / `AllChem`).
 - **Pure-Python SMILES Graph Fallback**: Parses organic SMILES (`B,C,N,O,P,S,F,Cl,Br,I,c,n,o,s,p`), bracket atoms (`[...]`), chiral/E-Z annotations, branches, and `%nn` ring closures; strips salts (retaining largest heavy-atom component); neutralizes simple protonated amines/carboxylates/phenolates; computes canonical symmetry-refined graph SMILES + deterministic `PYKEY-...` structure keys; evaluates Wildman-Crippen-style `cLogP`, Ertl `TPSA`, Bickerton `QED`, ring/scaffold pruning, 1024-bit circular radius-2 atom-neighborhood fingerprints, and 15+ classic PAINS/Brenk toxicophores.

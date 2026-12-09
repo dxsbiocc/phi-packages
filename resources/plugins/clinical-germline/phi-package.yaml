@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: clinical-germline
 type: plugin
-version: 0.1.1
+version: 0.2.0
 title: Clinical Germline
 summary: >-
   Downstream clinical germline & PGx workflow (germ_): Mendelian inheritance
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/germline-workflow
 environments:
-  germ:
-    spec: environments/germ/environment.yml
+  clinical-germline:
+    spec: environments/clinical-germline/environment.yml

@@ -135,7 +135,7 @@ class TestMolecularCloningContract(unittest.TestCase):
     def test_plugin_layout_locks_schemas_and_ast(self) -> None:
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: molecular-cloning", manifest)
-        self.assertIn("version: 0.1.1", manifest)
+        self.assertIn("version: 0.2.0", manifest)
         self.assertIn("toolPrefix: mc", manifest)
         self.assertIn("- agents/MolecularCloning.md", manifest)
         self.assertIn("- skills/cloning-workflow", manifest)
@@ -146,16 +146,16 @@ class TestMolecularCloningContract(unittest.TestCase):
             self.assertFalse((PLUGIN_DIR / reserved).exists(), f"reserved dir {reserved} exists")
 
         for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/mc/locks/{plat}.txt"
+            lock = PLUGIN_DIR / f"environments/molecular-cloning/locks/{plat}.txt"
             self.assertTrue(lock.is_file(), f"missing lock {plat}")
             ltxt = lock.read_text(encoding="utf-8")
             self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/molecular-cloning/environments/mc/environment.yml", ltxt)
+            self.assertIn("# spec: resources/plugins/molecular-cloning/environments/molecular-cloning/environment.yml", ltxt)
 
         stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         sfm = stext[4 : stext.index("\n---\n", 4)]
         self.assertIn("name: cloning-workflow", sfm)
-        self.assertIn("  environment: plugin:mc", sfm)
+        self.assertIn("  environment: plugin:molecular-cloning", sfm)
         self.assertIn("    - MolecularCloning", sfm)
         self.assertIsNone(re.search(r"^\s+toolPrefix:", sfm, re.M))
         for line in sfm.splitlines():

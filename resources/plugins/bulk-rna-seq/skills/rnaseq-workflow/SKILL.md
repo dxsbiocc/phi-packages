@@ -13,7 +13,7 @@ description: >-
   免疫浸润, 九象限分析. Alignment runs on nf-core/rna-seq and core DE on
   local/differential-expression wrappers.
 phi:
-  environment: plugin:rnaseq
+  environment: plugin:bulk-rna-seq
   attachTo:
     - BulkRnaSeq
   scripts:

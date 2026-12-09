@@ -47,14 +47,14 @@ class TestPluginManifestsAndOfflineCompilation(unittest.TestCase):
     def test_mendelian_randomization_layout_and_compilation(self) -> None:
         manifest = (MR_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: mendelian-randomization", manifest)
-        self.assertIn("version: 0.1.1", manifest)
+        self.assertIn("version: 0.2.0", manifest)
         self.assertIn("toolPrefix: mr", manifest)
         self.assertTrue((MR_DIR / "icon.svg").is_file())
         self.assertTrue((MR_DIR / "README.md").is_file())
         self.assertTrue((MR_DIR / "CHANGELOG.md").is_file())
         self.assertTrue((MR_DIR / "agents" / "MendelianRandomization.md").is_file())
 
-        locks_dir = MR_DIR / "environments" / "mr" / "locks"
+        locks_dir = MR_DIR / "environments" / "mendelian-randomization" / "locks"
         for plat in ("darwin-arm64.txt", "darwin-x64.txt", "linux-x64.txt"):
             self.assertTrue((locks_dir / plat).is_file(), f"Missing lock {plat}")
 
@@ -73,14 +73,14 @@ class TestPluginManifestsAndOfflineCompilation(unittest.TestCase):
     def test_pharmacogenomics_layout_and_compilation(self) -> None:
         manifest = (PGX_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: pharmacogenomics", manifest)
-        self.assertIn("version: 0.2.1", manifest)
+        self.assertIn("version: 0.3.0", manifest)
         self.assertIn("toolPrefix: pgx", manifest)
         self.assertTrue((PGX_DIR / "icon.svg").is_file())
         self.assertTrue((PGX_DIR / "README.md").is_file())
         self.assertTrue((PGX_DIR / "CHANGELOG.md").is_file())
         self.assertTrue((PGX_DIR / "agents" / "Pharmacogenomics.md").is_file())
 
-        locks_dir = PGX_DIR / "environments" / "pgx" / "locks"
+        locks_dir = PGX_DIR / "environments" / "pharmacogenomics" / "locks"
         for plat in ("darwin-arm64.txt", "darwin-x64.txt", "linux-x64.txt"):
             self.assertTrue((locks_dir / plat).is_file(), f"Missing lock {plat}")
 
@@ -114,7 +114,7 @@ class TestPluginManifestsAndOfflineCompilation(unittest.TestCase):
 
     def test_bulk_rnaseq_v3_layout_and_compilation(self) -> None:
         manifest = (RNA_DIR / "phi-package.yaml").read_text(encoding="utf-8")
-        self.assertIn("version: 0.7.1", manifest)
+        self.assertIn("version: 0.8.0", manifest)
         skill_dir = RNA_DIR / "skills" / "rnaseq-workflow"
         skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("- name: coexpression", skill_md)

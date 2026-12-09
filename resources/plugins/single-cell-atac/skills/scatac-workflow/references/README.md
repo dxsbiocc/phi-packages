@@ -32,4 +32,4 @@ The ENCODE hg38/mm10 blacklist is inlined as base64-gzip in `assets/fragments/bl
 so both the script tools and the rendered notebook can filter artifact regions offline. snapatac2 bundles
 chrom_sizes for hg38/mm10/hg19/mm39 offline; the gene annotation (GFF3) and genome FASTA are lazy downloads,
 supplied by the user through `input-path` or downloaded once into the project directory, and are never installed into the read-only plugin environment.
-The code is original to this plugin and runs in the private `plugin:scatac` environment.
+The code is original to this plugin and runs in the private `plugin:single-cell-atac` environment.

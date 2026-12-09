@@ -148,9 +148,16 @@ test('all plugins, agents, and private environments satisfy docs/contracts/*', (
     const declaredEnvs = new Set()
     const envDirRoot = join(pdir, 'environments')
     if (existsSync(envDirRoot)) {
-      for (const envName of listDirs(envDirRoot)) {
+      const envNames = listDirs(envDirRoot)
+      for (const envName of envNames) {
         declaredEnvs.add(envName)
         assert.match(envName, /^[a-z][a-z0-9-]{0,62}$/, `${plugin}: invalid env name '${envName}'`)
+        // Plugin contract §2: named after the plugin, never abbreviated.
+        if (envNames.length === 1) {
+          assert.equal(envName, plugin, `${plugin}: its only environment must be named '${plugin}', not '${envName}'`)
+        } else {
+          assert.ok(envName.startsWith(`${plugin}-`), `${plugin}: environment '${envName}' must be named '${plugin}-<purpose>'`)
+        }
         assert.match(pkgText, new RegExp(`^\\s{2}${envName}:\\s*$`, 'm'), `${plugin}: env '${envName}' missing in phi-package.yaml`)
         const specText = readFileSync(join(envDirRoot, envName, 'environment.yml'), 'utf8')
         assert.equal(yamlScalar(specText, 'name'), envName, `${plugin}/${envName}: environment.yml name mismatch`)

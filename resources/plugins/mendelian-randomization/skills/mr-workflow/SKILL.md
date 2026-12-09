@@ -13,7 +13,7 @@ description: >-
   Mendelian randomization, TwoSampleMR, GWAS, Manhattan, 曼哈顿图, IVW,
   MR-Egger, 共定位, coloc, cis-pQTL, or cis-eQTL causal inference.
 phi:
-  environment: plugin:mr
+  environment: plugin:mendelian-randomization
   attachTo:
     - MendelianRandomization
   scripts:

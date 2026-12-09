@@ -81,7 +81,7 @@ class TestDrugDiscoveryContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: drug-discovery", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.1.1", manifest)
+        self.assertIn("version: 0.2.0", manifest)
         self.assertIn("toolPrefix: chem", manifest)
         self.assertIn("- agents/DrugDiscovery.md", manifest)
         self.assertIn("- skills/chem-workflow", manifest)
@@ -102,16 +102,16 @@ class TestDrugDiscoveryContract(unittest.TestCase):
             self.assertIn(ref, readme)
 
         for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/chem/locks/{plat}.txt"
+            lock = PLUGIN_DIR / f"environments/drug-discovery/locks/{plat}.txt"
             self.assertTrue(lock.is_file(), f"missing lock {plat}")
             ltxt = lock.read_text(encoding="utf-8")
             self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/drug-discovery/environments/chem/environment.yml", ltxt)
+            self.assertIn("# spec: resources/plugins/drug-discovery/environments/drug-discovery/environment.yml", ltxt)
 
         stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         sfm = stext[4 : stext.index("\n---\n", 4)]
         self.assertIn("name: chem-workflow", sfm)
-        self.assertIn("  environment: plugin:chem", sfm)
+        self.assertIn("  environment: plugin:drug-discovery", sfm)
         self.assertIn("    - DrugDiscovery", sfm)
         self.assertIsNone(re.search(r"^\s+toolPrefix:", sfm, re.M))
         for line in sfm.splitlines():

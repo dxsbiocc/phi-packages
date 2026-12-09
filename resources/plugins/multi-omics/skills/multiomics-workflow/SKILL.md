@@ -14,7 +14,7 @@ description: >-
   9-quadrant, 菌群代谢联合, Procrustes, Mantel, 偏相关网络, MOFA, CCA, SNF, or cross-omics
   integration.
 phi:
-  environment: plugin:multiomics
+  environment: plugin:multi-omics
   attachTo:
     - MultiOmics
   scripts:

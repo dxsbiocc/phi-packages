@@ -1,4 +1,4 @@
-name: spatial
+name: spatial-transcriptomics
 description: >-
   Private environment for the spatial transcriptomics plugin: Python 3.12 + scanpy 1.12 + squidpy
   1.8 + spatialdata 0.8 + ipykernel, shared by the script chain and notebooks. Pure conda (locked

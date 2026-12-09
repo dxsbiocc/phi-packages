@@ -1,4 +1,4 @@
-name: scatac
+name: single-cell-atac
 description: >-
   Private environment for the single-cell ATAC plugin: Python 3.12 + snapatac2 2.10 + scanpy 1.12
   + ipykernel, shared by the script chain and notebooks. Pure conda (locked environments do not

@@ -8,7 +8,7 @@
   - `nf-core/modules/manta`: paired-end / split-read germline structural variant (DEL/DUP/INV/BND) calling.
   - `nf-core/modules/ensemblvep` & `nf-core/modules/snpeff`: transcript consequence (`CSQ`/`ANN`), population AF (`gnomAD_AF`), ClinVar, and in-silico deleteriousness (`REVEL`, `CADD`, `SpliceAI`) annotation.
 - **Ontology lookup** uses the `ols4` MCP connector (EMBL-EBI OLS4) to resolve unfamiliar HPO identifiers and parent/child disease phenotypes.
-- **Downstream clinical interpretation** runs deterministically in `plugin:germ` (`germ_*`), implemented in 100% original MIT-licensed Python with zero non-commercial `InterVar` or `ANNOVAR` source code.
+- **Downstream clinical interpretation** runs deterministically in `plugin:clinical-germline` (`germ_*`), implemented in 100% original MIT-licensed Python with zero non-commercial `InterVar` or `ANNOVAR` source code.
 
 ## 1. Mendelian Inheritance & Phasing Filter (`germ_vcf_filter`)
 

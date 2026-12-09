@@ -10,7 +10,7 @@ description: >-
   with GC-matched genomic background (chip_motif). Alignment/peak calling run on
   nf-core/chipseq, local/workflows/cutandrun, or nf-core/seacr/callpeak.
 phi:
-  environment: plugin:chip
+  environment: plugin:chromatin-profiling
   attachTo:
     - ChromatinProfiling
   scripts:

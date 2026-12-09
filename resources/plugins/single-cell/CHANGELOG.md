@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 (2026-12-09)
+
+- Rename the private environments after the plugin (`scanpy` → `single-cell-scanpy`, `seurat` → `single-cell-seurat`); skills and agents now reference `plugin:single-cell-scanpy` and `plugin:single-cell-seurat`. The environment contents and locks are unchanged; after upgrading, Phi builds each renamed environment once and garbage-collects the old ones.
+
 ## 1.0.1 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

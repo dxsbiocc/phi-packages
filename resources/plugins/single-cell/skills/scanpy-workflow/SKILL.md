@@ -11,7 +11,7 @@ description: >-
   marker, 细胞类型注释, pseudobulk, 轨迹推断, 细胞通讯, 转录因子活性, regulon.
   Not for spatial transcriptomics or scATAC-seq.
 phi:
-  environment: plugin:scanpy
+  environment: plugin:single-cell-scanpy
   attachTo:
     - SingleCell
   scripts:
@@ -872,7 +872,7 @@ its decisions.
 Call `sc_py_env_probe` on an unfamiliar machine, or whenever a requested
 workflow is scVI integration, CellTypist annotation, enrichment, or spatial
 analysis. It reports what the environment actually provides. The plugin
-environment (`plugin:scanpy`, Python 3.13 + scanpy 1.13) ships `scanpy`,
+environment (`plugin:single-cell-scanpy`, Python 3.13 + scanpy 1.13) ships `scanpy`,
 `anndata`, `leidenalg`, `python-igraph`, `harmonypy`, `scrublet`,
 `scikit-misc`, `scikit-learn`, `seaborn`, and `ipykernel`. It does **not** ship
 `bbknn` (no python 3.13 build on bioconda), `celltypist`, `scanorama`,
@@ -921,7 +921,7 @@ does not choose steps or thresholds and does not interpret the user's request
 ## Rules
 
 - **R or Python is the user's route, not yours.** This skill is the Python/scanpy
-  half of the plugin; `seurat-workflow` (`sc_*`, `plugin:seurat`) is the R half.
+  half of the plugin; `seurat-workflow` (`sc_*`, `plugin:single-cell-seurat`) is the R half.
   Follow the user's stated preference; default to Python for `.h5ad` input and
   ask when only a 10x matrix is given. Never mix routes in one analysis — hand
   off only through pseudobulk tables or the 10x-style exchange in

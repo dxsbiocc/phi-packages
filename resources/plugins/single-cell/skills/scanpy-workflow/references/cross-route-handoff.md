@@ -1,7 +1,7 @@
 # Moving objects between the R and Python routes
 
-The plugin ships two private environments: `plugin:seurat` (R 4.5 + Seurat 6)
-and `plugin:scanpy` (Python 3.13 + scanpy 1.13). Neither ships the dedicated
+The plugin ships two private environments: `plugin:single-cell-seurat` (R 4.5 + Seurat 6)
+and `plugin:single-cell-scanpy` (Python 3.13 + scanpy 1.13). Neither ships the dedicated
 converters (`zellkonverter`, `SeuratDisk`), and plugin environments are
 read-only — so conversion happens through formats both routes already read,
 or through a project environment when full fidelity is required.

@@ -1,6 +1,6 @@
 # molecular-cloning · 0.1.1
 
-Molecular cloning, primer design, codon optimization, virtual construct assembly, and Sanger ABIF verification plugin (`toolPrefix: mc`, agent `MolecularCloning`) in a locked offline Python environment (`plugin:mc`: Python 3.13 + `pandas/numpy/scipy/scikit-learn/matplotlib-base`, 100% pure MIT + `conda-forge` with zero GPL dependencies).
+Molecular cloning, primer design, codon optimization, virtual construct assembly, and Sanger ABIF verification plugin (`toolPrefix: mc`, agent `MolecularCloning`) in a locked offline Python environment (`plugin:molecular-cloning`: Python 3.13 + `pandas/numpy/scipy/scikit-learn/matplotlib-base`, 100% pure MIT + `conda-forge` with zero GPL dependencies).
 
 ## Tools (`mc_*`, 4 tools in `cloning-workflow`)
 

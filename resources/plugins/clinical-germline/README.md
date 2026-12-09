@@ -1,12 +1,12 @@
 # clinical-germline · 0.1.1
 
-Downstream rare-disease germline variant interpretation and clinical pharmacogenomics plugin (`toolPrefix: germ`, agent `ClinicalGermline`) running in a locked MIT/BSD `conda-forge` environment (`plugin:germ`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
+Downstream rare-disease germline variant interpretation and clinical pharmacogenomics plugin (`toolPrefix: germ`, agent `ClinicalGermline`) running in a locked MIT/BSD `conda-forge` environment (`plugin:clinical-germline`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
 
-All code in `plugin:germ` is 100% original MIT-licensed Python with zero non-commercial `InterVar` or `ANNOVAR` source code, implementing published ACMG/AMP 2015 (Richards et al.), Tavtigian et al. (2018/2020) Bayesian point-scale rules, ClinGen/Pejaver (2022) calibrated computational thresholds, ClinGen/ACMG (2020) Riggs dosage-sensitivity scoring, and CPIC diplotype-to-phenotype guidelines.
+All code in `plugin:clinical-germline` is 100% original MIT-licensed Python with zero non-commercial `InterVar` or `ANNOVAR` source code, implementing published ACMG/AMP 2015 (Richards et al.), Tavtigian et al. (2018/2020) Bayesian point-scale rules, ClinGen/Pejaver (2022) calibrated computational thresholds, ClinGen/ACMG (2020) Riggs dosage-sensitivity scoring, and CPIC diplotype-to-phenotype guidelines.
 
 ## Division of Work: Upstream `nf-core` Wrappers & Connectors vs. `germ_*` Tools
 
-| Stage / Task | Upstream Wrapper / Connector | Deterministic Downstream Tool (`plugin:germ`) |
+| Stage / Task | Upstream Wrapper / Connector | Deterministic Downstream Tool (`plugin:clinical-germline`) |
 | --- | --- | --- |
 | End-to-end germline WGS/WES alignment & calling | `nf-core/sarek` | — |
 | Deep learning germline SNV/indel calling | `nf-core/modules/deepvariant` | — |

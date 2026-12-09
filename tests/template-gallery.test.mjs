@@ -56,7 +56,7 @@ test('template gallery matches the omics-visualization catalogs', () => {
   assert.equal(listed.size, onDisk.filter((path) => !path.includes(`${sep}layouts${sep}`)).length)
 
   const manifest = readFileSync(join(root, 'resources/plugins/visualization/phi-package.yaml'), 'utf8')
-  assert.match(manifest, /^version: 1\.3\.2$/m)
+  assert.match(manifest, /^version: 1\.4\.0$/m)
 })
 
 test('gallery lists preview_<name>.png drawings and skips escaped or unnamed files', () => {

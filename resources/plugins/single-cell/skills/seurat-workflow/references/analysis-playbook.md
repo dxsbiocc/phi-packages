@@ -223,7 +223,7 @@ source tag — a `[default]` tag on a threshold means you skipped a decision.
 - Marker p-values descriptive; `avg_log2FC` not portable.
 - Unassigned clusters and absent panel genes are reported, not hidden.
 - <2 replicates per group → no condition claim.
-- Missing external R packages (`scDblFinder`, `harmony`, `SingleR`, `monocle3`, `liana`) → project environment if specifically requested, never an in-place install (while native `sc_integrate`, `sc_trajectory`, `sc_communication`, `sc_regulon`, `sc_composition`, and `sc_geneset` run out of the box in `plugin:seurat`).
+- Missing external R packages (`scDblFinder`, `harmony`, `SingleR`, `monocle3`, `liana`) → project environment if specifically requested, never an in-place install (while native `sc_integrate`, `sc_trajectory`, `sc_communication`, `sc_regulon`, `sc_composition`, and `sc_geneset` run out of the box in `plugin:single-cell-seurat`).
 
 ## Sources and licenses
 

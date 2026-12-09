@@ -1,7 +1,7 @@
 # single-cell-atac
 
 Single-cell chromatin accessibility (scATAC) analysis plugin. **Python single route**: snapatac2 + scanpy, private locked environment
-`plugin:scatac`, tool prefix `scatac_`. The main engine is **snapatac2** (Rust backend, file-backed AnnData,
+`plugin:single-cell-atac`, tool prefix `scatac_`. The main engine is **snapatac2** (Rust backend, file-backed AnnData,
 plotly figures); scanpy is used only downstream of the gene activity matrix. The analysis unit is the
 **cell (barcode)**, not a spot/bin.
 
@@ -79,13 +79,13 @@ doi:10.1038/s41598-019-45839-z. No upstream text/figures/data are copied.
 
 ## Environment
 
-`environments/scatac/environment.yml` declares the dependencies (pure conda, no pip), and `locks/` holds the lock files for the three
+`environments/single-cell-atac/environment.yml` declares the dependencies (pure conda, no pip), and `locks/` holds the lock files for the three
 platforms (darwin-arm64, darwin-x64, linux-x64). Solving goes through the tuna mirror, then the host is rewritten back to the official one.
 macs3 is distributed with the environment as a snapatac2 dependency.
 
 ## Gaps (reported as facts by `scatac_env_probe`, handled via a project environment)
 
-- **ArchR/Signac (R route)**: the R/Bioconductor scATAC suite is not implemented here; Python `scatac_tf_deviation` natively provides GC-matched chromVAR per-cell TF deviations in `plugin:scatac`, and `scatac_peak2gene` computes cis enhancer-gene links.
+- **ArchR/Signac (R route)**: the R/Bioconductor scATAC suite is not implemented here; Python `scatac_tf_deviation` natively provides GC-matched chromVAR per-cell TF deviations in `plugin:single-cell-atac`, and `scatac_peak2gene` computes cis enhancer-gene links.
 - **episcanpy**: although it is on bioconda, at runtime `from numpy import NaN` is incompatible with numpy 2, so it is not distributed with the environment.
 - **scvi-tools / magic-impute**: pip-only, and the locked environment does not support pip.
 - **TF-gene GRN**: not implemented (a snapatac2 inject extension, not part of this plugin).

@@ -77,7 +77,7 @@ jobs:
         with:
           environment-name: phi-chem-ci
           create-args: >-
-            --file resources/plugins/drug-discovery/environments/chem/locks/linux-x64.txt
+            --file resources/plugins/drug-discovery/environments/drug-discovery/locks/linux-x64.txt
       - name: Run drug-discovery RDKit locked environment tests
         shell: bash -el {0}
         env:
@@ -94,7 +94,7 @@ jobs:
         with:
           environment-name: phi-scanpy-ci
           create-args: >-
-            --file resources/plugins/single-cell/environments/scanpy/locks/linux-x64.txt
+            --file resources/plugins/single-cell/environments/single-cell-scanpy/locks/linux-x64.txt
       - name: Run single-cell Scanpy end-to-end tests
         shell: bash -el {0}
         env:
@@ -111,7 +111,7 @@ jobs:
         with:
           environment-name: phi-scatac-ci
           create-args: >-
-            --file resources/plugins/single-cell-atac/environments/scatac/locks/linux-x64.txt
+            --file resources/plugins/single-cell-atac/environments/single-cell-atac/locks/linux-x64.txt
       - name: Run single-cell-atac locked environment tests
         shell: bash -el {0}
         env:
@@ -128,7 +128,7 @@ jobs:
         with:
           environment-name: phi-spatial-ci
           create-args: >-
-            --file resources/plugins/spatial-transcriptomics/environments/spatial/locks/linux-x64.txt
+            --file resources/plugins/spatial-transcriptomics/environments/spatial-transcriptomics/locks/linux-x64.txt
       - name: Run spatial-transcriptomics 0.2.0 end-to-end tests
         shell: bash -el {0}
         env:
@@ -145,7 +145,7 @@ jobs:
         with:
           environment-name: phi-chip-ci
           create-args: >-
-            --file resources/plugins/chromatin-profiling/environments/chip/locks/linux-x64.txt
+            --file resources/plugins/chromatin-profiling/environments/chromatin-profiling/locks/linux-x64.txt
       - name: Install pinned R sourcePackages and run chromatin-profiling tests
         shell: bash -el {0}
         run: |
@@ -163,7 +163,7 @@ jobs:
         with:
           environment-name: phi-seurat-ci
           create-args: >-
-            --file resources/plugins/single-cell/environments/seurat/locks/linux-x64.txt
+            --file resources/plugins/single-cell/environments/single-cell-seurat/locks/linux-x64.txt
       - name: Install pinned R sourcePackages and run Seurat route tests
         shell: bash -el {0}
         run: |

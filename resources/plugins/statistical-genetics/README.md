@@ -4,13 +4,13 @@ Statistical genetics, GWAS summary-statistics harmonization, LD Score Regression
 multi-causal SuSiE-RSS fine-mapping, cross-cohort meta-analysis, and polygenic
 risk score (PRS) evaluation plugin (`toolPrefix: gwas`, agent
 `StatisticalGenetics`) running in a locked MIT/BSD `conda-forge` environment
-(`plugin:gwas`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
+(`plugin:statistical-genetics`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
 
-All code in `plugin:gwas` is 100% original MIT-licensed Python.
+All code in `plugin:statistical-genetics` is 100% original MIT-licensed Python.
 
 ## Division of Work: Upstream Wrappers, `gwas_*` Tools, and Downstream `mendelian-randomization` (`mr_*`)
 
-| Stage / Task | Upstream `nf-core` Wrapper | Deterministic Local Tool (`plugin:gwas`) | Downstream `mendelian-randomization` (`plugin:mr`) |
+| Stage / Task | Upstream `nf-core` Wrapper | Deterministic Local Tool (`plugin:statistical-genetics`) | Downstream `mendelian-randomization` (`plugin:mendelian-randomization`) |
 | --- | --- | --- | --- |
 | Genotype QC, PCA, MAF/HWE filtering & LD matrix computation | `nf-core/modules/plink2` | — | — |
 | Whole-genome mixed-model association (quantitative & binary) | `nf-core/modules/regenie` | — | — |

@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: drug-discovery
 type: plugin
-version: 0.1.1
+version: 0.2.0
 title: Drug Discovery
 summary: >-
   Cheminformatics & small-molecule drug discovery workflow (chem_): SMILES
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/chem-workflow
 environments:
-  chem:
-    spec: environments/chem/environment.yml
+  drug-discovery:
+    spec: environments/drug-discovery/environment.yml

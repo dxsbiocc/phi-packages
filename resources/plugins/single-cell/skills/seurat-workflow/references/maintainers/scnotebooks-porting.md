@@ -29,7 +29,7 @@ Three properties follow, and each one rules out a mechanical conversion:
 
 A skill is one capability with its own scripts; a plugin is a composite of
 agents, skills, and their environment. The scNotebooks content shares one
-environment (`plugin:seurat`), one agent role (single-cell analysis), and one chain of
+environment (`plugin:single-cell-seurat`), one agent role (single-cell analysis), and one chain of
 steps. Splitting it into 13 standalone skills would duplicate the object I/O and
 the argument handling 13 times, and would put 13 near-identical entries in the
 catalog.
@@ -55,7 +55,7 @@ catalog.
 
 ## Environment reality, stated instead of hidden
 
-The plugin maintains its own environment (`plugin:seurat`, R 4.5 + Seurat 6.0.0)
+The plugin maintains its own environment (`plugin:single-cell-seurat`, R 4.5 + Seurat 6.0.0)
 rather than borrowing the shared `phi-r`, so the script chain and the notebook
 kernel stay on one pinned version. The single-cell stack it ships is deliberately
 small. Checking the spec directly:

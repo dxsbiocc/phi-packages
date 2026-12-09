@@ -1,4 +1,4 @@
-name: wa
+name: wetlab-assay
 description: >-
   Private wet-lab assay quantification and biochemical kinetics environment:
   Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base for MIQE

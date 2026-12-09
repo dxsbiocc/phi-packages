@@ -1,7 +1,7 @@
 # Step note: TF regulon activity (`regulon`)
 
 ## Purpose
-Infer single-cell transcription factor (TF) regulon activity per cell directly inside `plugin:scanpy` using either **AUCell** (recovery AUC among top expressed genes) or **ULM** (weighted univariate linear model $t$-statistic), stored in `adata.obsm["X_regulon"]`.
+Infer single-cell transcription factor (TF) regulon activity per cell directly inside `plugin:single-cell-scanpy` using either **AUCell** (recovery AUC among top expressed genes) or **ULM** (weighted univariate linear model $t$-statistic), stored in `adata.obsm["X_regulon"]`.
 
 ## How it works
 - Reads unscaled log-normalized expression from `adata.layers["lognorm"]` (fallback `adata.X`).

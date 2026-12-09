@@ -12,7 +12,7 @@ description: >-
   ACMG, PVS1, HPO, Exomiser, CPIC, PGx, star allele, CYP2C19, CYP2D6, DPYD,
   germline CNV, 罕见病, 遗传病, 家系分析, 致病性评级, 药物基因组, 星号等位基因.
 phi:
-  environment: plugin:germ
+  environment: plugin:clinical-germline
   attachTo:
     - ClinicalGermline
   scripts:

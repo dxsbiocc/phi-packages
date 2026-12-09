@@ -1,7 +1,7 @@
 # spatial-transcriptomics
 
 Spatial transcriptomics analysis plugin. **Python route only**: scanpy + squidpy +
-spatialdata in the private locked environment `plugin:spatial`, tool prefix `st_py_`.
+spatialdata in the private locked environment `plugin:spatial-transcriptomics`, tool prefix `st_py_`.
 Covers two sequencing-based platforms:
 
 | Platform | Input | Analysis unit |
@@ -55,7 +55,7 @@ Stereo-seq application papers. No upstream text/figures/data are copied.
 
 ## Environment
 
-`environments/spatial/environment.yml` declares the dependencies, and `locks/` holds the lock
+`environments/spatial-transcriptomics/environment.yml` declares the dependencies, and `locks/` holds the lock
 files for the three platforms (darwin-arm64, darwin-x64, linux-x64). Solving goes through the
 tuna mirror, then the URLs are rewritten back to the official host.
 

@@ -1,4 +1,4 @@
-name: viz
+name: visualization
 description: >-
   Private scientific plotting environment for visualization (R 4.4 + Python 3.12
   stdlib helper runtime + CRAN/Bioconductor/GitHub plotting packages for all
