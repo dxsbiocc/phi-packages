@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#0F172A"/>
-  <path d="M18 14C30 14 34 22 46 22C34 22 30 32 18 32C30 32 34 42 46 42C34 42 30 50 18 50" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M46 14C34 14 30 22 18 22C30 22 34 32 46 32C34 32 30 42 18 42C30 42 34 50 46 50" stroke="#818CF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-  <circle cx="18" cy="14" r="3" fill="#38BDF8"/>
-  <circle cx="46" cy="22" r="3" fill="#38BDF8"/>
-  <circle cx="18" cy="32" r="3" fill="#38BDF8"/>
-  <circle cx="46" cy="42" r="3" fill="#38BDF8"/>
-  <circle cx="18" cy="50" r="3" fill="#38BDF8"/>
+  <!-- Intertwined designed protein backbone ribbons -->
+  <path d="M16 10C30 10 34 20 48 20C34 20 30 32 16 32C30 32 34 44 48 44C34 44 30 54 16 54" stroke="#1AAFD0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 10C34 10 30 20 16 20C30 20 34 32 48 32C34 32 30 44 16 44C30 44 34 54 48 54" stroke="#6A67CE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+  <!-- Designed residue anchor nodes -->
+  <circle cx="16" cy="10" r="3.8" fill="#11A579"/>
+  <circle cx="48" cy="20" r="3.8" fill="#E68310"/>
+  <circle cx="16" cy="32" r="3.8" fill="#1AAFD0"/>
+  <circle cx="48" cy="44" r="3.8" fill="#E73F74"/>
+  <circle cx="16" cy="54" r="3.8" fill="#6A67CE"/>
 </svg>

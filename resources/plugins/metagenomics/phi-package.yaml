@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: metagenomics
 type: plugin
-version: 0.3.2
+version: 0.3.3
 title: Metagenomics
 summary: >-
   Three microbiome downstream routes in one locked Python environment (mg_):

@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: chromatin-profiling
 type: plugin
-version: 0.3.0
+version: 0.3.1
 title: Chromatin Profiling
 summary: >-
   Downstream bulk ChIP-seq/CUT&Tag/CUT&RUN in R/Bioconductor (chip_): FRiP and

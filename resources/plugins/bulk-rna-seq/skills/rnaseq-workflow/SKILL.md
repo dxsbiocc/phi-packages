@@ -204,10 +204,9 @@ phi:
       timeoutSeconds: 300
     - name: inspect
       description: >-
-        Inspect an expression matrix (inferring raw_counts vs tpm_or_cpm vs
-        log_normalized), sample metadata (sample alignment, replicate counts,
-        batch-group collinearity), existing DE table, and/or GMT gene-set file.
-        Call first before launching DESeq2/edgeR or pathway analysis.
+        Report numeric properties of an expression matrix, sample alignment and
+        additive batch/group design rank, or summarize an existing DE table or GMT
+        file. Get the matrix scale from its provenance before choosing a method.
       run: [python, ./scripts/rna_inspect.py]
       args:
         type: object
@@ -229,7 +228,7 @@ phi:
             description: Primary condition column in metadata (default condition).
           batch_col:
             type: string
-            description: Optional batch column to test for collinearity with group_col.
+            description: Optional categorical batch column for the additive design rank check.
           de_table:
             type: string
             format: input-path
@@ -737,7 +736,7 @@ FASTQ ──(nf-core/rna-seq / salmon / kallisto)──▶ quant.sf / abundance.
 Salmon / kallisto ──rna_tximport──▶ lengthScaledTPM gene_counts.tsv + gene_tpm.tsv
 NCBI GEO cohort ────rna_geo_import──▶ expression_matrix.tsv + samplesheet.tsv
 Ensembl/RefSeq IDs ─rna_id_map──────▶ cleaned gene symbols (GTF / mapping table)
-counts + metadata ──rna_inspect──▶ verify raw counts & batch-group design
+counts + metadata ──rna_inspect──▶ matrix properties, sample alignment & design rank
                   ──rna_qc───────▶ library sizes, PCA, correlation & outlier check
                   ──(local/differential-expression: deseq2 / edger / limma / timeseries)──▶ DE table(s)
 multi-batch expr ───rna_batch_correct──▶ ComBat log matrix (for PCA/WGCNA/GSVA/TME only)
@@ -755,8 +754,8 @@ RNA DE + ATAC/ChIP DE ─rna_nine_quadrant──▶ 9-quadrant concordance/disco
 
 ## Hard red lines
 
-1. **Never pass TPM/FPKM/VST or ComBat-adjusted matrices to DESeq2 or edgeR**: verify `inferred_kind == "raw_counts"` via `rna_inspect` first; model batches in DESeq2/edgeR via `~ batch + condition` and reserve `rna_batch_correct` for visualization, clustering, WGCNA, `rna_pathway_score`, and `rna_tme_deconv`.
-2. **Check batch-condition collinearity**: if `rna_inspect` flags `confounded: true`, do not silently fit `~ batch + condition` (rank-deficient).
+1. **Verify the input scale before choosing a method.** Use the exact upstream output and processing parameters, dataset processing documentation, or user confirmation. Column sums, integer values and labels inferred by `rna_geo_import` or `rna_id_map` cannot establish the scale. When provenance is missing, pause matrix-dependent analysis. DESeq2 and edgeR require suitable count inputs. Reserve ComBat-adjusted outputs from `rna_batch_correct` for visualization and exploratory analysis.
+2. **Check the design before fitting a model with batch and condition.** Resolve an unchecked or rank-deficient additive design before fitting it. For other formulas, check the rank of the design actually used.
 3. **Explicit background universe in ORA**: pass the full DE table (or explicit `--background` of expressed genes), never an unstated genome-wide default.
 4. **Unfiltered ranked table in GSEA**: never pre-filter the DE table to `padj < 0.05` before calling `rna_gsea`.
-5. **Replicate floor**: warn explicitly whenever any group has `n < 3` replicates.
+5. **Biological replication**: establish the independent experimental units from the study design and explain limits on inference when replication is sparse.

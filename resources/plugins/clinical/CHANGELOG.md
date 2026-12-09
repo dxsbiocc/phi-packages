@@ -1,5 +1,9 @@
 # Changelog — clinical
 
+## 0.2.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.2.0 (2026-11-26)
 
 Expanded `prediction-causal-workflow` from 5 to 8 tools (14 `clin_*` tools total across the plugin):

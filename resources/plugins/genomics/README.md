@@ -1,6 +1,6 @@
 # genomics
 
-Downstream somatic cancer genomics plugin (`0.4.0`, `toolPrefix: gen`, private
+Downstream somatic cancer genomics plugin (`0.4.1`, `toolPrefix: gen`, private
 pure-conda environment `plugin:genomics`, 10 tools).
 
 ## Scope & division of work

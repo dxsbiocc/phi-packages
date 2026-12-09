@@ -1,5 +1,9 @@
 # Changelog — genomics
 
+## 0.4.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.4.0 (2026-11-29)
 
 - Add `gen_fetch_signatures`: downloads, validates (all 96 canonical pyrimidine trinucleotide channels), and SHA-256-caches official Sanger COSMIC v3.4 / v3.3.1 SBS96 mutational signature matrices (`GRCh38`, `GRCh37`, `mm10`), with optional `--exclude_artifacts` filtering (`SBS27`/`SBS43`/`SBS45`–`SBS60`/`SBS95`), for zero-friction `gen_signatures --ref_signatures` execution.

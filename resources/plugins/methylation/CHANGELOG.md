@@ -1,5 +1,9 @@
 # Changelog — methylation
 
+## 0.1.3 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.1.2 (2026-11-29)
 
 - Synced `README.md` version header and incremented patch version to preserve immutable registry archive digests.

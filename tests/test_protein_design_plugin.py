@@ -46,7 +46,7 @@ class TestProteinDesignPluginContract(unittest.TestCase):
 
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: protein-design", manifest)
-        self.assertIn("version: 0.2.0", manifest)
+        self.assertIn("version: 0.2.1", manifest)
         self.assertIn("toolPrefix: pd", manifest)
         for skill in ("protein-design-workflow", "structure-input-prep", "design-evaluation"):
             self.assertIn(f"skills/{skill}", manifest)

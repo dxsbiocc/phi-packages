@@ -1,10 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M12 20v-7"/>
-  <path d="M12 13L7 6"/>
-  <path d="M12 13l5-7"/>
-  <path d="M5.2 8.2L7 6l2.4 1.6" stroke="#0284c7"/>
-  <path d="M18.8 8.2L17 6l-2.4 1.6" stroke="#0284c7"/>
-  <circle cx="7" cy="4.2" r="1.4" fill="#f59e0b" stroke="none"/>
-  <circle cx="17" cy="4.2" r="1.4" fill="#f59e0b" stroke="none"/>
-  <path d="M8.5 20h7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Antibody Fc stem & heavy chain Y -->
+  <path d="M32 54V35" stroke="#11A579" stroke-width="4" stroke-linecap="round"/>
+  <path d="M22 54H42" stroke="#888888" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 35L17 16" stroke="#11A579" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M32 35L47 16" stroke="#11A579" stroke-width="3.8" stroke-linecap="round"/>
+  <!-- Light chain Fab arms -->
+  <path d="M11 22L17 16L24 20.5" stroke="#1AAFD0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 22L47 16L40 20.5" stroke="#1AAFD0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bound antigen epitopes -->
+  <circle cx="16.5" cy="11" r="4.5" fill="#E68310"/>
+  <circle cx="47.5" cy="11" r="4.5" fill="#E73F74"/>
 </svg>

@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: mendelian-randomization
 type: plugin
-version: 0.1.0
+version: 0.1.1
 title: Mendelian Randomization
 summary: >-
   Genetic epidemiology & causal inference (mr_): GWAS summary-stat QC with

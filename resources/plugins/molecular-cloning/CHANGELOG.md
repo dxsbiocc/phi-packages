@@ -1,5 +1,9 @@
 # Changelog — molecular-cloning
 
+## 0.1.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.1.0 (2026-11-26)
 
 Initial release: Molecular cloning, primer design, codon optimization, construct assembly, and Sanger ABIF verification plugin (`toolPrefix: mc`, agent `MolecularCloning`, private locked environment `plugin:mc`).

@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: drug-discovery
 type: plugin
-version: 0.1.0
+version: 0.1.1
 title: Drug Discovery
 summary: >-
   Cheminformatics & small-molecule drug discovery workflow (chem_): SMILES

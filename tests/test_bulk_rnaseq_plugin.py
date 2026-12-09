@@ -1,5 +1,5 @@
 """End-to-end unit and contract tests for the bulk-rna-seq plugin (toolPrefix: rna):
-  - rna_inspect (raw_counts vs TPM detection, batch-condition collinearity)
+  - rna_inspect (matrix observations, sample alignment, additive design rank)
   - rna_qc (library sizes, PCA, correlation heatmap, outlier flagging)
   - rna_compare (multi-contrast DEG integration, shared_up/down/discordant)
   - rna_ora (hypergeometric ORA with explicit background universe)
@@ -35,6 +35,63 @@ class TestBulkRnaSeqPlugin(unittest.TestCase):
         self.assertTrue((RNA_PLUGIN / "skills" / "rnaseq-workflow" / "SKILL.md").is_file())
         for reserved in ("wrappers", "mcp", "orchestrator"):
             self.assertFalse((RNA_PLUGIN / reserved).exists())
+
+    def test_rna_inspect_reports_integer_tpm_without_inferring_its_origin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            matrix = Path(tmp) / "rounded-tpm.tsv"
+            matrix.write_text("gene\tS1\tS2\nA\t250000\t650000\nB\t750000\t350000\n", encoding="utf-8")
+            result = _run_json([sys.executable, str(RNA_SCRIPTS / "rna_inspect.py"), "--matrix", str(matrix)])
+
+        self.assertNotIn("inferred_kind", result["matrix"])
+        self.assertNotIn("ready_steps", result)
+        self.assertTrue(result["matrix"]["all_nonnegative_integers"])
+        self.assertEqual(result["matrix"]["median_col_sum"], 1_000_000)
+
+    def test_rna_inspect_checks_additive_design_on_matrix_samples(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            matrix = tmp_dir / "matrix.tsv"
+            matrix.write_text("gene\tS1\tS2\tS3\tS4\nA\t1\t2\t3\t4\n", encoding="utf-8")
+            metadata = tmp_dir / "metadata.tsv"
+            command = [
+                sys.executable,
+                str(RNA_SCRIPTS / "rna_inspect.py"),
+                "--matrix",
+                str(matrix),
+                "--metadata",
+                str(metadata),
+                "--batch_col",
+                "batch",
+            ]
+            metadata.write_text(
+                "sample\tcondition\tbatch\nS1\tA\tX\nS2\tB\tX\nS3\tC\tY\nS4\tC\tZ\nextra\tB\tY\n",
+                encoding="utf-8",
+            )
+            result = _run_json(command)
+            self.assertEqual(result["metadata"]["extra_metadata_samples"], ["extra"])
+            design = result["metadata"]["batch_collinearity"]
+            self.assertTrue(design["confounded"])
+            self.assertEqual((design["rank"], design["n_columns"]), (4, 5))
+
+            metadata.write_text(
+                "sample\tcondition\tbatch\nS1\tA\tX\nS2\tB\tX\nS3\tA\tY\nS4\tB\tY\n",
+                encoding="utf-8",
+            )
+            design = _run_json(command)["metadata"]["batch_collinearity"]
+            self.assertFalse(design["confounded"])
+            self.assertEqual((design["rank"], design["n_columns"]), (3, 3))
+
+            for invalid_rows in (
+                "S1\tA\tX\nS2\tB\tX\nS3\tA\tY\n",  # Missing matrix sample
+                "S1\tA\tX\nS2\tB\tX\nS3\tA\tY\nS4\tB\tY\nS4\tB\tY\n",  # Duplicate sample ID
+                "S1\tA\tX\nS2\tB\tX\nS3\tA\tY\nS4\tB\t \n",  # Blank batch label
+                "S1\tA\tX\nS2\tA\tX\nS3\tA\tY\nS4\tA\tY\n",  # Single condition
+            ):
+                with self.subTest(metadata=invalid_rows):
+                    metadata.write_text("sample\tcondition\tbatch\n" + invalid_rows, encoding="utf-8")
+                    result = _run_json(command)
+                    self.assertNotIn("batch_collinearity", result["metadata"])
+                    self.assertTrue(any("Additive design unchecked" in warning for warning in result["warnings"]))
 
     def test_rna_inspect_and_qc(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -73,7 +130,7 @@ class TestBulkRnaSeqPlugin(unittest.TestCase):
                     "batch",
                 ]
             )
-            self.assertEqual(insp["matrix"]["inferred_kind"], "raw_counts")
+            self.assertTrue(insp["matrix"]["all_nonnegative_integers"])
             self.assertTrue(insp["metadata"]["batch_collinearity"]["confounded"])
             self.assertTrue(any("CONFOUNDED" in w for w in insp["warnings"]))
 

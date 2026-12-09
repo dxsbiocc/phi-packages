@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: immunoinformatics
 type: plugin
-version: 0.1.0
+version: 0.1.1
 title: Immunoinformatics
 summary: >-
   Downstream immunoinformatics workflow (imm_): AIRR/10x/TRUST4/MiXCR

@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: wetlab-assay
 type: plugin
-version: 0.1.0
+version: 0.1.1
 title: Wet-Lab Assay
 summary: >-
   Quantitative wet-lab assay workflow (wa_): MIQE-compliant RT-qPCR relative

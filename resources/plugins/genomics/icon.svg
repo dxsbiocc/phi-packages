@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#0F172A"/>
-  <!-- Double helix strands -->
-  <path d="M18 12 C30 20, 34 28, 46 36 C34 44, 30 50, 18 54" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-  <path d="M46 12 C34 20, 30 28, 18 36 C30 44, 34 50, 46 54" stroke="#A78BFA" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <!-- Base-pair rungs -->
-  <line x1="23" y1="17" x2="41" y2="17" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
-  <line x1="27" y1="24" x2="37" y2="24" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
-  <line x1="27" y1="42" x2="37" y2="42" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
-  <line x1="23" y1="49" x2="41" y2="49" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <line x1="21" y1="15" x2="43" y2="15" stroke="#888888" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="25" y1="23" x2="39" y2="23" stroke="#888888" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="25" y1="41" x2="39" y2="41" stroke="#888888" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="21" y1="49" x2="43" y2="49" stroke="#888888" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Double helix strands -->
+  <path d="M16 9C30 18 34 27 48 36C34 45 30 51 16 55" stroke="#1AAFD0" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M48 9C34 18 30 27 16 36C30 45 34 51 48 55" stroke="#6A67CE" stroke-width="3.6" stroke-linecap="round"/>
   <!-- Highlighted somatic variant locus -->
-  <circle cx="32" cy="33" r="4.5" fill="#F43F5E" stroke="#FFF1F2" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="7.5" fill="#E73F74" fill-opacity="0.2" stroke="#E73F74" stroke-width="2.6"/>
+  <circle cx="32" cy="32" r="3.6" fill="#E73F74"/>
 </svg>

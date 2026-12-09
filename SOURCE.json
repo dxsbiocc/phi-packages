@@ -414,35 +414,35 @@
       "path": "resources/plugins/literature-library/",
       "kind": "plugin",
       "origin": "First packaged landing of literature-library 0.6.0 (demo trees excluded), restructured in 0.7.0 into two task-oriented skills and 12 tools. Project-scoped literature library: HTTP search over open sources, file import, deduplication, export, wiki compiled by the invoking agent. No commercial gateways, embeddings, MCP server or plugin API keys. research-evidence is not merged.",
-      "packageVersion": "0.7.2"
+      "packageVersion": "0.7.3"
     },
     {
       "path": "resources/plugins/single-cell/",
       "origin": "Authored in phi-packages. Ports the executable analysis steps of the scNotebooks single-cell curriculum (https://github.com/integrativebioinformatics/scNotebooks, commit 55229bb496f5b6b96eae266ac867e5068d600464) into a Phi plugin: seven Seurat script tools in skills/seurat-workflow, plus a reference-only curriculum map in skills/scnotebooks-curriculum. No notebook text, image, or data file is copied; the upstream notebooks remain CC BY 4.0 (Rojas-Hidalgo et al., Nat Genet, 2026). 0.2.0 adds a notebook path (tool sc_notebook): it generates a runnable R notebook in the user's project with real inline Seurat code plus explanations, for modules 4, 5, 8, and 9, and can execute every cell once as a self check. No .ipynb is stored in this repository: the skill contract forbids executing anything from assets/, and Phi's notebook tools operate on the user's project, so the notebook is generated there against the already-installed phi-r R kernel. 0.3.0 refactors sc_notebook into a fragment library (assets/fragments) plus a deterministic renderer: the agent passes steps and parameter values, the renderer fills placeholders into one finished notebook with a single config cell, inject/merge sources, relative paths, and render provenance; step selection and threshold decisions stay with the agent per SKILL.md rules. The plugin id is renamed from single-cell-training to single-cell to match its analysis scope, title, agent, and tool prefix. 0.4.0 ships a plugin-private environment (environments/seurat: R 4.5 + Seurat 6.0.0 + IRkernel, with three-platform explicit locks; Seurat 6.0.0, RcppThread 2.4.0 and GenomeInfoDbData pinned as sourcePackages because no usable conda build exists) instead of borrowing phi:r@1, so the script chain and the notebook stay on one pinned version. The notebook kernel becomes plugin-single-cell-seurat, synced by Phi's managed-kernel sync for enabled plugin environments that ship r-irkernel or ipykernel. 0.5.0 adds a parallel Python toolkit in the same plugin: skills/scanpy-workflow (ten sc_py_* tools) with its own private environment (environments/scanpy: Python 3.13 + scanpy 1.13 + ipykernel, three-platform explicit locks; bbknn reported as a gap because bioconda has no py313 build), notebook presets 1-7 adapted from the NBIS workshop-scRNAseq scanpy labs (https://nbisweden.github.io/workshop-scRNAseq/, CC-BY-4.0 per the repository LICENSE — the site footer's GPL-3 label contradicts it; reference-only: fragment code is original and attribution is carried in preset intros and these notes), and a byte-identical shared build_notebook.py renderer across both skills (asserted by a repository test). The SingleCell agent routes by the user's R/Python preference and declares no session environment, because each skill's phi.environment wins over the agent binding. The former standalone resources/skills/scanpy skill (K-Dense, BSD-3-Clause) is absorbed into scanpy-workflow and removed. 0.6.0 unifies each route on one analysis source: assets/fragments is the teaching code executed by both the notebook renderer and the script tools (scripts/_fragments runs the same fragments; tool scripts are thin flag-to-config adapters; scripts/reports only serializes JSON; fragment chatter goes to stderr so stdout stays one JSON). Field-by-field parity against the pre-refactor reports: R 7/7 and Python 10/10 identical modulo output paths. The scnotebooks-curriculum skill is folded into seurat-workflow/references (plugin skills 3 to 2, repo plugin skills 7 to 6, total skills 23 to 22). A knowledge layer is added: 30 per-step notes in references/step-notes/ (purpose/principle/interpretation/pitfalls, the notebook's teaching cells, paired to fragments by step id) and references/analysis-playbook.md in both skills — the agent's decision manual, per stage call/read/decide/red-lines with threshold starting points grounded in the tools' JSON contracts — plus references/README.md indexing by function (agent decision docs, step notes and cross-route handoff vs maintainers/ provenance); skill directories are organized by function (assets holds only render source material: flat assets/fragments code plus assets/steps.json presets; all Markdown lives in references); original prose distilled from OSCA (CC BY 4.0), sc-best-practices (Apache 2.0; Heumos, Schaar, Lance et al., Nat Rev Genet 2023, DOI 10.1038/s41576-023-00586-w), the Cambridge/Hemberg singlecellcourse.org course (GPL-3, not OSCA), and the NBIS labs. The NBIS license is corrected everywhere to CC-BY-4.0 per the repository LICENSE (the site footer's GPL-3 label contradicts it). The renderer gains bool/list parameter types and stays byte-identical across skills; show_plot prints inline only under IRkernel so Rscript runs no longer leave Rplots.pdf in the working directory. 0.8.0 adds sc_py_regulon (AUCell/ULM + Preset 9) and sc_communication (R L-R + Preset 10) with zero new Conda dependencies. 1.0.0 completes full R/Python parity across sc_trajectory (Diffusion Map/DPT/PAGA + Preset 6), sc_regulon (AUCell/ULM + Preset 11), and on-demand sc_fetch_genesets / sc_py_fetch_genesets.",
-      "packageVersion": "1.0.0"
+      "packageVersion": "1.0.1"
     },
     {
       "path": "resources/plugins/metagenomics/",
       "origin": "Authored in phi-packages. Metagenomics plugin (toolPrefix mg, agent Metagenomics) with three downstream script-chain skills (19 tools: 10 profiling-workflow + 8 mag-workflow + 1 amplicon-workflow) and one private locked environment (Python 3.13 + pandas/numpy/scipy/matplotlib-base; three-platform explicit locks solved with micromamba against the tuna mirror and rewritten to official conda.anaconda.org URLs). profiling-workflow covers Kraken2/Bracken/MetaPhlAn/MPA/HUMAnN merging, rarefaction, alpha/beta diversity + PERMDISP + multi-covariate PERMANOVA, Mann-Whitney/Kruskal differential testing, CLR+OLS covariate-adjusted multivariable testing (mg_multivariable), HUMAnN functional normalization/regrouping, barplots/heatmaps, Spearman co-occurrence networks, and leak-free CV classification; mag-workflow covers QUAST, CheckM/CheckM2 MIMAG QC & filtering, GTDB/CoverM/dRep joined MAG tables, prokka/prodigal/eggNOG functional matrices, AMRFinderPlus/ABRicate/RGI/antiSMASH trait summaries, KEGG/gapseq/SBML metabolic completeness (mg_mag_metabolism), and GTDB Newick patristic tree distances; amplicon-workflow covers Weighted/Unweighted UniFrac (mg_amplicon_unifrac). Upstream steps stay on nf-core/mag, nf-core/ampliseq, and module wrappers.",
-      "packageVersion": "0.3.2"
+      "packageVersion": "0.3.3"
     },
     {
       "path": "resources/plugins/metabolomics/",
       "kind": "plugin",
       "origin": "Authored in phi-packages. Metabolomics plugin (toolPrefix mb, agent Metabolomics) with one downstream script-chain skill (lcms-workflow, eleven mb_* tools: inspect/qc/drift_correct/preprocess/multivariate/univariate/annotate/ms2_match/fetch_pathways/pathway/plot) and one private locked environment (Python 3.13 + pandas/numpy/scipy/matplotlib-base). Untargeted LC-MS & lipidomics feature tables: vendor export recognition (xcms/MZmine/MS-DIAL/MetaboAnalyst), QC-RLSC robust NumPy LOESS injection-order drift correction (mb_drift_correct), QC RSD/detection filtering, deterministic impute->normalize->transform, PCA + PLS-DA + binary OPLS-DA/S-plot with VIP and permutation Q2, Welch/Wilcoxon/Kruskal/paired/covariate-OLS + BH FDR + volcano, deterministic m/z isotopes/adducts/neutral-losses (MSI level 3), MSP/MGF cosine matching (MSI level 2), open Reactome CC0 ChEBI pathway fetching (mb_fetch_pathways), and ID/mummichog/lipid-class pathway enrichment (mb_pathway). Upstream peak picking, multi-group (>=3) OPLS-DA, GSimp, CAMERA full, SIRIUS/MetFrag/GNPS, GC-MS RI, NMR, and targeted MRM are documented gaps.",
-      "packageVersion": "0.4.0"
+      "packageVersion": "0.4.1"
     },
     {
       "path": "resources/plugins/single-cell-atac/",
       "kind": "plugin",
       "origin": "Authored in phi-packages. Single-cell ATAC plugin (toolPrefix scatac, agent SingleCellAtac) with one Python-route skill (scatac-workflow, twelve scatac_* tools: inspect/qc/preprocess/peaks/markers/annotate/motif/tf_deviation/peak2gene/integrate/notebook/env_probe) and one private locked environment plugin:scatac (Python 3.12 + snapatac2 2.10 + scanpy 1.12 + ipykernel, pure conda, three-platform explicit locks). assets/fragments (18 steps, 7 presets) drives both script tools and the notebook renderer (RENDERER_VERSION=3). chrom_sizes bundled offline (hg38/mm10/hg19/mm39); ENCODE hg38/mm10 blacklist inlined base64-gzip in assets/fragments/blacklist.py; GFF3/FASTA are user input-path resources.",
-      "packageVersion": "0.2.1"
+      "packageVersion": "0.2.2"
     },
     {
       "path": "resources/plugins/chromatin-profiling/",
       "kind": "plugin",
       "origin": "Authored in phi-packages. Chromatin profiling plugin (toolPrefix chip, agent ChromatinProfiling) with one R-route skill (chromatin-workflow, eleven chip_* tools: inspect/qc/consensus/count/diff/annotate/super_enhancer/motif/visualize/notebook/env_probe) and one private locked environment plugin:chip (R 4.5 + DiffBind 3.20 + DESeq2 + edgeR + csaw 1.44 + ChIPseeker 1.46 + Biostrings + ComplexHeatmap; csaw gated off darwin-arm64). Bulk ChIP-seq / CUT&Tag / CUT&RUN downstream: assets/fragments (22 steps, 7 presets) drives scripts and notebooks (RENDERER_VERSION=3). Upstream ChIP uses nf-core/chipseq and CUT&RUN/CUT&Tag SEACR uses local/workflows/cutandrun. ENCODE v2 hg38/mm10 blacklist inlined base64-gzip in assets/fragments/blacklist-filter.R; 0.3.0 adds chip_motif + window_edger cross-platform broad-mark fallback + target-peak super-enhancer signal support.",
-      "packageVersion": "0.3.0"
+      "packageVersion": "0.3.1"
     },
     {
       "path": "resources/wrappers/modules/local/protein_metrics/",
@@ -502,7 +502,7 @@
       "path": "resources/plugins/protein-design/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.2.0",
+      "packageVersion": "0.2.1",
       "origin": "Authored in phi-packages. Protein design domain plugin (toolPrefix pd, agent ProteinDesign) with three skills: protein-design-workflow (playbook, block selection, scaling/iteration tutorials), structure-input-prep (contig/ligand guide plus pure-Python pd_inspect_structure and pd_validate_rfd3_spec), and design-evaluation (metrics/thresholds guide plus pure-Python pd_funnel_report and pd_developability_audit pre-wetlab biophysical/chemical-liability screening). Uses shared phi:python@1; heavy GPU tools run exclusively via local Nextflow wrappers."
     },
     {
@@ -545,112 +545,112 @@
       "path": "resources/plugins/bulk-rna-seq/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.7.0",
+      "packageVersion": "0.7.1",
       "origin": "Authored in phi-packages. Downstream bulk RNA-seq interpretation, co-expression network, TME deconvolution, regulon/footprint, alternative splicing, cross-modal 9-quadrant integration, and pathway analysis plugin (toolPrefix rna, agent BulkRnaSeq, skill rnaseq-workflow) with sixteen deterministic Python tools (rna_id_map, rna_geo_import, rna_tximport, rna_batch_correct, rna_inspect, rna_qc, rna_compare, rna_ora, rna_gsea, rna_pathway_score, rna_regulon, rna_splicing, rna_coexpression, rna_tme_deconv, rna_nine_quadrant, rna_fetch_genesets) in plugin:rnaseq (Python 3.13 + pandas/numpy/scipy/matplotlib-base). Raw FASTQ alignment stays on nf-core/rna-seq, alternative splicing quantification on local/workflows/rnasplice, and core DE/time-series modeling stays on local/differential-expression wrappers."
     },
     {
       "path": "resources/plugins/spatial-transcriptomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.3.0",
+      "packageVersion": "0.3.1",
       "origin": "Authored in phi-packages. Spatial transcriptomics downstream plugin (toolPrefix st, agent SpatialTranscriptomics, skill spatial-workflow, twelve st_py_* tools: inspect/qc/preprocess/integrate/markers/annotate/geneset/spatial/niche/trajectory/deconvolve/communication + st_py_notebook/env_probe) in plugin:spatial (Python 3.12 + scanpy 1.12 + squidpy 1.8 + spatialdata 0.8, three-platform explicit locks) covering 10x Visium/Visium HD and BGI Stereo-seq QC, multi-slice Harmony/ComBat integration, spatial gene-program scoring + Moran's I, SVGs, neighborhood/interaction/Ripley topology, UTAG-style spatial niches, spatial PAGA/DPT trajectory, NNLS deconvolution, and stratified ligand-receptor communication. Knowledge layer originally distilled from OSTA (CC-BY-4.0) and seven Stereo-seq papers; no upstream text, figures, or data copied."
     },
     {
       "path": "resources/plugins/proteomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.4.0",
+      "packageVersion": "0.4.1",
       "origin": "Authored in phi-packages. Quantitative MS-based proteomics and PTM/phosphoproteomics downstream plugin (toolPrefix prot, agent Proteomics, skill proteomics-workflow) with eight deterministic Python tools (prot_rollup, prot_inspect, prot_qc_impute, prot_de, prot_ptm, prot_enrichment, prot_network, prot_fetch_db) in plugin:proteomics (three-platform explicit locks). Raw spectrum searching stays on DIA-NN/MaxQuant/FragPipe or nf-core/quantms."
     },
     {
       "path": "resources/plugins/genomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.4.0",
+      "packageVersion": "0.4.1",
       "origin": "Authored in phi-packages. Somatic cancer genomics downstream plugin (toolPrefix gen, agent Genomics, skill genomics-workflow) with ten deterministic Python tools (gen_vcf2maf, gen_inspect, gen_summary, gen_tmb_ith, gen_interactions, gen_signatures, gen_cnv, gen_hrd_msi, gen_clonality, gen_fetch_signatures) in plugin:genomics (three-platform explicit locks). Raw alignment and variant calling stay on nf-core/sarek."
     },
     {
       "path": "resources/plugins/clinical/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.2.0",
+      "packageVersion": "0.2.1",
       "origin": "Authored in phi-packages. Unified clinical biostatistics, survival modeling, prediction validation, causal inference, trial design, and meta-analysis plugin (toolPrefix clin, agent Clinical, skills survival-workflow and prediction-causal-workflow) with fourteen deterministic Python tools (clin_inspect, clin_table1, clin_km, clin_cox, clin_time_roc, clin_competing_risk, clin_diagnostic_roc, clin_calibration_dca, clin_psm_iptw, clin_rcs, clin_meta, clin_sample_size, clin_subgroup_interaction, clin_nomogram) in plugin:clinical (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Replaces clinical-survival by adding Aalen-Johansen/Fine-Gray competing risks, Sun & Xu DeLong paired ROC/PR diagnostics, TRIPOD calibration & Vickers DCA, PSM/IPTW causal inference, Harrell restricted cubic splines, Fixed/DL/PM/HKSJ meta-analysis, Schoenfeld/Fleiss/Farrington-Manning/Hanley-McNeil sample-size & power calculation, formal multiplicative subgroup interaction forest plots, and Cox/Logistic 0-100 point clinical nomograms."
     },
     {
       "path": "resources/plugins/multi-omics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.2.0",
+      "packageVersion": "0.2.1",
       "origin": "Authored in phi-packages. Cross-modality multi-omics integration plugin (toolPrefix mo, agent MultiOmics, skill multiomics-workflow) with five deterministic Python tools (mo_inspect, mo_rna_protein, mo_pair_assoc, mo_factor_integration, mo_subtype) in plugin:multiomics (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Covers multi-block sample/scale/barcode inspection, RNA-protein 9-quadrant DE concordance and across-sample gene-wise correlation, CLR/log1p Symmetric Procrustes + Mantel + covariate-adjusted Partial Spearman cross-block networks, singular-value-balanced Multiple Factor Analysis / Consensus SVD joint latent factor decomposition, and Wang et al. (2014) Similarity Network Fusion (SNF) patient/sample subtyping with spectral clustering and silhouette QC."
     },
     {
       "path": "resources/plugins/methylation/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.2",
+      "packageVersion": "0.1.3",
       "origin": "Authored in phi-packages. Downstream DNA methylation analysis plugin (toolPrefix meth, agent Methylation, skill methylation-workflow) with five deterministic Python tools (meth_inspect, meth_merge, meth_qc, meth_dmr, meth_annotate) in plugin:methylation (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Pairs with upstream nf-core/methylseq, bismark, and methyldackel wrappers (plus Illumina 450K/EPIC beta matrices) for coverage-filtered beta/depth merging, bimodal beta & logit M-value PCA QC, confounder-adjusted empirical-Bayes M-value DMC and Stouffer DMR calling with delta-beta cutoffs, and GTF promoter/gene-body + CpG Island/Shore/Shelf annotation with GMT ORA."
     },
     {
       "path": "resources/plugins/mendelian-randomization/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.0",
+      "packageVersion": "0.1.1",
       "origin": "Authored in phi-packages. Genetic epidemiology, Two-Sample Mendelian Randomization, and Bayesian locus colocalization plugin (toolPrefix mr, agent MendelianRandomization, skill mr-workflow) with four deterministic Python tools (mr_gwas_qc, mr_harmonize, mr_estimate, mr_coloc) in plugin:mr (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Covers GWAS summary-statistic column standardization, genomic inflation lambda_GC, distance-window clumping, and F-statistic weak-instrument filtering; strand-aware exposure-outcome allele harmonization with ambiguous palindromic SNP rejection; IVW (multiplicative random effects), MR-Egger, Weighted Median, Weighted Mode, Cochran Q, Leave-One-Out, and Steiger directionality testing; and Wakefield approximate Bayes factor colocalization (PP.H0-PP.H4)."
     },
     {
       "path": "resources/plugins/pharmacogenomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.2.0",
+      "packageVersion": "0.2.1",
       "origin": "Authored in phi-packages. Pharmacogenomics, HTS plate QC, dose-response curve modeling, drug-combination synergy, and cohort drug-sensitivity translation plugin (toolPrefix pgx, agent Pharmacogenomics, skill pgx-workflow) with five deterministic Python tools (pgx_dose_response, pgx_synergy, pgx_biomarker, pgx_hts_qc, pgx_predict_cohort) in plugin:pgx (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Covers Zhang Z'-factor/SSMD/Tukey B-score HTS plate QC, 4-parameter log-logistic Hill curve fitting (EC50, absolute IC50, AUC, AAC, R^2, and beyond_tested_range censoring guards), 2D drug-combination synergy scoring across ZIP, Bliss, Loewe, and HSA models, multi-omics drug sensitivity biomarker discovery, and RidgeCV cross-cohort clinical drug-response imputation."
     },
     {
       "path": "resources/plugins/crispr/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.2.0",
+      "packageVersion": "0.2.1",
       "origin": "Authored in phi-packages. CRISPR gene-editing design, Prime Editing pegRNA/ngRNA design, off-target specificity scoring, pooled functional & chemogenetic screening, and post-editing outcome quantification plugin (toolPrefix crispr, agent Crispr, skills guide-design-workflow and screen-editing-workflow) with eight deterministic Python tools (crispr_design_guides, crispr_design_pegrna, crispr_offtarget_scan, crispr_library_check, crispr_screen_qc, crispr_screen_hits, crispr_drugz, crispr_editing_quant) in plugin:crispr (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks), paired with upstream nf-core mageck, crisprcleanr, crispresso2, and bowtie wrappers."
     },
     {
       "path": "resources/plugins/molecular-cloning/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.0",
+      "packageVersion": "0.1.1",
       "origin": "Authored in phi-packages. Molecular cloning, primer design, codon optimization, construct assembly, and Sanger trace verification plugin (toolPrefix mc, agent MolecularCloning, skill cloning-workflow) with four deterministic pure-MIT Python tools (mc_design_primers, mc_codon_optimize, mc_assemble_construct, mc_sanger_verify) in plugin:mc (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Implements SantaLucia (1998) + Owczarzy (2008) nearest-neighbor Tm and hairpin/dimer dG37 scoring, Kazusa/CoCoPUTs host codon optimization with restriction-site elimination, Golden Gate / Gibson / Type II restriction-ligation construct assembly with GenBank .gb export and virtual agarose gel, and binary ABIF .ab1 chromatogram parsing with mixed-peak deconvolution."
     },
     {
       "path": "resources/plugins/wetlab-assay/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.0",
+      "packageVersion": "0.1.1",
       "origin": "Authored in phi-packages. Quantitative wet-lab benchtop assay and biochemical kinetics plugin (toolPrefix wa, agent WetlabAssay, skill assay-workflow) with four deterministic pure-MIT Python tools (wa_qpcr_quant, wa_immunoassay_curve, wa_enzyme_kinetics, wa_binding_kinetics) in plugin:wa (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Covers MIQE-compliant RT-qPCR Pfaffl & geNorm/Andersen multi-reference quantification, weighted 4PL/5PL ELISA/immunoassay calibration with AICc selection and FDA/EMA LLOQ/ULOQ censoring, steady-state Michaelis-Menten/Hill & AICc reversible inhibitor mechanism kinetics with Cheng-Prusoff Ki, and global 1:1 Langmuir SPR/BLI binding kinetics with steady-state KD_eq cross-validation."
     },
     {
       "path": "resources/plugins/immunoinformatics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.0",
+      "packageVersion": "0.1.1",
       "origin": "Authored in phi-packages. Downstream TCR/BCR immune repertoire, HLA genotyping consensus, and somatic neoantigen prioritization plugin (toolPrefix imm, agent Immunoinformatics, skill immuno-workflow) with five deterministic pure-MIT Python tools (imm_repertoire_inspect, imm_diversity, imm_clonotype_tracking, imm_hla_summary, imm_neoantigen_prioritize) in plugin:imm (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks), paired with vendored nf-core trust4, optitype, arcashla, seq2hla, and hlala wrappers."
     },
     {
       "path": "resources/plugins/drug-discovery/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.0",
+      "packageVersion": "0.1.1",
       "origin": "Authored in phi-packages. Cheminformatics, medicinal chemistry triage, SAR activity-cliff, ADMET profiling, and virtual screening evaluation plugin (toolPrefix chem, agent DrugDiscovery, skill chem-workflow) with five deterministic pure-MIT Python tools (chem_standardize, chem_medchem_triage, chem_sar_cliff, chem_admet_profile, chem_docking_eval) in plugin:chem (Python 3.12 + rdkit + numpy/pandas/scipy/matplotlib-base, three-platform explicit locks, plus a pure-Python SMILES molecular graph fallback)."
     },
     {
       "path": "resources/plugins/statistical-genetics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.0",
+      "packageVersion": "0.1.1",
       "origin": "Authored in phi-packages. Statistical genetics and post-GWAS locus interpretation plugin (toolPrefix gwas, agent StatisticalGenetics, skill gwas-workflow) with five deterministic pure-MIT Python tools (gwas_sumstats_harmonize, gwas_ldsc_interpret, gwas_finemap, gwas_meta_qc, gwas_prs_eval) in plugin:gwas (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Covers PLINK2/REGENIE/SAIGE/BOLT-LMM/GWAS Catalog summary-statistic QC and genomic control (lambda_GC/lambda_1000), univariate & cross-trait LDSC heritability and genetic correlation with block-jackknife SE, SuSiE-RSS multi-causal statistical fine-mapping with Wakefield ABF fallback, EasyQC-style multi-cohort meta-QC (inverse-variance weighted fixed/DerSimonian-Laird random effects, Cochran Q/I^2, EAF outlier & allele-flip audit), and polygenic risk score evaluation (OR per SD, AUC with DeLong CI, incremental R^2, risk decile stratification)."
     },
     {
       "path": "resources/plugins/clinical-germline/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.0",
+      "packageVersion": "0.1.1",
       "origin": "Authored in phi-packages. Clinical rare-disease & hereditary germline genomics downstream plugin (toolPrefix germ, agent ClinicalGermline, skill germline-workflow) with five deterministic pure-MIT Python tools (germ_vcf_filter, germ_acmg_prioritize, germ_phenotype_rank, germ_pgx_star_allele, germ_cnv_sv_integrate) in plugin:germ (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks), paired with vendored nf-core/sarek, ensemblvep, snpeff, clair3, deepvariant, and manta wrappers. Covers trio/singleton inheritance classification (de novo, phased in-trans compound het, AR homozygous, AD, X-linked), Tavtigian Bayesian ACMG/AMP 2015 point scoring + ClinVar/pLI/REVEL/SpliceAI evidence + ACMG SF v3.2 flagging, HPO Information-Content phenotype matching, germline CPIC star-allele & diplotype pharmacogenomics alerts, and ClinGen/ACMG 2020 Riggs CNV/SV dosage scoring with SNV+DEL compound heterozygote detection."
     },
     {

@@ -1,20 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#0F172A"/>
-  <!-- Subtle pseudotime / PAGA trajectory curve -->
-  <path d="M21 24C29 22 33 34 43 32C44 38 38 44 30 45" stroke="#475569" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <!-- Pseudotime / PAGA trajectory curve -->
+  <path d="M18 22C28 19 33 34 45 31C46 39 39 46 29 48" stroke="#888888" stroke-width="2.4" stroke-dasharray="3.5 3.5" stroke-linecap="round"/>
   <!-- Cluster 1 (Coral - upper left) -->
-  <circle cx="19" cy="21" r="3.4" fill="#FB7185"/>
-  <circle cx="26" cy="18" r="2.8" fill="#FB7185" opacity="0.85"/>
-  <circle cx="24" cy="26" r="3.1" fill="#FB7185"/>
-  <circle cx="16" cy="28" r="2.5" fill="#FDA4AF"/>
-  <!-- Cluster 2 (Sky - right) -->
-  <circle cx="43" cy="26" r="3.4" fill="#38BDF8"/>
-  <circle cx="49" cy="32" r="2.9" fill="#38BDF8" opacity="0.85"/>
-  <circle cx="41" cy="34" r="3.2" fill="#38BDF8"/>
-  <circle cx="46" cy="21" r="2.4" fill="#7DD3FC"/>
-  <!-- Cluster 3 (Amber - bottom) -->
-  <circle cx="28" cy="45" r="3.4" fill="#FBBF24"/>
-  <circle cx="35" cy="48" r="2.8" fill="#FBBF24" opacity="0.85"/>
-  <circle cx="22" cy="48" r="2.5" fill="#FDE68A"/>
-  <circle cx="33" cy="41" r="2.7" fill="#FBBF24"/>
+  <circle cx="16" cy="18" r="4.2" fill="#FC636B"/>
+  <circle cx="25" cy="14" r="3.4" fill="#E73F74"/>
+  <circle cx="22.5" cy="24" r="3.8" fill="#FC636B"/>
+  <circle cx="12.5" cy="26.5" r="3" fill="#E73F74" opacity="0.8"/>
+  <!-- Cluster 2 (Teal-blue - right) -->
+  <circle cx="44" cy="25" r="4.2" fill="#1AAFD0"/>
+  <circle cx="52" cy="31.5" r="3.5" fill="#3969AC"/>
+  <circle cx="42" cy="34.5" r="3.8" fill="#1AAFD0"/>
+  <circle cx="48" cy="18.5" r="3" fill="#38A6A5"/>
+  <!-- Cluster 3 (Amber/Gold - bottom) -->
+  <circle cx="27" cy="48" r="4.2" fill="#E68310"/>
+  <circle cx="36" cy="51.5" r="3.4" fill="#EDAD08"/>
+  <circle cx="19.5" cy="51.5" r="3" fill="#EDAD08"/>
+  <circle cx="33.5" cy="43" r="3.2" fill="#E68310"/>
 </svg>

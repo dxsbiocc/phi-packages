@@ -1,5 +1,9 @@
 # Changelog — pharmacogenomics
 
+## 0.2.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.2.0 (2026-11-26)
 
 - Add `pgx_hts_qc`: high-throughput screening (96/384-well) plate QC computing Zhang's $Z'$-factor, `SSMD`, signal-to-background (`S/B`), control `CV%`, row/column ANOVA and edge-effect spatial bias diagnostics, Tukey two-way median polish `B-score`, `% inhibition`, robust MAD `z_robust` hit calling, and plate spatial heatmaps.

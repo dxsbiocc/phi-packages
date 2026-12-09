@@ -1,15 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#0F172A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <!-- Axes -->
-  <path d="M12 14 V50 H52" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 10V54H56" stroke="#888888" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Low-risk Kaplan-Meier step curve -->
-  <path d="M12 18 H24 V23 H36 V29 H50" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 16H24V22.5H38V29H54" stroke="#1AAFD0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- High-risk Kaplan-Meier step curve -->
-  <path d="M12 18 H19 V29 H27 V39 H38 V46 H50" stroke="#F43F5E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Restricted cubic spline / ROC accent -->
-  <path d="M14 48 C22 34, 34 24, 50 18" stroke="#10B981" stroke-width="2.0" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <path d="M10 16H18.5V29.5H28V41.5H40.5V49H54" stroke="#E73F74" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Restricted cubic spline / ROC trend accent -->
+  <path d="M13 51C22 35 35 23 53 16" stroke="#11A579" stroke-width="2.4" stroke-dasharray="3.5 3.5" stroke-linecap="round"/>
   <!-- Censoring tick marks -->
-  <line x1="30" y1="20.5" x2="30" y2="25.5" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
-  <line x1="44" y1="26.5" x2="44" y2="31.5" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
-  <line x1="33" y1="36.5" x2="33" y2="41.5" stroke="#F43F5E" stroke-width="2" stroke-linecap="round"/>
+  <line x1="31" y1="19" x2="31" y2="26" stroke="#1AAFD0" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="46" y1="25.5" x2="46" y2="32.5" stroke="#1AAFD0" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="34.5" y1="38" x2="34.5" y2="45" stroke="#E73F74" stroke-width="2.6" stroke-linecap="round"/>
 </svg>

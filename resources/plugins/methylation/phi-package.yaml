@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: methylation
 type: plugin
-version: 0.1.2
+version: 0.1.3
 title: DNA Methylation
 summary: >-
   Downstream DNA methylation analysis (meth_): Bismark/MethylDackel coverage &

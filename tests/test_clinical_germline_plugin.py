@@ -68,7 +68,7 @@ class TestClinicalGermlineContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: clinical-germline", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.1.0", manifest)
+        self.assertIn("version: 0.1.1", manifest)
         self.assertIn("toolPrefix: germ", manifest)
         self.assertIn("- agents/ClinicalGermline.md", manifest)
         self.assertIn("- skills/germline-workflow", manifest)

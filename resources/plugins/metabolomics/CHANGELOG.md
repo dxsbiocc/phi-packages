@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.4.0 (2026-11-29)
 
 - 新增 `mb_fetch_pathways`：按需从 Reactome 官方公开 CC0 源（`ChEBI2Reactome.txt` / `ChEBI2Reactome_All_Levels.txt`）下载指定物种的 ChEBI 代谢物-通路映射并做 SHA-256 缓存，输出直接兼容 `mb_pathway --mode ids --mapping` 的标准两列 TSV（支持 `CHEBI:` 前缀、纯数字 ID 或双风格兼容）。

@@ -1,4 +1,4 @@
-# mendelian-randomization · 0.1.0
+# mendelian-randomization · 0.1.1
 
 Genetic epidemiology, GWAS summary-statistics QC, Two-Sample Mendelian
 Randomization (MR), and Bayesian colocalization plugin (`toolPrefix: mr`, agent

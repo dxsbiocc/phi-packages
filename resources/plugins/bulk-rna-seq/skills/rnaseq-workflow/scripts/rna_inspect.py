@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""rna_inspect: inspect bulk RNA-seq expression matrices, DE tables, sample
-metadata, and GMT gene-set files. Detects value kind (raw_counts vs
-normalized_tpm_or_fpkm vs log_transformed), duplicate gene IDs, sample
-alignment, low-expression fraction, and batch-condition collinearity.
-"""
+"""Describe expression matrices, sample designs, DE tables, and GMT files."""
 import argparse
 from pathlib import Path
 
@@ -13,37 +9,40 @@ import pandas as pd
 from _common import emit, fail, read_de_table, read_expression_matrix, read_gmt, read_metadata
 
 
-def infer_matrix_kind(df):
-    x = df.to_numpy(dtype=float)
-    min_v = float(np.nanmin(x))
-    max_v = float(np.nanmax(x))
-    if min_v < 0:
-        return "log_or_vst_centered", "Contains negative values (likely VST/rlog/z-score); do NOT pass to DESeq2/edgeR."
-    is_int = bool(np.all(np.abs(x - np.round(x)) < 1e-6))
-    col_sums = x.sum(axis=0)
-    median_sum = float(np.median(col_sums))
-    if is_int and max_v >= 20:
-        return "raw_counts", "Non-negative integers compatible with DESeq2 / edgeR raw count wrappers."
-    if 9e5 <= median_sum <= 1.1e6 and not is_int:
-        return "tpm_or_cpm", "Column sums ~1e6 with fractional values (TPM/CPM); do NOT pass to DESeq2/edgeR raw count models."
-    if max_v <= 30.0 and not is_int:
-        return "log_normalized", "Low-range fractional values (likely log2-CPM/log2-TPM/VST); use limma or rna_pathway_score."
-    return "fractional_normalized", "Non-integer non-negative values (FPKM/TPM/estimated counts); round only if RSEM/Salmon expected counts, never if TPM/FPKM."
-
-
 def check_collinearity(meta, group_col, batch_col):
-    if group_col not in meta.columns or batch_col not in meta.columns:
-        return None
-    ct = pd.crosstab(meta[group_col].astype(str), meta[batch_col].astype(str))
-    # Each batch only appears in one group OR each group only appears in one batch
-    batch_confounded = bool((ct > 0).sum(axis=0).max() == 1)
-    group_confounded = bool((ct > 0).sum(axis=1).max() == 1)
-    return {
+    columns = [group_col, batch_col]
+    missing_columns = sorted(set(columns) - set(meta.columns))
+    if missing_columns:
+        return None, f"Additive design unchecked. Missing columns: {missing_columns}"
+    labels = meta[columns].replace(r"^\s*$", np.nan, regex=True)
+    if labels.empty or labels.isna().any().any():
+        return None, "Additive design unchecked. Group or batch labels are missing."
+    if labels.nunique().lt(2).any():
+        return None, "Additive design unchecked. Group and batch columns each need at least two levels."
+
+    group = meta[group_col].astype(str)
+    batch = meta[batch_col].astype(str)
+    ct = pd.crosstab(group, batch)
+    # Treatment coding of the additive categorical model ~ batch + group.
+    design = np.column_stack((
+        np.ones(len(meta)),
+        pd.get_dummies(batch, drop_first=True, dtype=float).to_numpy(),
+        pd.get_dummies(group, drop_first=True, dtype=float).to_numpy(),
+    ))
+    rank = int(np.linalg.matrix_rank(design))
+    n_columns = design.shape[1]
+    result = {
         "group_col": group_col,
         "batch_col": batch_col,
-        "confounded": bool(batch_confounded or group_confounded),
+        "rank": rank,
+        "n_columns": n_columns,
+        "confounded": rank < n_columns,
         "crosstab": {str(g): {str(b): int(ct.loc[g, b]) for b in ct.columns} for g in ct.index},
     }
+    warning = None
+    if result["confounded"]:
+        warning = f"CONFOUNDED DESIGN: ~ {batch_col} + {group_col} has rank {rank} of {n_columns}."
+    return result, warning
 
 
 def main():
@@ -60,7 +59,7 @@ def main():
     if not (args.matrix or args.de_table or args.metadata or args.gmt):
         fail("provide at least one of --matrix, --de_table, --metadata, or --gmt")
 
-    report = {"tool": "rna_inspect", "warnings": [], "ready_steps": []}
+    report = {"tool": "rna_inspect", "warnings": []}
 
     matrix_samples = None
     if args.matrix:
@@ -68,31 +67,29 @@ def main():
         if not p.is_file():
             fail(f"matrix file not found: {p}")
         df = read_expression_matrix(p)
+        values = df.to_numpy(dtype=float)
+        if df.empty or not np.isfinite(values).all():
+            fail("expression matrix must be non-empty and contain only finite values")
         matrix_samples = df.columns.tolist()
         dup_genes = int(df.index.duplicated().sum())
-        kind, kind_note = infer_matrix_kind(df)
-        zero_all = int((df.sum(axis=1) == 0).sum())
         col_sums = df.sum(axis=0)
+        min_value = float(values.min())
         report["matrix"] = {
             "path": str(p),
             "n_genes": int(df.shape[0]),
             "n_samples": int(df.shape[1]),
             "samples": matrix_samples,
             "duplicate_genes": dup_genes,
-            "all_zero_genes": zero_all,
-            "inferred_kind": kind,
-            "kind_note": kind_note,
+            "all_zero_genes": int(np.all(values == 0, axis=1).sum()),
+            "min_value": min_value,
+            "max_value": float(values.max()),
+            "all_nonnegative_integers": min_value >= 0 and bool(np.equal(values, np.trunc(values)).all()),
             "min_col_sum": float(col_sums.min()),
             "median_col_sum": float(col_sums.median()),
             "max_col_sum": float(col_sums.max()),
         }
         if dup_genes > 0:
-            report["warnings"].append(f"Matrix has {dup_genes} duplicate gene IDs; deduplicate before DE/pathway analysis.")
-        if kind == "raw_counts":
-            report["ready_steps"].extend(["rna_qc", "local/modules/differential-expression-deseq2", "local/modules/differential-expression-edger"])
-        else:
-            report["warnings"].append(kind_note)
-            report["ready_steps"].extend(["rna_qc", "rna_pathway_score", "local/modules/differential-expression-limma"])
+            report["warnings"].append(f"Matrix has {dup_genes} duplicate gene IDs.")
 
     if args.metadata:
         mp = Path(args.metadata)
@@ -104,31 +101,34 @@ def main():
             "n_rows": int(len(meta)),
             "columns": meta.columns.tolist(),
         }
+        design_meta = meta
+        missing_in_meta = []
         if matrix_samples is not None:
+            sample_ids = set(matrix_samples)
             missing_in_meta = [s for s in matrix_samples if s not in meta.index]
-            extra_in_meta = [s for s in meta.index if s not in matrix_samples]
+            extra_in_meta = [s for s in meta.index if s not in sample_ids]
             meta_info["missing_matrix_samples"] = missing_in_meta
             meta_info["extra_metadata_samples"] = extra_in_meta
             if missing_in_meta:
                 report["warnings"].append(f"Metadata missing matrix samples: {missing_in_meta}")
-        if args.group_col in meta.columns:
-            vc = meta[args.group_col].astype(str).value_counts().to_dict()
-            meta_info["group_counts"] = {str(k): int(v) for k, v in vc.items()}
-            min_rep = min(vc.values()) if vc else 0
-            if min_rep < 3:
-                report["warnings"].append(
-                    f"Group column {args.group_col!r} has a group with only {min_rep} replicate(s); "
-                    "DESeq2/edgeR statistical power and dispersion estimates are weak below n=3."
-                )
-        if args.batch_col:
-            collin = check_collinearity(meta, args.group_col, args.batch_col)
-            if collin is not None:
-                meta_info["batch_collinearity"] = collin
-                if collin["confounded"]:
-                    report["warnings"].append(
-                        f"CONFOUNDED DESIGN: {args.batch_col!r} is completely collinear with {args.group_col!r}; "
-                        "batch effect cannot be separated from biological condition in ~ batch + condition."
-                    )
+            design_meta = meta.loc[meta.index.isin(sample_ids)]
+        duplicate_samples = design_meta.index[design_meta.index.duplicated()].unique().tolist()
+        if duplicate_samples:
+            report["warnings"].append(f"Metadata has duplicate sample IDs: {duplicate_samples}")
+        if args.group_col in design_meta.columns:
+            meta_info["group_counts"] = {
+                str(group): int(count) for group, count in design_meta[args.group_col].value_counts().items()
+            }
+        if args.batch_col and (missing_in_meta or duplicate_samples):
+            report["warnings"].append(
+                "Additive design unchecked until missing or duplicate metadata samples are resolved."
+            )
+        elif args.batch_col:
+            collinearity, warning = check_collinearity(design_meta, args.group_col, args.batch_col)
+            if collinearity is not None:
+                meta_info["batch_collinearity"] = collinearity
+            if warning:
+                report["warnings"].append(warning)
         report["metadata"] = meta_info
 
     if args.de_table:
@@ -144,7 +144,6 @@ def main():
             "n_up_padj005_lfc1": int(((de["padj"] < 0.05) & (de["log2fc"] >= 1.0)).sum()) if de["padj"].notna().any() else 0,
             "n_down_padj005_lfc1": int(((de["padj"] < 0.05) & (de["log2fc"] <= -1.0)).sum()) if de["padj"].notna().any() else 0,
         }
-        report["ready_steps"].extend(["rna_compare", "rna_ora", "rna_gsea"])
 
     if args.gmt:
         gs = read_gmt(args.gmt)
@@ -157,7 +156,6 @@ def main():
             "max_set_size": int(max(sizes)),
         }
 
-    report["ready_steps"] = sorted(set(report["ready_steps"]))
     emit(report)
 
 

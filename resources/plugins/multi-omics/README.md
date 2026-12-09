@@ -1,4 +1,4 @@
-# multi-omics · 0.2.0
+# multi-omics · 0.2.1
 
 Cross-modality multi-omics joint integration plugin (`toolPrefix: mo`, agent
 `MultiOmics`, private pure-conda environment `plugin:multiomics` with

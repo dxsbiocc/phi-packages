@@ -1,4 +1,4 @@
-# bulk-rna-seq · 0.7.0
+# bulk-rna-seq · 0.7.1
 
 Downstream bulk RNA-seq interpretation, identifier/GEO bridging, on-demand MSigDB/Reactome/CollecTRI fetching, regulon activity, alternative splicing, co-expression network, TME deconvolution, multi-omics 9-quadrant integration, and pathway analysis plugin (`toolPrefix: rna`, agent `BulkRnaSeq`) in a lightweight Python environment (`plugin:rnaseq`: Python 3.13 + `pandas/numpy/scipy/matplotlib-base`).
 
@@ -13,7 +13,7 @@ Downstream bulk RNA-seq interpretation, identifier/GEO bridging, on-demand MSigD
   - `rna_batch_correct`: Parametric Empirical Bayes ComBat batch adjustment (visualization/WGCNA/TME only).
   - `rna_geo_import`: parse NCBI GEO `GSE*_series_matrix.txt/.gz` files into structured `samplesheet.tsv` (`!Sample_characteristics_ch1` key-value columns) and `expression_matrix.tsv` (with optional GPL probe-to-symbol collapse).
   - `rna_id_map`: strip Ensembl/RefSeq `.version` suffixes, optionally filter by GTF `gene_biotype`, and map gene IDs via reference GTF/GFF3 or custom 2-column tables with collision-aware aggregation (`sum` / `max_mean` / `min_pvalue`).
-  - `rna_inspect`: infer matrix value kind (`raw_counts` vs TPM/FPKM/log), validate sample alignment, detect low replicates and batch-condition collinearity.
+  - `rna_inspect`: report numeric matrix properties, sample alignment, group sizes, and additive batch/condition design rank. The agent uses input provenance to choose a method.
   - `rna_qc`: library sizes, detected genes, `log2(CPM+1)` PCA, sample correlation heatmap, outlier flags.
   - `rna_compare`: multi-contrast DEG integration (`shared_up`, `shared_down`, `discordant`, pairwise Jaccard & `log2FC` correlation).
   - `rna_ora`: offline hypergeometric ORA with explicit expressed background universe, BH FDR, and dotplot.

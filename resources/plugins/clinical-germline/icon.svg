@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M7 3c0 4.5 10 4.5 10 9s-10 4.5-10 9"/>
-  <path d="M17 3c0 4.5-10 4.5-10 9s10 4.5 10 9" stroke="#0284c7"/>
-  <path d="M8.5 5.5h7"/>
-  <path d="M9 12h6"/>
-  <path d="M8.5 18.5h7"/>
-  <circle cx="17.5" cy="5.5" r="1.5" fill="#f59e0b" stroke="none"/>
-  <circle cx="6.5" cy="18.5" r="1.5" fill="#10b981" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Base-pair rungs -->
+  <line x1="21" y1="15" x2="43" y2="15" stroke="#888888" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="23" y1="32" x2="41" y2="32" stroke="#888888" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="21" y1="49" x2="43" y2="49" stroke="#888888" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Germline DNA double helix strands -->
+  <path d="M18 8C18 20 46 20 46 32C46 44 18 44 18 56" stroke="#11A579" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M46 8C46 20 18 20 18 32C18 44 46 44 46 56" stroke="#3969AC" stroke-width="3.8" stroke-linecap="round"/>
+  <!-- Pathogenic & PGx variant loci -->
+  <circle cx="46.5" cy="15" r="4.5" fill="#E68310"/>
+  <circle cx="17.5" cy="49" r="4.5" fill="#1AAFD0"/>
+  <!-- Clinical shield/plus badge accent -->
+  <circle cx="48" cy="47" r="7" fill="#11A579" fill-opacity="0.18" stroke="#11A579" stroke-width="2.4"/>
+  <path d="M48 43.5V50.5M44.5 47H51.5" stroke="#11A579" stroke-width="2.4" stroke-linecap="round"/>
 </svg>

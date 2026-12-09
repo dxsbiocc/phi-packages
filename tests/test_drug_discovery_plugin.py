@@ -81,7 +81,7 @@ class TestDrugDiscoveryContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: drug-discovery", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.1.0", manifest)
+        self.assertIn("version: 0.1.1", manifest)
         self.assertIn("toolPrefix: chem", manifest)
         self.assertIn("- agents/DrugDiscovery.md", manifest)
         self.assertIn("- skills/chem-workflow", manifest)

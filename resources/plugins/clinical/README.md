@@ -1,4 +1,4 @@
-# clinical · 0.2.0
+# clinical · 0.2.1
 
 Unified clinical biostatistics, survival modeling, prediction validation, causal inference, trial design, and meta-analysis plugin (`toolPrefix: clin`, agent `Clinical`, private pure-conda environment `plugin:clinical`).
 

@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#0F172A"/>
   <!-- Consensus peak highlight band -->
-  <rect x="26" y="13" width="12" height="38" rx="3" fill="#34D399" opacity="0.14"/>
-  <!-- Upper ChIP/CUT&Tag signal track -->
-  <path d="M11 29H19C22 29 24 27 26 23L30 15C31 13 33 13 34 15L38 23C40 27 42 29 45 29H53" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M11 29H19C22 29 24 27 26 23L30 15C31 13 33 13 34 15L38 23C40 27 42 29 45 29H53V31H11V29Z" fill="#34D399" opacity="0.22"/>
+  <rect x="24.5" y="9" width="15" height="44" rx="4" fill="#11A579" fill-opacity="0.14"/>
+  <!-- Upper ChIP-seq / CUT&Tag narrow peak track -->
+  <path d="M7 28H16C19.5 28 22 25.5 24.5 20.5L29.5 11.5C30.8 9.2 33.2 9.2 34.5 11.5L39.5 20.5C42 25.5 44.5 28 48 28H57V30H7V28Z" fill="#11A579" fill-opacity="0.22"/>
+  <path d="M7 28H16C19.5 28 22 25.5 24.5 20.5L29.5 11.5C30.8 9.2 33.2 9.2 34.5 11.5L39.5 20.5C42 25.5 44.5 28 48 28H57" stroke="#11A579" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Lower replicate / broad-mark signal track -->
-  <path d="M11 45H16C18.5 45 20 43 21.5 40L23.5 36.5C24.5 35 26 35 27 36.5L29 40C30.5 42.5 32 42.5 33.5 40L36.5 35C37.5 33.5 39.5 33.5 40.5 35L44 41.5C45.5 44 47 45 49.5 45H53" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M11 45H16C18.5 45 20 43 21.5 40L23.5 36.5C24.5 35 26 35 27 36.5L29 40C30.5 42.5 32 42.5 33.5 40L36.5 35C37.5 33.5 39.5 33.5 40.5 35L44 41.5C45.5 44 47 45 49.5 45H53V47H11V45Z" fill="#2DD4BF" opacity="0.2"/>
-  <!-- Chromatin genomic coordinate ticks -->
-  <line x1="11" y1="51" x2="53" y2="51" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-  <rect x="27" y="49.5" width="10" height="3" rx="1.5" fill="#34D399"/>
+  <path d="M7 46H13C16 46 18 43.5 19.8 40L22 36C23.2 34 25.2 34 26.4 36L28.8 40C30.5 43 32.5 43 34.2 40L37.6 34.5C39 32.5 41.2 32.5 42.5 34.5L46.5 41.5C48.2 44.5 50 46 53 46H57V48H7V46Z" fill="#1AAFD0" fill-opacity="0.2"/>
+  <path d="M7 46H13C16 46 18 43.5 19.8 40L22 36C23.2 34 25.2 34 26.4 36L28.8 40C30.5 43 32.5 43 34.2 40L37.6 34.5C39 32.5 41.2 32.5 42.5 34.5L46.5 41.5C48.2 44.5 50 46 53 46H57" stroke="#1AAFD0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Genomic coordinate ruler & peak bar -->
+  <line x1="7" y1="54" x2="57" y2="54" stroke="#888888" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="25.5" y="52" width="13" height="4" rx="2" fill="#E68310"/>
 </svg>

@@ -1,5 +1,9 @@
 # Changelog — spatial-transcriptomics
 
+## 0.3.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.3.0 (2026-11-28)
 
 - 新增单细胞分辨率成像空间转录组原生读取器（`scripts/readers/imaging.py` 及 `assets/fragments/load.py`）：支持 **10x Xenium**（`cell_feature_matrix.h5` / `mtx` + `cells.csv/.parquet`）、**NanoString CosMx SMI**（`*exprMat*.csv*` + `*metadata*.csv*`）与 **Vizgen MERSCOPE**（`cell_by_gene.csv*` + `cell_metadata.csv*`），自动分离阴性对照/Blank 探针至 `obs` 质控统计，并将真实细胞坐标写入 `obsm['spatial']`。

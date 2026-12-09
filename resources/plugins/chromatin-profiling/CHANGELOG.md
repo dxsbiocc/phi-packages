@@ -1,5 +1,9 @@
 # Changelog — chromatin-profiling
 
+## 0.3.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.3.0 (2026-11-28)
 
 - 新增跨平台滑动窗口广谱标记差异引擎 `chip_diff --method window_edger`（`assets/fragments/window-edger.R`）：基于环境内置 `Rsamtools + GenomicRanges + edgeR` 拟似然模型（TMM 归一化 + `glmQLFit`/`glmQLFTest` + 邻近窗口合并与 Simes 检验合并 $p$ 值），补齐 Apple Silicon（`darwin-arm64`）上缺失 `csaw` 时的免 Peak 广谱组蛋白修饰差异分析路线。

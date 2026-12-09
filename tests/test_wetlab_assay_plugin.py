@@ -67,7 +67,7 @@ class TestWetlabAssayContract(unittest.TestCase):
     def test_plugin_layout_locks_schemas_and_ast(self) -> None:
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: wetlab-assay", manifest)
-        self.assertIn("version: 0.1.0", manifest)
+        self.assertIn("version: 0.1.1", manifest)
         self.assertIn("toolPrefix: wa", manifest)
         self.assertIn("- agents/WetlabAssay.md", manifest)
         self.assertIn("- skills/assay-workflow", manifest)

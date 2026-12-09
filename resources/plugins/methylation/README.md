@@ -1,4 +1,4 @@
-# methylation · 0.1.2
+# methylation · 0.1.3
 
 Downstream DNA methylation analysis plugin (`toolPrefix: meth`, agent
 `Methylation`, private locked Python 3.13 environment `plugin:methylation`) for

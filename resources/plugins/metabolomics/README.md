@@ -1,4 +1,4 @@
-# metabolomics (metabolomic analysis) · 0.4.0
+# metabolomics (metabolomic analysis) · 0.4.1
 
 **Downstream analysis chain + knowledge layer** for untargeted LC-MS and
 lipidomics feature tables: vendor export inspection (`mb_inspect`: xcms/MZmine/

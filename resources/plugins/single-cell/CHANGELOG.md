@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 1.0.0 (2026-11-29)
 
 - **R/Python 全面对等（Full Parity）**：为 R 路（`seurat-workflow`）补齐单细胞轨迹推断 `sc_trajectory`（原生 R `Matrix`/`igraph`/`RSpectra` 实现 PCA 扩散图 Diffusion Map、root cluster medoid 锚定的 Diffusion Pseudotime `dpt_pseudotime` 与 PAGA 簇间连通性图，对应 Notebook Preset 6）与 TF 调控子活性推断 `sc_regulon`（基于未缩放 RNA `data` 层实现 AUCell 恢复曲线与加权 ULM 线性模型 $t$ 检验，写入 `Regulon` Seurat assay 与簇间 Wilcoxon FDR 热图，对应 Notebook Preset 11）。

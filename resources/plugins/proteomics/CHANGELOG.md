@@ -1,5 +1,9 @@
 # Changelog — proteomics
 
+## 0.4.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.4.0 (2026-11-29)
 
 - Add `prot_fetch_db`: downloads and SHA-256-caches OmniPath enzyme-substrate PTM tables (`kinase\tsite_id\tsubstrate_gene\tresidue\tmodification` directly compatible with `prot_ptm --kinase_table` KSEA) and MSigDB `2024.1` Hs/Mm GMT files (`hallmark`, `reactome`, `go_bp` for `prot_enrichment --gmt`) into the user project directory.

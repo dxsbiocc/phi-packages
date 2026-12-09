@@ -1,5 +1,9 @@
 # Changelog — immunoinformatics
 
+## 0.1.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.1.0 (2026-11-26)
 
 Initial release of the downstream immunoinformatics plugin (`toolPrefix: imm`, agent `Immunoinformatics`, private locked environment `plugin:imm`).

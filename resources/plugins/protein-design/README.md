@@ -1,4 +1,4 @@
-# Protein Design Plugin · 0.2.0
+# Protein Design Plugin · 0.2.1
 
 专注从头蛋白设计、蛋白-蛋白结合体（PPI Binder）与蛋白-小分子结合体设计的 Phi 专属领域插件。
 

@@ -94,7 +94,7 @@
       "id": "plugin:chromatin-profiling",
       "kind": "plugin",
       "pluginId": "chromatin-profiling",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "toolPrefix": "chip",
       "inputs": [
         "BAM",
@@ -110,7 +110,7 @@
       "id": "plugin:clinical",
       "kind": "plugin",
       "pluginId": "clinical",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "toolPrefix": "clin",
       "inputs": [
         "CLINICAL_TABLE",
@@ -126,7 +126,7 @@
       "id": "plugin:clinical-germline",
       "kind": "plugin",
       "pluginId": "clinical-germline",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "toolPrefix": "germ",
       "inputs": [
         "VCF"
@@ -140,7 +140,7 @@
       "id": "plugin:crispr",
       "kind": "plugin",
       "pluginId": "crispr",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "toolPrefix": "crispr",
       "inputs": [
         "FASTQ",
@@ -155,7 +155,7 @@
       "id": "plugin:drug-discovery",
       "kind": "plugin",
       "pluginId": "drug-discovery",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "toolPrefix": "chem",
       "inputs": [
         "PROTEIN_FASTA",
@@ -170,7 +170,7 @@
       "id": "plugin:genomics",
       "kind": "plugin",
       "pluginId": "genomics",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "toolPrefix": "gen",
       "inputs": [
         "VCF",
@@ -187,7 +187,7 @@
       "id": "plugin:immunoinformatics",
       "kind": "plugin",
       "pluginId": "immunoinformatics",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "toolPrefix": "imm",
       "inputs": [
         "CLONALITY_TABLE",
@@ -203,7 +203,7 @@
       "id": "plugin:literature-library",
       "kind": "plugin",
       "pluginId": "literature-library",
-      "version": "0.7.2",
+      "version": "0.7.3",
       "toolPrefix": "lit",
       "inputs": [
         "LITERATURE_BIB"
@@ -216,7 +216,7 @@
       "id": "plugin:mendelian-randomization",
       "kind": "plugin",
       "pluginId": "mendelian-randomization",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "toolPrefix": "mr",
       "inputs": [
         "GWAS_SUMSTATS"
@@ -230,7 +230,7 @@
       "id": "plugin:metabolomics",
       "kind": "plugin",
       "pluginId": "metabolomics",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "toolPrefix": "mb",
       "inputs": [
         "COUNTS_MATRIX"
@@ -244,7 +244,7 @@
       "id": "plugin:metagenomics",
       "kind": "plugin",
       "pluginId": "metagenomics",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "toolPrefix": "mg",
       "inputs": [
         "FASTQ",
@@ -260,7 +260,7 @@
       "id": "plugin:methylation",
       "kind": "plugin",
       "pluginId": "methylation",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "toolPrefix": "meth",
       "inputs": [
         "COUNTS_MATRIX"
@@ -274,7 +274,7 @@
       "id": "plugin:molecular-cloning",
       "kind": "plugin",
       "pluginId": "molecular-cloning",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "toolPrefix": "mc",
       "inputs": [
         "PROTEIN_FASTA",
@@ -289,7 +289,7 @@
       "id": "plugin:multi-omics",
       "kind": "plugin",
       "pluginId": "multi-omics",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "toolPrefix": "mo",
       "inputs": [
         "COUNTS_MATRIX",
@@ -305,7 +305,7 @@
       "id": "plugin:pharmacogenomics",
       "kind": "plugin",
       "pluginId": "pharmacogenomics",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "toolPrefix": "pgx",
       "inputs": [
         "VCF",
@@ -321,7 +321,7 @@
       "id": "plugin:protein-design",
       "kind": "plugin",
       "pluginId": "protein-design",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "toolPrefix": "pd",
       "inputs": [
         "PROTEIN_FASTA"
@@ -335,7 +335,7 @@
       "id": "plugin:proteomics",
       "kind": "plugin",
       "pluginId": "proteomics",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "toolPrefix": "prot",
       "inputs": [
         "COUNTS_MATRIX"
@@ -349,7 +349,7 @@
       "id": "plugin:single-cell",
       "kind": "plugin",
       "pluginId": "single-cell",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "toolPrefix": "sc",
       "inputs": [
         "COUNTS_MATRIX",
@@ -366,7 +366,7 @@
       "id": "plugin:single-cell-atac",
       "kind": "plugin",
       "pluginId": "single-cell-atac",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "toolPrefix": "scatac",
       "inputs": [
         "SINGLE_CELL_OBJ",
@@ -382,7 +382,7 @@
       "id": "plugin:spatial-transcriptomics",
       "kind": "plugin",
       "pluginId": "spatial-transcriptomics",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "toolPrefix": "st",
       "inputs": [
         "SINGLE_CELL_OBJ",
@@ -398,7 +398,7 @@
       "id": "plugin:statistical-genetics",
       "kind": "plugin",
       "pluginId": "statistical-genetics",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "toolPrefix": "gwas",
       "inputs": [
         "GWAS_SUMSTATS",
@@ -413,7 +413,7 @@
       "id": "plugin:visualization",
       "kind": "plugin",
       "pluginId": "visualization",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "toolPrefix": "viz",
       "inputs": [
         "DE_TABLE",
@@ -429,7 +429,7 @@
       "id": "plugin:wetlab-assay",
       "kind": "plugin",
       "pluginId": "wetlab-assay",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "toolPrefix": "wa",
       "inputs": [
         "GENBANK_CONSTRUCT",

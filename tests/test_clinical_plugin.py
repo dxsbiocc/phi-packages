@@ -94,7 +94,7 @@ class TestClinicalPluginContract(unittest.TestCase):
     def test_plugin_layout_frontmatter_locks_schemas_and_ast(self):
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: clinical", manifest)
-        self.assertIn("version: 0.2.0", manifest)
+        self.assertIn("version: 0.2.1", manifest)
         self.assertIn("toolPrefix: clin", manifest)
         self.assertIn("- agents/Clinical.md", manifest)
         self.assertIn("- skills/prediction-causal-workflow", manifest)

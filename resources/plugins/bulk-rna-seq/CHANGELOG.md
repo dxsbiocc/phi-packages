@@ -1,5 +1,9 @@
 # Changelog — bulk-rna-seq
 
+## 0.7.1 (2026-12-05)
+
+- `rna_inspect` reports matrix measurements and the rank of the additive batch and condition design. The expert selects a method after confirming the matrix's source and scale. The inspector no longer returns `inferred_kind`, `kind_note`, or `ready_steps`.
+
 ## 0.7.0 (2026-11-29)
 
 - Add `rna_fetch_genesets`: downloads and SHA-256-caches public MSigDB `2024.1` human/mouse GMT collections (`hallmark`, `reactome`, `kegg_medicus`, `go_bp`, `go_mf`, `go_cc`, `celltype`), WikiPathways multi-species GMTs, and OmniPath `CollecTRI` signed TF-target regulons (`source\ttarget\tweight`) directly into the user's project directory for zero-friction `rna_ora`, `rna_gsea`, `rna_pathway_score`, and `rna_regulon` execution.

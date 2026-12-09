@@ -72,7 +72,7 @@ class TestStatisticalGeneticsContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: statistical-genetics", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.1.0", manifest)
+        self.assertIn("version: 0.1.1", manifest)
         self.assertIn("title: Statistical Genetics", manifest)
         self.assertIn("toolPrefix: gwas", manifest)
         self.assertIn("- agents/StatisticalGenetics.md", manifest)

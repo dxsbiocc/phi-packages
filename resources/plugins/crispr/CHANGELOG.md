@@ -1,5 +1,9 @@
 # Changelog — crispr
 
+## 0.2.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.2.0 (2026-11-26)
 
 Expanded `crispr` from 6 to 8 tools with Prime Editing (`pegRNA`/`epegRNA` + `PE3`/`PE3b` `ngRNA`) design and chemogenetic DrugZ screening:

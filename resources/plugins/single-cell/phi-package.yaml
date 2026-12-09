@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: single-cell
 type: plugin
-version: 1.0.0
+version: 1.0.1
 title: Single-cell
 summary: >-
   Full-parity R/Seurat 6 (sc_) and Python/scanpy (sc_py_) scRNA-seq toolchains:

@@ -1,5 +1,9 @@
 # Changelog — clinical-germline
 
+## 0.1.1 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.1.0 (2026-11-26)
 
 Initial release of the rare-disease germline variant interpretation and clinical pharmacogenomics plugin (`toolPrefix: germ`, agent `ClinicalGermline`, private locked environment `plugin:germ`).

@@ -68,7 +68,7 @@ class TestImmunoinformaticsContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: immunoinformatics", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.1.0", manifest)
+        self.assertIn("version: 0.1.1", manifest)
         self.assertIn("toolPrefix: imm", manifest)
         self.assertIn("- agents/Immunoinformatics.md", manifest)
         self.assertIn("- skills/immuno-workflow", manifest)

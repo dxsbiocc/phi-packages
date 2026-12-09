@@ -1,4 +1,4 @@
-# statistical-genetics · 0.1.0
+# statistical-genetics · 0.1.1
 
 Statistical genetics, GWAS summary-statistics harmonization, LD Score Regression,
 multi-causal SuSiE-RSS fine-mapping, cross-cohort meta-analysis, and polygenic

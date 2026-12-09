@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.7.2 (2026-11-28)
 
 - 同步 `LiteratureLibrary.md` 与 `manage-library/SKILL.md`，显式列出 `lit_wiki_pending`、`lit_wiki_apply`、`lit_wiki_lint` 等全量 12 个工具入口。

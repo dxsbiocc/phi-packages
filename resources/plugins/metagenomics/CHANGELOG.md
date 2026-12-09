@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 (2026-12-08)
+
+- Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.
+
 ## 0.3.2 (2026-11-28)
 
 - 同步文档与流程图：在 `Metagenomics.md`、`profiling-workflow/SKILL.md` 和 `mag-workflow/SKILL.md` 中补齐 `mg_multivariable`、`mg_mag_traits` 与 `mg_mag_metabolism` 的流程链与边界说明，避免 Agent 遗漏已有下游工具。

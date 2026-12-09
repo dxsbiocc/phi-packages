@@ -73,7 +73,7 @@ class TestCrisprPluginContractsAndCompilation(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: crispr", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.2.0", manifest)
+        self.assertIn("version: 0.2.1", manifest)
         self.assertIn("toolPrefix: crispr", manifest)
         self.assertIn("- agents/Crispr.md", manifest)
         self.assertIn("- skills/guide-design-workflow", manifest)

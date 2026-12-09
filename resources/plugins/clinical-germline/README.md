@@ -1,4 +1,4 @@
-# clinical-germline · 0.1.0
+# clinical-germline · 0.1.1
 
 Downstream rare-disease germline variant interpretation and clinical pharmacogenomics plugin (`toolPrefix: germ`, agent `ClinicalGermline`) running in a locked MIT/BSD `conda-forge` environment (`plugin:germ`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
 

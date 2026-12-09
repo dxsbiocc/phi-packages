@@ -1,4 +1,4 @@
-# metagenomics (metagenomic analysis) · 0.3.2
+# metagenomics (metagenomic analysis) · 0.3.3
 
 **Downstream analysis chains + knowledge layer** for three microbiome routes
 sharing one private locked Python environment (`plugin:metagenomics`, Python
@@ -40,7 +40,7 @@ plugin scripts only perform deterministic downstream statistics and reporting.
 | Environment `metagenomics` | Python 3.13 + pandas/numpy/scipy/matplotlib-base, explicit locks for three platforms |
 
 All three skills share `plugin:metagenomics`. The spec and three-platform locks
-live in `environments/metagenomics/`. v0.3.2 ships deterministic script chains
+live in `environments/metagenomics/`. v0.3.3 ships deterministic script chains
 with `contract-1.0.0` artifact descriptors (no notebook renderer yet).
 
 ## Routes (the agent's job)
