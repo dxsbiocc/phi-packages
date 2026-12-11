@@ -31,8 +31,8 @@ from . import bin_coordinates, finalize
 
 def _open_text(path):
     if path.lower().endswith(".gz"):
-        return gzip.open(path, "rt")
-    return open(path, "r")
+        return gzip.open(path, "rt", encoding="utf-8")
+    return open(path, "r", encoding="utf-8")
 
 
 def list_gef_bins(path):

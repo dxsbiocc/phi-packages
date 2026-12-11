@@ -108,7 +108,7 @@ if write_panel:
         "Erythrocyte": ["HBB", "HBA1", "HBA2", "ALAS2", "SLC4A1", "GYPA"],
     }
     os.makedirs(os.path.dirname(os.path.abspath(write_panel)), exist_ok=True)
-    with open(write_panel, "w") as handle:
+    with open(write_panel, "w", encoding="utf-8") as handle:
         json.dump(panel, handle, indent=2)
     info("panel " + write_panel)
     written = write_panel
