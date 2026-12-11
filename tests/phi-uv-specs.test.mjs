@@ -32,3 +32,64 @@ test('spatial-transcriptomics configures dl.omicsagent.cn pypi-gapfill find-link
   const raw = readFileSync(file, 'utf8')
   assert.match(raw, /https:\/\/dl\.omicsagent\.cn\/pypi-gapfill\//)
 })
+
+test('phi:base@1 ships unified Python uv spec + cross-platform lock and consolidates 16 lightweight plugins', () => {
+  const baseSpec = join(ROOT, 'resources/environments/phi-base/pyproject.toml')
+  const baseLock = join(ROOT, 'resources/environments/phi-base/uv.lock')
+  assert.ok(existsSync(baseSpec), 'phi-base pyproject.toml must exist')
+  assert.ok(existsSync(baseLock), 'phi-base uv.lock must exist')
+
+  const raw = readFileSync(baseSpec, 'utf8')
+  assert.match(raw, /^no-build\s*=\s*true\s*$/m)
+  assert.match(raw, /^requires-python\s*=\s*">=3\.12,<3\.13"\s*$/m)
+  for (const pkg of [
+    'numpy',
+    'pandas',
+    'scipy',
+    'scikit-learn',
+    'statsmodels',
+    'matplotlib',
+    'seaborn',
+    'ipykernel',
+    'nbformat',
+    'nbclient',
+    'openpyxl',
+    'python-docx',
+    'python-pptx',
+    'pypdf',
+    'pdfplumber'
+  ]) {
+    assert.ok(raw.includes(`"${pkg}"`), `phi-base must include ${pkg}`)
+  }
+
+  const lightweightPlugins = [
+    'bulk-rna-seq',
+    'clinical',
+    'clinical-germline',
+    'crispr',
+    'genomics',
+    'immunoinformatics',
+    'mendelian-randomization',
+    'metabolomics',
+    'metagenomics',
+    'methylation',
+    'molecular-cloning',
+    'multi-omics',
+    'pharmacogenomics',
+    'proteomics',
+    'statistical-genetics',
+    'wetlab-assay'
+  ]
+  for (const plugin of lightweightPlugins) {
+    const skillFiles = globSync(join(ROOT, 'resources/plugins', plugin, 'skills/*/SKILL.md'))
+    assert.ok(skillFiles.length > 0, `${plugin}: expected at least one SKILL.md`)
+    for (const sf of skillFiles) {
+      const sRaw = readFileSync(sf, 'utf8')
+      assert.match(
+        sRaw,
+        /^\s+environment:\s+phi:base@1\s*$/m,
+        `${sf}: lightweight plugin skill must bind to phi:base@1`
+      )
+    }
+  }
+})

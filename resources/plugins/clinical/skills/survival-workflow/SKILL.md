@@ -11,7 +11,7 @@ description: >-
   Use for 生存分析, Kaplan-Meier, Log-rank, Cox回归, 风险比, HR森林图, 预后模型,
   时间依赖ROC, 竞争风险, Fine-Gray, Table 1, 基线特征表, or survival analysis.
 phi:
-  environment: plugin:clinical
+  environment: phi:base@1
   attachTo:
     - Clinical
   scripts:

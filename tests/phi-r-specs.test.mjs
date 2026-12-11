@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
-const PLUGINS_DIR = join(ROOT, 'resources', 'plugins')
+const RESOURCES_DIR = join(ROOT, 'resources')
 
 function findFiles(dir, targetName, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -15,10 +15,10 @@ function findFiles(dir, targetName, out = []) {
   return out
 }
 
-const rSpecs = findFiles(PLUGINS_DIR, 'r.yaml')
+const rSpecs = findFiles(RESOURCES_DIR, 'r.yaml')
 
-test('all R environments have phi-r specs pinned to the unified immutable triplet', () => {
-  assert.ok(rSpecs.length >= 3, `expected at least 3 r.yaml specs, found ${rSpecs.length}`)
+test('all R environments (including phi:base@1) have phi-r specs pinned to the unified immutable triplet', () => {
+  assert.ok(rSpecs.length >= 4, `expected at least 4 r.yaml specs (phi-base + 3 plugins), found ${rSpecs.length}`)
 
   const rVersions = new Set()
   const biocVersions = new Set()

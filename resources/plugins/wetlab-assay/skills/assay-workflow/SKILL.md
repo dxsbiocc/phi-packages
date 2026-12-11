@@ -13,7 +13,7 @@ description: >-
   LLOQ, Michaelis-Menten, enzyme kinetics, SPR, BLI, Langmuir, 定量PCR, 酶动力学,
   表面等离子共振.
 phi:
-  environment: plugin:wetlab-assay
+  environment: phi:base@1
   attachTo:
     - WetlabAssay
   scripts:

@@ -142,7 +142,7 @@ class TestCrisprPluginContractsAndCompilation(unittest.TestCase):
             fm = txt[4:end]
             self.assertIn(f"name: {sname}", fm)
             self.assertNotRegex(fm, r"^[ ]+toolPrefix:\s*\S+")
-            self.assertIn("  environment: plugin:crispr", fm)
+            self.assertIn("  environment: phi:base@1", fm)
             self.assertIn("    - Crispr", fm)
             self.assertTrue((sdir / "references" / "analysis-playbook.md").is_file())
             self.assertIn("references/analysis-playbook.md", txt)

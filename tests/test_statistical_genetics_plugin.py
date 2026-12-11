@@ -116,7 +116,7 @@ class TestStatisticalGeneticsContract(unittest.TestCase):
         sfm = stext[4 : stext.index("\n---\n", 4)]
         sbody = stext[stext.index("\n---\n", 4) + 5 :]
         self.assertIn("name: gwas-workflow", sfm)
-        self.assertIn("  environment: plugin:statistical-genetics", sfm)
+        self.assertIn("  environment: phi:base@1", sfm)
         self.assertIn("    - StatisticalGenetics", sfm)
         self.assertIsNone(re.search(r"^\s*toolPrefix:", sfm, re.M))
         self.assertIn("[references/analysis-playbook.md](references/analysis-playbook.md)", sbody)

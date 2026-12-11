@@ -87,7 +87,7 @@ class TestWetlabAssayContract(unittest.TestCase):
         stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         sfm = stext[4 : stext.index("\n---\n", 4)]
         self.assertIn("name: assay-workflow", sfm)
-        self.assertIn("  environment: plugin:wetlab-assay", sfm)
+        self.assertIn("  environment: phi:base@1", sfm)
         self.assertIn("    - WetlabAssay", sfm)
         self.assertIsNone(re.search(r"^\s+toolPrefix:", sfm, re.M))
         for line in sfm.splitlines():

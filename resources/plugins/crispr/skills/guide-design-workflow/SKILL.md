@@ -12,7 +12,7 @@ description: >-
   count. Use for guide RNA design, sgRNA, pegRNA, epegRNA, Prime Editing, Cas9,
   Cas12a, base editing, off-target CFD/MIT, 向导RNA设计, 引导编辑, 脱靶评分, 文库质控.
 phi:
-  environment: plugin:crispr
+  environment: phi:base@1
   attachTo:
     - Crispr
   scripts:

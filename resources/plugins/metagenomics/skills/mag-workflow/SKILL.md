@@ -17,7 +17,7 @@ description: >-
   pipeline is done with wrappers, not here. The read-based counterpart is
   profiling-workflow.
 phi:
-  environment: plugin:metagenomics
+  environment: phi:base@1
   attachTo:
     - Metagenomics
   scripts:

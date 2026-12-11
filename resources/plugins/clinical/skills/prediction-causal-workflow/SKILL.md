@@ -14,7 +14,7 @@ description: >-
   DeLong检验, 校准曲线, 临床决策曲线, DCA, 倾向性评分, PSM, IPTW, 限制性立方样条, RCS,
   Meta分析, 样本量计算, 检验效能, 亚组交互作用, 列线图, Nomogram, 森林图, or 漏斗图.
 phi:
-  environment: plugin:clinical
+  environment: phi:base@1
   attachTo:
     - Clinical
   scripts:

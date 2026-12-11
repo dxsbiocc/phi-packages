@@ -13,7 +13,7 @@ description: >-
   drug screening, oncoPredict, 药敏分析, 剂量反应曲线, 药物联用协同,
   ZIP/Bliss/Loewe, GDSC/DepMap 药敏标志物, 患者药敏预测.
 phi:
-  environment: plugin:pharmacogenomics
+  environment: phi:base@1
   attachTo:
     - Pharmacogenomics
   scripts:

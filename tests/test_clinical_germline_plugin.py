@@ -111,7 +111,7 @@ class TestClinicalGermlineContract(unittest.TestCase):
         sfm = stext[4 : stext.index("\n---\n", 4)]
         sbody = stext[stext.index("\n---\n", 4) + 5 :]
         self.assertIn("name: germline-workflow", sfm)
-        self.assertIn("  environment: plugin:clinical-germline", sfm)
+        self.assertIn("  environment: phi:base@1", sfm)
         self.assertIn("    - ClinicalGermline", sfm)
         self.assertIsNone(re.search(r"^\s*toolPrefix:", sfm, re.M))
         self.assertIn("[references/analysis-playbook.md](references/analysis-playbook.md)", sbody)

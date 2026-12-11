@@ -13,7 +13,7 @@ description: >-
   Upstream classification (running kraken2/metaphlan/humann on reads) is done
   with wrappers, not here. The assembly/MAG counterpart is mag-workflow.
 phi:
-  environment: plugin:metagenomics
+  environment: phi:base@1
   attachTo:
     - Metagenomics
   scripts:

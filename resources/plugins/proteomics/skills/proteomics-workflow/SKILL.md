@@ -16,7 +16,7 @@ description: >-
   abundance. Raw spectrum search/quantification runs upstream (quantms /
   DIA-NN / MaxQuant / FragPipe).
 phi:
-  environment: plugin:proteomics
+  environment: phi:base@1
   attachTo:
     - Proteomics
   scripts:

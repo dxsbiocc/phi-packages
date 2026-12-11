@@ -13,7 +13,7 @@ description: >-
   outputs. Use for MAGeCK, DrugZ, synthetic lethality, CRISPRcleanR, CRISPResso2,
   Gini, NNMD, RRA, indel, frameshift, HDR, base editing, 筛选质控, 富集筛选, 合成致死, 编辑效率定量.
 phi:
-  environment: plugin:crispr
+  environment: phi:base@1
   attachTo:
     - Crispr
   scripts:
