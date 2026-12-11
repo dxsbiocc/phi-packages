@@ -94,7 +94,7 @@ https://dl.omicsagent.cn/
 | 组件 | 体积 | 分发策略 | 第一性原理依据 |
 | --- | --- | --- | --- |
 | **`uv`** | ~15MB 压缩 | **随应用内嵌分发** | 全 4 平台 100% Python 用户必用；随应用一起签名/公证，零引导失败面、避开杀软拦截 |
-| **`micromamba`** | ~5MB 压缩 | **按需从 `dl.omicsagent.cn/tools/` 拉取** | Windows 使用率 0%；macOS 仅 Nextflow wrapper 需要；Linux 仅 R/wrapper 需要 |
+| **`micromamba`** | ~5MB 压缩 | **按需拉取（`dl.omicsagent.cn/tools/` 为主源，`micro.mamba.pm` 兜底，同一 `sha256`）** | Windows 使用率 0%；macOS 仅 Nextflow wrapper 需要；Linux 仅 R/wrapper 需要 |
 | **`phi-r` 安装器** | 0（纯 TS） | **内置在主应用进程** | 用户端纯 I/O，复用 Node 原生 `crypto`/`stream`，零新增二进制签名成本 |
 | **R / Python 运行时** | ~100MB / ~30MB | **首次需要时按锁按需下载** | 缓存于 `~/.phi/runtimes/`，不撑大应用安装包，升级应用不重复下载 |
 
@@ -113,4 +113,8 @@ https://dl.omicsagent.cn/
 
 1. **沉淀 `phi:base@1` 规格并收敛 16 个轻量插件**：在 `phi-packages` 定义 `phi:base@1` 的 `pyproject.toml`（含科学计算 + 办公文档 + `ipykernel`/`nbformat`/`nbclient`）与 `r.yaml`（`tidyverse` + `IRkernel` + `ragg` + `jsonlite`），将 16 个轻量插件改为直接绑定 `phi:base@1`。
 2. **同步预打包制品到 `dl.omicsagent.cn`**：触发 `Build Env Artifacts` workflow，上传便携版 R 4.5.3（`win-x64` / `darwin-arm64`）、R 补洞包（`restfulr` / `ggiraph`）与 `docrep` wheel，随后生成 3 个 R 环境的 `r.lock.json` 与 `spatial-transcriptomics` 的 `uv.lock`。
-3. **主仓库接入 `ensure.ts` 主流程与打包脚本**：将 `ensureModernBackendEnvironment()` 挂入主流程，Electron 打包脚本内嵌 `uv` 并将 `micromamba` 改为按需拉取，在 Windows 禁用 Nextflow wrapper 注册。
+3. **主仓库接入 `ensure.ts` 主流程与打包脚本（含 WSL2 退场验收）**：
+   - 将 `ensureModernBackendEnvironment()` 挂入主流程；
+   - Electron 打包脚本内嵌 `uv`，并将 `micromamba` 改为按需拉取（`dl.omicsagent.cn` 主源 + `micro.mamba.pm` 兜底）；
+   - Windows 上禁用 Nextflow wrapper 注册；
+   - **强制验收标准（防遗漏）**：`ensure.ts` 正式切到 `backend-dispatch.ts` 时，必须**一并移除 `src/main/agent/envs/platform.ts` 中的 `resolveManagedLockPlatform()` WSL2 自动回退路径及不再使用的 WSL2 环境构建代码**，并由单测断言 Windows 缺锁时返回 `unavailable`（附替代路线）而非静默回退 WSL2。

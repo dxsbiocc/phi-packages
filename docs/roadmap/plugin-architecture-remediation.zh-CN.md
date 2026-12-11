@@ -1,7 +1,7 @@
 # Phi Packages 组学插件架构修复方案
 
 日期：2026-12-09
-状态：待评审
+状态：已评审（**§7 环境与平台实施方案以 [Phi 环境架构升级方案](env-architecture-plan.zh-CN.md) 为最新权威定案**：统一采用逻辑基础环境 `phi:base@1`、CI 预打包便携版 R 4.5.3 至 `dl.omicsagent.cn`、用户端根包快速校验、`uv` 内嵌 + `micromamba` 按需双源拉取，并兼容主仓库 `win32-x64` ↔ `win-x64` 平台标识映射）
 依据：[插件契约](../contracts/plugin.md) 1.1.0、[Skill 契约](../contracts/skill.md) 1.2.0、[Agent 契约](../contracts/agent.md) 1.0.0、[产物契约](../contracts/artifact.md) 1.1.0、[Package 契约](../contracts/package.md) 1.4.0、[插件性能优化计划](plugin-performance-optimization-plan.zh-CN.md)、[scNotebooks 集成设计](../design/scnotebooks-integration.zh-CN.md)。
 
 本文分三部分：
@@ -641,7 +641,7 @@ R 4.6 + Bioconductor 3.24 下 Windows 同样没有缺失，但 macOS arm64 缺 U
 **结论** “把二进制解压到一起”能用，前提是下面三层都成立。求解器只能处理第一层：
 
 1. **声明的版本约束**。同一个 R 库中每个包只能有一个版本，日期快照中每个包也只有一个候选版本，因此不存在“选哪个版本”的搜索问题：闭包确定后，约束要么全部成立，要么失败。失败时应当换快照日期（实测中 Bioconductor 3.22 配 2025-11-03 的 CRAN 不成立，配 2026-12-01 成立），而不是从 CRAN Archive 挑旧版本拼凑。CRAN 只保证同一时刻的包集合互相兼容，rv 不支持指定任意版本也是这个原因。SAT 求解器只在允许多个候选版本时才有用武之地。
-2. **快照对齐与上游可变性**。Bioconductor release 在 6 个月周期内持续发布补丁版本，bioconductor.org 没有日期快照，旧补丁版本的二进制会被替换（上表中 enrichplot 的冲突就来自发布后的补丁）。P3M 有 CRAN 日期快照，但 Windows 二进制不全（restfulr）；CRAN 官方的二进制完整，但只保留当前版本。没有一个上游同时满足“完整”和“不可变”。因此锁必须记录精确 URL 与 sha256，制品还要镜像到 Phi 的内容寻址制品仓库，否则上游一更新，锁就失效了。
+2. **快照对齐与上游可变性**。Bioconductor release 在 6 个月周期内持续发布补丁版本，bioconductor.org 没有日期快照，当前 release 中旧补丁版本的二进制会被替换（上表中 enrichplot 的冲突就来自发布后的补丁）；release 被取代后才冻结。P3M 有 CRAN 日期快照，但个别二进制缺失（restfulr 的 Windows 版、ggiraph 的 macOS arm64 版）；CRAN 官方的二进制完整，但只保留当前版本。没有一个上游同时满足“完整”和“不可变”。因此锁必须记录精确 URL 与 sha256，并优先指向不可变的上游（见下文“制品来源与锁的有效期”），否则上游一更新，锁就失效了。
 3. **DESCRIPTION 中没有写出的兼容性**：
    - R minor 版本的 ABI：二进制包 `Built:` 字段中的 R minor 必须与运行时一致；Bioconductor 版本与 R minor 一一对应。
    - 二进制包之间的 C 接口：通过 `R_GetCCallable` 或 `LinkingTo` 编入的接口不受版本约束保护。例如 Matrix 1.6-2 修改 CHOLMOD 接口后，按旧 Matrix 编译的 irlba、SeuratObject 二进制在加载时报 `function 'as_cholmod_sparse' not provided by package 'Matrix'`，而 DESCRIPTION 中的约束全部成立。这类问题只能在目标平台上真正加载、运行才能发现。
@@ -684,7 +684,7 @@ R 4.6 + Bioconductor 3.24 下 Windows 同样没有缺失，但 macOS arm64 缺 U
    1. 读取 Bioconductor release 与 CRAN 快照的二进制 `PACKAGES` 索引，按目标 R 版本过滤，每个包只保留一个候选；仓库优先级与 `BiocManager::repositories()` 一致。
    2. 沿 Depends、Imports、LinkingTo 以及规格中的 `suggests` 计算闭包。`Priority: base` 的包由 R 提供，不进入锁；推荐包只有在约束要求比 R 自带版本更新时才进入锁。
    3. 逐条校验版本约束。失败时输出冲突链，例如 `enrichplot 1.30.x -> ggtangle (>= 0.0.9)，快照中为 0.0.7`，并在相邻快照中搜索能满足约束的最早日期作为建议。不自动从 Archive 挑选版本。
-   4. 下载每个制品，计算 sha256，读取二进制包 DESCRIPTION 的 `Built:` 字段，校验 R minor 与平台，然后上传到 Phi 制品仓库（按 sha256 寻址的对象存储）。
+   4. 下载每个制品，计算 sha256，读取二进制包 DESCRIPTION 的 `Built:` 字段，校验 R minor 与平台。每个制品记录它来自哪一级来源（见下文“制品来源与锁的有效期”）。
    5. 写出 `r.lock.json`：
 
    ```json
@@ -694,7 +694,7 @@ R 4.6 + Bioconductor 3.24 下 Windows 同样没有缺失，但 macOS arm64 缺 U
        "DESeq2": {
          "source": "bioc", "needsCompilation": true,
          "win-x64": { "version": "1.50.2", "built": "4.5.1", "sha256": "...",
-                      "urls": ["phi-artifacts://sha256/...", "https://bioconductor.org/.../DESeq2_1.50.2.zip"] },
+                     "urls": ["https://bioconductor.org/.../DESeq2_1.50.2.zip", "<镜像>/.../DESeq2_1.50.2.zip"] },
          "darwin-arm64": { "version": "1.50.2", "built": "4.5.1", "sha256": "...", "urls": ["..."] }
        },
        "basilisk": { "runtimeSideEffects": ["conda"] }
@@ -702,7 +702,7 @@ R 4.6 + Bioconductor 3.24 下 Windows 同样没有缺失，但 macOS arm64 缺 U
    }
    ```
 
-   版本以各平台二进制索引为准。某平台的二进制落后于源码时，按平台分别记录版本，每个平台各自满足全部约束；CI 报告跨平台版本差异，由 W-06 的数值对照覆盖。制品优先从 Phi 制品仓库取，上游地址只作备用。
+   版本以各平台二进制索引为准。某平台的二进制落后于源码时，按平台分别记录版本，每个平台各自满足全部约束；CI 报告跨平台版本差异，由 W-06 的数值对照覆盖。安装器按 `urls` 顺序下载（上游官方地址与镜像），任一地址的内容只要哈希一致即可使用。
 3. **平台验证**（CI 的 Windows、macOS 真机 runner）：用第 5 步的安装器按锁物化，对闭包中每个含编译代码的包执行 `loadNamespace`，再运行引用该环境的模块冒烟测试。失败就视为锁失败，不合入。DESCRIPTION 约束覆盖不到的二进制接口问题（如 Matrix 与 irlba）由这一步发现。
 4. **缺口按顺序处理**：官方二进制（P3M 快照与 CRAN 官方中版本一致的任一份）→ 不含编译代码的源码包（`R CMD INSTALL`，无需编译器）→ 补洞仓库（Phi CI 在各平台用官方工具链预构建二进制，发布为 CRAN 式目录并签名）→ 模块不可用。当前已知缺口：GO.db、TxDb、GenomeInfoDbData 这几个数据包，visualization 的 8 个 GitHub 包，以及从 CRAN Archive 取源码的 gghalves，都属于第二类；restfulr 需要编译，P3M 没有它的 Windows 二进制，CRAN 官方有当前版本，快照中的版本与之不一致时进补洞仓库。
 5. **安装器**（宿主执行，TypeScript，运行在 utility process 中，与 uv、micromamba 安装器共用下载、校验、原子写入代码）只消费锁，不解析：并行下载 → 逐文件校验 sha256 → 解压到不可变的包存储 `store/r/<platform>/<R minor>/<name>/<version>-<sha 前缀>` → 用目录联接（Windows junction 不需要管理员或开发者模式；macOS 用符号链接）在临时目录组装环境库 → 按拓扑序对源码包执行 `R CMD INSTALL` → 在目标 R 中核对：每个包都从环境库加载、版本与锁一致（包括覆盖了 R 自带版本的推荐包），并对根包执行 `loadNamespace` → 原子改名为正式目录，置为只读，写入 `phi-env.json`。多个环境共享同一份包存储。Windows 上已被 R 会话加载的 DLL 无法替换，所以环境更新总是写入新目录再切换指向，旧目录等没有进程占用后再回收。
@@ -717,13 +717,43 @@ R 4.6 + Bioconductor 3.24 下 Windows 同样没有缺失，但 macOS arm64 缺 U
 8. **对照**：CI 中用 pak（`pak::lockfile_create`）和 rv 为同一规格生成锁，与 `phi-r` 的闭包和版本逐项比对；两者只作为校验参照，不进入运行时。
 9. **notebook**：IRkernel 从 CRAN 二进制安装，内核规格指向运行时目录中的 R。
 
+**制品来源与锁的有效期**
+
+环境默认从上游官方源（及其镜像）下载构建，不要求 Phi 托管全部安装包。锁里的 sha256 保证从哪个地址下载都得到同一份文件，镜像只是传输通道。需要处理的只是“上游删掉锁里记录的文件”这一件事，不同来源的情况不同：
+
+| 来源 | 旧文件是否保留 | 用法 |
+| --- | --- | --- |
+| PyPI、conda-forge | 永久保留，不可修改 | 直接使用，uv 与 conda 后端无需额外处理 |
+| CRAN 的 R 安装包（`bin/windows/base/old/`、`bin/macosx/.../base/`） | 永久保留 | 直接使用 |
+| P3M 的 CRAN 日期快照（`packagemanager.posit.co/cran/<日期>/`） | 永久保留 | **CRAN 包的默认来源** |
+| GitHub 按 commit 下载 | 基本稳定 | 直接使用，哈希兜底 |
+| CRAN 官方二进制（cloud.r-project.org） | 只保留当前版本 | 不作为锁的来源 |
+| Bioconductor 已冻结的 release（被新 release 取代后不再更新） | 永久保留 | **Bioconductor 包的默认来源** |
+| Bioconductor 当前 release | 补丁版本会替换旧版本 | 不使用 |
+
+实测（2026-12-09，visualization 锁中 220 个 CRAN 二进制）：
+
+- **CRAN 官方的锁几天就会失效**：锁按 cloud.r-project.org 生成，与 8 天前的 P3M 快照相比已有 9～11 个包换了版本；与 13 个月前的快照相比有 130 个。在旧快照中抽查 12 个换过版本的包，旧文件在 P3M 快照里全部仍可下载（HTTP 200），在 CRAN 官方已全部删除（HTTP 404）。
+- **P3M 快照覆盖率**：Windows 220 个全有；macOS arm64 缺 1 个（ggiraph）。快照中的二进制是 Posit 自行构建的，与 CRAN 原文件哈希都不同，但 R 版本（4.5）与系统最低版本（macOS 11）一致，且不链接 `/Library/Frameworks/R.framework` 中的 `libR.dylib`。是否能与 CRAN 的 R 和 Bioconductor 二进制一起加载，由第 3 步的平台验证断言，不预设。
+- **Bioconductor**：P3M 不提供 Bioconductor 的 Windows 与 macOS 二进制（索引为空），只能用 bioconductor.org。按 Bioconductor 的发布规则，release 被下一个 release 取代后即冻结。当前 release 为 3.24，3.22 已冻结：其 Windows、macOS 二进制与源码索引的最后修改时间都是 2026-07-30，此后未再变化。visualization 的闭包中有 6 个 Bioconductor 包，chromatin-profiling 有 51 个，single-cell-seurat 有 14 个。
+
+据此，**锁只引用不可变的来源，生成后长期有效，不需要跟随上游更新**：
+
+1. **CRAN 取日期快照，Bioconductor 取已冻结的 release**：规格写 `cran: p3m@<日期>` 与一个已冻结的 `bioconductor` 版本，R 的 minor 版本随 Bioconductor 版本确定（3.22 对应 R 4.5）。CRAN 每天更新，但快照里的文件不变；Bioconductor 当前 release 的补丁也不会影响已冻结的 release。
+2. **依赖一致性由“同一时点”保证**：同一日期的 CRAN 快照是一组经 CRAN 检查、互相兼容的包；已冻结的 Bioconductor release 里的包在发布时一起构建和检查过。解析器在 CI 中逐条校验两者合并后的版本约束，不满足就换快照日期（实测 Bioconductor 3.22 配 2026-12-01 的 CRAN 快照无冲突），不从历史版本里挑包拼凑。再由第 3 步在真机上加载并运行，覆盖约束管不到的二进制接口问题。
+3. **升级是主动决定，不是被迫跟随**：环境升级的节奏由我们定，例如随 R minor 版本每年一次，届时换一个新的快照日期和下一个已冻结的 Bioconductor release，重新生成锁、完成平台验证后发布插件的 minor 版本。不升级时，旧锁一直可用。
+4. **补洞仓库只放缺口**：只有快照和冻结 release 里都没有二进制、又含编译代码的包，才由 Phi CI 预构建后放进补洞仓库。visualization 目前只有 ggiraph 的 macOS arm64 版一个；restfulr 的 Windows 版也属于这一类。规模按“个”计，不按“全部依赖”计。
+5. **兜底检查**：CI 每周对已发布的锁做一次可下载性抽查，用于发现上游意外删除文件（例如 P3M 停止服务）。这只是兜底，不是常规维护手段。
+
+全量镜像（把每份锁引用的全部文件放进 Phi 制品仓库）只作为企业内网或离线部署的可选项，不是默认依赖。
+
 **原型验证**（`prototypes/phi-r/`，visualization 插件的 visualization 环境，R 包与现有 conda 规格一一对应；macOS arm64 上完整物化并运行，Windows 只做到解析、下载与制品校验）。当前锁为 R 4.5.3 + Bioconductor 3.22，R 解释器由安装器按锁部署：
 
 | 项目 | 结果 |
 | --- | --- |
 | 解析（`r-lock.R`，在 Phi 部署的 R 4.5.3 上运行） | 两个平台闭包各 247 个包：226 个二进制（111 个含编译代码）、9 个源码包（8 个 GitHub 包与 gghalves）、12 个推荐包使用 R 自带版本；无版本冲突。制品缓存命中时重新解析 24.8 秒，两次生成的锁逐字节一致 |
 | 跨平台版本差异 | 2 个（openssl、S7 的 Windows 二进制落后一个版本）。R 4.4 时为 30 个，因为 CRAN 的 R 4.4 macOS 二进制已停止更新 |
-| 冷安装（本地制品仓库，机器上没有 R 4.5） | 60.2 秒：部署 R 运行时 2.6 秒（展开、改写 37 个 Mach-O 并重签名），226 个二进制校验、解压并改写 112 个含编译代码的包 2.3 秒，建联接 15 毫秒，9 个源码包 11.3 秒，校验 43.9 秒 |
+| 冷安装（制品已在本地下载缓存中，机器上没有 R 4.5） | 60.2 秒：部署 R 运行时 2.6 秒（展开、改写 37 个 Mach-O 并重签名），226 个二进制校验、解压并改写 112 个含编译代码的包 2.3 秒，建联接 15 毫秒，9 个源码包 11.3 秒，校验 43.9 秒 |
 | 校验 | 247 个包的库位置与版本全部符合锁，260 个命名空间全部加载成功；运行中的 R 版本与锁一致；`lsof` 确认进程中没有从 `/Library/Frameworks/R.framework` 映射的镜像。首次校验的耗时主要是 macOS 对新动态库的首次加载开销 |
 | 包存储已有时重建环境 | 3.4 秒；已是最新时重跑不到 1 毫秒 |
 | 功能 | 211 个模板全部按各自示例跑通：并行 10 个，62.3 秒，单模板中位数 2.1 秒。测试进程用 `env -i` 启动，不继承用户的 PATH、LANG 或 R 配置 |
@@ -743,12 +773,15 @@ R 4.4 原型（用户自装的 R 4.4.2、Bioconductor 3.20）与现有 conda 环
 - CRAN 的 R 4.4 macOS 索引仍列出 gghalves 二进制，文件却已删除。解析器在下载失败时退回同版本的源码，且只接受不含编译代码的源码；已下架的包在规格中用 `archived` 显式钉住版本。
 - Windows 二进制索引没有 `NeedsCompilation` 字段，是否含编译代码改为由制品中有无 `libs/` 判断。
 - 纯 R 包二进制的 `Built:` 字段平台为空，只有含编译代码的包才校验平台。
-- 从 GitHub codeload 下载时，12.6MB 的 tarball 被截断，sha256 校验拒绝了它。上游会被限流（cloud.r-project.org 返回 429），镜像的索引文件与源站也不是逐字节一致，因此制品仓库和按制品哈希校验都是必需的。
+- 从 GitHub codeload 下载时，12.6MB 的 tarball 被截断，sha256 校验拒绝了它。上游会被限流（cloud.r-project.org 返回 429），镜像的索引文件与源站也不是逐字节一致，因此必须按制品哈希校验，并能在多个地址之间重试。
+- 尚未处理：原型的锁按 cloud.r-project.org 生成，属于可变来源，几天内就会有文件被删除（见“制品来源与锁的有效期”）。正式实现需改为 P3M 日期快照。
 
 **验收标准**
 - 固定快照下，CI 重新生成 `r.lock.json` 与仓库内容逐字节一致；与 pak、rv 生成的锁相比，闭包和版本没有差异（列入例外清单并说明原因的除外）。
 - 把 single-cell-seurat 与 chromatin-profiling 合并规格的 CRAN 快照改为 2025-11-03 后，解析器失败，输出 enrichplot → ggtangle 的冲突链，并给出能满足约束的快照日期。
-- 用户机器上的安装过程不发起任何索引请求；断网时，只要本地有制品缓存，安装就能完成。上游删除或替换某个制品后，按现有锁安装仍然成功，哈希一致。
+- 用户机器上的安装过程不发起任何索引请求；断网时，只要本地有制品缓存，安装就能完成。
+- visualization 锁中除 Bioconductor 包和列出的缺口包外，CRAN 二进制全部来自 P3M 日期快照；锁生成 30 天后，按原锁重新安装仍然成功。
+- 锁中不出现 cloud.r-project.org 或 Bioconductor 当前 release 的地址（校验器断言）；补洞仓库中的文件数在 CI 中报告。
 - 环境内加载的 Matrix 版本与锁一致，而不是 R 自带的版本。
 - Windows 上有 R 会话正在使用某个环境时更新该环境，更新成功，正在运行的会话不受影响。
 - 全新 Windows 机器（普通用户权限，无 Rtools、无 WSL2，项目路径含空格和中文）上：single-cell-seurat 环境安装后完成 QC → 聚类；chromatin-profiling 环境完成 DiffBind 差异结合分析。
@@ -758,7 +791,7 @@ R 4.4 原型（用户自装的 R 4.4.2、Bioconductor 3.20）与现有 conda 环
 - 安装与 single-cell-seurat 环境重叠约 80% 的第二个 R 环境时，新增磁盘占用不超过第一个环境的 25%。
 - chromatin-profiling、single-cell-seurat、visualization 三个环境的 Windows 安装不触发任何编译。
 
-**工期** 内容侧 7 人日（解析器与冲突报告 2.5、平台验证 CI 1.5、规格推导 1、补洞仓库与制品仓库 1.5、pak 与 rv 对照 0.5）；宿主安装器、制品仓库服务与 R 运行时安装由主仓库排期。
+**工期** 内容侧 7 人日（解析器与冲突报告 2.5、平台验证 CI 1.5、规格推导 1、补洞仓库与可下载性抽查 1.5、pak 与 rv 对照 0.5）；宿主安装器与 R 运行时安装由主仓库排期。
 
 ### W-04 Nextflow：Windows 上禁用，下游步骤移出 Nextflow
 
@@ -1209,7 +1242,7 @@ phi:
 | R 二进制在某平台落后于源码，或新 release 初期 macOS 二进制不全 | 按平台记录实际版本并由 W-06 数值对照覆盖；默认钉住上一个稳定 release，不追新 |
 | R 运行时依赖 CRAN 安装包的内部布局（macOS 的 `R-fw.pkg` payload 与写死路径，Windows 的 Inno Setup 参数） | 每次升级 R 版本时，CI 在真机上部署并运行 W-03 的校验（版本一致、没有系统 R 镜像、全部命名空间加载）；Mach-O 中出现不认识的 R.framework 路径时安装器报错，不静默跳过 |
 | 自研 `phi-r` 的维护成本 | 用户机器上只做“读锁、下载、校验、解压、联接、核对”，不做解析；解析器用 R 实现、在 CI 中运行，并持续与 pak、rv 对照；rv 满足 W-03 列出的条件后评估替换 |
-| 上游制品被替换或删除（Bioconductor 补丁版本、CRAN 只保留当前二进制） | 锁记录 sha256，制品镜像到 Phi 制品仓库，上游地址只作备用 |
+| 上游制品被替换或删除（Bioconductor 补丁版本、CRAN 只保留当前二进制） | CRAN 取 P3M 日期快照，Bioconductor 取已冻结的 release，两者的文件都不再变化；只有缺口文件进入补洞仓库；CI 每周抽查作为兜底 |
 | DESCRIPTION 约束覆盖不到的二进制接口不兼容 | 锁合入前在 Windows、macOS 真机上加载全部含编译代码的包并运行模块冒烟测试 |
 | PyPI 依赖悄悄引入重型包（如 harmonypy 0.2.0 引入 torch） | 锁生成时按平台统计下载体积，超出预算即在 CI 报告 |
 | 某些编译包没有 Windows wheel 或二进制（如 snapatac2） | 先找同主题的替代实现（scATAC 用 Signac）；构建成本可控的由补洞仓库预构建；都不行则模块在 Windows 上不可用 |
