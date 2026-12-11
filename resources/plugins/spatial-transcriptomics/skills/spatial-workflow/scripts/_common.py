@@ -298,7 +298,7 @@ def require_scanpy():
     try:
         import scanpy as sc
     except ImportError:
-        fail("scanpy is not installed in this environment; use the plugin:spatial environment")
+        fail("scanpy is not installed in this environment; use the plugin:spatial-transcriptomics environment")
     return sc
 
 
@@ -306,7 +306,7 @@ def require_squidpy():
     try:
         import squidpy as sq
     except ImportError:
-        fail("squidpy is not installed in this environment; use the plugin:spatial environment")
+        fail("squidpy is not installed in this environment; use the plugin:spatial-transcriptomics environment")
     return sq
 
 

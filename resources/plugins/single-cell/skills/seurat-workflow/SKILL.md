@@ -13,7 +13,7 @@ description: >-
   细胞类型注释, 轨迹推断, 细胞通讯, 转录因子活性, regulon, pseudobulk, scNotebooks.
   Not for spatial transcriptomics or scATAC-seq.
 phi:
-  environment: plugin:seurat
+  environment: plugin:single-cell-seurat
   attachTo:
     - SingleCell
   scripts:
@@ -899,7 +899,7 @@ Call `sc_env_probe` on an unfamiliar machine, or whenever a requested
 workflow is spatial transcriptomics or scATAC-seq (or requires optional
 packages not in the base image). It
 reports what the environment actually provides. The plugin environment
-(`plugin:seurat`, R 4.5 + Seurat 6) ships `Seurat`, `SeuratObject`,
+(`plugin:single-cell-seurat`, R 4.5 + Seurat 6) ships `Seurat`, `SeuratObject`,
 `SingleCellExperiment`, `jsonlite`, `ggplot2`, `patchwork`, `Matrix`, `igraph`,
 `RANN`, `RSpectra`, and `ComplexHeatmap`. It does **not** ship
 `monocle3`, `liana`, `semla`, `ArchR`, `scDblFinder`, `harmony`, or `pheatmap`;
@@ -911,7 +911,7 @@ and never install packages inside the read-only environment.
 ## The chain
 
 1. `sc_inspect` — what is in the file? Which steps is it ready for?
-2. `sc_qc` — mitochondrial/ribosomal fraction, thresholds, distributions (plus optional `scDblFinder` when installed in a project environment; `plugin:seurat` omits `scDblFinder`).
+2. `sc_qc` — mitochondrial/ribosomal fraction, thresholds, distributions (plus optional `scDblFinder` when installed in a project environment; `plugin:single-cell-seurat` omits `scDblFinder`).
 3. `sc_preprocess` — normalize, variable features, PCA, clusters, UMAP.
 4. `sc_integrate` — native Seurat `IntegrateLayers` (RPCA/CCA/JPCA) batch correction, `JoinLayers`, and before/after batch UMAP.
 5. `sc_markers` — marker genes per cluster, as tables.
@@ -949,7 +949,7 @@ yours (see Rules).
 ## Rules
 
 - **R or Python is the user's route, not yours.** This skill is the R/Seurat
-  half of the plugin; `scanpy-workflow` (`sc_py_*`, `plugin:scanpy`) is the
+  half of the plugin; `scanpy-workflow` (`sc_py_*`, `plugin:single-cell-scanpy`) is the
   Python half. Follow the user's stated preference; default to R for `.rds`
   input and ask when only a 10x matrix is given. Never mix routes in one
   analysis — hand off only through pseudobulk tables or the 10x-style exchange

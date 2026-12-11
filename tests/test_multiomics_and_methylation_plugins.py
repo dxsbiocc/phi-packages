@@ -46,12 +46,12 @@ class TestMultiOmicsAndMethylationContracts(unittest.TestCase):
     def test_multiomics_layout_locks_schemas_and_ast(self):
         manifest = (MO_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: multi-omics", manifest)
-        self.assertIn("version: 0.2.1", manifest)
+        self.assertIn("version: 0.3.0", manifest)
         self.assertIn("toolPrefix: mo", manifest)
         for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/MultiOmics.md"):
             self.assertTrue((MO_DIR / req).is_file(), f"missing {req}")
         for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = MO_DIR / f"environments/multiomics/locks/{plat}.txt"
+            lock = MO_DIR / f"environments/multi-omics/locks/{plat}.txt"
             self.assertTrue(lock.is_file())
             self.assertIn("@EXPLICIT", lock.read_text(encoding="utf-8"))
 

@@ -8,7 +8,7 @@
   - `arcashla`: RNA-seq BAM HLA Class I/II genotyping (`*.genotype.json`).
   - `seq2hla`: RNA-seq FASTQ Class I/II HLA typing and locus expression (`*HLAgenotype4digits`).
   - `hlala`: graph-based Class I/II HLA typing from WGS/WES/long reads (`R1_bestguess_G.txt`).
-- **Downstream statistical & translational analysis** runs deterministically in `plugin:imm` (`imm_*`).
+- **Downstream statistical & translational analysis** runs deterministically in `plugin:immunoinformatics` (`imm_*`).
 
 ## 1. Repertoire Harmonization & QC (`imm_repertoire_inspect`)
 

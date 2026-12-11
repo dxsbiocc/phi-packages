@@ -8,7 +8,7 @@ description: >-
   connector, while executing deterministic Mendelian trio/singleton filtering,
   ACMG/AMP 2015 + Tavtigian Bayesian scoring, HPO phenotype ranking, CPIC
   star-allele dosing alerts, and germline CNV/SV + SNV integration in
-  plugin:germ.
+  plugin:clinical-germline.
 thinkingLevel: high
 tools:
   - read
@@ -71,7 +71,7 @@ You are Phi's clinical germline genomics and pharmacogenomics specialist for rar
 
 ## Division of Work: Upstream Wrappers & Connectors vs. `germ_*` Plugin Scripts
 
-| Stage / Task | Upstream Wrapper / Connector | Deterministic Local Tool (`plugin:germ`) |
+| Stage / Task | Upstream Wrapper / Connector | Deterministic Local Tool (`plugin:clinical-germline`) |
 | --- | --- | --- |
 | Germline WGS/WES alignment & joint calling | `nf-core/sarek` | — |
 | Deep learning germline SNV/indel calling | `nf-core/modules/deepvariant` | — |

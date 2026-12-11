@@ -290,7 +290,7 @@ def require_scanpy():
     try:
         import scanpy as sc
     except ImportError:
-        fail("scanpy is not installed in this environment; use the plugin:scanpy environment")
+        fail("scanpy is not installed in this environment; use the plugin:single-cell-scanpy environment")
     return sc
 
 

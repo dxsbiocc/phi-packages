@@ -1,8 +1,8 @@
 # Module map
 
 Per-module detail for the 13 scNotebooks modules, with the packages each step
-needs and what exists in the plugin environment (`plugin:seurat`) today.
-Verified against `environments/seurat/environment.yml` in this plugin.
+needs and what exists in the plugin environment (`plugin:single-cell-seurat`) today.
+Verified against `environments/single-cell-seurat/environment.yml` in this plugin.
 
 ## What the plugin environment provides directly
 
@@ -16,10 +16,10 @@ Run `sc_env_probe` to confirm on the machine in front of you rather than trustin
 this table.
 
 Since 0.5.0 the plugin also ships a Python/scanpy route (`scanpy-workflow`,
-`plugin:scanpy`). Some R-route gaps have Python counterparts there — doublets
+`plugin:single-cell-scanpy`). Some R-route gaps have Python counterparts there — doublets
 (Scrublet), batch integration (Harmony/ComBat), trajectory (PAGA + DPT) — but the
 tables below stay R-environment facts: `sc_env_probe` computes them against
-`plugin:seurat`, and the Python route reports its own gaps via `sc_py_env_probe`.
+`plugin:single-cell-seurat`, and the Python route reports its own gaps via `sc_py_env_probe`.
 
 ## Module by module
 
@@ -78,7 +78,7 @@ Harmony, then `MixingMetric` / `LocalStruct` comparisons.
 *In Phi:* `sc_integrate` runs native Seurat `IntegrateLayers` (`RPCAIntegration`,
 `CCAIntegration`, `JointPCAIntegration`) + `JoinLayers` without requiring
 `harmony`; the `harmony` package and `SeuratData::ifnb` auto-download remain
-external to `plugin:seurat`.
+external to `plugin:single-cell-seurat`.
 
 ### 06 — Trajectory and pseudotime (R, 24 cells)
 
@@ -99,7 +99,7 @@ read-only environment cannot honour.
 *In Phi:* **`liana` itself is absent**, so report `liana` as a gap if multi-method
 consensus is required; meanwhile `sc_communication` (Preset 10) natively runs
 heteromeric CellPhoneDB-style subunit-minimum permutation screening and `sc_regulon`
-(Preset 11) natively runs AUCell/ULM TF activity in `plugin:seurat`.
+(Preset 11) natively runs AUCell/ULM TF activity in `plugin:single-cell-seurat`.
 
 ### 08 — Multimodal / CITE-seq (R, 11 cells)
 

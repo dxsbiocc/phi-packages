@@ -294,7 +294,7 @@ def require_snapatac2():
     try:
         import snapatac2 as snap
     except ImportError:
-        fail("snapatac2 is not installed in this environment; use the plugin:scatac environment")
+        fail("snapatac2 is not installed in this environment; use the plugin:single-cell-atac environment")
     return snap
 
 
@@ -302,7 +302,7 @@ def require_scanpy():
     try:
         import scanpy as sc
     except ImportError:
-        fail("scanpy is not installed in this environment; use the plugin:scatac environment")
+        fail("scanpy is not installed in this environment; use the plugin:single-cell-atac environment")
     return sc
 
 

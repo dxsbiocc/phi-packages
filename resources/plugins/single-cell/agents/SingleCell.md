@@ -57,8 +57,8 @@ with its own private environment:
 
 | Route | Skill | Tool prefix | Environment | Notebook renderer |
 | --- | --- | --- | --- | --- |
-| R / Seurat 6 | `seurat-workflow` | `sc_` | `plugin:seurat` | `sc_notebook` (scNotebooks modules) |
-| Python / scanpy 1.13 | `scanpy-workflow` | `sc_py_` | `plugin:scanpy` | `sc_py_notebook` (NBIS labs 1–7) |
+| R / Seurat 6 | `seurat-workflow` | `sc_` | `plugin:single-cell-seurat` | `sc_notebook` (scNotebooks modules) |
+| Python / scanpy 1.13 | `scanpy-workflow` | `sc_py_` | `plugin:single-cell-scanpy` | `sc_py_notebook` (NBIS labs 1–7) |
 
 The course comparison is written in `seurat-workflow`'s
 `references/maintainers/scnotebooks-curriculum.md` and
@@ -86,7 +86,7 @@ you must not install packages into them.
   `sc_py_trajectory`), heteromeric L-R communication (`sc_communication` /
   `sc_py_communication`), AUCell/ULM TF regulon activity (`sc_regulon` /
   `sc_py_regulon`), and MSigDB/OmniPath resource fetching (`sc_fetch_genesets` /
-  `sc_py_fetch_genesets`). The Python route also ships Scrublet doublets (`plugin:seurat`
+  `sc_py_fetch_genesets`). The Python route also ships Scrublet doublets (`plugin:single-cell-seurat`
   omits `scDblFinder`, so R QC filters UMI/gene/mito metrics cleanly or calls
   `scDblFinder` when present in a project env), while monocle3/liana/semla/ArchR/
   scVI/CellTypist/Scanorama/bbknn remain external package gaps.

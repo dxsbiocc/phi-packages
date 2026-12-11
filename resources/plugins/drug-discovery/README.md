@@ -1,6 +1,6 @@
 # drug-discovery · 0.1.1
 
-Small-molecule cheminformatics, medicinal chemistry triage, SAR activity-cliff analysis, physicochemical ADMET profiling, and virtual-screening hit evaluation plugin (`toolPrefix: chem`, agent `DrugDiscovery`) running in a locked `conda-forge` environment (`plugin:chem`: Python 3.12 + RDKit + NumPy/pandas/SciPy/Matplotlib), with a deterministic pure-Python SMILES molecular graph fallback when RDKit is unavailable.
+Small-molecule cheminformatics, medicinal chemistry triage, SAR activity-cliff analysis, physicochemical ADMET profiling, and virtual-screening hit evaluation plugin (`toolPrefix: chem`, agent `DrugDiscovery`) running in a locked `conda-forge` environment (`plugin:drug-discovery`: Python 3.12 + RDKit + NumPy/pandas/SciPy/Matplotlib), with a deterministic pure-Python SMILES molecular graph fallback when RDKit is unavailable.
 
 ## Tools (`chem_*`)
 

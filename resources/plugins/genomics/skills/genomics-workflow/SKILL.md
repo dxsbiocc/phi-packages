@@ -12,7 +12,7 @@ description: >-
   TMB, 突变负荷, MATH, mutational signature, SBS96, COSMIC, CNV, FGA, HRD, LOH,
   TAI, LST, MSI, clonality, CCF, subclonal, 同源重组缺陷, 微卫星不稳定, 克隆演化.
 phi:
-  environment: plugin:genomics
+  environment: phi:base@1
   attachTo:
     - Genomics
   scripts:

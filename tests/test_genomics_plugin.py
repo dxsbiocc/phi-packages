@@ -49,21 +49,21 @@ def run_tool(script_name, args):
 class TestGenomicsContract(unittest.TestCase):
     def test_manifest_docs_skills_and_schemas_v040(self):
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
-        self.assertRegex(manifest, re.compile(r"^version:\s*0\.4\.0\s*$", re.M))
+        self.assertRegex(manifest, re.compile(r"^version:\s*0\.4\.1\s*$", re.M))
         m_sum = re.search(r"^summary:\s*>-\n((?:\s+.*\n)+)", manifest, re.M)
         self.assertIsNotNone(m_sum)
         summary_text = " ".join(line.strip() for line in m_sum.group(1).splitlines())
         self.assertLessEqual(len(summary_text), 260)
 
         readme = (PLUGIN_DIR / "README.md").read_text(encoding="utf-8")
-        self.assertIn("0.4.0", readme)
+        self.assertIn("0.4.1", readme)
         self.assertIn("10 tools", readme)
         self.assertIn("gen_hrd_msi", readme)
         self.assertIn("gen_clonality", readme)
         self.assertIn("gen_fetch_signatures", readme)
 
         changelog = (PLUGIN_DIR / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## 0.4.0", changelog)
+        self.assertIn("## 0.4.1", changelog)
 
         agent_md = (PLUGIN_DIR / "agents" / "Genomics.md").read_text(encoding="utf-8")
         for kw in (

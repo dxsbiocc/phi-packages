@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: multi-omics
 type: plugin
-version: 0.2.1
+version: 0.3.0
 title: Multi-Omics
 summary: >-
   Cross-omics joint integration (mo_): multi-block sample/scale inspection,
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/multiomics-workflow
 environments:
-  multiomics:
-    spec: environments/multiomics/environment.yml
+  multi-omics:
+    spec: environments/multi-omics/environment.yml

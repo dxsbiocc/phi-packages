@@ -163,7 +163,7 @@ class TestClinicalPluginContract(unittest.TestCase):
             self.assertTrue(stext.startswith("---\n"))
             sfm = stext[4 : stext.index("\n---\n", 4)]
             self.assertIn(f"name: {sname}", sfm)
-            self.assertIn("  environment: plugin:clinical", sfm)
+            self.assertIn("  environment: phi:base@1", sfm)
             self.assertIn("    - Clinical", sfm)
             self.assertIsNone(re.search(r"^\s+toolPrefix:", sfm, re.M))
 

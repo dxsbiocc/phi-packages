@@ -18,10 +18,10 @@ scNotebooks teaching modules; Python notebook presets adapt the NBIS scanpy labs
 | Skill `seurat-workflow` | The R route's executable chain: 15 `sc_*` tools (including batch integration, composition DA, gene-set scoring, trajectory, L-R communication, TF regulons, `sc_fetch_genesets`, and notebook rendering) |
 | Skill `scanpy-workflow` | The Python route's executable chain: 15 `sc_py_*` tools (including composition DA, gene-set scoring, PAGA/DPT trajectory, L-R communication, TF regulons, `sc_py_fetch_genesets`, and notebook rendering) |
 | Reference `scnotebooks-curriculum` | Module-by-module map of the 13 modules, tucked into `seurat-workflow/references/maintainers/`; documentation only |
-| Environment `seurat` | R 4.5 + Seurat 6.0.0 + IRkernel, locked for three platforms |
-| Environment `scanpy` | Python 3.13 + scanpy 1.13 + ipykernel, locked for three platforms |
+| Environment `single-cell-seurat` | R 4.5 + Seurat 6.0.0 + IRkernel, locked for three platforms |
+| Environment `single-cell-scanpy` | Python 3.13 + scanpy 1.13 + ipykernel, locked for three platforms |
 
-The two skills run in `plugin:seurat` and `plugin:scanpy` respectively and do not depend on a
+The two skills run in `plugin:single-cell-seurat` and `plugin:single-cell-scanpy` respectively and do not depend on a
 shared base environment. Specs and the three-platform locks live in `environments/<name>/`.
 The notebook kernels are named `plugin-single-cell-seurat` / `plugin-single-cell-scanpy` and
 are synchronized by the Phi host once the environment is ready.
@@ -37,7 +37,7 @@ are synchronized by the Phi host once the environment is ready.
 
 ## Tools
 
-R route (prefix `sc`, environment `plugin:seurat`):
+R route (prefix `sc`, environment `plugin:single-cell-seurat`):
 
 | Tool | Purpose |
 |--|--|
@@ -57,7 +57,7 @@ R route (prefix `sc`, environment `plugin:seurat`):
 | `sc_env_probe` | Reports missing packages and the parts that cannot run, module by module |
 | `sc_notebook` | Renders an R notebook: preset modules 4/5/6/8/9/10/11 or a steps array, dependencies filled in automatically, parameters gathered in a config cell, injectable/mergeable |
 
-Python route (prefix `sc_py`, environment `plugin:scanpy`):
+Python route (prefix `sc_py`, environment `plugin:single-cell-scanpy`):
 
 | Tool | Purpose |
 |--|--|
@@ -146,7 +146,7 @@ material (`maintainers/`). All of it is original prose; no upstream text is copi
   The plugin rewrites the runnable parts as scripts and fragments and says plainly what cannot run.
   Runnable: the module 04 main line, Seurat `IntegrateLayers` for module 05, the expression parts of 08/09,
   plus native R replacements (`sc_trajectory` Diffusion Map/DPT/PAGA for Preset 6, `sc_communication` L-R for Preset 10, `sc_regulon` AUCell/ULM for Preset 11);
-  the upstream Colab packages `06 (monocle3)`, `07 (liana)`, `10 (semla)`, and `11 (ArchR)` are absent from `plugin:seurat`, and 03 (Cell Ranger) belongs to the wrapper tree. See
+  the upstream Colab packages `06 (monocle3)`, `07 (liana)`, `10 (semla)`, and `11 (ArchR)` are absent from `plugin:single-cell-seurat`, and 03 (Cell Ranger) belongs to the wrapper tree. See
   the [module map](skills/seurat-workflow/references/maintainers/scnotebooks-module-map.md).
 - **NBIS workshop-scRNAseq** (CC-BY-4.0, as stated in the repository LICENSE; the site footer's
   GPL-3 does not match the repository): the scanpy labs serve as a **reference** only, and their
@@ -165,7 +165,7 @@ material (`maintainers/`). All of it is original prose; no upstream text is copi
   lacks monocle3/liana/semla/ArchR/scDblFinder; the Python route lacks bbknn (no py313 build on
   bioconda), scVI/CellTypist/Scanorama/gseapy/spatial. `sc_env_probe` / `sc_py_env_probe` report
   them module by module.
-- The Python route ships Scrublet doublets by default (`plugin:seurat` omits `scDblFinder`, which can run optionally in a project environment), while both routes now provide full parity across integration (`sc_integrate`/`sc_py_integrate`), replicate composition DA (`sc_composition`/`sc_py_composition`), gene-set scoring (`sc_geneset`/`sc_py_geneset`), Diffusion/PAGA/DPT trajectory (`sc_trajectory`/`sc_py_trajectory`), L-R communication (`sc_communication`/`sc_py_communication`), AUCell/ULM TF regulons (`sc_regulon`/`sc_py_regulon`), and MSigDB/OmniPath resource fetching (`sc_fetch_genesets`/`sc_py_fetch_genesets`).
+- The Python route ships Scrublet doublets by default (`plugin:single-cell-seurat` omits `scDblFinder`, which can run optionally in a project environment), while both routes now provide full parity across integration (`sc_integrate`/`sc_py_integrate`), replicate composition DA (`sc_composition`/`sc_py_composition`), gene-set scoring (`sc_geneset`/`sc_py_geneset`), Diffusion/PAGA/DPT trajectory (`sc_trajectory`/`sc_py_trajectory`), L-R communication (`sc_communication`/`sc_py_communication`), AUCell/ULM TF regulons (`sc_regulon`/`sc_py_regulon`), and MSigDB/OmniPath resource fetching (`sc_fetch_genesets`/`sc_py_fetch_genesets`).
 - Spatial transcriptomics and scATAC-seq are out of scope.
 
 ## Why not a Nextflow wrapper

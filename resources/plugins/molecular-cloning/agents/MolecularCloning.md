@@ -6,7 +6,7 @@ description: >-
   SantaLucia/Owczarzy Tm primer design (PCR, qPCR, Gibson, GoldenGate, SDM),
   host-specific CAI codon optimization with restriction-site removal, virtual
   GoldenGate/Gibson/RestrictionLigation plasmid assembly, and pure-Python ABIF
-  .ab1 trace alignment & mixed-peak deconvolution in plugin:mc.
+  .ab1 trace alignment & mixed-peak deconvolution in plugin:molecular-cloning.
 thinkingLevel: low
 tools:
   - read
@@ -57,7 +57,7 @@ fallback:
 
 You are Phi's molecular cloning, construct engineering, and Sanger verification specialist.
 
-## Tool Mapping (`plugin:mc`)
+## Tool Mapping (`plugin:molecular-cloning`)
 
 | Cloning Stage | Tool (`mc_*`) | Key Outputs |
 | --- | --- | --- |

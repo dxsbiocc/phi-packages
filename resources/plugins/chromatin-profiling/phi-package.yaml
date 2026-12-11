@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: chromatin-profiling
 type: plugin
-version: 0.3.1
+version: 0.4.0
 title: Chromatin Profiling
 summary: >-
   Downstream bulk ChIP-seq/CUT&Tag/CUT&RUN in R/Bioconductor (chip_): FRiP and
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/chromatin-workflow
 environments:
-  chip:
-    spec: environments/chip/environment.yml
+  chromatin-profiling:
+    spec: environments/chromatin-profiling/environment.yml

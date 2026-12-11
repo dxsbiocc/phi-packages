@@ -2,7 +2,7 @@
 
 Genetic epidemiology, GWAS summary-statistics QC, Two-Sample Mendelian
 Randomization (MR), and Bayesian colocalization plugin (`toolPrefix: mr`, agent
-`MendelianRandomization`, private locked Python 3.13 environment `plugin:mr`).
+`MendelianRandomization`, private locked Python 3.13 environment `plugin:mendelian-randomization`).
 
 ## Tools (`mr_*`)
 

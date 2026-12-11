@@ -7,7 +7,7 @@ description: >-
   seq2hla, hlala), while executing fast deterministic repertoire QC, clonal
   diversity & homeostasis, Morisita-Horn & Fisher clonotype tracking, 2-field
   HLA consensus & approximate HED, and IC50/DAI/TESLA neoantigen prioritization
-  in plugin:imm.
+  in plugin:immunoinformatics.
 thinkingLevel: high
 tools:
   - read
@@ -69,7 +69,7 @@ You are Phi's downstream immunoinformatics specialist for TCR/BCR repertoire ana
 
 ## Division of Work: Wrappers vs. `imm_*` Plugin Scripts
 
-| Stage / Task | Heavy Upstream Wrapper (`nf-core/modules/*`) | Deterministic Local Tool (`plugin:imm`) |
+| Stage / Task | Heavy Upstream Wrapper (`nf-core/modules/*`) | Deterministic Local Tool (`plugin:immunoinformatics`) |
 | --- | --- | --- |
 | Raw RNA-seq / scRNA-seq TCR & BCR repertoire assembly | `nf-core/modules/trust4` | — |
 | Class I HLA genotyping from DNA/RNA BAMs | `nf-core/modules/optitype` | — |

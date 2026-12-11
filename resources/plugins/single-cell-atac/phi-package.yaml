@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: single-cell-atac
 type: plugin
-version: 0.2.2
+version: 0.3.0
 title: Single-cell ATAC
 summary: >-
   scATAC analysis in Python/snapatac2 + scanpy (scatac_), privately locked.
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/scatac-workflow
 environments:
-  scatac:
-    spec: environments/scatac/environment.yml
+  single-cell-atac:
+    spec: environments/single-cell-atac/environment.yml

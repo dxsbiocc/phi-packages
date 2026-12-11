@@ -11,7 +11,7 @@ description: >-
   for SMILES, RDKit, medchem triage, QED, PAINS, Butina, SAR, activity cliff,
   SALI, ADMET, BOILED-Egg, ESOL, CNS MPO, hERG, docking, or virtual screening.
 phi:
-  environment: plugin:chem
+  environment: plugin:drug-discovery
   attachTo:
     - DrugDiscovery
   scripts:

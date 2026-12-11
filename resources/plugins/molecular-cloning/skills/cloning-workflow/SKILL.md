@@ -12,7 +12,7 @@ description: >-
   codon optimization, plasmid map, Sanger .ab1 verification, 引物设计, 密码子优化,
   载体构建, 一代测序验证.
 phi:
-  environment: plugin:mc
+  environment: phi:base@1
   attachTo:
     - MolecularCloning
   scripts:

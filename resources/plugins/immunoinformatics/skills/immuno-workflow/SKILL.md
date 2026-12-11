@@ -11,7 +11,7 @@ description: >-
   prioritization. Use for TCR, BCR, repertoire, AIRR, TRUST4, MiXCR, HLA, HED,
   neoantigen, agretopicity, immunogenicity, 免疫组库, 克隆型, 新抗原, 人类白细胞抗原.
 phi:
-  environment: plugin:imm
+  environment: phi:base@1
   attachTo:
     - Immunoinformatics
   scripts:

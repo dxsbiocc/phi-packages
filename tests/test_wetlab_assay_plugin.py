@@ -67,7 +67,7 @@ class TestWetlabAssayContract(unittest.TestCase):
     def test_plugin_layout_locks_schemas_and_ast(self) -> None:
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: wetlab-assay", manifest)
-        self.assertIn("version: 0.1.1", manifest)
+        self.assertIn("version: 0.2.0", manifest)
         self.assertIn("toolPrefix: wa", manifest)
         self.assertIn("- agents/WetlabAssay.md", manifest)
         self.assertIn("- skills/assay-workflow", manifest)
@@ -78,16 +78,16 @@ class TestWetlabAssayContract(unittest.TestCase):
             self.assertFalse((PLUGIN_DIR / reserved).exists(), f"reserved dir {reserved} exists")
 
         for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/wa/locks/{plat}.txt"
+            lock = PLUGIN_DIR / f"environments/wetlab-assay/locks/{plat}.txt"
             self.assertTrue(lock.is_file(), f"missing lock {plat}")
             ltxt = lock.read_text(encoding="utf-8")
             self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/wetlab-assay/environments/wa/environment.yml", ltxt)
+            self.assertIn("# spec: resources/plugins/wetlab-assay/environments/wetlab-assay/environment.yml", ltxt)
 
         stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         sfm = stext[4 : stext.index("\n---\n", 4)]
         self.assertIn("name: assay-workflow", sfm)
-        self.assertIn("  environment: plugin:wa", sfm)
+        self.assertIn("  environment: phi:base@1", sfm)
         self.assertIn("    - WetlabAssay", sfm)
         self.assertIsNone(re.search(r"^\s+toolPrefix:", sfm, re.M))
         for line in sfm.splitlines():

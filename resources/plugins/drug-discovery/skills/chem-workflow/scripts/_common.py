@@ -1,6 +1,6 @@
 """Shared dual-engine cheminformatics, I/O, plotting, and artifact utilities (chem_*).
 
-Primary engine uses RDKit (`rdkit`) when installed in `plugin:chem`.
+Primary engine uses RDKit (`rdkit`) when installed in `plugin:drug-discovery`.
 Fallback engine provides a deterministic pure-Python SMILES molecular graph
 parser, descriptor calculator, 1024-bit circular fingerprint generator,
 Bemis-Murcko scaffold extractor, and 15+ PAINS/Brenk toxicophore alerts when

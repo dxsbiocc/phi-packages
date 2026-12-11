@@ -42,7 +42,7 @@ else:
     elif batch_method == "bbknn":
         if not optional_module("bbknn"):
             raise ValueError(
-                "bbknn is not installed in plugin:scanpy (no python 3.13 build on bioconda); "
+                "bbknn is not installed in plugin:single-cell-scanpy (no python 3.13 build on bioconda); "
                 "use --method harmony or --method combat, or install bbknn into a project "
                 "environment with python <= 3.12"
             )

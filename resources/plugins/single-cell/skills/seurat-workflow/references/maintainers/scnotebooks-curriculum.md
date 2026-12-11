@@ -40,7 +40,7 @@ reproducibility hazard, not a feature.
 | 12 | Alternative polyadenylation | SCAPE-APA on BAM + GFF | Out of scope: a Python/CLI tool, not an R workflow |
 | 13 | FAIR data sharing | GEO/SRA/ArrayExpress/HCA submission, MAGE-TAB | Reference reading only |
 
-"Blocked" means **not runnable in the `plugin:seurat` environment as it stands**, not
+"Blocked" means **not runnable in the `plugin:single-cell-seurat` environment as it stands**, not
 impossible forever: those steps need a project environment (`env_request`) that
 adds the package. Say which it is.
 

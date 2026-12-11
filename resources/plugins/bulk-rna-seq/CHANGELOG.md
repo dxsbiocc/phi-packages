@@ -1,5 +1,9 @@
 # Changelog — bulk-rna-seq
 
+## 0.8.0 (2026-12-09)
+
+- Rename the private environment to the plugin's full name (`rnaseq` → `bulk-rna-seq`); skills and agents now reference `plugin:bulk-rna-seq`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.
+
 ## 0.7.1 (2026-12-05)
 
 - `rna_inspect` reports matrix measurements and the rank of the additive batch and condition design. The expert selects a method after confirming the matrix's source and scale. The inspector no longer returns `inferred_kind`, `kind_note`, or `ready_steps`.

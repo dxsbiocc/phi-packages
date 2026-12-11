@@ -74,7 +74,7 @@ One explicit lock per platform, at `locks/<platform>.txt` (for example `locks/da
 
 ## Names and references
 
-Environment names are kebab-case, matching `name` above. Phi-maintained environments use a `phi-` prefix and are named by purpose (`phi-python`, `phi-r`, `phi-nextflow`, `phi-jupyter`). Plugin-local names have no prefix (`statistics`). See foundation §10.
+Environment names are kebab-case, matching `name` above. Phi-maintained environments use a `phi-` prefix and are named by purpose (`phi-python`, `phi-r`, `phi-nextflow`, `phi-jupyter`). Plugin-local names have no prefix and are named after the plugin (`visualization`, or `single-cell-seurat` when a plugin has several; plugin contract §2). See foundation §10.
 
 `parseEnvironmentRef` accepts four forms and throws on anything else:
 

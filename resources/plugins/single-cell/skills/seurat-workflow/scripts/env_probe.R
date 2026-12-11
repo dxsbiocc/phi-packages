@@ -146,7 +146,7 @@ emit(list(
   notes = chr(c(
     if (installed_count < length(packages))
       "the plugin environment is read-only and prebuilt: a missing package needs a project environment (env_request), not an in-environment install",
-    "sc_integrate (Seurat IntegrateLayers), sc_trajectory (Diffusion Map/DPT/PAGA), sc_communication (CellPhoneDB L-R permutation), and sc_regulon (AUCell/ULM) run natively in plugin:seurat without harmony/monocle3/liana",
+    "sc_integrate (Seurat IntegrateLayers), sc_trajectory (Diffusion Map/DPT/PAGA), sc_communication (CellPhoneDB L-R permutation), and sc_regulon (AUCell/ULM) run natively in plugin:single-cell-seurat without harmony/monocle3/liana",
     "scNotebooks installs packages inside Colab on every run; these scripts never do"
   ))
 ))

@@ -12,7 +12,7 @@ description: >-
   CpG islands/shores/shelves with GMT ORA. Use for DNA甲基化, methylation, WGBS,
   RRBS, EM-seq, Bismark, 450K, EPIC, beta值, M-value, DMC, DMR, 差异甲基化, or CpG岛.
 phi:
-  environment: plugin:methylation
+  environment: phi:base@1
   attachTo:
     - Methylation
   scripts:

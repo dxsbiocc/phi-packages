@@ -1,6 +1,6 @@
 # bulk-rna-seq · 0.7.1
 
-Downstream bulk RNA-seq interpretation, identifier/GEO bridging, on-demand MSigDB/Reactome/CollecTRI fetching, regulon activity, alternative splicing, co-expression network, TME deconvolution, multi-omics 9-quadrant integration, and pathway analysis plugin (`toolPrefix: rna`, agent `BulkRnaSeq`) in a lightweight Python environment (`plugin:rnaseq`: Python 3.13 + `pandas/numpy/scipy/matplotlib-base`).
+Downstream bulk RNA-seq interpretation, identifier/GEO bridging, on-demand MSigDB/Reactome/CollecTRI fetching, regulon activity, alternative splicing, co-expression network, TME deconvolution, multi-omics 9-quadrant integration, and pathway analysis plugin (`toolPrefix: rna`, agent `BulkRnaSeq`) in a lightweight Python environment (`plugin:bulk-rna-seq`: Python 3.13 + `pandas/numpy/scipy/matplotlib-base`).
 
 ## Division of work with wrappers
 

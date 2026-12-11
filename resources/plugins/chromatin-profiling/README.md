@@ -1,7 +1,7 @@
 # chromatin-profiling
 
 Chromatin profiling (bulk **ChIP-seq** and **CUT&Tag/CUT&RUN**) downstream analysis plugin. **R route
-only**: Bioconductor, private locked environment `plugin:chip`, tool prefix `chip_`. The main engines are
+only**: Bioconductor, private locked environment `plugin:chromatin-profiling`, tool prefix `chip_`. The main engines are
 **DiffBind** (occupancy + affinity analysis) + **DESeq2/edgeR** (differential binding) + **csaw** (broad
 mark window method) + **ChIPseeker** (peak annotation). The analysis unit is the **peak/sample**, not the
 cell. **Pure downstream**: starts from already-called peaks/counts/indexed BAM/bigWig and never touches FASTQ.
@@ -92,7 +92,7 @@ from doi:10.1038/s41598-019-45839-z. No upstream text/figures/data are copied.
 
 ## Environment
 
-`environments/chip/environment.yml` declares the dependencies (pure conda + R source packages, no pip), and
+`environments/chromatin-profiling/environment.yml` declares the dependencies (pure conda + R source packages, no pip), and
 `locks/` holds the lock files for the three platforms (darwin-arm64, darwin-x64, linux-x64). r-base is pinned
 to 4.5 (DiffBind 3.20 / ChIPseeker 1.46 / csaw 1.44 / DESeq2 1.50 / edgeR 4.10, the same line as the
 single-cell seurat route). csaw is a platform-conditional dependency (CondaPlatformDependency, excluding

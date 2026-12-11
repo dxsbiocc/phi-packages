@@ -16,7 +16,7 @@ description: >-
   statistics and figures. Upstream peak picking (msconvert, xcms, MZmine,
   MS-DIAL) is not in this plugin; report it as a gap.
 phi:
-  environment: plugin:metabolomics
+  environment: phi:base@1
   attachTo:
     - Metabolomics
   scripts:

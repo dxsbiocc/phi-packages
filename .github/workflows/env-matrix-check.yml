@@ -1,0 +1,45 @@
+name: Env Architecture Matrix Check
+
+on:
+  pull_request:
+    paths:
+      - "resources/environments/**"
+      - "resources/plugins/**/environments/**"
+      - "scripts/phi-r/**"
+      - "scripts/phi-uv/**"
+      - "tests/phi-r-specs.test.mjs"
+      - "tests/phi-uv-specs.test.mjs"
+      - ".github/workflows/env-matrix-check.yml"
+  workflow_dispatch:
+
+jobs:
+  spec-and-uv-lock-check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Run phi-r and phi-uv static spec tests
+        run: node --test tests/phi-r-specs.test.mjs tests/phi-uv-specs.test.mjs
+      - name: Verify all generated uv.lock files are valid and exportable with hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          checked=0
+          for lock in resources/environments/*/uv.lock resources/plugins/*/environments/*/uv.lock; do
+            dir=$(dirname "$lock")
+            echo "Checking $dir ..."
+            (cd "$dir" && uv export --frozen --no-emit-project --quiet > /dev/null)
+            checked=$((checked + 1))
+          done
+          echo "Verified $checked uv.lock files."
+          test "$checked" -ge 19

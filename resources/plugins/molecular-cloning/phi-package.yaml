@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: molecular-cloning
 type: plugin
-version: 0.1.1
+version: 0.2.0
 title: Molecular Cloning
 summary: >-
   Molecular cloning & construct verification workflow (mc_): SantaLucia/Owczarzy
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/cloning-workflow
 environments:
-  mc:
-    spec: environments/mc/environment.yml
+  molecular-cloning:
+    spec: environments/molecular-cloning/environment.yml

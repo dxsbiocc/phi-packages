@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: mendelian-randomization
 type: plugin
-version: 0.1.1
+version: 0.2.0
 title: Mendelian Randomization
 summary: >-
   Genetic epidemiology & causal inference (mr_): GWAS summary-stat QC with
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/mr-workflow
 environments:
-  mr:
-    spec: environments/mr/environment.yml
+  mendelian-randomization:
+    spec: environments/mendelian-randomization/environment.yml

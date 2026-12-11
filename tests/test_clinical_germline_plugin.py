@@ -68,11 +68,11 @@ class TestClinicalGermlineContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: clinical-germline", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.1.1", manifest)
+        self.assertIn("version: 0.2.0", manifest)
         self.assertIn("toolPrefix: germ", manifest)
         self.assertIn("- agents/ClinicalGermline.md", manifest)
         self.assertIn("- skills/germline-workflow", manifest)
-        self.assertIn("spec: environments/germ/environment.yml", manifest)
+        self.assertIn("spec: environments/clinical-germline/environment.yml", manifest)
 
         m_sum = re.search(r"^summary:\s*>-\n((?:  .*\n)+)", manifest, re.M)
         self.assertIsNotNone(m_sum)
@@ -101,17 +101,17 @@ class TestClinicalGermlineContract(unittest.TestCase):
             self.assertIn(f"- {wtool}", agent_txt)
 
         for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/germ/locks/{plat}.txt"
+            lock = PLUGIN_DIR / f"environments/clinical-germline/locks/{plat}.txt"
             self.assertTrue(lock.is_file(), f"missing lock {plat}")
             ltxt = lock.read_text(encoding="utf-8")
             self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/clinical-germline/environments/germ/environment.yml", ltxt)
+            self.assertIn("# spec: resources/plugins/clinical-germline/environments/clinical-germline/environment.yml", ltxt)
 
         stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
         sfm = stext[4 : stext.index("\n---\n", 4)]
         sbody = stext[stext.index("\n---\n", 4) + 5 :]
         self.assertIn("name: germline-workflow", sfm)
-        self.assertIn("  environment: plugin:germ", sfm)
+        self.assertIn("  environment: phi:base@1", sfm)
         self.assertIn("    - ClinicalGermline", sfm)
         self.assertIsNone(re.search(r"^\s*toolPrefix:", sfm, re.M))
         self.assertIn("[references/analysis-playbook.md](references/analysis-playbook.md)", sbody)

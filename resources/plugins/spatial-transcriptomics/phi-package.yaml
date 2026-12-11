@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: spatial-transcriptomics
 type: plugin
-version: 0.3.1
+version: 0.4.0
 title: Spatial Transcriptomics
 summary: >-
   Spatial transcriptomics (scanpy/squidpy/spatialdata, st_py_) for Visium/HD,
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/spatial-workflow
 environments:
-  spatial:
-    spec: environments/spatial/environment.yml
+  spatial-transcriptomics:
+    spec: environments/spatial-transcriptomics/environment.yml

@@ -244,7 +244,7 @@ optional_package <- function(name) {
 
 require_seurat <- function() {
   if (!requireNamespace("Seurat", quietly = TRUE)) {
-    fail("Seurat is not installed in this environment; use the plugin:seurat environment")
+    fail("Seurat is not installed in this environment; use the plugin:single-cell-seurat environment")
   }
   suppressPackageStartupMessages(library(Seurat))
   invisible(TRUE)

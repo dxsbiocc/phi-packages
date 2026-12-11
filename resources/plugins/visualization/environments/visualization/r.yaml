@@ -1,0 +1,88 @@
+# phi-r environment spec for visualization (Windows & macOS).
+# Linux continues to use environment.yml + locks/linux-x64.txt (conda).
+backend: phi-r
+id: visualization
+r: "4.5.3"
+bioconductor: "3.22"
+platforms: [darwin-arm64, win-x64]
+repos:
+  cran:
+    url: https://packagemanager.posit.co/cran/2026-12-01
+    mirrors: []
+  bioc:
+    url: https://bioconductor.org/packages/3.22/bioc
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc]
+  gapfill:
+    url: https://dl.omicsagent.cn/r-gapfill
+    mirrors: []
+  dl:
+    url: https://dl.omicsagent.cn
+    mirrors: []
+packages:
+  - tidyverse
+  - ComplexHeatmap
+  - ggtree
+  - ade4
+  - ape
+  - aplot
+  - circlize
+  - cli
+  - deldir
+  - digest
+  - dplyr
+  - forcats
+  - geomtextpath
+  - ggbeeswarm
+  - ggExtra
+  - ggforce
+  - ggh4x
+  - gghalves
+  - ggnewscale
+  - ggplot2
+  - ggprism
+  - ggpubr
+  - ggraph
+  - ggrepel
+  - ggridges
+  - ggsignif
+  - ggtern
+  - ggvenn
+  - glue
+  - graphlayouts
+  - gridExtra
+  - gtable
+  - hexbin
+  - igraph
+  - jsonlite
+  - magrittr
+  - patchwork
+  - polyclip
+  - purrr
+  - quantreg
+  - RColorBrewer
+  - readr
+  - rlang
+  - rsvg
+  - scales
+  - sf
+  - stringr
+  - survival
+  - survminer
+  - tibble
+  - tidygraph
+  - tidyr
+  - tidytree
+  - vctrs
+  - vegan
+  - yaml
+archived:
+  - { name: gghalves, version: 0.1.4 }
+github:
+  - { name: gground, repo: dxsbiocc/gground, ref: 524dc93dfb34cfd267a6a829ce796c1a8aa694f7, sha256: 50b4c839e949d2f1b16bdaa9880a1ddd37731c3836869e6ecdc98b21cd15053b }
+  - { name: ggideogram, repo: dxsbiocc/ggideogram, ref: 57867ec3a570e5091fdbeb194c1e02bf519cf9b3, sha256: 45712ba8e2d6d5cb62f8f31fde30e85ff12eaa7420a239067420d1fc64d792da }
+  - { name: ggcor, repo: yoyobattle/ggcor, ref: 0d60364b873e2c871e8da9641e103203c2eed2f1, sha256: ca46d9b94e429edfa8f5d394ae05a30f1d0cb7cc4a4fa78a2981963d58814c0d }
+  - { name: linkET, repo: Hy4m/linkET, ref: fa26a874b59cffad730f8fadc860d3750f59c37b, sha256: a33c3863a83988ac06b244c7960e92da72efb0fa5122285b45172fc3a3647bd0 }
+  - { name: ggsankey, repo: davidsjoberg/ggsankey, ref: b675d0d5144b1b5758d3b2b41e86ceee66a1e071, sha256: d77a38fb5136b89c03110dcf90f45b33efbf80c5162b4153190e22cc13db8adb }
+  - { name: ggsvg, repo: coolbutuseless/ggsvg, ref: 340fd565fa9d6d832f44e8a07dc5ceed04cec5c5, sha256: a33f02a5b2ba7d34fd844ae1b4b7666afa26641e54e95f3695ebc1b6e6631112 }
+  - { name: gridGeometry, repo: pmur002/gridgeometry, ref: 70486784531119c4ee93aa90b94c1a47a21a9c92, sha256: db4b83884a2872a37e2630b5c095d358acbe03c1a4c959814572325a60fae69b }
+  - { name: ggmagnify, repo: hughjonesd/ggmagnify, ref: c5da7ddec923f1c717c4fe2e2f730a0528bdf9bf, sha256: 254350cd0dd851451af9a8a104456c2fde213292f263d80b85f5c5caa666029d }

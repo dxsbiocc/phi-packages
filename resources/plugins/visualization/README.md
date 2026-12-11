@@ -5,9 +5,9 @@ This plugin provides:
 - `agents/Visualization.md`: the dedicated Visualization plotting agent.
 - `skills/omics-visualization/`: the scientific plotting templates and scripts that draw user data with existing templates.
 - `skills/create-template/`: turns a figure into a reusable template and registers it in the omics-visualization catalog. It does not draw user data with existing templates and has no scripts of its own.
-- `environments/viz/`: the plugin-private R 4.4 + Python 3.12 environment (`plugin:viz`) used by the `Visualization` agent and the `omics-visualization` skill across all 211 plotting templates.
+- `environments/visualization/`: the plugin-private R 4.4 + Python 3.12 environment (`plugin:visualization`) used by the `Visualization` agent and the `omics-visualization` skill across all 211 plotting templates.
 
-`create-template` declares no environment of its own. Validation commands such as `python3 scripts/validate_template_contracts.py` run from the installed `omics-visualization` skill root inside `plugin:viz`.
+`create-template` declares no environment of its own. Validation commands such as `python3 scripts/validate_template_contracts.py` run from the installed `omics-visualization` skill root inside `plugin:visualization`.
 
 ## Plot template gallery
 

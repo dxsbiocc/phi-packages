@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: statistical-genetics
 type: plugin
-version: 0.1.1
+version: 0.2.0
 title: Statistical Genetics
 summary: >-
   Statistical genetics & GWAS workflow (gwas_): summary-stat harmonization &
@@ -15,5 +15,5 @@ components:
   skills:
     - skills/gwas-workflow
 environments:
-  gwas:
-    spec: environments/gwas/environment.yml
+  statistical-genetics:
+    spec: environments/statistical-genetics/environment.yml

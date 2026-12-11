@@ -1,6 +1,6 @@
 # Plugin contract
 
-contractVersion: 1.1.0
+contractVersion: 1.1.1
 
 A plugin is a **composite capability**: one or more specialist agents, the skills
 they use, and the environments they run in, installed and removed as one unit.
@@ -53,7 +53,7 @@ Example:
 schemaVersion: 1
 id: visualization
 type: plugin
-version: 1.3.0
+version: 1.4.0
 title: 科研绘图
 summary: 用模板生成可直接发表的组学图表，配有专属绘图智能体。
 toolPrefix: viz
@@ -61,15 +61,24 @@ components:
   agents: [agents/Visualization.md]
   skills: [skills/omics-visualization, skills/create-template]
 environments:
-  viz:
-    spec: environments/viz/environment.yml
+  visualization:
+    spec: environments/visualization/environment.yml
 ```
 
-The visualization plugin declares a private `viz` environment (`plugin:viz` in
-`Visualization.md` and `omics-visualization/SKILL.md`) containing R, Python 3.12,
-and its catalog visualization packages and pinned `sourcePackages`, keeping the
-shared `phi-r` base environment lean. Lightweight plugins without specialty native
-dependencies may omit `environments` and bind to `phi:python@1` or `phi:r@1`.
+The visualization plugin declares a private `visualization` environment
+(`plugin:visualization` in `Visualization.md` and `omics-visualization/SKILL.md`)
+containing R, Python 3.12, and its catalog visualization packages and pinned
+`sourcePackages`, keeping the shared `phi-r` base environment lean. Lightweight
+plugins without specialty native dependencies may omit `environments` and bind to
+`phi:python@1` or `phi:r@1`.
+
+**Environment names.** A plugin's environments are named after the plugin, not
+abbreviated: a single environment takes the plugin `id` (`visualization`,
+`chromatin-profiling`); when there are several, each is `<id>-<purpose>`
+(`single-cell-seurat`, `single-cell-scanpy`). `toolPrefix` stays short because it
+prefixes every tool name. Bundled plugins must follow this and the repository tests
+check it; for other plugins it is a recommendation, and the engine accepts any name
+that matches the environment name pattern.
 
 ## 3. Rules across components
 
@@ -135,4 +144,5 @@ else needs a decision record and a deprecation window.
 
 ## Changes
 
+- **1.1.1** (2026-12-09): documents the environment naming convention (§2): environments are named after the plugin `id`, or `<id>-<purpose>` when a plugin has several. Bundled plugins follow it; the engine's validation is unchanged.
 - **1.1.0** (2026-10-02): accepts the package contract's shared distribution fields (`minAppVersion`, `requires`, `dependsOn`, `files`). Additive.

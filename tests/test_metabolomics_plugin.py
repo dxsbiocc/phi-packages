@@ -158,7 +158,7 @@ class PluginStructureTests(unittest.TestCase):
             self.assertTrue(1 <= len(fm["description"].strip()) <= 1024)
             phi = fm["phi"]
             self.assertNotIn("toolPrefix", phi)
-            self.assertEqual(phi.get("environment"), "plugin:metabolomics")
+            self.assertEqual(phi.get("environment"), "phi:base@1")
             self.assertTrue(set(phi.get("attachTo", ["main"])) <= {"main", "Metabolomics"})
             tn = tool["name"]
             self.assertRegex(tn, TOOL_RE)

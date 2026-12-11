@@ -435,4 +435,4 @@ notebook filter artifact regions offline. snapatac2 bundles chrom_sizes for
 hg38/mm10/hg19/mm39 offline; gene annotation (GFF3) and genome FASTA are lazy
 downloads provided by the user via `input-path` or downloaded once into a project
 directory, never into the read-only plugin environment. The code is original to
-this plugin and runs in the private `plugin:scatac` environment.
+this plugin and runs in the private `plugin:single-cell-atac` environment.

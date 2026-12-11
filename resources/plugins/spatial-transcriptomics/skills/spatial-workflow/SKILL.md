@@ -11,7 +11,7 @@ description: >-
   niche-stratified L-R communication. Use for 空间转录组, Xenium, CosMx,
   MERSCOPE, Visium, Stereo-seq, squidpy, spatialdata, SVG, deconvolution.
 phi:
-  environment: plugin:spatial
+  environment: plugin:spatial-transcriptomics
   attachTo:
     - SpatialTranscriptomics
   scripts:
@@ -815,7 +815,7 @@ the Python route of the spatial plugin (scanpy 1.12 + squidpy 1.8 +
 spatialdata); the R/Bioconductor OSTA route is a future sibling skill and does
 not exist here. The analysis structure and teaching text are an original
 distillation of OSTA (Crowell et al., CC BY 4.0); the code is original to this
-plugin and runs in the private `plugin:spatial` environment.
+plugin and runs in the private `plugin:spatial-transcriptomics` environment.
 
 ## Before the first step
 

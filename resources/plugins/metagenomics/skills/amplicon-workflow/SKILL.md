@@ -11,7 +11,7 @@ description: >-
   denoising, primer trimming, and taxonomic assignment run through the
   nf-core/ampliseq wrapper, not here.
 phi:
-  environment: plugin:metagenomics
+  environment: phi:base@1
   attachTo:
     - Metagenomics
   scripts:

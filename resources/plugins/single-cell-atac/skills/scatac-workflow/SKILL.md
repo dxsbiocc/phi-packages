@@ -12,7 +12,7 @@ description: >-
   ArchR/Signac (R) and episcanpy (numpy 2) are gaps; raw reads run on wrappers
   and bulk ChIP/CUT&Tag belongs to chromatin-profiling.
 phi:
-  environment: plugin:scatac
+  environment: plugin:single-cell-atac
   attachTo:
     - SingleCellAtac
   scripts:
@@ -872,7 +872,7 @@ parameters they used. This is the Python route of the scATAC plugin (snapatac2
 2.10 + scanpy 1.12); the R/ArchR/Signac route is a future sibling and does not
 exist here. snapatac2 is the single engine; the analysis structure and teaching
 text are an original distillation of the snapatac2 documentation (MIT), and the
-code is original to this plugin and runs in the private `plugin:scatac`
+code is original to this plugin and runs in the private `plugin:single-cell-atac`
 environment.
 
 ## Before the first step

@@ -14,7 +14,7 @@ description: >-
   fine-mapping, SuSiE, credible set, meta-analysis, PRS, polygenic risk,
   Manhattan, 遗传力, 精细定位, 多基因风险评分, 荟萃分析.
 phi:
-  environment: plugin:gwas
+  environment: phi:base@1
   attachTo:
     - StatisticalGenetics
   scripts:
