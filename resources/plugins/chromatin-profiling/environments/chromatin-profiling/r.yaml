@@ -1,0 +1,45 @@
+# phi-r environment spec for chromatin-profiling (Windows & macOS).
+# Linux continues to use environment.yml + locks/linux-x64.txt (conda).
+backend: phi-r
+id: chromatin-profiling
+r: "4.5.3"
+bioconductor: "3.22"
+platforms: [darwin-arm64, win-x64]
+repos:
+  cran:
+    url: https://packagemanager.posit.co/cran/2026-12-01
+    mirrors: []
+  bioc:
+    url: https://bioconductor.org/packages/3.22/bioc
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc]
+  gapfill:
+    url: https://dl.omicsagent.cn/r-gapfill
+    mirrors: []
+  dl:
+    url: https://dl.omicsagent.cn
+    mirrors: []
+packages:
+  - IRkernel
+  - DiffBind
+  - csaw
+  - ChIPseeker
+  - DESeq2
+  - edgeR
+  - GenomicRanges
+  - GenomicAlignments
+  - Rsamtools
+  - rtracklayer
+  - GenomicFeatures
+  - txdbmaker
+  - ComplexHeatmap
+  - ggplot2
+  - ragg
+  - RColorBrewer
+  - dplyr
+  - tidyr
+  - readr
+  - tibble
+  - jsonlite
+  - ggupset
+github:
+  - { name: GenomeInfoDbData, repo: Bioconductor/GenomeInfoDbData, ref: b5339e03cc0c9c188e773a7ec2b80a146601595a, sha256: 1eccebf119d4de560b4f601eddb863436889630fdee3d0185f89e32ca4e14125 }

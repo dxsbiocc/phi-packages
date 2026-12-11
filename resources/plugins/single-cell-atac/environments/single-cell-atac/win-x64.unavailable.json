@@ -1,0 +1,8 @@
+{
+  "platform": "win-x64",
+  "modules": [
+    "snapatac2"
+  ],
+  "reason": "no win_amd64 wheel: snapatac2",
+  "alternative": "signac"
+}

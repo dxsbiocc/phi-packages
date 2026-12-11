@@ -1,0 +1,132 @@
+name: Build Env Artifacts (R Runtime & Gapfill)
+
+on:
+  workflow_dispatch:
+    inputs:
+      r_version:
+        description: "Target R version to package (e.g. 4.5.3)"
+        required: true
+        default: "4.5.3"
+
+jobs:
+  r-runtime-win-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and package portable R for win-x64
+        shell: pwsh
+        env:
+          R_VERSION: ${{ inputs.r_version }}
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP "phi-r-win"
+          $installDir = Join-Path $work "R-$env:R_VERSION"
+          $outDir = Join-Path $work "out/runtimes/r/$env:R_VERSION"
+          New-Item -ItemType Directory -Force -Path $work, $outDir | Out-Null
+
+          $exe = Join-Path $work "R-$env:R_VERSION-win.exe"
+          $url = "https://cran.r-project.org/bin/windows/base/old/$env:R_VERSION/R-$env:R_VERSION-win.exe"
+          try {
+            Invoke-WebRequest -Uri $url -OutFile $exe -ErrorAction Stop
+          } catch {
+            $fallback = "https://cran.r-project.org/bin/windows/base/R-$env:R_VERSION-win.exe"
+            Invoke-WebRequest -Uri $fallback -OutFile $exe -ErrorAction Stop
+          }
+
+          $proc = Start-Process -FilePath $exe -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER",
+            "/NORESTART", "/TASKS=", "/DIR=$installDir"
+          ) -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "R installer failed with exit code $($proc.ExitCode)" }
+
+          # Remove Inno Setup uninstaller metadata to keep the archive portable
+          Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $installDir "unins000.*")
+
+          # Smoke verify portable R
+          $rscript = Join-Path $installDir "bin/x64/Rscript.exe"
+          $got = (& $rscript --vanilla -e "cat(as.character(getRversion()))").Trim()
+          if ($got -ne $env:R_VERSION) { throw "Expected R $env:R_VERSION, got $got" }
+
+          $zip = Join-Path $outDir "r-$env:R_VERSION-win-x64.zip"
+          Compress-Archive -Path "$installDir\*" -DestinationPath $zip -CompressionLevel Optimal
+          $hash = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLower()
+          "$hash  runtimes/r/$env:R_VERSION/r-$env:R_VERSION-win-x64.zip" | Out-File -Encoding ascii (Join-Path $work "out/SHA256SUMS.win-x64.txt")
+          Write-Host "Packaged $zip (sha256: $hash)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r-runtime-win-x64
+          path: ${{ runner.temp }}/phi-r-win/out/
+
+  r-runtime-darwin-arm64:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Download, relocate, sign, and package portable R for darwin-arm64
+        env:
+          R_VERSION: ${{ inputs.r_version }}
+        run: |
+          set -euo pipefail
+          WORK="${RUNNER_TEMP}/phi-r-macos"
+          OUT="${WORK}/out/runtimes/r/${R_VERSION}"
+          mkdir -p "${WORK}" "${OUT}"
+
+          PKG="${WORK}/R-${R_VERSION}-arm64.pkg"
+          curl -fSL -o "${PKG}" "https://cran.r-project.org/bin/macosx/big-sur-arm64/base/R-${R_VERSION}-arm64.pkg"
+
+          # Expand and relocate R.framework using the verified prototype relocator
+          PKG="${PKG}" R_VERSION="${R_VERSION}" WORK="${WORK}" node --experimental-strip-types --input-type=module -e '
+            import { ensureRuntime } from "./prototypes/phi-r/runtime.ts";
+            import { createHash } from "node:crypto";
+            import { readFileSync } from "node:fs";
+            const pkg = process.env.PKG;
+            const ver = process.env.R_VERSION;
+            const minor = ver.split(".").slice(0, 2).join(".");
+            const sha = createHash("sha256").update(readFileSync(pkg)).digest("hex");
+            const rHome = await ensureRuntime(
+              {
+                version: ver,
+                kind: "macos-pkg",
+                repo: "cran",
+                path: pkg,
+                sha256: sha,
+                rHome: `R.framework/Versions/${minor}-arm64/Resources`
+              },
+              pkg,
+              `${process.env.WORK}/staged`
+            );
+            console.log("Relocated R_HOME:", rHome);
+          '
+
+          R_DIR=$(find "${WORK}/staged" -maxdepth 1 -mindepth 1 -type d | head -n 1)
+          R_MINOR="${R_VERSION%.*}"
+          R_HOME="${R_DIR}/R.framework/Versions/${R_MINOR}-arm64/Resources"
+          GOT=$(RHOME="${R_HOME}" "${R_HOME}/bin/Rscript" --vanilla -e 'cat(as.character(getRversion()))')
+          test "${GOT}" = "${R_VERSION}"
+
+          TARBALL="${OUT}/r-${R_VERSION}-darwin-arm64.tar.gz"
+          tar -czf "${TARBALL}" -C "${R_DIR}" .
+          HASH=$(shasum -a 256 "${TARBALL}" | awk '{print $1}')
+          echo "${HASH}  runtimes/r/${R_VERSION}/r-${R_VERSION}-darwin-arm64.tar.gz" > "${WORK}/out/SHA256SUMS.darwin-arm64.txt"
+          echo "Packaged ${TARBALL} (sha256: ${HASH})"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r-runtime-darwin-arm64
+          path: ${{ runner.temp }}/phi-r-macos/out/
+
+  pypi-gapfill:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build pure-Python gapfill wheels
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/pypi-gapfill/pypi-gapfill"
+          mkdir -p "${OUT}"
+          python3 -m pip wheel --no-deps --wheel-dir "${OUT}" docrep==0.3.2
+          (cd "${RUNNER_TEMP}/pypi-gapfill" && sha256sum pypi-gapfill/*.whl > SHA256SUMS.pypi-gapfill.txt)
+          cat "${RUNNER_TEMP}/pypi-gapfill/SHA256SUMS.pypi-gapfill.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-gapfill
+          path: ${{ runner.temp }}/pypi-gapfill/
