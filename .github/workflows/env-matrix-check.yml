@@ -3,6 +3,7 @@ name: Env Architecture Matrix Check
 on:
   pull_request:
     paths:
+      - "resources/environments/**"
       - "resources/plugins/**/environments/**"
       - "scripts/phi-r/**"
       - "scripts/phi-uv/**"
@@ -34,11 +35,11 @@ jobs:
         run: |
           set -euo pipefail
           checked=0
-          for lock in resources/plugins/*/environments/*/uv.lock; do
+          for lock in resources/environments/*/uv.lock resources/plugins/*/environments/*/uv.lock; do
             dir=$(dirname "$lock")
             echo "Checking $dir ..."
             (cd "$dir" && uv export --frozen --no-emit-project --quiet > /dev/null)
             checked=$((checked + 1))
           done
           echo "Verified $checked uv.lock files."
-          test "$checked" -ge 18
+          test "$checked" -ge 19
