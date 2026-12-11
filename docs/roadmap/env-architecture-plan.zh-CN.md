@@ -1,136 +1,116 @@
-# Phi 环境架构升级实施计划（第一性原理版）
+# Phi 环境架构升级方案（第一性原理重估与实施总纲）
 
-日期：2026-12-10
-状态：执行中
+日期：2026-12-10  
+状态：已重估并进入分仓库实施（`phi-packages` & `Phi` 分支：`feat/env-architecture`）  
 关联文档：[组学插件架构修复方案](plugin-architecture-remediation.zh-CN.md)、[官方软件源发布](../publishing.md)
 
 ---
 
-## 1. 第一性原理与核心决策
+## 1. 第一性原理重估：4 条不可妥协的物理事实
 
-### 1.1 按技术栈选择后端（切断伪需求）
+在设计环境体系前，先剥离历史惯性，回到四个底层物理约束：
 
-插件做的是**下游分析**，不需要 bioconda；bioconda 仅存在于上游 Nextflow wrapper 中。
+1. **插件只做下游分析，不需要 bioconda**
+   - 实测仓库全部 23 个环境（20 Python + 3 R）：bioconda 仅出现在 5 个下游库环境中，且上游均有官方二进制渠道（PyPI wheel、Bioconductor 官方 Windows/macOS 二进制）；真正不可替代 bioconda 的只有上游多进程 Nextflow wrapper（Windows 上本就不适合跑百 GB FASTQ / 32GB 索引，直接禁用即可）。
+2. **绝不复用用户本机 Python / R，也绝不把 Python 与 R 用 conda 揉进同一个 prefix**
+   - 生信用户的宿主机环境普遍混杂 Anaconda、Homebrew、旧版 R、个人 `.Rprofile` 与 `~/.local/lib`，允许复用本机环境会直接架空锁文件、引发 90% 的环境工单。
+   - 若用 conda 强行把 Python 和 R 塞进同一 prefix，会同时丧失 Windows 原生支持与 `uv` 秒级安装优势。正确做法是**逻辑统一为 1 个基础环境，物理底层按语言生态各自托管**。
+3. **复杂度必须全部锁死在 CI，用户端只做纯 I/O**
+   - 依赖解析、版本冲突检查、全量 200+ R 包的 C ABI `loadNamespace` 验证（如 `Matrix` 与 `irlba`）、macOS Mach-O 重定位与签名、Windows 便携版 R 打包，全部在 CI 真机完成。
+   - 用户端只做：`下载 → 流式 sha256 校验 → 解压 → 建联接/同步 → 根包快速校验`。
+4. **按需触发 + 全程静默 + 顶部状态栏透明反馈**
+   - 首次启动应用**零弹窗、零探测本机环境、不预装运行时**；
+   - 直到用户安装或首次调用对应插件/Notebook 时按需触发，全程无安装向导、无管理员弹窗；
+   - 进度统一展示在**顶部状态栏**（与下载更新同款 pill），完成后（成功或失败）通过消息通知（`AppSnackbarCard`）提示用户。
+
+---
+
+## 2. 目标架构总览
+
+### 2.1 全平台后端矩阵
 
 | 平台 | Python 环境 | R 环境 | Nextflow wrapper |
 | --- | --- | --- | --- |
-| `win-x64` | `uv`（PyPI wheel + 补洞） | `phi-r`（CRAN P3M 快照 + 冻结 Bioc + 补洞） | **禁用**（不注册工具） |
+| `win32-x64` (`win-x64`) | `uv`（PyPI wheel + 补洞） | `phi-r`（P3M 快照 + 冻结 Bioc + 补洞） | **禁用**（不注册工具，不下载 Java/Nextflow） |
 | `darwin-arm64` / `darwin-x64` | `uv` | `phi-r` | 保留 |
 | `linux-x64` | `uv` | `conda`（沿用现有锁） | 保留 |
 
-### 1.2 R 环境核心模型：1 个运行时 + 1 个只读 Store + 多个独立 `libPath`
+### 2.2 逻辑统一的内置基础环境：`phi:base@1`
 
-- **唯一固定三元组**：全生态统一钉死 `(R 4.5.3, 已冻结的 Bioconductor 3.22, P3M CRAN 快照 @2026-12-01)`。每年随 Bioconductor 冻结 release 主动整体升级一次。
-- **跨插件 100% 复用**：任意两个插件对同一个 R 包的版本完全一致，下载解压一次进全局只读 Store。
-- **零成本多环境隔离**：每个环境拥有独立 `libPath`，目录内全是指向 Store 的 Windows Junction（免管理员权限）或 macOS Symlink（建目录耗时 ~15ms，额外磁盘占用为 0），兼顾按需下载、依赖边界与绕开 Windows DLL 文件锁。
+基于仓库全部 20 个 Python 环境与 3 个 R 环境的实际依赖频次统计，将 **16 个轻量 Python 插件** 与通用 R/办公文档/Notebook 能力全部收敛到 **1 个逻辑基础环境 `phi:base@1`**，底层按语言独立物化、互不阻塞：
 
 ```text
-~/.phi/
-├── runtimes/r/4.5.3/                  # CI 预打包的便携版 R，解压即用
-├── store/r/4.5/                       # 全局只读包存储（所有 R 环境共享）
-│   └── <pkg>/<ver>-<sha8>/
-└── envs/<env-id>/lib/                 # 独立 libPath（Junction / Symlink → store）
+~/.phi/envs/phi-base/                  # 对外统一为 1 个内置基础环境（逻辑一体）
+├── venv/                              # 由 uv 物化（~90MB，全 4 平台，~10 秒就绪）
+│   ├── 科学计算（覆盖 16/20 插件）：numpy, pandas, scipy, scikit-learn, statsmodels, matplotlib, seaborn
+│   ├── Notebook 内核协议（~3MB）：ipykernel, nbformat, nbclient（不装 Web 版 jupyterlab）
+│   └── 高频办公文档（<10MB，全 wheel）：openpyxl (Excel), python-docx (Word), python-pptx (PPT), pypdf + pdfplumber (PDF)
+└── lib/                               # 由 phi-r 物化（R 4.5.3，首次用到 R 时按需补齐）
+    └── tidyverse, patchwork, ggrepel, RColorBrewer, scales, ragg, jsonlite, IRkernel
+        （survival / MASS / Matrix 由 R 4.5.3 推荐包自带）
 ```
 
-- **复杂度全部留在 CI**：依赖解析、版本冲突检查、全量 200+ 包的 `loadNamespace` ABI 验证、macOS Mach-O 重定位与签名、Windows 便携版 R 打包，全部在 CI 真机完成。用户机器只做纯 I/O：**下载 → 校验 sha256 → 解压 → 建联接 → 根包快速校验**（冷安装目标 ≤ 20 秒）。
+### 2.3 独立专用环境（避免重型/易冲突栈污染底座）
 
-### 1.3 制品分发规范：`https://dl.omicsagent.cn/`
+仅将依赖树极重或含重型 C++/Rust 编译依赖的专用栈拆为独立环境，底层仍共享缓存与包存储：
 
-大体积二进制与补洞包不进 Git 仓库，统一托管于 `dl.omicsagent.cn`（不可变路径配 `Cache-Control: public, max-age=31536000, immutable`，开启 `Accept-Ranges: bytes` 支持断点续传；GitHub Releases 作为 `urls` 数组第二位兜底）：
+- **Python 专用环境（仅保留 4 个，总计从 20 个环境骤降至 5 个）**：
+  1. `single-cell-scanpy`（`scanpy`, `anndata`, `numba`, `leidenalg`, `harmonypy<0.2.0`；移除无 wheel 的 `scrublet`，改用 `scanpy.pp.scrublet`）
+  2. `spatial-transcriptomics`（`squidpy`, `spatialdata`；纯 Python 包 `docrep` 走 `pypi-gapfill`）
+  3. `single-cell-atac`（Windows 标 `win-x64.unavailable.json` → 替代路线 `signac`；macOS/Linux 因 `snapatac2` 依赖无 wheel 的 `macs3`，需补洞或暂留 conda 锁）
+  4. `drug-discovery`（`rdkit`）
+- **R 专用环境（全部共享 1 个 R 4.5.3 运行时 + 1 个只读 Store，独立 `libPath` 建目录仅 15ms、0 额外磁盘）**：
+  1. `visualization`（`ComplexHeatmap`, `ggtree`, `sf`, 8 个纯 R GitHub 包 + `gghalves` Archive 源码）
+  2. `single-cell-seurat`（`Seurat`, `SeuratObject`, `SingleCellExperiment`, `sctransform`, `ComplexHeatmap`）
+  3. `chromatin-profiling`（`DiffBind`, `csaw`, `ChIPseeker`, `DESeq2`, `edgeR`, `GenomicRanges`, `txdbmaker`）
+  4. `bulk-rna-de`（后续从 `local/differential-expression` 迁出：`DESeq2`, `edgeR`, `limma`）
+
+---
+
+## 3. R 环境与制品分发规范
+
+### 3.1 R 环境核心模型：1 个固定三元组 + 共享 Store + 独立 `libPath`
+
+- **全局唯一固定三元组**：`(R 4.5.3, 已冻结的 Bioconductor 3.22, P3M CRAN 快照 @2026-12-01)`。严禁引用可变的 `cloud.r-project.org` 或当前活跃 Bioc release；每年随冻结 release 主动整体升级一次。
+- **跨插件 100% 复用与零冲突**：任意两个 R 插件对同一包版本完全一致，解压进全局只读 `~/.phi/store/r/4.5/<pkg>/<ver>-<sha8>/`，各环境在 `~/.phi/envs/<env-id>/lib/` 下建 Windows Junction（免管理员权限）或 macOS Symlink，同时绕开 Windows DLL 文件锁。
+- **强制隔离启动**：`R_LIBS=<env>/lib`，清空 `R_LIBS_USER`、`R_LIBS_SITE`、`R_PROFILE`、`R_PROFILE_USER`、`R_ENVIRON`、`R_ENVIRON_USER`，macOS 固定 `LC_CTYPE=en_US.UTF-8`。
+
+### 3.2 不可变制品源：`https://dl.omicsagent.cn/`
+
+大体积二进制与补洞包不进 Git 仓库，统一托管于 `dl.omicsagent.cn`（带版本号路径配 `Cache-Control: public, max-age=31536000, immutable` 与 `Accept-Ranges: bytes`；GitHub Releases 作为 `urls` 数组兜底）：
 
 ```text
 https://dl.omicsagent.cn/
-├── tools/                             # 按需拉取的引导工具
-│   └── micromamba/<ver>/micromamba-<platform>.tar.bz2
-├── runtimes/
-│   └── r/4.5.3/
-│       ├── r-4.5.3-win-x64.zip
-│       └── r-4.5.3-darwin-arm64.tar.gz
-├── r-gapfill/                         # R 补洞仓库（标准 CRAN 目录结构，仅个位数包）
-│   └── bin/
-│       ├── windows/contrib/4.5/
-│       └── macosx/big-sur-arm64/contrib/4.5/
-└── pypi-gapfill/                      # Python 补洞 wheel（find-links 目录）
-    └── docrep-0.3.2-py3-none-any.whl
+├── tools/micromamba/<ver>/micromamba-<platform>.tar.bz2   # 按需拉取（Windows 永不拉取）
+├── runtimes/r/4.5.3/
+│   ├── r-4.5.3-win-x64.zip                                # CI 预打包便携版 R
+│   └── r-4.5.3-darwin-arm64.tar.gz                        # CI 预重定位 + 签名版 R
+├── r-gapfill/bin/{windows,macosx/big-sur-arm64}/contrib/4.5/
+└── pypi-gapfill/docrep-0.3.2-py3-none-any.whl
 ```
 
-### 1.4 Phi 主应用的工具分发策略（内嵌 vs 按需拉取）
+### 3.3 Phi 主应用工具分发策略（内嵌 vs 按需拉取）
 
-| 组件 | 体积 | 策略 | 第一性原理依据 |
+| 组件 | 体积 | 分发策略 | 第一性原理依据 |
 | --- | --- | --- | --- |
-| **`uv`** | ~15MB 压缩 | **随应用内嵌分发** | 4 个平台 100% 用户安装 Python 插件必用；随主应用一起代码签名/公证，零外网引导失败面、避开杀软拦截 |
-| **`micromamba`** | ~5MB 压缩 | **改为按需从 `dl.omicsagent.cn/tools/` 拉取** | Windows 使用率为 0%；macOS 仅在调用 Nextflow wrapper 时需要；Linux 仅在 R/wrapper 时需要，无需全量内嵌 |
-| **`phi-r` 安装器** | 0（纯 TS） | **内置在主应用 utility process** | 用户端只有下载/校验/解压/建联接，复用 Node 原生 `crypto`/`zlib` 与现有下载器，不引入新二进制和签名成本 |
-| **R 运行时 / Python 解释器** | 80–120MB / ~30MB | **首次需要时按锁从 `dl.omicsagent.cn` 按需下载** | 体积大且版本随锁演进，缓存于 `~/.phi/runtimes/`，卸载/升级应用不重复下载 |
-
-**运行时选择与安装交互策略（绝不询问用户复用本机环境）**：
-- **首次启动零弹窗、零探测、不预装**：不扫描/不推荐用户本机 Python/R，也不在启动时预先下载两个运行时。
-- **按需触发 + 全程静默免交互**：直到用户首次安装或调用对应技术栈的插件时，才自动拉取该运行时与插件环境（零安装向导、零管理员弹窗）。
-- **顶部状态栏进度 + 完成消息提示**：安装进度统一在**顶部状态栏**展示（类似应用下载更新状态），完成后（成功或失败）通过消息通知提示用户（失败时支持重试）。
-- **插件执行 100% 强制使用 PHI 托管环境**：彻底杜绝本机 Anaconda、旧版 R、`.Rprofile`、用户库污染导致的环境故障。
-- **高级用户口子隔离**：如后续需要支持用户自带内核，仅作为“自由 Notebook 额外可选内核”放在高级设置中，**绝不替代插件的锁定运行环境**。
+| **`uv`** | ~15MB 压缩 | **随应用内嵌分发** | 全 4 平台 100% Python 用户必用；随应用一起签名/公证，零引导失败面、避开杀软拦截 |
+| **`micromamba`** | ~5MB 压缩 | **按需从 `dl.omicsagent.cn/tools/` 拉取** | Windows 使用率 0%；macOS 仅 Nextflow wrapper 需要；Linux 仅 R/wrapper 需要 |
+| **`phi-r` 安装器** | 0（纯 TS） | **内置在主应用进程** | 用户端纯 I/O，复用 Node 原生 `crypto`/`stream`，零新增二进制签名成本 |
+| **R / Python 运行时** | ~100MB / ~30MB | **首次需要时按锁按需下载** | 缓存于 `~/.phi/runtimes/`，不撑大应用安装包，升级应用不重复下载 |
 
 ---
 
-## 2. `phi-packages` 仓库分步实施计划
+## 4. 实施状态与后续里程碑
 
-### Step 1：正式化 `phi-r` 解析与验证工具链（`scripts/phi-r/`）
-- 从 `prototypes/phi-r/` 迁移并重构为生产代码 `scripts/phi-r/`（`r-lock.R`、`verify.R`、`build-runtime.mjs`）。
-- **关键升级**：
-  1. CRAN 默认源从可变的 `cloud.r-project.org` 切换为不可变的 **P3M 日期快照**（`https://packagemanager.posit.co/cran/<YYYY-MM-DD>`）；
-  2. Bioconductor 仅允许已冻结 release（当前钉死 `3.22`）；
-  3. 支持 `r-gapfill`（`https://dl.omicsagent.cn/r-gapfill`）作为缺口二进制回退源；
-  4. `r.lock.json` 的 `runtime` 字段指向 `dl.omicsagent.cn/runtimes/r/4.5.3/...` 预打包归档；
-  5. 校验分两档：CI 模式全量 `loadNamespace`（捕获 Matrix/irlba 类 C ABI 冲突）；用户端模式仅校验 sha256 + 根包 `loadNamespace`。
-- **验收**：对 `visualization` 生成 `r.lock.json`，不含任何 `cloud.r-project.org` 地址，两次生成逐字节一致。
+### 4.1 已完成落地（`feat/env-architecture` 分支）
 
-### Step 2：CI 预打包流水线（R 运行时 + 补洞包）
-- 新增 `.github/workflows/build-env-artifacts.yml`（手动/tag 触发）：
-  - `macos-14` runner：展开 CRAN `R-4.5.3-arm64.pkg`，改写文本与 Mach-O 加载命令为相对路径并 ad-hoc 重签名，验证 `lsof` 无系统 R 镜像，打包 `r-4.5.3-darwin-arm64.tar.gz` 并输出 sha256。
-  - `windows-latest` runner：静默安装 CRAN `R-4.5.3-win.exe` 到临时目录，清理卸载记录，验证便携运行，打包 `r-4.5.3-win-x64.zip` 并输出 sha256。
-  - 预构建补洞包：`restfulr`（win-x64）、`ggiraph`（darwin-arm64）、`docrep`（pure-python wheel），生成 `PACKAGES` 索引与 sha256 清单，上传 Release 供同步至 `dl.omicsagent.cn`。
+| 仓库 | Commit | 已完成项 |
+| --- | --- | --- |
+| **`phi-packages`** | `46e108fb` | 1. 正式化 `scripts/phi-r/{r-lock.R,verify.R}`（强制不可变 P3M 快照、双模式校验、`dl.omicsagent.cn` 运行时与补洞支持）；<br>2. 新增 `.github/workflows/build-env-artifacts.yml`（真机预打包 R 4.5.3 与 `docrep` wheel）；<br>3. 为 `visualization`、`single-cell-seurat`、`chromatin-profiling` 生成统一三元组 `r.yaml` + `tests/phi-r-specs.test.mjs`；<br>4. 新增 `scripts/phi-uv/generate-uv-specs.mjs`，生成 20 个 Python `pyproject.toml`、18 个全平台 `uv.lock`、`single-cell-atac/win-x64.unavailable.json` + `tests/phi-uv-specs.test.mjs`；<br>5. 新增跨平台 CI 校验 `.github/workflows/env-matrix-check.yml`。 |
+| **`Phi` 主仓库** | `1c5b8260` | 1. `paths.ts` 新增内嵌 `uv` 路径解析与 `dl.omicsagent.cn` 常量；<br>2. 新增 `phi-r.ts` 安装器（共享 R 运行时 + 共享 Store + 独立 `libPath` + 流式 sha256 + 并发去重 + 原子切换失败自动回滚 + 全量 R 隔离变量）；<br>3. 新增 `uv.ts` 安装器（`--relocatable` + `--require-hashes --only-binary :all:` + 宿主机变量清理 + 镜像剥离 + 原子回滚）；<br>4. 新增 `backend-dispatch.ts` 统一分派器（`unavailable` / `uv` / `phi-r` / `conda`）；<br>5. 打通 `IPC.environment.setupProgress` + `envSetupStore.ts` + 顶部状态栏 `EnvSetupTopBarIndicator.tsx` + 完成消息提示；<br>6. 10 条单元测试 + 双端 `tsc` + `check:architecture` 全部通过。 |
 
-### Step 3：全量 R 环境迁移至 `phi-r` 锁
-- 为所有含 R 环境的插件生成 `r.yaml` 与 `r.lock.json`（均锚定 `R 4.5.3 + Bioc 3.22 + P3M@2026-12-01`）：
-  - `visualization`
-  - `single-cell`（`single-cell-seurat`）
-  - `chromatin-profiling`
-  - `bulk-rna-seq`（承载从 `local/differential-expression` 迁出的 `DESeq2`/`edgeR`/`limma` 模块）
-- 保留 `linux-x64` 的 `conda` 锁，移除 Windows/macOS 的 conda R 锁。
-- 新增静态测试：断言所有 `r.lock.json` 均使用不可变源、无 `cloud.r-project.org`、无 bioconda。
+### 4.2 下一步待办
 
-### Step 4：Python 环境全面切换至 `uv` 后端
-- 为全部 18+ 个 Python 环境生成 `pyproject.toml`、`uv.lock`、`python.json`（单锁覆盖 4 平台，`no-build = true`）。
-- 清除 Python 环境中的 bioconda 依赖（如 `scrublet` 改用 `scanpy.pp.scrublet`；`docrep` 走 `pypi-gapfill`）。
-- `single-cell-atac` 在 `win-x64` 生成 `win-x64.unavailable.json`（标注 `snapatac2` 无 Windows wheel，替代路线为 Signac）。
-- 新增 CI 校验：`uv lock --check` 与按平台下载体积预算检查。
-
-### Step 5：契约校验与跨平台 CI 矩阵
-- 更新 `tests/contracts.test.mjs`：支持 `backend: uv | phi-r | conda`、`win-x64`、锁或 `unavailable.json` 二选一。
-- 新增跨平台验证作业（`windows-latest` / `macos-14` / `ubuntu-latest`）：按锁物化环境并跑通冒烟测试。
-
----
-
-## 3. Phi 主仓库（客户端）改动清单
-
-以下改动在 Phi 主仓库配合实施，与 `phi-packages` 侧的锁文件格式对齐：
-
-1. **工具分发调整**：
-   - 应用构建脚本内嵌 `uv`（4 平台随安装包签名分发）；
-   - 移除 `micromamba` 内嵌，改为按需从 `dl.omicsagent.cn/tools/micromamba/` 下载并校验 sha256（Windows 永不触发）。
-2. **平台表与后端分派（Environment 契约 1.4.0）**：
-   - `currentPlatform` 放开 `win-x64`；
-   - 根据 `backend: uv | phi-r | conda` 分派对应安装器；
-   - 支持 `<platform>.unavailable.json`，在 UI 与 agent 侧显式展示不可用原因与替代路线。
-3. **新增 `uv` 安装器**：
-   - 按 `python.json` 下载校验 `python-build-standalone` → 创建 venv → `uv pip sync --require-hashes --only-binary :all:` → 置为只读；
-   - 支持 PyPI 镜像配置（默认国内镜像 + 官方回退）。
-4. **新增 `phi-r` 安装器（TypeScript utility process）**：
-   - 按 `r.lock.json` 下载校验 `dl.omicsagent.cn` 预打包 R 运行时并解压到 `~/.phi/runtimes/r/<ver>-<sha8>/`；
-   - 并行下载包 → 校验 sha256 → 解压到 `~/.phi/store/r/<minor>/<pkg>/<ver>-<sha8>/`；
-   - 在 `~/.phi/envs/<env-id>/lib/` 建 Windows Junction / macOS Symlink → 拓扑序安装纯 R 源码包 → 根包 `loadNamespace` 快速校验 → 原子切换目录。
-5. **强隔离启动参数**：
-   - Python：`PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`；
-   - R：`--no-environ --no-site-file --no-init-file`，设置 `R_LIBS=<env>/lib`、`R_LIBS_USER=""`、`R_LIBS_SITE=""`、`LC_CTYPE=en_US.UTF-8`、`RHOME=<runtime>`。
-6. **Windows 禁用 Nextflow wrapper**：
-   - `wrapper.yaml` 读取 `platforms`，在 `win-x64` 上不注册 Nextflow wrapper 工具，跳过带平台条件的 `dependsOn`（不下载 Java/Nextflow）。
+1. **沉淀 `phi:base@1` 规格并收敛 16 个轻量插件**：在 `phi-packages` 定义 `phi:base@1` 的 `pyproject.toml`（含科学计算 + 办公文档 + `ipykernel`/`nbformat`/`nbclient`）与 `r.yaml`（`tidyverse` + `IRkernel` + `ragg` + `jsonlite`），将 16 个轻量插件改为直接绑定 `phi:base@1`。
+2. **同步预打包制品到 `dl.omicsagent.cn`**：触发 `Build Env Artifacts` workflow，上传便携版 R 4.5.3（`win-x64` / `darwin-arm64`）、R 补洞包（`restfulr` / `ggiraph`）与 `docrep` wheel，随后生成 3 个 R 环境的 `r.lock.json` 与 `spatial-transcriptomics` 的 `uv.lock`。
+3. **主仓库接入 `ensure.ts` 主流程与打包脚本**：将 `ensureModernBackendEnvironment()` 挂入主流程，Electron 打包脚本内嵌 `uv` 并将 `micromamba` 改为按需拉取，在 Windows 禁用 Nextflow wrapper 注册。
