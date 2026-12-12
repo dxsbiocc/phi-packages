@@ -457,13 +457,13 @@ export class UpstreamClient implements JsonClient {
   private readonly inFlight = new Map<string, Promise<CacheHit>>();
 
   private async request(url: string, method: "GET" | "POST", body?: unknown, request?: UpstreamRequest, as: "json" | "text" = "json"): Promise<unknown> {
-    const useCache = this.config.cacheTtlMs > 0 && request?.noCache !== true;
-    if (!useCache) {
+    if (request?.noCache === true) {
       const hit = await this.fetchFresh(url, method, body, request, as, "", "", false);
       noteFetch(hit.storedAt);
       return hit.body;
     }
 
+    const useCache = this.config.cacheTtlMs > 0;
     const headerKey = request?.headers && Object.keys(request.headers).length > 0 ? ` ${JSON.stringify(request.headers)}` : "";
     const acceptKey = request?.accept ? ` accept=${request.accept}` : "";
     const textKey = as === "text" ? "TEXT " : "";
@@ -472,23 +472,26 @@ export class UpstreamClient implements JsonClient {
       ? `${textKey}${url}${headerKey}${acceptKey}`
       : `${textKey}${method} ${url} ${bodyKey}${headerKey}${acceptKey}`;
 
-    const hot = this.memCache.get(key);
-    if (hot !== undefined) {
-      noteFetch(hot.storedAt);
-      return hot.body;
-    }
-    const file = cacheFile(this.config.cacheDir, key);
-    const cached = await readCache(file, this.config.cacheTtlMs);
-    if (cached !== undefined) {
-      this.memCache.set(key, cached.body, cached.storedAt, this.config.cacheTtlMs, cached.bytes);
-      noteFetch(cached.storedAt);
-      return cached.body;
+    let file = "";
+    if (useCache) {
+      const hot = this.memCache.get(key);
+      if (hot !== undefined) {
+        noteFetch(hot.storedAt);
+        return hot.body;
+      }
+      file = cacheFile(this.config.cacheDir, key);
+      const cached = await readCache(file, this.config.cacheTtlMs);
+      if (cached !== undefined) {
+        this.memCache.set(key, cached.body, cached.storedAt, this.config.cacheTtlMs, cached.bytes);
+        noteFetch(cached.storedAt);
+        return cached.body;
+      }
     }
 
-    // Identical concurrent cacheable requests share one upstream call.
+    // Identical concurrent requests share one upstream call unless noCache is explicitly set.
     let pending = this.inFlight.get(key);
     if (!pending) {
-      pending = this.fetchFresh(url, method, body, request, as, file, key, true).finally(() => this.inFlight.delete(key));
+      pending = this.fetchFresh(url, method, body, request, as, file, key, useCache).finally(() => this.inFlight.delete(key));
       this.inFlight.set(key, pending);
     }
     const hit = await pending;
