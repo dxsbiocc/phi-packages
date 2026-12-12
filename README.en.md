@@ -8,11 +8,31 @@ Phi's independent public content repository, containing source files for install
 
 | Content | Count |
 | --- | ---: |
-| Standalone skills | 19 |
+| Standalone skills | 21 |
 | MCP connector definitions | 31 |
 | Composite Phi plugins | 24 |
 | Skills within plugins | 33 |
 | Wrapper adapters | 2209 |
+
+### Six-domain capability overview
+
+| Domain | Composite Plugins | Paired Omics MCP Servers | Core Skills & Wrapper Capabilities |
+| --- | --- | --- | --- |
+| Transcriptomics & Single-Cell | `bulk-rna-seq`, `single-cell`, `spatial-transcriptomics` | `transcriptomics`, `omics-sniffer` | Differential expression, scRNA-seq clustering/annotation, spatial transcriptomics, and nf-core workflows |
+| Genomics & Epigenomic Regulation | `genomics`, `single-cell-atac`, `chromatin-profiling`, `methylation`, `statistical-genetics` | `epigenomics`, `clinical-variants`, `gene-pathway` | Variant annotation, ENCODE cCREs/conservation/JASPAR motifs, ATAC/ChIP-seq, methylation, and GWAS |
+| Protein Structure & Multi-Omics | `proteomics`, `protein-design`, `metabolomics`, `multi-omics` | `protein-structure`, `proteomics`, `metabolomics` | UniProt/AlphaFold DB, Foldseek 3D structural homology search, proteomics/metabolomics quantification, and multi-omics integration |
+| Drug Discovery & Clinical Translation | `drug-discovery`, `pharmacogenomics`, `clinical`, `clinical-germline`, `mendelian-randomization` | `drug-chemistry`, `pharmacogenomics`, `cancer-omics`, `clinical-trials` | ChEMBL/PubChem, pharmacogenomics, cancer cohorts, clinical trials search, and Mendelian randomization |
+| Immunology, Microbiome & Wet-Lab | `immunoinformatics`, `metagenomics`, `crispr`, `molecular-cloning`, `wetlab-assay` | `omics-sniffer`, `gene-pathway` | Immune repertoire/epitope analysis, metagenomics, CRISPR screens, molecular cloning, and wet-lab assay design |
+| Literature, Visualization & Runtime Guardrails | `literature-library`, `visualization` | `literature`, `pubmed`, `biorxiv` | Cross-source literature/preprint retrieval, publication-grade figures, `compute-preflight`, and `credentials` security guardrails |
+
+### End-to-end cross-plugin workflow matrix
+
+| Research Scenario | Chained Plugins / MCP Servers | Typical Outputs |
+| --- | --- | --- |
+| Non-coding GWAS locus to regulatory mechanism | `statistical-genetics` → `epigenomics` (cCRE / phyloP / JASPAR) → `gene-pathway` → `visualization` | Candidate enhancers, disrupted TF motifs, and publication-grade locus figures |
+| 3D structural homology & remote function discovery | `protein-structure` (UniProt / AlphaFold DB / Foldseek 9 DBs) → `protein-design` → `drug-chemistry` | Structural homology hits, domain annotations, and candidate ligand lists |
+| Cancer cohort stratification & drug sensitivity | `cancer-omics` + `bulk-rna-seq` → `pharmacogenomics` → `clinical-trials` → `visualization` | Stratified molecular cohorts, PGx evidence, and active clinical trial tables |
+| Cross-tissue single-cell immune validation | `omics-sniffer` → `single-cell` → `immunoinformatics` → `literature-library` (PubMed / bioRxiv) | Cross-dataset cell annotations, marker enrichment, and provenance-backed literature synthesis |
 
 ```text
 resources/

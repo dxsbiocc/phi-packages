@@ -1,4 +1,4 @@
-import type { OmicsTool, ServerModule } from "phi-omics-runtime";
+import { applyPageProjection, type OmicsTool, type ServerModule } from "phi-omics-runtime";
 import { z } from "zod";
 import { resolveServingPaths } from "./common.js";
 import { getCatalogStats, getDataset, listArtifacts, listSamples, searchOmicsDatasets, usageTerms } from "./query.js";
@@ -36,9 +36,16 @@ export const tools: OmicsTool[] = [
       source: z.string().optional().describe("Repository source filter, e.g. 'geo', 'arrayexpress', 'pride', 'sra', 'cellxgene', 'encode', 'gdc_tcga'."),
       min_samples: z.number().int().nonnegative().optional().describe("Minimum sample count threshold."),
       access: z.enum(["open", "public", "controlled", "unknown"]).optional().describe("Access level filter ('open'/'public', 'controlled', or 'unknown')."),
+      count_only: z.boolean().optional().describe("Return only total matching count without dataset records."),
+      fields: z.array(z.string().min(1)).optional().describe("Optional field projection allowlist."),
       ...pageArgs,
     }),
-    call: async (_client, args) => searchOmicsDatasets(args),
+    call: async (_client, args) => {
+      const countOnly = args.count_only === true;
+      const fields = Array.isArray(args.fields) ? args.fields.filter((f): f is string => typeof f === "string") : undefined;
+      const result = await searchOmicsDatasets(args);
+      return result.entity_type === "page" ? applyPageProjection(result, { countOnly, fields }) : result;
+    },
   },
   {
     name: "get_dataset",

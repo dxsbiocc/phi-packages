@@ -265,6 +265,7 @@ rendered artifact has passed lightweight QA and visual inspection.
 
 ## Efficient use
 
+- Always query `viz_catalog` (`family`/`ids`) and read [references/palettes.yaml](references/palettes.yaml) before calling `viz_prepare` — never invent template IDs, CONFIG enum values, or hex color codes from memory.
 - Read one family, not the whole catalog. Fetch full entries by `ids` only
   for the candidates you are weighing.
 - Do not search the template scripts by text unless a catalog entry is

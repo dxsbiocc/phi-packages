@@ -133,10 +133,13 @@ export async function searchPublications(client: JsonClient, input: SearchInput)
   }
   if (hits.length === 0) return toFailure(last);
   const items = show(mergePublications(hits.map((hit) => hit.items)).sort((left, right) => dateRank(right).localeCompare(dateRank(left))).slice(0, query.limit), fullAbstract);
+  const providerTotals = Object.fromEntries(
+    hits.map((hit) => [String(hit.extra.provider ?? hit.source.id), hit.total]),
+  );
   return makePage("publication", items, query.offset, query.limit, null, literatureSource, {
     summary: "Merged publication records from the requested sources. Duplicates match on DOI, then PMID, then PMCID.",
     url: "https://github.com/dxsbiocc/phi-packages",
-  }, { providers: hits.map((hit) => hit.extra.provider), warnings });
+  }, { providers: hits.map((hit) => hit.extra.provider), provider_totals: providerTotals, warnings });
 }
 
 async function tryEuropePmcByQuery(client: JsonClient, textQuery: string): Promise<Publication | null> {

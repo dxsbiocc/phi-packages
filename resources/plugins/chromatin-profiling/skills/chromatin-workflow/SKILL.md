@@ -810,6 +810,15 @@ source: the script tools and the rendered notebook run the same fragments.
 - Call `chip_env_probe` before promising csaw on Apple Silicon, IDR, motif
   enrichment or gene symbols. It states what the locked environment provides and
   what is a gap, with a next step. Never install into the plugin environment.
+- **No silent genome-build guessing**: never silently default `genome` to `hg38`
+  or `mm10` for ENCODE blacklists or annotation; confirm the reference genome
+  build from BAM headers, sample metadata, or explicit user confirmation first.
+- **Compute preflight**: before counting or running sliding-window differential
+  tests across large BAM sets (> 5 GB total), call `sys_check_resources` (from
+  `compute-preflight`) to check available RAM and disk headroom.
+- **Read references before complex calls**: read
+  `references/analysis-playbook.md` before invoking `chip_diff`, `chip_annotate`,
+  or `chip_notebook` rather than guessing `method` or `steps` enum values.
 - This plugin is **pure downstream**. It starts from called peaks
   (BED/narrowPeak/broadPeak), a DiffBind sample sheet, a count table, aligned BAMs
   or a bigWig. FASTQ → alignment → peak calling belongs to the nf-core/chipseq

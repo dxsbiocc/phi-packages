@@ -1,5 +1,6 @@
 import { curie, ontologyCurie, taxonCurie } from "phi-omics-schemas";
 import {
+  applyPageProjection,
   asArray,
   asRecord,
   dataset,
@@ -115,15 +116,24 @@ export const encodeTools: OmicsTool[] = [
     name: "encode_search_experiments",
     title: "Search ENCODE experiments",
     description: "Search released ENCODE experiments as dataset entities. Optional search and assay_title narrow the query.",
-    inputSchema: z.object({ search: z.string().optional(), assay_title: z.string().optional().describe("For example ChIP-seq or ATAC-seq."), ...pageArgs }),
+    inputSchema: z.object({
+      search: z.string().optional(),
+      assay_title: z.string().optional().describe("For example ChIP-seq or ATAC-seq."),
+      count_only: z.boolean().optional().describe("Return only total matching count without experiment records."),
+      fields: z.array(z.string().min(1)).optional().describe("Optional field projection allowlist."),
+      ...pageArgs,
+    }),
     call: (client, args) => guard(source, async () => {
       const { offset, limit } = paging(args);
-      if (offset + limit > 100) return failure(source, "invalid_input", "ENCODE search supports offset+limit <= 100", false);
+      const countOnly = args.count_only === true;
+      const fields = Array.isArray(args.fields) ? args.fields.filter((f): f is string => typeof f === "string") : undefined;
+      if (!countOnly && offset + limit > 100) return failure(source, "invalid_input", "ENCODE search supports offset+limit <= 100", false);
       const extra: Record<string, string> = {};
       if (text(args.search)) extra.searchTerm = text(args.search)!;
       if (text(args.assay_title)) extra.assay_title = text(args.assay_title)!;
-      const { rows, total } = await search(client, "Experiment", extra, offset, limit, experimentFields);
-      return makePage("dataset", safeMap(rows, mapExperiment), offset, limit, total, source, usage);
+      const { rows, total } = await search(client, "Experiment", extra, countOnly ? 0 : offset, countOnly ? 1 : limit, experimentFields);
+      const page = makePage("dataset", countOnly ? [] : safeMap(rows, mapExperiment), offset, limit, total, source, usage);
+      return applyPageProjection(page, { countOnly, fields });
     }),
   },
   {

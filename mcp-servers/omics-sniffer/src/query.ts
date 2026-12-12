@@ -156,6 +156,13 @@ export async function searchOmicsDatasets(args: Record<string, unknown>): Promis
   );
   const total = intOrNull(countRows[0]?.n) ?? 0;
 
+  if (args.count_only === true) {
+    return makePage("dataset", [], offset, limit, total, dataSource, {
+      summary: USAGE_SUMMARY,
+      url: "https://github.com/dxsbiocc/phi-packages",
+    });
+  }
+
   const found = await queryRows(
     `SELECT d.canonical_id, d.title, d.organism, d.tissue, d.disease_tags,
             d.assay, d.platforms, d.n_samples, d.access, d.license, d.confidence, d.updated_at

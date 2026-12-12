@@ -52,7 +52,23 @@ function alphafoldEntry() {
   }];
 }
 
-function client(): JsonClient {
+const SAMPLE_PDB = "ATOM      1  N   MET A   1      11.104  13.207   2.100  1.00 85.00           N\nATOM      2  CA  MET A   1      12.560  13.000   2.000  1.00 88.00           C";
+
+const FOLDSEEK_RESULT = {
+  results: [
+    {
+      db: "pdb100",
+      alignments: [
+        [
+          { target: "1tup_A", tDesc: "Tumor suppressor p53", prob: 0.998, eval: 1.2e-30, score: 620, seqId: 99.1, alnLength: 195, qStartPos: 1, qEndPos: 195, dbStartPos: 1, dbEndPos: 195, taxId: 9606, taxName: "Homo sapiens" },
+        ],
+      ],
+    },
+  ],
+};
+
+function client(options: { ticketStatus?: string } = {}): JsonClient {
+  const ticketStatus = options.ticketStatus ?? "COMPLETE";
   return {
     async getJson(url: string) {
       if (url.includes("rest.uniprot.org/uniprotkb/search")) return { results: [uniprotEntry()] };
@@ -64,9 +80,19 @@ function client(): JsonClient {
           structures: [{ summary: { model_identifier: "AF-P04637-F1", confidence_type: "pLDDT", confidence_avg_local_score: 81.4, coverage: 1 } }],
         };
       }
+      if (url.includes("/api/ticket/TICKET123")) return { id: "TICKET123", status: ticketStatus };
+      if (url.includes("/api/result/TICKET123/0")) return FOLDSEEK_RESULT;
       throw new Error(`unmocked ${url}`);
     },
     async postJson() { return {}; },
+    async postForm(url: string) {
+      if (url.includes("/api/ticket")) return { id: "TICKET123", status: "PENDING" };
+      throw new Error(`unmocked form ${url}`);
+    },
+    async getText(url: string) {
+      if (url.includes("AF-P04637-F1-model_v4.pdb")) return SAMPLE_PDB;
+      throw new Error(`unmocked text ${url}`);
+    },
   };
 }
 
@@ -77,11 +103,14 @@ const args: Record<string, Record<string, unknown>> = {
   alphafold_get_prediction: { uniprot_accession: "P04637" },
   alphafold_list_files: { uniprot_accession: "P04637", limit: 5 },
   alphafold_get_summary: { uniprot_accession: "P04637" },
+  foldseek_list_databases: {},
+  foldseek_structural_search: { structure_text: SAMPLE_PDB, databases: ["pdb100"], max_wait_seconds: 1 },
+  foldseek_get_result: { ticket_id: "TICKET123" },
 };
 
 test("every protein-structure tool returns the shared schema", async () => {
   const http = client();
-  assert.equal(tools.length, 6);
+  assert.equal(tools.length, 9);
   for (const tool of tools) {
     const result = ToolResultSchema.parse(await tool.call(http, args[tool.name] ?? {}));
     assert.equal(result.entity_type, "page", `${tool.name} ${JSON.stringify(result).slice(0, 200)}`);
@@ -106,4 +135,39 @@ test("uniprot_get_protein includes sequence only when requested and alphafold_li
     assert.equal(filesRes.items.length, 5);
     assert.equal(filesRes.items[0]?.entity_type === "file" && filesRes.items[0].access, "open");
   }
+});
+
+test("foldseek_structural_search enforces 3D coordinate gate, 9-DB allowlist, AlphaFold lookup, and async handoff", async () => {
+  const searchTool = tools.find((t) => t.name === "foldseek_structural_search")!;
+  const rawSeq = ToolResultSchema.parse(await searchTool.call(client(), { structure_text: ">Q1\nACDEFGHIK" }));
+  assert.equal(rawSeq.entity_type, "error");
+  assert.equal(rawSeq.code, "invalid_input");
+
+  const badDb = ToolResultSchema.parse(await searchTool.call(client(), { structure_text: SAMPLE_PDB, databases: ["nonexistent_db"] }));
+  assert.equal(badDb.entity_type, "error");
+  assert.equal(badDb.code, "invalid_input");
+
+  const byUniprot = ToolResultSchema.parse(await searchTool.call(client(), { uniprot_accession: "P04637", databases: ["pdb100"], max_wait_seconds: 1 }));
+  assert.equal(byUniprot.entity_type, "page");
+  if (byUniprot.entity_type === "page") {
+    assert.equal(byUniprot.items[0]?.id, "foldseek.hit:pdb100:1tup_A");
+    assert.equal(byUniprot.source_extra.input_format, "pdb");
+  }
+
+  const pending = ToolResultSchema.parse(await searchTool.call(client({ ticketStatus: "RUNNING" }), { structure_text: SAMPLE_PDB, max_wait_seconds: 0 }));
+  assert.equal(pending.entity_type, "page");
+  if (pending.entity_type === "page") {
+    assert.equal(pending.items.length, 0);
+    assert.equal(pending.source_extra.ticket_id, "TICKET123");
+    assert.equal(pending.source_extra.status, "RUNNING");
+  }
+
+  const bothInputs = ToolResultSchema.parse(await searchTool.call(client(), { structure_text: SAMPLE_PDB, uniprot_accession: "P04637" }));
+  assert.equal(bothInputs.entity_type, "error");
+  assert.equal(bothInputs.code, "invalid_input");
+
+  const rateLimited = ToolResultSchema.parse(await searchTool.call(client({ ticketStatus: "RATELIMIT" }), { structure_text: SAMPLE_PDB, max_wait_seconds: 0 }));
+  assert.equal(rateLimited.entity_type, "error");
+  assert.equal(rateLimited.code, "upstream_http");
+  assert.equal(rateLimited.retryable, true);
 });

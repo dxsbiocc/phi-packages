@@ -116,3 +116,60 @@ for (const [name, required] of Object.entries(dependencies)) {
     assert.ok(existsSync(join(moduleRoot, 'wrapper/main.nf')), 'keep the wrapper entrypoint')
   })
 }
+
+test('skill-creator is Phi-native with no external platform remnants', () => {
+  const skillCreatorPath = join(root, 'resources/skills/skill-creator/SKILL.md')
+  const body = readFileSync(skillCreatorPath, 'utf8')
+  const forbiddenPatterns = [
+    /\bClaude\.ai\b/i,
+    /\bCowork\b/i,
+    /\bclaude\s+-p\b/i,
+    /\bpresent_files\b/
+  ]
+  for (const pattern of forbiddenPatterns) {
+    assert.doesNotMatch(body, pattern, `skill-creator/SKILL.md should not reference ${pattern}`)
+  }
+  assert.match(body, /catalog-graph\.json/, 'skill-creator should include mandatory reuse check')
+})
+
+test('no SKILL.md instructs users to paste secrets in chat or dump .env via cat', () => {
+  const skillFiles = []
+  for (const name of listSubdirs(join(root, 'resources/skills'))) {
+    const file = join(root, 'resources/skills', name, 'SKILL.md')
+    if (existsSync(file)) skillFiles.push(file)
+  }
+  for (const plugin of listSubdirs(join(root, 'resources/plugins'))) {
+    const skillsDir = join(root, 'resources/plugins', plugin, 'skills')
+    if (!existsSync(skillsDir)) continue
+    for (const name of listSubdirs(skillsDir)) {
+      const file = join(skillsDir, name, 'SKILL.md')
+      if (existsSync(file)) skillFiles.push(file)
+    }
+  }
+
+  for (const file of skillFiles) {
+    const content = readFileSync(file, 'utf8')
+    const rel = file.slice(root.length + 1)
+    assert.doesNotMatch(
+      content,
+      /\bpaste\s+your\s+(?:api[\s_-]?key|token|secret|password)\s+(?:here|in\s+chat)\b/i,
+      `${rel} must not instruct users to paste credentials in chat`
+    )
+    const fencedBlocks = content.match(/```(?:bash|sh|zsh|shell|powershell|ps1)?[ \t]*\r?\n[\s\S]*?```/gi) ?? []
+    for (const block of fencedBlocks) {
+      for (const line of block.split('\n')) {
+        if (/never|do not|forbidden|avoid|❌/i.test(line)) continue
+        assert.doesNotMatch(
+          line,
+          /^\s*cat\s+[^\n]*\.env\b/,
+          `${rel} must not run cat on .env files in shell snippets`
+        )
+        assert.doesNotMatch(
+          line,
+          /^\s*(?:echo|printf|printenv)\b[^\n]*(?:API_KEY|SECRET|TOKEN)\b/,
+          `${rel} must not echo or printenv secret variables in shell snippets`
+        )
+      }
+    }
+  }
+})

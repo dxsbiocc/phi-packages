@@ -1,5 +1,6 @@
 import type { Dataset, Source, ToolResult } from "phi-omics-schemas";
 import {
+  applyPageProjection,
   asArray,
   asRecord,
   dataset,
@@ -232,6 +233,8 @@ export const tools: OmicsTool[] = [
       has_results: z.boolean().optional().describe("Filter to trials with (true) or without (false) posted results on ClinicalTrials.gov."),
       page_token: z.string().optional().describe("Next-page cursor token returned in source_extra.next_page_token."),
       limit: z.number().int().min(1).max(50).optional().describe("Number of studies to return (1..50, default 20)."),
+      count_only: z.boolean().optional().describe("Return only total count metadata with items: [] to minimize token overhead."),
+      fields: z.array(z.string().min(1)).optional().describe("Optional list of top-level or source_extra field names to retain per item."),
     }),
     call: async (client, args) => {
       const parsed = z
@@ -247,6 +250,8 @@ export const tools: OmicsTool[] = [
           has_results: z.boolean().optional(),
           page_token: z.string().optional(),
           limit: z.number().int().min(1).max(50).optional(),
+          count_only: z.boolean().optional(),
+          fields: z.array(z.string().min(1)).optional(),
         })
         .safeParse(args);
       if (!parsed.success) {
@@ -272,7 +277,7 @@ export const tools: OmicsTool[] = [
       const url = new URL(`${API_BASE}/studies`);
       url.searchParams.set("format", "json");
       url.searchParams.set("countTotal", "true");
-      url.searchParams.set("pageSize", String(p.limit ?? 20));
+      url.searchParams.set("pageSize", String(p.count_only ? 1 : (p.limit ?? 20)));
       if (p.condition?.trim()) url.searchParams.set("query.cond", p.condition.trim());
       if (p.intervention?.trim()) url.searchParams.set("query.intr", p.intervention.trim());
       if (p.sponsor?.trim()) url.searchParams.set("query.spons", p.sponsor.trim());
@@ -290,11 +295,11 @@ export const tools: OmicsTool[] = [
 
       try {
         const body = asRecord(await client.getJson(url.toString()));
-        const studies = asArray(body.studies);
+        const studies = p.count_only ? [] : asArray(body.studies);
         const total = numberOrNull(body.totalCount);
-        const nextToken = text(body.nextPageToken);
+        const nextToken = p.count_only ? null : text(body.nextPageToken);
         const items = safeMap(studies, (s) => studyToDataset(s, "summary"));
-        return makePage(
+        const page = makePage(
           "dataset",
           items,
           0,
@@ -304,6 +309,7 @@ export const tools: OmicsTool[] = [
           { summary: USAGE_SUMMARY, url: "https://clinicaltrials.gov/" },
           { next_page_token: nextToken },
         );
+        return applyPageProjection(page, { countOnly: p.count_only, fields: p.fields });
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         return failure(ctgovSource, "upstream_http", msg, true);

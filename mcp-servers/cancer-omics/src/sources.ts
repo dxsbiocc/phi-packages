@@ -1,5 +1,6 @@
 import { curie, ensemblGeneCurie, humanChrom, strandOf } from "phi-omics-schemas";
 import {
+  applyPageProjection,
   asArray,
   asRecord,
   dataset,
@@ -148,16 +149,24 @@ export const cancerTools: OmicsTool[] = [
     name: "gdc_search_cases",
     title: "Search GDC cases",
     description: "Search GDC cases as donor entities. A query matches case_id or submitter_id exactly.",
-    inputSchema: z.object({ query: z.string().optional(), ...pageArgs }),
+    inputSchema: z.object({
+      query: z.string().optional(),
+      count_only: z.boolean().optional().describe("Return only total matching count without case records."),
+      fields: z.array(z.string().min(1)).optional().describe("Optional field projection allowlist."),
+      ...pageArgs,
+    }),
     call: (client, args) => guard(gdc, async () => {
       const { offset, limit } = paging(args);
-      const params: Record<string, string | number> = { from: offset, size: limit, fields: "case_id,submitter_id,disease_type,primary_site,demographic.age_at_index" };
+      const countOnly = args.count_only === true;
+      const fields = Array.isArray(args.fields) ? args.fields.filter((f): f is string => typeof f === "string") : undefined;
+      const params: Record<string, string | number> = { from: countOnly ? 0 : offset, size: countOnly ? 0 : limit, fields: "case_id,submitter_id,disease_type,primary_site,demographic.age_at_index" };
       const query = text(args.query);
       if (query) {
         params.filters = JSON.stringify({ op: "or", content: ["case_id", "submitter_id"].map((field) => ({ op: "=", content: { field, value: query } })) });
       }
       const { rows, total } = await gdcHits(client, "/cases", params);
-      return makePage("donor", safeMap(rows, mapCase), offset, limit, total, gdc, gdcUsage);
+      const page = makePage("donor", countOnly ? [] : safeMap(rows, mapCase), offset, limit, total, gdc, gdcUsage);
+      return applyPageProjection(page, { countOnly, fields });
     }),
   },
   {

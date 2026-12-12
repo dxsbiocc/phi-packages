@@ -1,5 +1,5 @@
 import type { ToolResult } from "phi-omics-schemas";
-import { failure, type OmicsTool } from "phi-omics-runtime";
+import { applyPageProjection, failure, type OmicsTool } from "phi-omics-runtime";
 import { z } from "zod";
 import { getEntityAnnotations, getFullText, getPublication, relatedPublications, resolveReferences, searchPublications } from "./service.js";
 import { literatureSource, LITERATURE_SOURCES, toFailure } from "./util.js";
@@ -37,6 +37,8 @@ export const literatureTools: OmicsTool[] = [
       category: z.string().optional().describe("bioRxiv/medRxiv subject category, matched within the fetched date page. On Europe PMC it is added as a query term."),
       sort: z.enum(["date", "relevance"]).optional().describe("Default date, newest first."),
       include_abstract: z.boolean().optional().describe("Default false. Search hits include a 400-character abstract unless this is true."),
+      count_only: z.boolean().optional().describe("Return only total matching count without publication records."),
+      fields: z.array(z.string().min(1)).optional().describe("Optional field projection allowlist."),
       ...pageArgs,
     }),
     call: (client, args) => run(async () => {
@@ -50,11 +52,15 @@ export const literatureTools: OmicsTool[] = [
         category: z.string().optional(),
         sort: z.enum(["date", "relevance"]).optional(),
         include_abstract: z.boolean().optional(),
+        count_only: z.boolean().optional(),
+        fields: z.array(z.string().min(1)).optional(),
         offset: z.number().int().nonnegative().optional(),
         limit: z.number().int().min(1).max(50).optional(),
       }).safeParse(args);
       if (!parsed.success) return failure(literatureSource, "invalid_input", issue(parsed.error), false);
-      return searchPublications(client, parsed.data);
+      const { count_only: countOnly, fields, ...searchInput } = parsed.data;
+      const result = await searchPublications(client, countOnly ? { ...searchInput, limit: 1 } : searchInput);
+      return result.entity_type === "page" ? applyPageProjection(result, { countOnly, fields }) : result;
     }),
   },
   {

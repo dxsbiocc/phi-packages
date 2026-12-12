@@ -8,7 +8,8 @@ import type { ZodType } from "zod";
 import { loadConfig } from "./config.js";
 import { oldestFetch, withCallContext, type CallContext } from "./context.js";
 import { InputError, UpstreamClient, UpstreamError, type JsonClient } from "./http.js";
-import { failure, type ToolResult as Result } from "./page.js";
+import { clipPageToBudget, failure, isValidatedResult, markValidatedResult, type ToolResult as Result } from "./page.js";
+import { redactSecrets } from "./redact.js";
 
 export interface OmicsTool {
   name: string;
@@ -35,17 +36,31 @@ const serverSource = {
   retrieved_at: new Date().toISOString(),
 };
 
-export function toolResult(result: ToolResult): {
+export function toolResult(result: ToolResult, maxOutputBytes = 0): {
   content: Array<{ type: "text"; text: string }>;
   structuredContent: ToolResult;
   isError: boolean;
 } {
-  const parsed = ToolResultSchema.safeParse(result);
-  const value = parsed.success
-    ? parsed.data
-    : failure(serverSource, "unavailable", "Server produced a result that does not match the shared schema", false);
+  let value: ToolResult;
+  let preSerialized: string | null = null;
+
+  if (isValidatedResult(result)) {
+    value = result;
+  } else {
+    const parsed = ToolResultSchema.safeParse(result);
+    value = parsed.success
+      ? parsed.data
+      : failure(serverSource, "unavailable", "Server produced a result that does not match the shared schema", false);
+  }
+
+  if (maxOutputBytes > 0 && value.entity_type === "page") {
+    const clipped = clipPageToBudget(value, maxOutputBytes);
+    value = clipped.page;
+    preSerialized = clipped.json;
+  }
+
   return {
-    content: [{ type: "text", text: JSON.stringify(value) }],
+    content: [{ type: "text", text: preSerialized ?? JSON.stringify(value) }],
     structuredContent: value,
     isError: value.entity_type === "error",
   };
@@ -57,19 +72,23 @@ export function toolResult(result: ToolResult): {
  * rows dropped for not fitting the shared schema are counted in `source_extra.skipped_rows`.
  */
 export function withProvenance(result: Result, context: CallContext, now = Date.now()): Result {
+  const trusted = isValidatedResult(result);
   const retrievedAt = new Date(oldestFetch(context) ?? now).toISOString();
   const source = { ...result.source, retrieved_at: retrievedAt };
-  const skipped = context.skipped;
+  const skipped = result.entity_type === "page" && result.source_extra?.count_only === true ? 0 : context.skipped;
   const sourceExtra = skipped > 0 ? { ...result.source_extra, skipped_rows: skipped } : result.source_extra;
   if (result.entity_type === "page") {
     // Rows were skipped, so the next page starts after them as well, not right after what was returned.
     const nextOffset = result.page.next_offset == null ? null : result.page.next_offset + skipped;
-    return { ...result, source, source_extra: sourceExtra, page: { ...result.page, next_offset: nextOffset } };
+    const stamped: Result = { ...result, source, source_extra: sourceExtra, page: { ...result.page, next_offset: nextOffset } };
+    return trusted ? markValidatedResult(stamped) : stamped;
   }
-  return { ...result, source, source_extra: sourceExtra };
+  const stamped: Result = { ...result, source, source_extra: sourceExtra };
+  return trusted ? markValidatedResult(stamped) : stamped;
 }
 
-export function createServerFromTools(mod: ServerModule, client: JsonClient): McpServer {
+export function createServerFromTools(mod: ServerModule, client: JsonClient, maxOutputBytes?: number): McpServer {
+  const outputBudget = maxOutputBytes ?? loadConfig().maxToolOutputBytes ?? 64_000;
   const server = new McpServer({ name: mod.name, version: mod.version });
   for (const tool of mod.tools) {
     server.registerTool(tool.name, {
@@ -86,9 +105,10 @@ export function createServerFromTools(mod: ServerModule, client: JsonClient): Mc
         if (stamped.entity_type === "error") {
           log({ level: "warn", event: "tool_error", server: mod.name, tool: tool.name, code: stamped.code, retryable: stamped.retryable, ms: Date.now() - started });
         }
-        return toolResult(stamped);
+        return toolResult(stamped, outputBudget);
       } catch (error) {
-        log({ level: "warn", event: "tool_exception", server: mod.name, tool: tool.name, message: error instanceof Error ? error.message : "tool failed" });
+        const rawMessage = error instanceof Error ? error.message : "tool failed";
+        log({ level: "warn", event: "tool_exception", server: mod.name, tool: tool.name, message: redactSecrets(rawMessage) });
         if (error instanceof InputError) {
           return toolResult(failure(serverSource, "invalid_input", error.message, false));
         }
@@ -96,8 +116,7 @@ export function createServerFromTools(mod: ServerModule, client: JsonClient): Mc
           const code = error.status === 404 ? "not_found" : error.status == null ? "unavailable" : "upstream_http";
           return toolResult(failure(serverSource, code, error.message, error.retryable, { status: error.status }));
         }
-        const message = error instanceof Error ? error.message : "tool failed";
-        return toolResult(failure(serverSource, "unavailable", message, false));
+        return toolResult(failure(serverSource, "unavailable", rawMessage, false));
       }
     });
   }
@@ -139,7 +158,7 @@ function sendJson(res: ServerResponse, status: number, body: unknown, extra: Rec
 }
 
 function log(entry: Record<string, unknown>): void {
-  process.stderr.write(`${JSON.stringify({ level: "info", time: new Date().toISOString(), ...entry })}\n`);
+  process.stderr.write(`${redactSecrets(JSON.stringify({ level: "info", time: new Date().toISOString(), ...entry }))}\n`);
 }
 
 /** Fixed-window request counter per client. A limit of 0 turns it off. */
@@ -188,7 +207,7 @@ export function startHttp(mounts: HttpMount[], options: ListenOptions, client: J
   const limiter = new InboundLimiter(Number(process.env.PHI_OMICS_INBOUND_RPM || 0));
   const accessLog = process.env.PHI_OMICS_ACCESS_LOG !== "0";
   const handlers = new Map(mounts.map((mount) => {
-    const handler = createMcpHandler(() => createServerFromTools(mount.module, client));
+    const handler = createMcpHandler(() => createServerFromTools(mount.module, client, config.maxToolOutputBytes));
     return [`${base}${mount.path}`, toNodeHandler(handler)] as const;
   }));
   const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
@@ -232,7 +251,7 @@ export function startHttp(mounts: HttpMount[], options: ListenOptions, client: J
     }
     void handler(req, res).catch((error: unknown) => {
       log({ level: "error", event: "mcp_error", path: url.pathname, message: error instanceof Error ? error.message : "mcp error" });
-      if (!res.headersSent) sendJson(res, 500, { ok: false, message: error instanceof Error ? error.message : "mcp error" });
+      if (!res.headersSent) sendJson(res, 500, { ok: false, message: redactSecrets(error instanceof Error ? error.message : "mcp error") });
     });
   });
   return new Promise((resolve, reject) => {
@@ -249,7 +268,8 @@ export function startHttp(mounts: HttpMount[], options: ListenOptions, client: J
 }
 
 export function startStdio(mod: ServerModule, client: JsonClient = new UpstreamClient(loadConfig())): void {
-  serveStdio(() => createServerFromTools(mod, client));
+  const maxOutputBytes = loadConfig().maxToolOutputBytes;
+  serveStdio(() => createServerFromTools(mod, client, maxOutputBytes));
 }
 
 export function readListenOptions(argv: string[], env: NodeJS.ProcessEnv = process.env): ListenOptions & { http: boolean; help: boolean } {
@@ -283,6 +303,9 @@ Usage:
 Environment:
   HOST, PORT, BASE_PATH
   PHI_OMICS_CACHE_DIR, PHI_OMICS_CACHE_TTL_MS, PHI_OMICS_RATE_LIMIT_RPS
+  PHI_OMICS_MEM_CACHE_ENTRIES, PHI_OMICS_MEM_CACHE_MAX_BYTES
+  PHI_OMICS_CB_THRESHOLD, PHI_OMICS_CB_COOLDOWN_MS, PHI_OMICS_CROSS_PROCESS_RL
+  PHI_OMICS_MAX_TOOL_OUTPUT_BYTES
   PHI_OMICS_TIMEOUT_MS, PHI_OMICS_RETRIES, PHI_OMICS_MAX_BODY_BYTES
   PHI_OMICS_USER_AGENT, GTEX_DATASET, GTEX_GENCODE, GTEX_GENOME, CELLGUIDE_SNAPSHOT
   PHI_PGX_DATA_DIR          pharmacogenomics server: processed Parquet directory
