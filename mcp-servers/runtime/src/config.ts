@@ -38,6 +38,9 @@ export function defaultHostRateLimits(env: NodeJS.ProcessEnv = process.env): Rec
     "alphafold.ebi.ac.uk": 1,
     "rest.ensembl.org": 10,
     "www.ebi.ac.uk": 5,
+    "api.genome.ucsc.edu": 2,
+    "jaspar.elixir.no": 3,
+    "search.foldseek.com": 1,
   };
 }
 

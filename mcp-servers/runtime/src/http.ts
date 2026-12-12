@@ -26,11 +26,14 @@ export class UpstreamError extends Error {
 export interface UpstreamRequest {
   headers?: Record<string, string>;
   accept?: string;
+  /** Bypass memory/disk cache for stateful submissions or live job status polling. */
+  noCache?: boolean;
 }
 
 export interface JsonClient {
   getJson(url: string, request?: UpstreamRequest): Promise<unknown>;
   postJson(url: string, body: unknown, request?: UpstreamRequest): Promise<unknown>;
+  postForm?(url: string, form: URLSearchParams, request?: UpstreamRequest): Promise<unknown>;
   getText?(url: string, request?: UpstreamRequest): Promise<string>;
 }
 
@@ -443,6 +446,10 @@ export class UpstreamClient implements JsonClient {
     return this.request(url, "POST", body, request, "json");
   }
 
+  postForm(url: string, form: URLSearchParams, request?: UpstreamRequest): Promise<unknown> {
+    return this.request(url, "POST", form, { ...request, noCache: request?.noCache ?? true }, "json");
+  }
+
   getText(url: string, request?: UpstreamRequest): Promise<string> {
     return this.request(url, "GET", undefined, request, "text").then((body) => String(body));
   }
@@ -450,33 +457,38 @@ export class UpstreamClient implements JsonClient {
   private readonly inFlight = new Map<string, Promise<CacheHit>>();
 
   private async request(url: string, method: "GET" | "POST", body?: unknown, request?: UpstreamRequest, as: "json" | "text" = "json"): Promise<unknown> {
+    const useCache = this.config.cacheTtlMs > 0 && request?.noCache !== true;
+    if (!useCache) {
+      const hit = await this.fetchFresh(url, method, body, request, as, "", "", false);
+      noteFetch(hit.storedAt);
+      return hit.body;
+    }
+
     const headerKey = request?.headers && Object.keys(request.headers).length > 0 ? ` ${JSON.stringify(request.headers)}` : "";
     const acceptKey = request?.accept ? ` accept=${request.accept}` : "";
     const textKey = as === "text" ? "TEXT " : "";
+    const bodyKey = body instanceof URLSearchParams ? body.toString() : JSON.stringify(body);
     const key = method === "GET"
       ? `${textKey}${url}${headerKey}${acceptKey}`
-      : `${textKey}${method} ${url} ${JSON.stringify(body)}${headerKey}${acceptKey}`;
+      : `${textKey}${method} ${url} ${bodyKey}${headerKey}${acceptKey}`;
 
-    if (this.config.cacheTtlMs > 0) {
-      const hot = this.memCache.get(key);
-      if (hot !== undefined) {
-        noteFetch(hot.storedAt);
-        return hot.body;
-      }
-      const file = cacheFile(this.config.cacheDir, key);
-      const cached = await readCache(file, this.config.cacheTtlMs);
-      if (cached !== undefined) {
-        this.memCache.set(key, cached.body, cached.storedAt, this.config.cacheTtlMs, cached.bytes);
-        noteFetch(cached.storedAt);
-        return cached.body;
-      }
+    const hot = this.memCache.get(key);
+    if (hot !== undefined) {
+      noteFetch(hot.storedAt);
+      return hot.body;
+    }
+    const file = cacheFile(this.config.cacheDir, key);
+    const cached = await readCache(file, this.config.cacheTtlMs);
+    if (cached !== undefined) {
+      this.memCache.set(key, cached.body, cached.storedAt, this.config.cacheTtlMs, cached.bytes);
+      noteFetch(cached.storedAt);
+      return cached.body;
     }
 
-    // Identical concurrent requests share one upstream call.
+    // Identical concurrent cacheable requests share one upstream call.
     let pending = this.inFlight.get(key);
     if (!pending) {
-      const file = cacheFile(this.config.cacheDir, key);
-      pending = this.fetchFresh(url, method, body, request, as, file, key).finally(() => this.inFlight.delete(key));
+      pending = this.fetchFresh(url, method, body, request, as, file, key, true).finally(() => this.inFlight.delete(key));
       this.inFlight.set(key, pending);
     }
     const hit = await pending;
@@ -502,12 +514,21 @@ export class UpstreamClient implements JsonClient {
     as: "json" | "text",
     file: string,
     cacheKey: string,
+    useCache: boolean,
   ): Promise<CacheHit> {
     const host = new URL(url).host;
     const openWaitSec = this.breaker.beforeRequest(host);
     if (openWaitSec != null) {
       throw new UpstreamError(null, `upstream circuit open for ${host}; retry in ${openWaitSec}s`, true);
     }
+
+    const isForm = body instanceof URLSearchParams;
+    const encodedBody = body === undefined ? undefined : isForm ? body.toString() : JSON.stringify(body);
+    const contentType = body === undefined
+      ? undefined
+      : isForm
+        ? "application/x-www-form-urlencoded"
+        : "application/json";
 
     let last: UpstreamError | null = null;
     let wait = 0;
@@ -521,10 +542,10 @@ export class UpstreamClient implements JsonClient {
           headers: {
             accept: request?.accept ?? (as === "json" ? "application/json" : "application/xml, text/xml, text/plain, */*"),
             "user-agent": this.config.userAgent,
-            ...(body === undefined ? {} : { "content-type": "application/json" }),
+            ...(contentType === undefined ? {} : { "content-type": contentType }),
             ...(request?.headers ?? {}),
           },
-          body: body === undefined ? undefined : JSON.stringify(body),
+          body: encodedBody,
           signal: AbortSignal.timeout(this.config.timeoutMs),
         });
         wait = retryAfterMs(response) ?? 0;
@@ -553,7 +574,7 @@ export class UpstreamClient implements JsonClient {
         this.breaker.recordSuccess(host);
         settled = true;
         const storedAt = Date.now();
-        if (this.config.cacheTtlMs > 0) {
+        if (useCache) {
           let bytes = Buffer.byteLength(text, "utf8");
           try {
             bytes = await writeCache(file, parsed, this.config.cacheTtlMs) || bytes;

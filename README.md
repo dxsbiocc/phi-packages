@@ -14,6 +14,26 @@ Phi 的独立公开内容仓库，保存可安装领域能力的源码。
 | 插件内 skills | 33 |
 | Wrapper 适配器 | 2209 |
 
+### 六大领域能力总览
+
+| 领域 | 复合插件（Plugins） | 对应组学 MCP 服务 | 核心 Skills / Wrappers 能力 |
+| --- | --- | --- | --- |
+| 转录组与单细胞 | `bulk-rna-seq`, `single-cell`, `spatial-transcriptomics` | `transcriptomics`, `omics-sniffer` | 差异表达、scRNA-seq 聚类/注释、空间转录组分析与 nf-core 流程 |
+| 基因组与表观调控 | `genomics`, `single-cell-atac`, `chromatin-profiling`, `methylation`, `statistical-genetics` | `epigenomics`, `clinical-variants`, `gene-pathway` | 变异注释、ENCODE cCRE/保守性/JASPAR motif、ATAC/ChIP-seq、甲基化与 GWAS |
+| 蛋白结构与多组学 | `proteomics`, `protein-design`, `metabolomics`, `multi-omics` | `protein-structure`, `proteomics`, `metabolomics` | UniProt/AlphaFold DB、Foldseek 3D 结构同源检索、蛋白/代谢组定量与多组学整合 |
+| 药物发现与临床转化 | `drug-discovery`, `pharmacogenomics`, `clinical`, `clinical-germline`, `mendelian-randomization` | `drug-chemistry`, `pharmacogenomics`, `cancer-omics`, `clinical-trials` | ChEMBL/PubChem、药物基因组、肿瘤组学、临床试验检索与孟德尔随机化 |
+| 免疫、微生物与湿实验 | `immunoinformatics`, `metagenomics`, `crispr`, `molecular-cloning`, `wetlab-assay` | `omics-sniffer`, `gene-pathway` | 免疫组库与表位分析、宏基因组、CRISPR 筛选、分子克隆与实验设计 |
+| 文献、可视化与平台治理 | `literature-library`, `visualization` | `literature`, `pubmed`, `biorxiv` | 跨库文献与预印本检索、出版级科研绘图、`compute-preflight` 与 `credentials` 安全护栏 |
+
+### 跨插件端到端工作流矩阵
+
+| 研究场景 | 串联插件 / MCP 链路 | 典型产出 |
+| --- | --- | --- |
+| 非编码 GWAS 位点到靶基因与调控机制 | `statistical-genetics` → `epigenomics`（cCRE / phyloP / JASPAR）→ `gene-pathway` → `visualization` | 候选增强子、受扰动 TF motif 列表与出版级位点轨图 |
+| 未知蛋白功能与 3D 结构同源挖掘 | `protein-structure`（UniProt / AlphaFold DB / Foldseek 9 库）→ `protein-design` → `drug-chemistry` | 3D 结构同源命中表、功能域注释与候选配体清单 |
+| 肿瘤队列多组学与药物敏感性分层 | `cancer-omics` + `bulk-rna-seq` → `pharmacogenomics` → `clinical-trials` → `visualization` | 分子分型队列、药物基因组证据与在研临床试验对照表 |
+| 单细胞免疫亚群跨组织验证与文献综述 | `omics-sniffer` → `single-cell` → `immunoinformatics` → `literature-library`（PubMed / bioRxiv） | 跨数据集细胞注释结果、标志基因富集与溯源文献综述 |
+
 ```text
 resources/
   skills/                独立技能、参考资料和脚本
