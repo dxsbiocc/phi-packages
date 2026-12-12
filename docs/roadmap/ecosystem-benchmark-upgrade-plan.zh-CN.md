@@ -155,7 +155,18 @@
 | **Phase 3：高价值能力补齐与生态展示** | 1. 补齐非编码调控（ENCODE cCRE / UCSC phyloP / JASPAR；AlphaGenome 保留为后续 API 权限扩展项）与 Foldseek 3D 结构检索<br>2. 升级双语 `README.md` 6 大领域能力总览与跨插件代表工作流矩阵<br>3. 输出 `PostToolUse` 自动溯源钩子与 `Sidecar` 协议双语 ADR 草案供 Phi 主程序评审 | `mcp-servers/{epigenomics,protein-structure,runtime}/`、`README*.md`、`docs/decisions/` | 仅 ADR 预研 | 已完成（`d11c61e2`） |
 | **Phase 4：ELN 桥接与标准导出** | 1. 扩展 `lab-automation` 补齐零硬件驱动的 `protocols.io` / ELN SOP 与干湿实验交接协议<br>2. 新增零依赖 `scripts/export-agent-skills.mjs` 跨生态标准 Agent Skills 导出工具与单元测试 | `resources/skills/lab-automation/`、`scripts/export-agent-skills.mjs`、`tests/export-agent-skills.test.mjs`、`package.json` | 零改动 | 已完成（`40df93e7`） |
 
-**合入方式与细分历史存档**：Phase 1–4 经 PR #39 以 squash 方式合入 `main`（`8c0ec971`），因此上表「实施状态」中的各阶段提交不再是 `main` 的祖先。squash 前的完整 11 条提交（`962a64dc..750447f6`）保留在附注 tag `phase1-4-pre-squash`，可用 `git log phase1-4-pre-squash` 或 `git diff 962a64dc..phase1-4-pre-squash` 查阅。
+**合入方式与细分历史存档**：Phase 1–4 经 PR #39 以 squash 方式合入 `main`（`8c0ec971`），因此上表「实施状态」中的各阶段提交不再是 `main` 的祖先。squash 前的完整 11 条提交（`962a64dc..750447f6`）保留在附注 tag `phase1-4-pre-squash`（已推送至 `origin`，顶端 tree 与 `8c0ec971` 完全一致）。
+
+```bash
+# 拉取 tag 并按细分历史重建分支
+git fetch origin tag phase1-4-pre-squash
+git switch -c restore-phase1-4 phase1-4-pre-squash
+
+# 只查阅、不建分支
+git log --oneline 962a64dc..phase1-4-pre-squash
+git show 40df93e7                              # 单条提交的完整补丁
+git diff 962a64dc..phase1-4-pre-squash         # 相对合入前 main 的全量改动
+```
 
 ---
 
