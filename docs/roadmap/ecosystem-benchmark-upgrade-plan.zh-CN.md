@@ -1,7 +1,7 @@
 # Phi Packages 生态对标与第一性原理架构升级方案
 
 日期：2026-12-11（收官更新：2026-12-12）  
-状态：本仓库 Phase 1–4 已全部实施完成（P2 主程序引擎侧 Hooks/Sidecar 已输出 ADR 草案）  
+状态：本仓库 Phase 1–4 已全部实施完成（P2 主程序引擎侧 Hooks/Sidecar 已输出 ADR 草案）；已通过 PR #39 以 squash 方式合入 `main`（`8c0ec971`），squash 前的 11 条细分提交由附注 tag `phase1-4-pre-squash`（`750447f6`）存档  
 对标仓库：`google-deepmind/science-skills`（v1.4.0）、`wu-yc/LabClaw`（LabOS/OpenClaw 生态）  
 前置关联：[插件性能优化与科学严谨性演进计划](plugin-performance-optimization-plan.zh-CN.md)（阶段一至四已完成）、[Phi 环境架构升级方案](env-architecture-plan.zh-CN.md)（`uv` + `phi-r` + `phi:base@1` 实施中）
 
@@ -154,6 +154,8 @@
 | **Phase 2：安全、防幻觉与创作闭环** | 1. 新增 `credentials` 零泄露凭据技能 + TS/Python 同构脱敏 + CI 静态扫描<br>2. 新增 `compute-preflight` 硬件资源预检技能<br>3. 重构 `skill-creator`（彻底 Phi 化 + 4 轮工作流蒸馏 + 强复用）<br>4. 核心插件补齐物种/基因组禁猜门禁、先读 `references/` 规则与受限库条款留痕 | `resources/skills/{credentials,compute-preflight,skill-creator}/`、`resources/lib/phikit/`、核心插件 `SKILL.md`、`tests/content-boundaries.test.mjs` | 零改动 | 已完成（`c2f81ba4`–`026764ff`） |
 | **Phase 3：高价值能力补齐与生态展示** | 1. 补齐非编码调控（ENCODE cCRE / UCSC phyloP / JASPAR；AlphaGenome 保留为后续 API 权限扩展项）与 Foldseek 3D 结构检索<br>2. 升级双语 `README.md` 6 大领域能力总览与跨插件代表工作流矩阵<br>3. 输出 `PostToolUse` 自动溯源钩子与 `Sidecar` 协议双语 ADR 草案供 Phi 主程序评审 | `mcp-servers/{epigenomics,protein-structure,runtime}/`、`README*.md`、`docs/decisions/` | 仅 ADR 预研 | 已完成（`d11c61e2`） |
 | **Phase 4：ELN 桥接与标准导出** | 1. 扩展 `lab-automation` 补齐零硬件驱动的 `protocols.io` / ELN SOP 与干湿实验交接协议<br>2. 新增零依赖 `scripts/export-agent-skills.mjs` 跨生态标准 Agent Skills 导出工具与单元测试 | `resources/skills/lab-automation/`、`scripts/export-agent-skills.mjs`、`tests/export-agent-skills.test.mjs`、`package.json` | 零改动 | 已完成（`40df93e7`） |
+
+**合入方式与细分历史存档**：Phase 1–4 经 PR #39 以 squash 方式合入 `main`（`8c0ec971`），因此上表「实施状态」中的各阶段提交不再是 `main` 的祖先。squash 前的完整 11 条提交（`962a64dc..750447f6`）保留在附注 tag `phase1-4-pre-squash`，可用 `git log phase1-4-pre-squash` 或 `git diff 962a64dc..phase1-4-pre-squash` 查阅。
 
 ---
 
