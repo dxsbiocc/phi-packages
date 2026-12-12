@@ -6,6 +6,8 @@ dist/
 /.mag-testdata/
 /.scrnaseq-testdata/
 .DS_Store
+.Rhistory
+.RData
 .env
 .env.*
 *.key.pem
