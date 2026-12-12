@@ -13,7 +13,7 @@ SKIP_SUFFIXES = (".phi-artifact.json",)
 
 
 def classify_text(path):
-    head = path.read_text(errors="replace")[:200000]
+    head = path.read_text(errors="replace", encoding="utf-8")[:200000]
     upper = head.upper()
     if "BEGIN IONS" in upper:
         n = upper.count("BEGIN IONS")

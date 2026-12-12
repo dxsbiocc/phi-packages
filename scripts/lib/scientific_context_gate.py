@@ -11,6 +11,7 @@ Phi plugins using *.phi-artifact.json sidecars (docs/contracts/artifact.md v1.1.
 from __future__ import annotations
 
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable
@@ -73,7 +74,7 @@ def sidecar_path_for(artifact_path: str | Path) -> Path:
 
 
 def load_scientific_context(artifact_path: str | Path) -> dict[str, Any]:
-    """Read scientificContext from sibling .phi-artifact.json (supports top-level or x-scientificContext)."""
+    """Read scientificContext from sibling .phi-artifact.json (prefers x-scientificContext)."""
     sc_path = sidecar_path_for(artifact_path)
     if not sc_path.is_file():
         return {}
@@ -83,8 +84,15 @@ def load_scientific_context(artifact_path: str | Path) -> dict[str, Any]:
         return {}
     if not isinstance(data, dict):
         return {}
-    ctx = data.get("scientificContext") or data.get("x-scientificContext")
-    return ctx if isinstance(ctx, dict) else {}
+    if isinstance(data.get("x-scientificContext"), dict):
+        return data["x-scientificContext"]
+    if isinstance(data.get("scientificContext"), dict):
+        sys.stderr.write(
+            f"WARNING: deprecated unprefixed 'scientificContext' key in {sc_path}; "
+            "use 'x-scientificContext' instead.\n"
+        )
+        return data["scientificContext"]
+    return {}
 
 
 def write_scientific_context(artifact_path: str | Path, context: dict[str, Any]) -> Path:

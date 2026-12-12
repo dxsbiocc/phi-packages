@@ -233,7 +233,7 @@ def write_artifact(
             rows_n, cols_n = int(shape[0]), int(shape[1])
         descriptor["table"] = {"rows": rows_n, "columns": cols_n}
     if scientific_context:
-        descriptor["scientificContext"] = scientific_context
+        descriptor["x-scientificContext"] = scientific_context
     cwd = Path.cwd().resolve()
     prov_inputs = []
     for ip in inputs:

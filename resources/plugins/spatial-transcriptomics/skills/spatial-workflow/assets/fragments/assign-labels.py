@@ -9,7 +9,7 @@ if mapping_path:
     if not os.path.exists(mapping_path):
         raise ValueError("mapping not found: " + mapping_path)
     try:
-        with open(mapping_path) as handle:
+        with open(mapping_path, encoding="utf-8") as handle:
             mapping = json.load(handle)
     except (OSError, json.JSONDecodeError) as error:
         raise ValueError("cannot parse mapping JSON: " + str(error))

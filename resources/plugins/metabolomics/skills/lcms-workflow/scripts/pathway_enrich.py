@@ -138,7 +138,7 @@ def read_list(path):
     if ext in {".tsv", ".csv"}:
         df = read_tsv(path)
         return [str(v).strip() for v in df.iloc[:, 0].dropna()]
-    return [l.strip() for l in Path(path).read_text().splitlines() if l.strip()]
+    return [l.strip() for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def read_mapping(path):
