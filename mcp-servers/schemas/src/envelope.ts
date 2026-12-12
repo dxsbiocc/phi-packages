@@ -7,6 +7,7 @@ export const PageInfoSchema = z.object({
   returned: z.number().int().nonnegative(),
   total: z.number().int().nonnegative().nullable(),
   next_offset: z.number().int().nonnegative().nullable(),
+  truncated: z.boolean().optional(),
 });
 
 export const SourceSchema = z.object({

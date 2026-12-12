@@ -1,10 +1,22 @@
-export { cacheDirFor, loadConfig, type RuntimeConfig } from "./config.js";
+export { cacheDirFor, defaultHostRateLimits, loadConfig, type RuntimeConfig } from "./config.js";
 export { noteFetch, noteSkipped, oldestFetch, withCallContext, type CallContext } from "./context.js";
-export { InputError, sweepCache, UpstreamClient, UpstreamError, type JsonClient, type UpstreamRequest } from "./http.js";
 export {
+  acquireCrossProcessSlot,
+  CircuitBreaker,
+  InputError,
+  MemoryLruCache,
+  sweepCache,
+  UpstreamClient,
+  UpstreamError,
+  type JsonClient,
+  type UpstreamRequest,
+} from "./http.js";
+export {
+  applyPageProjection,
   asArray,
   asRecord,
   cellType,
+  clipPageToBudget,
   compound,
   dataset,
   drugCombination,
@@ -16,13 +28,16 @@ export {
   file,
   gene,
   isRecord,
+  isValidatedResult,
   labels,
   locusOf,
   makePage,
+  markValidatedResult,
   metabolite,
   numberOrNull,
   pageInfo,
   paging,
+  projectEntity,
   protein,
   publication,
   sample,
@@ -33,10 +48,13 @@ export {
   tissue,
   usagePage,
   variant,
+  type PageProjectionOptions,
 } from "./page.js";
+export { redactSecrets, redactUrl } from "./redact.js";
 export {
   createServerFromTools,
   helpText,
+  InboundLimiter,
   readListenOptions,
   startHttp,
   startStdio,
