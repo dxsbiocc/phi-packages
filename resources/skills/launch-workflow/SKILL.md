@@ -140,9 +140,11 @@ nextflow launch https://github.com/nf-core/rnaseq \
 
 1. **AUTHENTICATE first** — check `nextflow auth status` before attempting to launch.
 2. **CONFIRM the compute environment** — always show the user the selected CE before launching.
-3. **REQUIRE a remote Git repository** — the pipeline must be hosted on GitHub or a compatible Git host. If not, help the user set it up before launching.
-4. **PUSH local changes first** — the launched run uses the remote code, so local edits must be committed and pushed.
-5. **PASS the Git repository URL** to `nextflow launch`, not a local path.
-6. **PIN the revision** — always use `-r` to target a specific branch, tag, or commit for reproducibility.
-7. **USE cloud storage for `--outdir`** when the target CE runs on a cloud platform (s3://, gs://, az://).
-8. **PRESENT the run URL** returned by `nextflow launch` so the user can monitor the run.
+3. **PREFLIGHT local resources for large staged inputs** — before staging or dry-running local FASTQ/BAM datasets exceeding 5 GB, call `sys_check_resources` (`compute-preflight`) to verify local disk/RAM headroom and safe thread limits.
+4. **NEVER guess species or reference genome** — do not silently default `--genome` to `GRCh38` or `Homo sapiens` when the user has not specified the organism and assembly; confirm explicitly before launching.
+5. **REQUIRE a remote Git repository** — the pipeline must be hosted on GitHub or a compatible Git host. If not, help the user set it up before launching.
+6. **PUSH local changes first** — the launched run uses the remote code, so local edits must be committed and pushed.
+7. **PASS the Git repository URL** to `nextflow launch`, not a local path.
+8. **PIN the revision** — always use `-r` to target a specific branch, tag, or commit for reproducibility.
+9. **USE cloud storage for `--outdir`** when the target CE runs on a cloud platform (s3://, gs://, az://).
+10. **PRESENT the run URL** returned by `nextflow launch` so the user can monitor the run.

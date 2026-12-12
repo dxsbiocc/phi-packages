@@ -908,6 +908,10 @@ trajectory (`sc_trajectory`: Diffusion Map/DPT/PAGA), L-R communication
 pure R + `Matrix`/`igraph`/`RSpectra`. Report external package gaps as facts
 and never install packages inside the read-only environment.
 
+- **Compute resource preflight**: Before loading large `.rds`/10x datasets (>500 MB on disk or >50,000 cells) or launching `sc_run_chain`, call `sys_check_resources` (`compute-preflight`) to verify RAM and disk headroom and cap threads to avoid OOM.
+- **No silent species assumptions**: Never silently assume `Homo sapiens` (`mt_pattern: ^MT-`) or human MSigDB/OmniPath collections (`sc_fetch_genesets`). Verify gene symbol casing from `sc_inspect` or confirm organism with the user before running QC or enrichment.
+- **Read references before complex parameters**: Read [analysis-playbook.md](references/analysis-playbook.md) before setting QC thresholds or invoking multi-parameter integration, trajectory, communication, or regulon tools.
+
 ## The chain
 
 1. `sc_inspect` — what is in the file? Which steps is it ready for?

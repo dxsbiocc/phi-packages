@@ -8,7 +8,7 @@ Phi's independent public content repository, containing source files for install
 
 | Content | Count |
 | --- | ---: |
-| Standalone skills | 19 |
+| Standalone skills | 21 |
 | MCP connector definitions | 31 |
 | Composite Phi plugins | 24 |
 | Skills within plugins | 33 |

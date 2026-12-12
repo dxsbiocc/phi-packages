@@ -759,3 +759,6 @@ RNA DE + ATAC/ChIP DE ─rna_nine_quadrant──▶ 9-quadrant concordance/disco
 3. **Explicit background universe in ORA**: pass the full DE table (or explicit `--background` of expressed genes), never an unstated genome-wide default.
 4. **Unfiltered ranked table in GSEA**: never pre-filter the DE table to `padj < 0.05` before calling `rna_gsea`.
 5. **Biological replication**: establish the independent experimental units from the study design and explain limits on inference when replication is sparse.
+6. **Compute resource preflight**: call `sys_check_resources` (`compute-preflight`) before upstream alignment (>5 GB FASTQ/BAM) or large cohort matrices (>500 MB) to verify RAM/disk headroom and safe thread counts.
+7. **No silent species or genome guessing**: never silently assume `human` / `GRCh38` when calling `rna_id_map`, `rna_fetch_genesets`, or upstream alignment; verify organism and GTF/genome build from input IDs or user confirmation.
+8. **Read references before complex tool enums**: consult [references/analysis-playbook.md](references/analysis-playbook.md) before selecting DE engines, `counts_from_abundance`, or enrichment parameters.

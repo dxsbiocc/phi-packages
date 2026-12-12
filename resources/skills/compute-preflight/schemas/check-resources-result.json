@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ComputePreflightResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "os",
+    "arch",
+    "cpu_logical",
+    "cpu_physical",
+    "ram_total_gb",
+    "ram_available_gb",
+    "disk_free_gb",
+    "gpu_available",
+    "gpu_backend",
+    "workload_tier",
+    "recommended_threads",
+    "max_memory_gb",
+    "disk_headroom_ok",
+    "risk_warnings"
+  ],
+  "properties": {
+    "os": { "type": "string" },
+    "arch": { "type": "string" },
+    "cpu_logical": { "type": "integer", "minimum": 1 },
+    "cpu_physical": { "type": "integer", "minimum": 1 },
+    "ram_total_gb": { "type": "number", "minimum": 0 },
+    "ram_available_gb": { "type": "number", "minimum": 0 },
+    "disk_free_gb": { "type": "number", "minimum": 0 },
+    "gpu_available": { "type": "boolean" },
+    "gpu_backend": { "type": "string", "enum": ["cuda", "mps", "none"] },
+    "gpu_name": { "type": ["string", "null"] },
+    "gpu_vram_gb": { "type": ["number", "null"] },
+    "workload_tier": { "type": "string", "enum": ["light", "medium", "heavy"] },
+    "recommended_threads": { "type": "integer", "minimum": 1 },
+    "max_memory_gb": { "type": "number", "minimum": 0.5 },
+    "disk_headroom_ok": { "type": "boolean" },
+    "risk_warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

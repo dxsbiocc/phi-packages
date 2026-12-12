@@ -8,7 +8,7 @@
     "resources/connectors/cbioportal/phi-package.yaml"
   ],
   "counts": {
-    "standaloneSkills": 19,
+    "standaloneSkills": 21,
     "connectors": 31,
     "plugins": 24,
     "pluginSkills": 33,
@@ -85,7 +85,8 @@
     "Added local/modules/reference_genome_fetch (counts.wrapperAdapters 2207 to 2208): unified Nextflow reference genome and annotation fetcher prioritizing hg38 (GENCODE v47) and mm10 (GENCODE M25) presets alongside mm39/hg19 and NCBI Datasets v2 (GCF_*/GCA_*, scientific name, or TaxID) with MD5 verification, alt-patch filtering, sequence_report-based chromosome naming harmonization, streaming .fai/chrom.sizes generation, GFF3-to-GTF fallback, and tx2gene.tsv / reference_manifest.json emission.",
     "Registered the remaining six self-hosted MCP gateway connectors under resources/connectors/ (counts.connectors 25 to 31: clinical-variants, protein-structure, gene-pathway, drug-chemistry, pharmacogenomics, literature) so all fifteen mcp-servers/ services have matching client connector manifests and original SVG marks.",
     "Added pure-stdlib on-demand reference/knowledge fetchers across bulk-rna-seq (0.7.0 rna_fetch_genesets), proteomics (0.4.0 prot_fetch_db), genomics (0.4.0 gen_fetch_signatures), metabolomics (0.4.0 mb_fetch_pathways), and single-cell (1.0.0 sc_fetch_genesets / sc_py_fetch_genesets), and completed R/Python parity in single-cell seurat-workflow (sc_trajectory Diffusion Map/DPT/PAGA + Preset 6, sc_regulon AUCell/ULM + Preset 11) with zero Conda lock changes.",
-    "Added local/modules/sra_fastq_fetch (counts.wrapperAdapters 2208 to 2209): resumable multi-mirror SRA/ENA/GEO FASTQ bulk downloader resolving GSE/GSM/PRJNA/SRP/SRX/SRR/ERR/DRR accessions with ENA HTTPS -> AWS S3 ODP -> NCBI prefetch failover, HTTP Range resume, MD5 & gzip integrity checks, 10x --include-technical support, per-run flock locking, idempotent existing_dir reuse, and samplesheet.csv / run_metadata.tsv / download_manifest.json emission; clarified non-overlapping scopes across pysradb, reference_genome_fetch, fastq_download_prefetch_fasterqdump_sratools, fastqdl, and geofetch."
+    "Added local/modules/sra_fastq_fetch (counts.wrapperAdapters 2208 to 2209): resumable multi-mirror SRA/ENA/GEO FASTQ bulk downloader resolving GSE/GSM/PRJNA/SRP/SRX/SRR/ERR/DRR accessions with ENA HTTPS -> AWS S3 ODP -> NCBI prefetch failover, HTTP Range resume, MD5 & gzip integrity checks, 10x --include-technical support, per-run flock locking, idempotent existing_dir reuse, and samplesheet.csv / run_metadata.tsv / download_manifest.json emission; clarified non-overlapping scopes across pysradb, reference_genome_fetch, fastq_download_prefetch_fasterqdump_sratools, fastqdl, and geofetch.",
+    "Completed Phase 2 security, preflight, and skill-authoring upgrades (counts.standaloneSkills 19 to 21): added zero-leakage credentials protocol skill (resources/skills/credentials/) and pure-stdlib cross-platform compute resource preflight skill (resources/skills/compute-preflight/, toolPrefix sys, sys_check_resources), refactored resources/skills/skill-creator/SKILL.md to be 100% Phi-native with Rule 1 reuse checks against docs/catalog-graph.json, added preflight and anti-hallucination guardrails across core workflow skills, and added static security boundary assertions in tests/content-boundaries.test.mjs."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -720,6 +721,20 @@
       "kind": "wrapper",
       "license": "MIT",
       "origin": "Authored in phi-packages. Local resumable multi-mirror SRA/ENA/GEO FASTQ bulk fetcher (id: local/modules/sra-fastq-fetch) resolving GSE/GSM/PRJNA/SRP/SRX/SRR/ERR/DRR accessions with ENA HTTPS, AWS S3 ODP, and NCBI prefetch failover, HTTP Range resume, MD5/gzip verification, 10x --include-technical support, per-run locking, existing_dir reuse, and samplesheet.csv/run_metadata.tsv/download_manifest.json emission."
+    },
+    {
+      "path": "resources/skills/credentials/",
+      "kind": "skill",
+      "license": "MIT",
+      "packageVersion": "1.0.0",
+      "origin": "Authored in phi-packages. Zero-dependency protocol skill enforcing zero-leakage credential checks (silent grep -sqE exit codes), hidden terminal capture (bash/zsh/PowerShell), in-process .env loading, and first-use academic database license notices (.phi/licenses/<source>.txt)."
+    },
+    {
+      "path": "resources/skills/compute-preflight/",
+      "kind": "skill",
+      "license": "MIT",
+      "packageVersion": "1.0.0",
+      "origin": "Authored in phi-packages. Pure Python stdlib cross-platform compute resource preflight skill (toolPrefix sys, sys_check_resources) probing CPU cores, RAM, disk headroom, and CUDA/MPS GPUs with workload-tier thread/memory recommendations and OOM/disk warnings."
     }
   ],
   "iconMigration": {
