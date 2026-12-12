@@ -67,6 +67,7 @@ jobs:
           python tests/test_stage2_run_chain.py -v
           python tests/test_stage3_gates_and_graph.py -v
           python tests/test_stage4_fair_and_bench.py -v
+          python tests/test_artifact_schema.py -v
           python tests/benchmarks/phi_bench/run_phi_bench.py
 
   chem-plugin-tests:

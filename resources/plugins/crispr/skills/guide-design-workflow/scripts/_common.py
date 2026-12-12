@@ -195,7 +195,7 @@ def write_artifact(
         descriptor["table"] = {"rows": rows_n, "columns": cols_n}
 
     if scientific_context:
-        descriptor["scientificContext"] = scientific_context
+        descriptor["x-scientificContext"] = scientific_context
 
     cwd = Path.cwd().resolve()
     prov_inputs = []

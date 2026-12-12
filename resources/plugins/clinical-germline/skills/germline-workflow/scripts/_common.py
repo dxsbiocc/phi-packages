@@ -417,7 +417,7 @@ def write_artifact(
         descriptor["table"] = {"rows": rows_n, "columns": cols_n}
 
     if scientific_context:
-        descriptor["scientificContext"] = clean_json(scientific_context)
+        descriptor["x-scientificContext"] = clean_json(scientific_context)
 
     cwd = Path.cwd().resolve()
     prov_in = []
