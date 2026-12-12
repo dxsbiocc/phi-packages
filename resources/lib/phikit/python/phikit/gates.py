@@ -83,12 +83,13 @@ def load_scientific_context(artifact_path: str | Path) -> dict[str, Any]:
         return {}
     if isinstance(data.get("x-scientificContext"), dict):
         return data["x-scientificContext"]
-    if isinstance(data.get("scientificContext"), dict):
+    legacy = data.get("scientificContext")
+    if isinstance(legacy, dict):
         sys.stderr.write(
             f"WARNING: deprecated unprefixed 'scientificContext' key in {sc_path}; "
             "use 'x-scientificContext' instead.\n"
         )
-        return data["scientificContext"]
+        return legacy
     return {}
 
 
