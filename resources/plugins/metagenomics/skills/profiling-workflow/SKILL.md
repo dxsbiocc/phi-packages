@@ -474,11 +474,17 @@ orchestrates them with `wrapper_search` / `wrapper_inspect` /
 ## Before you start
 
 1. Read [references/analysis-playbook.md](references/analysis-playbook.md) —
-   the call → read → decide → red-line loop for every step.
+   the call → read → decide → red-line loop for every step. Do not guess enum
+   values or statistical parameters before reading the playbook.
 2. Call `mg_inspect` on the input. Never guess the report format or the value
    kind (counts vs relative abundance); the inspect result tells you, and you
    pass it on explicitly.
-3. Per-step principle and interpretation notes live in
+3. **Compute preflight for large cohorts**: before merging large cohorts (> 50
+   samples or > 5 GB total reports/FASTQ) or launching upstream Kraken2,
+   MetaPhlAn, HUMAnN, or GTDB wrappers, call `sys_check_resources` (from
+   `compute-preflight`) to verify RAM, disk headroom, and recommended thread
+   count instead of hardcoding concurrency.
+4. Per-step principle and interpretation notes live in
    [references/step-notes/](references/step-notes/).
 
 ## Chain

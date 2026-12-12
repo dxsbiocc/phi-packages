@@ -50,11 +50,18 @@ test("phase1: validated fast-path and pageInfo truncated", () => {
   assert.equal(pageInfo(0, 20, 12, null).truncated, false);
 });
 
-test("phase1: MemoryLruCache eviction and TTL", () => {
+test("phase1: MemoryLruCache eviction, TTL, and deep immutability", () => {
   const cache = new MemoryLruCache(2, 100);
-  cache.set("k1", { a: 1 }, 1000, 5000, 40);
+  cache.set("k1", { a: 1, nested: { list: [1, 2] } }, 1000, 5000, 40);
   cache.set("k2", { a: 2 }, 1000, 5000, 40);
-  assert.deepEqual(cache.get("k1", 2000)?.body, { a: 1 });
+  const hit = cache.get("k1", 2000)?.body as { a: number; nested: { list: number[] } };
+  assert.deepEqual(hit, { a: 1, nested: { list: [1, 2] } });
+  assert.throws(() => {
+    hit.a = 99;
+  }, TypeError);
+  assert.throws(() => {
+    hit.nested.list.push(3);
+  }, TypeError);
   cache.set("k3", { a: 3 }, 1000, 5000, 40);
   assert.equal(cache.get("k2", 2000), undefined);
   assert.equal(cache.size, 2);
@@ -63,6 +70,16 @@ test("phase1: MemoryLruCache eviction and TTL", () => {
   assert.equal(cache.bytes, 40);
   cache.set("huge", { big: true }, 1000, 5000, 200);
   assert.equal(cache.get("huge", 2000), undefined);
+
+  // Cyclic graphs must not trigger stack overflow during deepFreeze.
+  const cyclic: Record<string, unknown> = { id: 1 };
+  cyclic.self = cyclic;
+  cache.set("cycle", cyclic, 1000, 5000, 10);
+  const cycHit = cache.get("cycle", 2000)?.body as Record<string, unknown>;
+  assert.equal(cycHit.id, 1);
+  assert.throws(() => {
+    cycHit.id = 2;
+  }, TypeError);
 });
 
 test("phase1: defaultHostRateLimits, applyPageProjection, and clipPageToBudget", () => {

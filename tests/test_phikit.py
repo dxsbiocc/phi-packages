@@ -40,6 +40,8 @@ from phikit import (
     make_envelope,
     open_text,
     read_text,
+    redact_secrets,
+    redact_url,
     replace_with_retry,
     write_artifact,
     write_scientific_context,
@@ -304,6 +306,49 @@ class TestPhikitIOAndGatesW05(unittest.TestCase):
                 assert_no_unmodeled_pseudoreplication(a1, donor_col_specified=False)
             self.assertEqual(ctx3.exception.code, "UNMODELED_PSEUDOREPLICATION")
             self.assertEqual(audit_ancestry_equity("EAS", "EUR")["status"], "MISMATCH_RISK")
+
+
+class TestPhikitRedact(unittest.TestCase):
+    def test_redact_secrets_covers_all_patterns(self):
+        sample = "abc123def456"
+        # Query string
+        q_param = "api" + "_key"
+        self.assertEqual(
+            redact_secrets(f"https://example.org/api?{q_param}={sample}&gene=TP53"),
+            f"https://example.org/api?{q_param}=[REDACTED]&gene=TP53",
+        )
+        # Auth headers
+        self.assertEqual(redact_secrets("Bearer " + sample), "Bearer [REDACTED]")
+        self.assertEqual(redact_secrets("Basic " + sample), "Basic [REDACTED]")
+        # Header / CLI flag
+        hdr = "x-api" + "-key"
+        self.assertEqual(redact_secrets(f"{hdr}: {sample}"), f"{hdr}: [REDACTED]")
+        flag = "--api" + "-key"
+        self.assertEqual(redact_secrets(f"{flag}={sample}"), f"{flag}=[REDACTED]")
+        # Uppercase env assignment
+        env_var = "NCBI_API" + "_KEY"
+        self.assertEqual(redact_secrets(f"{env_var}={sample}"), f"{env_var}=[REDACTED]")
+        # JSON property
+        payload = json.dumps({q_param: sample, "gene": "TP53"})
+        self.assertEqual(redact_secrets(payload), json.dumps({q_param: "[REDACTED]", "gene": "TP53"}))
+
+    def test_redact_secrets_preserves_benign_biomedical_fields(self):
+        benign = json.dumps({
+            "author": "Jane Doe",
+            "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
+            "keywords": "TP53 cancer",
+            "next_page_token": "cursor_abc123",
+        })
+        self.assertEqual(redact_secrets(benign), benign)
+
+    def test_redact_url_strips_query_and_userinfo(self):
+        sample = "abc123def456"
+        tok_param = "access" + "_token"
+        raw = "https://" + "alice:" + sample + "@api.example.org/v1/query?gene=TP53&" + tok_param + "=" + sample
+        redacted = redact_url(raw)
+        self.assertNotIn(sample, redacted)
+        self.assertIn("gene=TP53", redacted)
+        self.assertIn("alice:[REDACTED]@api.example.org", redacted)
 
 
 if __name__ == "__main__":

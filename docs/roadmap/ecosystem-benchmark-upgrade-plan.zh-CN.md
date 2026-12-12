@@ -95,7 +95,7 @@
 #### 3.1 零依赖硬件与资源预检技能 `compute-preflight`（借鉴 `LabClaw` `get-available-resources`）
 - **痛点**：单细胞大矩阵整合、宏基因组分析、Nextflow 本地流程极易因线程超配或内存估算不足中途被系统 OOM Kill，造成漫长重跑。
 - **实现细节**：
-  - 归属 `phi:base@1`（纯 Python 标准库实现，零额外依赖，执行耗时 < 50ms，跨 macOS / Linux / Windows）。
+  - 归属 `phi:python@1`（与 `resources/skills/` 下独立技能统一运行时环境保持一致，纯 Python 标准库实现，零额外依赖，执行耗时 < 50ms，跨 macOS / Linux / Windows）。
   - 确定性脚本工具 `sys_check_resources`（`approval: read`，带输出 JSON Schema）：探测物理/逻辑 CPU 核数、当前可用内存（macOS 读 `vm_stat` + `sysctl`，Linux 读 `/proc/meminfo`，Windows 读 `GlobalMemoryStatusEx`）、工作目录所在分区剩余磁盘空间、GPU/MPS 可用性与显存，并结合任务档位（`light`/`medium`/`heavy`）直接输出推荐参数：`recommended_threads`、`max_memory_gb`、`disk_headroom_ok`、`risk_warnings`。
   - 在 `launch-workflow`、`single-cell`、`metagenomics`、`spatial-transcriptomics` 的 `SKILL.md` 入口增加前置规则：处理大文件（如 `.h5ad`/`.rds` > 500MB 或 FASTQ 目录 > 5GB）前先调用 `sys_check_resources`，按实际余量自动设置并发度与内存上限。
 

@@ -134,6 +134,22 @@ interface MemEntry {
   bytes: number;
 }
 
+function deepFreeze<T>(value: T, seen = new WeakSet<object>()): T {
+  if (value === null || typeof value !== "object") return value;
+  if (ArrayBuffer.isView(value)) return value;
+  const obj = value as object;
+  if (seen.has(obj) || Object.isFrozen(obj)) return value;
+  seen.add(obj);
+  if (Array.isArray(value)) {
+    for (const item of value) deepFreeze(item, seen);
+  } else {
+    for (const key of Object.keys(obj)) {
+      deepFreeze((obj as Record<string, unknown>)[key], seen);
+    }
+  }
+  return Object.freeze(value);
+}
+
 /** O(1) bounded in-memory LRU cache keyed by request fingerprint. */
 export class MemoryLruCache {
   private readonly entries = new Map<string, MemEntry>();
@@ -182,7 +198,7 @@ export class MemoryLruCache {
       this.entries.delete(oldestKey);
       if (oldest) this.totalBytes -= oldest.bytes;
     }
-    this.entries.set(key, { body, storedAt, expires: storedAt + ttlMs, bytes });
+    this.entries.set(key, { body: deepFreeze(body), storedAt, expires: storedAt + ttlMs, bytes });
     this.totalBytes += bytes;
   }
 }

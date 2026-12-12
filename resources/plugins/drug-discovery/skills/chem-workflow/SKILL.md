@@ -204,7 +204,12 @@ Docking / boltz2 scores    ──chem_docking_eval───▶ PAINS filter, LE_
 
 ## Hard Red Lines
 
-1. **Always standardize before computing descriptors**: salt/solvent fragments and protonation states distort `MW`, `cLogP`, `TPSA`, and duplicate counts.
-2. **Never silently ignore PAINS/Brenk alerts**: reactive and pan-assay interference chemotypes must remain explicitly flagged in both medchem triage and docking hit lists.
-3. **Never rank docking hits solely by raw binding energy**: always inspect size-normalized `LE_dock` and `SILE` alongside scaffold diversity to avoid molecular-weight inflation bias.
-4. **Treat ADMET rules as early filters**: BOILED-Egg, ESOL, CNS MPO, Pfizer `3/75`, GSK `4/400`, and hERG basic-amine alerts are prioritization heuristics, not experimental DMPK or toxicology measurements.
+1. **Read references before complex parameter calls**: read
+   [references/analysis-playbook.md](references/analysis-playbook.md) before
+   invoking `chem_sar_cliff`, `chem_admet_profile`, or `chem_docking_eval`
+   rather than guessing potency scales (`nM`/`uM`/`pIC50`), score direction
+   (`higher_is_better`), or alert thresholds.
+2. **Always standardize before computing descriptors**: salt/solvent fragments and protonation states distort `MW`, `cLogP`, `TPSA`, and duplicate counts.
+3. **Never silently ignore PAINS/Brenk alerts**: reactive and pan-assay interference chemotypes must remain explicitly flagged in both medchem triage and docking hit lists.
+4. **Never rank docking hits solely by raw binding energy**: always inspect size-normalized `LE_dock` and `SILE` alongside scaffold diversity to avoid molecular-weight inflation bias.
+5. **Treat ADMET rules as early filters**: BOILED-Egg, ESOL, CNS MPO, Pfizer `3/75`, GSK `4/400`, and hERG basic-amine alerts are prioritization heuristics, not experimental DMPK or toxicology measurements.

@@ -19,6 +19,7 @@ from .gates import (
 )
 from .io import emit, fail, info, open_text, read_text, replace_with_retry, write_text
 from .provenance import DEFAULT_HASH_MAX_BYTES, clear_hash_cache, file_sha256
+from .redact import redact_secrets, redact_url
 from .stats import bh_fdr, setup_matplotlib
 
 __all__ = [
@@ -42,6 +43,8 @@ __all__ = [
     "normalize_genome_build",
     "open_text",
     "read_text",
+    "redact_secrets",
+    "redact_url",
     "replace_with_retry",
     "setup_matplotlib",
     "sidecar_path_for",

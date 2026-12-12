@@ -831,6 +831,19 @@ liana communication. The plugin environment ships `scanpy`, `anndata`,
 the next step (a project environment via `env_request`); never install packages
 inside the read-only environment.
 
+- **Compute preflight**: before loading large Visium HD, Stereo-seq, or `.h5ad`
+  matrices (> 500 MB) or running high-permutation spatial/ligrec analyses, call
+  `sys_check_resources` (from `compute-preflight`) to verify RAM and disk
+  headroom.
+- **No silent species assumptions**: never silently assume `Homo sapiens` or
+  `^MT-` for `mt_pattern`; inspect gene symbol casing from `st_py_inspect`
+  first (`^MT-` human vs `^mt-` mouse) or confirm the species with the user when
+  ambiguous.
+- **Read references before complex calls**: read
+  [references/analysis-playbook.md](references/analysis-playbook.md) before
+  invoking multi-parameter spatial tools rather than guessing enum values
+  (`neighbor_method`, `svg_method`, `niche_mode`, `ripley_mode`).
+
 ## The chain
 
 1. `st_py_inspect` — what platform/bin is this? Which steps is it ready for?
