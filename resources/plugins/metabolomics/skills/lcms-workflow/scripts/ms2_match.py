@@ -17,7 +17,7 @@ def parse_msp(path):
     cur = {}
     peaks = []
     in_peaks = False
-    for line in Path(path).read_text(errors="replace").splitlines():
+    for line in Path(path).read_text(errors="replace", encoding="utf-8").splitlines():
         line = line.strip()
         if not line:
             if cur and peaks:
@@ -58,7 +58,7 @@ def parse_mgf(path):
     entries = []
     cur = None
     peaks = []
-    for line in Path(path).read_text(errors="replace").splitlines():
+    for line in Path(path).read_text(errors="replace", encoding="utf-8").splitlines():
         line = line.strip()
         if line.upper() == "BEGIN IONS":
             cur, peaks = {}, []
@@ -88,7 +88,7 @@ def parse_mgf(path):
 
 
 def load_library(path):
-    text = Path(path).read_text(errors="replace")[:100000].upper()
+    text = Path(path).read_text(errors="replace", encoding="utf-8")[:100000].upper()
     if "BEGIN IONS" in text:
         return parse_mgf(path)
     return parse_msp(path)

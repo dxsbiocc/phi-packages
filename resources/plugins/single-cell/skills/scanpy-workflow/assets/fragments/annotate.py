@@ -11,7 +11,7 @@ if panel_path:
     if not os.path.exists(panel_path):
         raise ValueError("panel not found: " + panel_path)
     try:
-        with open(panel_path) as handle:
+        with open(panel_path, encoding="utf-8") as handle:
             parsed = json.load(handle)
     except (OSError, json.JSONDecodeError) as error:
         raise ValueError("cannot parse panel JSON: " + str(error))

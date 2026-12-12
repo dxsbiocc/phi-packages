@@ -120,7 +120,7 @@ if write_panel:
         "Endothelial": ["PECAM1", "VWF", "CDH5", "CLDN5"],
     }
     os.makedirs(os.path.dirname(os.path.abspath(write_panel)), exist_ok=True)
-    with open(write_panel, "w") as handle:
+    with open(write_panel, "w", encoding="utf-8") as handle:
         json.dump(panel, handle, indent=2)
     info("panel " + write_panel)
     written = write_panel
