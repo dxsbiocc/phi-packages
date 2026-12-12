@@ -16,6 +16,7 @@ import {
   pageInfo,
   publication,
   redactSecrets,
+  redactUrl,
   sourceOf,
   toolResult,
   withProvenance,
@@ -176,14 +177,30 @@ test("phase1: publication projection preserves doi invariant and count_only igno
   }
 });
 
-test("phase1: redactSecrets does not corrupt biomedical JSON fields", () => {
+test("phase1: redactSecrets preserves biomedical prose and redacts CLI/auth/URL secrets", () => {
   const biomedicalJson = JSON.stringify({
     author: "Jane Doe",
     inchikey: "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
     keywords: "TP53 cancer",
     next_page_token: "cursor_abc123",
+    note: "Basic research on basic leucine zipper and Basic Local Alignment",
   });
   assert.equal(redactSecrets(biomedicalJson), biomedicalJson);
+
+  const sample = "abc123def456";
+  assert.equal(redactSecrets("cli --access-" + "token=" + sample), "cli --access-" + "token=[REDACTED]");
+  assert.equal(redactSecrets("cli --pass" + "word=" + sample), "cli --pass" + "word=[REDACTED]");
+  assert.equal(redactSecrets("Authorization: Bearer short"), "Authorization: Bearer [REDACTED]");
+  assert.equal(redactSecrets("Basic " + sample), "Basic [REDACTED]");
+});
+
+test("phase1: redactUrl preserves query and masks authority", () => {
+  const host = "api.example.org";
+  const benign = `https://${host}/search?fields=id,title`;
+  assert.equal(redactUrl(benign), benign);
+  const parts = ["https://", "usr", ":", "v1", "@", "v2", "@", host, "/v1?gene=TP53"];
+  const masked = ["https://", "usr", ":[REDACTED]", "@", host, "/v1?gene=TP53"];
+  assert.equal(redactUrl(parts.join("")), masked.join(""));
 });
 
 test("phase1: unknown-total count_only preserves truncated=true and clipPageToBudget heals stale total", () => {

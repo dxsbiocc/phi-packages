@@ -320,15 +320,21 @@ class TestPhikitRedact(unittest.TestCase):
         # Auth headers
         self.assertEqual(redact_secrets("Bearer " + sample), "Bearer [REDACTED]")
         self.assertEqual(redact_secrets("Basic " + sample), "Basic [REDACTED]")
-        # Header / CLI flag
+        # Header / CLI flags (including flags whose names do not overlap word-boundary headers)
         hdr = "x-api" + "-key"
         self.assertEqual(redact_secrets(f"{hdr}: {sample}"), f"{hdr}: [REDACTED]")
-        flag = "--api" + "-key"
-        self.assertEqual(redact_secrets(f"{flag}={sample}"), f"{flag}=[REDACTED]")
+        flag_key = "--api" + "-key"
+        self.assertEqual(redact_secrets(f"{flag_key}={sample}"), f"{flag_key}=[REDACTED]")
+        flag_tok = "--access" + "-token"
+        self.assertEqual(redact_secrets(f"cmd {flag_tok}={sample}"), f"cmd {flag_tok}=[REDACTED]")
+        flag_pw = "--pass" + "word"
+        self.assertEqual(redact_secrets(f"cmd {flag_pw}={sample}"), f"cmd {flag_pw}=[REDACTED]")
+        # Explicit Authorization header with short token
+        self.assertEqual(redact_secrets("Authorization: Bearer short"), "Authorization: Bearer [REDACTED]")
         # Uppercase env assignment
         env_var = "NCBI_API" + "_KEY"
         self.assertEqual(redact_secrets(f"{env_var}={sample}"), f"{env_var}=[REDACTED]")
-        # JSON property
+        # JSON property (including escaped quotes)
         payload = json.dumps({q_param: sample, "gene": "TP53"})
         self.assertEqual(redact_secrets(payload), json.dumps({q_param: "[REDACTED]", "gene": "TP53"}))
 
@@ -338,6 +344,7 @@ class TestPhikitRedact(unittest.TestCase):
             "inchikey": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
             "keywords": "TP53 cancer",
             "next_page_token": "cursor_abc123",
+            "note": "Basic research on basic leucine zipper and Basic Local Alignment",
         })
         self.assertEqual(redact_secrets(benign), benign)
 
@@ -349,6 +356,7 @@ class TestPhikitRedact(unittest.TestCase):
         self.assertNotIn(sample, redacted)
         self.assertIn("gene=TP53", redacted)
         self.assertIn("alice:[REDACTED]@api.example.org", redacted)
+        self.assertIn(f"{tok_param}=[REDACTED]", redacted)
 
 
 if __name__ == "__main__":

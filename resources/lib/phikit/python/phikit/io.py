@@ -9,6 +9,8 @@ import time
 from pathlib import Path
 from typing import Any, IO
 
+from .redact import is_sensitive_key, redact_secrets
+
 
 def read_text(path: str | os.PathLike[str], *, encoding: str = "utf-8", errors: str = "strict") -> str:
     return Path(path).read_text(encoding=encoding, errors=errors)
@@ -98,6 +100,30 @@ def emit(obj: Any, *, exit_code: int = 0) -> None:
     sys.exit(exit_code)
 
 
+def _redact_value(value: Any, _seen: set[int] | None = None) -> Any:
+    if isinstance(value, str):
+        return redact_secrets(value)
+    if not isinstance(value, (list, tuple, dict)):
+        return value
+    seen = set() if _seen is None else _seen
+    obj_id = id(value)
+    if obj_id in seen:
+        return "[CYCLIC]"
+    seen.add(obj_id)
+    try:
+        if isinstance(value, (list, tuple)):
+            return [_redact_value(item, seen) for item in value]
+        out: dict[Any, Any] = {}
+        for k, v in value.items():
+            if isinstance(k, str) and is_sensitive_key(k) and isinstance(v, str) and v:
+                out[k] = "[REDACTED]"
+            else:
+                out[k] = _redact_value(v, seen)
+        return out
+    finally:
+        seen.discard(obj_id)
+
+
 def fail(
     msg: str,
     *,
@@ -107,16 +133,16 @@ def fail(
     exit_code: int = 1,
 ) -> None:
     """Emit a structured UTF-8 JSON error object to stdout and exit non-zero."""
-    body: dict[str, Any] = {"error": str(msg)}
+    body: dict[str, Any] = {"error": redact_secrets(str(msg))}
     if code is not None:
         body["code"] = code
     if fix is not None:
-        body["fix"] = fix
+        body["fix"] = redact_secrets(str(fix))
     if details is not None:
-        body["details"] = details
+        body["details"] = _redact_value(details)
     emit(body, exit_code=exit_code)
 
 
 def info(msg: str) -> None:
-    """Write a UTF-8 diagnostic line to stderr."""
-    _write_utf8_stream(sys.stderr, str(msg).rstrip("\n") + "\n")
+    """Write a UTF-8 diagnostic line to stderr with secret redaction."""
+    _write_utf8_stream(sys.stderr, redact_secrets(str(msg)).rstrip("\n") + "\n")

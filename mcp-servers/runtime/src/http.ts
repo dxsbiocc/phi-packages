@@ -185,7 +185,7 @@ export class MemoryLruCache {
 
   set(key: string, body: unknown, storedAt: number, ttlMs: number, bytes: number): void {
     if (this.maxEntries <= 0 || this.maxBytes <= 0 || ttlMs <= 0) return;
-    if (bytes > this.maxBytes) return;
+    if (!Number.isFinite(bytes) || bytes < 0 || bytes > this.maxBytes) return;
     const existing = this.entries.get(key);
     if (existing) {
       this.totalBytes -= existing.bytes;
