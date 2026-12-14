@@ -19,7 +19,7 @@ phi:
 
 Inspect multi-block cohort alignment and modality scales, and perform transcriptome–proteome 9-quadrant differential concordance and matched-sample gene-wise correlation. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run `mo_inspect.py` and `mo_rna_protein.py` directly from the plugin for standard audits and RNA–protein analyses. Whenever you need custom barcode harmonization, custom ID mapping logic, or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run `mo_inspect.py` and `mo_rna_protein.py` directly from the plugin for standard audits and RNA–protein analyses. Whenever you need custom barcode harmonization, custom ID mapping logic, or standalone reproducible project scripts, copy the script + `../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 

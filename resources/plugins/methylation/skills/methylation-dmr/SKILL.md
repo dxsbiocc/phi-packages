@@ -17,7 +17,7 @@ phi:
 
 Perform differential DNA methylation modeling on QC-verified $\beta$-value or $M$-value matrices: Smyth empirical-Bayes moderated linear regression on logit $M$-values (with optional confounder covariates), exact biological $\Delta\beta = \bar{\beta}_{\text{case}} - \bar{\beta}_{\text{control}}$ effect-size filtering, and coordinate-aware Stouffer-Z DMR aggregation. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run `meth_dmr.py` directly from the plugin for standard case-vs-control or covariate-adjusted contrasts. If you need custom interaction terms, continuous-trait EWAS designs, or standalone project scripts, copy `scripts/meth_dmr.py` + `../../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run `meth_dmr.py` directly from the plugin for standard case-vs-control or covariate-adjusted contrasts. If you need custom interaction terms, continuous-trait EWAS designs, or standalone project scripts, copy `scripts/meth_dmr.py` + `../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 

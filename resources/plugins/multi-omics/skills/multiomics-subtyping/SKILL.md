@@ -18,7 +18,7 @@ phi:
 
 Perform unsupervised multi-omics patient/sample molecular subtyping via **Similarity Network Fusion (SNF)** (Wang et al., *Nature Methods* 2014). Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run `mo_subtype.py` directly from the plugin for standard SNF subtyping. Whenever you need custom affinity metrics, survival/clinical stratification overlays, or standalone reproducible project scripts, copy `scripts/mo_subtype.py` + `../../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run `mo_subtype.py` directly from the plugin for standard SNF subtyping. Whenever you need custom affinity metrics, survival/clinical stratification overlays, or standalone reproducible project scripts, copy `scripts/mo_subtype.py` + `../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 

@@ -18,7 +18,7 @@ phi:
 
 Run statistically defensible differential abundance testing on log2-scale normalized protein matrices and site-level PTM/phosphoproteomics matrices, including covariate-adjusted or paired-sample empirical-Bayes linear models and KSEA kinase activity scoring. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard contrasts directly from the plugin. Whenever you need custom interaction terms, multi-group contrasts, or custom plotting aesthetics, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run standard contrasts directly from the plugin. Whenever you need custom interaction terms, multi-group contrasts, or custom plotting aesthetics, copy the script + `../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 

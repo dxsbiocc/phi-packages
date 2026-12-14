@@ -17,7 +17,7 @@ phi:
 
 Map called DMRs or coordinate-bearing DMCs onto genomic features (`Promoter`, `GeneBody`, `Downstream`, `Distal_Intergenic`), CpG island contexts (`Island`, `Shore`, `Shelf`, `OpenSea`), nearest gene symbols, and optional target-gene pathway over-representation analysis (ORA). Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run `meth_annotate.py` directly from the plugin for standard GTF + CpG Island + GMT annotation. If you need custom enhancer BED overlays or custom promoter definitions in standalone project scripts, copy `scripts/meth_annotate.py` + `../../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run `meth_annotate.py` directly from the plugin for standard GTF + CpG Island + GMT annotation. If you need custom enhancer BED overlays or custom promoter definitions in standalone project scripts, copy `scripts/meth_annotate.py` + `../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 

@@ -17,7 +17,7 @@ phi:
 
 Inspect bulk chromatin profiling inputs, audit enrichment quality (FRiP and replicate overlap), remove ENCODE blacklist artifacts, build a reproducible consensus peakset, and generate a counted affinity matrix for downstream differential binding and annotation. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard diagnostic and preprocessing scripts directly from the plugin. Whenever custom sample parsing or project-specific logic is needed, copy the script and `../../../lib/_common.R` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.R <skill_dir>/../../../lib/_common.R <project>/scripts/`), adapt the workspace copy, and never edit files inside the plugin directory.
+**Workspace rule**: Run standard diagnostic and preprocessing scripts directly from the plugin. Whenever custom sample parsing or project-specific logic is needed, copy the script and `../../lib/_common.R` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.R <skill_dir>/../../lib/_common.R <project>/scripts/`), adapt the workspace copy, and never edit files inside the plugin directory.
 
 # Tools
 

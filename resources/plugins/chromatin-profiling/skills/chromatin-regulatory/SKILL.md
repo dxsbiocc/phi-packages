@@ -17,7 +17,7 @@ phi:
 
 Perform downstream cis-regulatory element analysis on called or differential chromatin peaks: known transcription factor motif enrichment against a GC-matched genomic background (`chip_motif.R`) and Young-lab ROSE super-enhancer calling (`chip_super_enhancer.R`). Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard scripts directly from the plugin. Whenever custom motif panels, specialized background matching, or bespoke figures are needed, copy the script and `../../../lib/_common.R` into `<project>/scripts/`, adapt the workspace copy, and never edit files inside the plugin directory.
+**Workspace rule**: Run standard scripts directly from the plugin. Whenever custom motif panels, specialized background matching, or bespoke figures are needed, copy the script and `../../lib/_common.R` into `<project>/scripts/`, adapt the workspace copy, and never edit files inside the plugin directory.
 
 # Tools
 

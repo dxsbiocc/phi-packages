@@ -18,7 +18,7 @@ phi:
 
 Own the deterministic downstream chain of metagenome assembly and MAG recovery: QUAST stats → MIMAG quality grading → bin filtering → joined MAG table → gene/KO/COG annotation summaries → AMR/virulence/BGC traits → metabolic completeness & GEM stats → GTDB patristic tree distances. Heavy upstream computation (`nf-core/mag` or stepwise `megahit`/`spades` → `metabat2`/`maxbin2`/`concoct` → `dastool` → `checkm2` → `drep` / `gtdbtk` / `coverm` / `prokka` / `eggnogmapper` / `amrfinderplus` / `abricate` / `rgi` / `antismash`) runs through wrappers, not here. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard steps directly from the plugin. When custom logic is needed, copy the script and `../../../lib/_common.py` into `<project>/scripts/`, adapt the copy, and never edit plugin files.
+**Workspace rule**: Run standard steps directly from the plugin. When custom logic is needed, copy the script and `../../lib/_common.py` into `<project>/scripts/`, adapt the copy, and never edit plugin files.
 
 Before acting on unfamiliar inputs, read [references/analysis-playbook.md](references/analysis-playbook.md) (per-tool notes live in [references/step-notes/](references/step-notes/) and provenance in [references/maintainers/source-map.md](references/maintainers/source-map.md)).
 

@@ -18,7 +18,7 @@ phi:
 
 Inspect, roll up, filter, normalize, impute, and batch-correct quantitative MS proteomics and PTM matrices before differential abundance or network modeling. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard/diagnostic steps (e.g. `prot_inspect.py`) directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom contaminant rules, instrument-specific column parsing, custom batch covariates) or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run standard/diagnostic steps (e.g. `prot_inspect.py`) directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom contaminant rules, instrument-specific column parsing, custom batch covariates) or standalone reproducible project scripts, copy the script + `../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 

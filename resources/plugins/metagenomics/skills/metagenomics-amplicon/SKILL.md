@@ -19,7 +19,7 @@ phi:
 
 Bridge upstream 16S/ITS amplicon processing (`nf-core/ampliseq` or QIIME 2/DADA2 exports) with exact phylogenetic beta diversity (**Weighted & Unweighted UniFrac**) and the shared downstream tools in `metagenomics-profiling` (`mg_rarefaction`, `mg_diversity`, `mg_differential`, `mg_multivariable`, `mg_network`, `mg_classify`, `mg_plot`). Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard steps directly from the plugin. When custom logic is needed, copy the script and `../../../lib/_common.py` into `<project>/scripts/`, adapt the copy, and never edit plugin files.
+**Workspace rule**: Run standard steps directly from the plugin. When custom logic is needed, copy the script and `../../lib/_common.py` into `<project>/scripts/`, adapt the copy, and never edit plugin files.
 
 # Tools
 

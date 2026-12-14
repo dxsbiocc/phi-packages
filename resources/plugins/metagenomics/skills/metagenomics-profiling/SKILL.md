@@ -19,7 +19,7 @@ phi:
 
 Own the deterministic downstream chain of read-based metagenomic profiling: reports → abundance matrix → rarefaction / alpha & beta diversity / differential abundance / CLR multivariable modeling / Spearman co-occurrence networks / cross-validated biomarker classification / functional tables / composition figures. Upstream read classification (`fastp`, `kneaddata`, `kraken2`, `bracken`, `metaphlan`, `humann3`) runs through wrappers, not here. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard/diagnostic steps directly from the plugin. When custom logic is needed, copy the script and `../../../lib/_common.py` into `<project>/scripts/`, adapt the copy, and never edit plugin files.
+**Workspace rule**: Run standard/diagnostic steps directly from the plugin. When custom logic is needed, copy the script and `../../lib/_common.py` into `<project>/scripts/`, adapt the copy, and never edit plugin files.
 
 Before acting on unfamiliar inputs, read [references/analysis-playbook.md](references/analysis-playbook.md) (per-step notes live in [references/step-notes/](references/step-notes/) and provenance in [references/maintainers/source-map.md](references/maintainers/source-map.md)).
 

@@ -18,7 +18,7 @@ phi:
 
 Quantify differential chromatin binding between biological conditions (narrow/TF peaks via DiffBind DESeq2/edgeR, or broad/diffuse domains via `window_edger` / `csaw`), annotate peaks to genomic features and TSS profiles via ChIPseeker using user-provided target-genome references, and inspect sample structure via PCA and UpSet plots. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard scripts directly from the plugin. Whenever custom contrast matrices, multi-factor designs, or bespoke figures are needed, copy the script and `../../../lib/_common.R` into `<project>/scripts/`, adapt the workspace copy, and never edit files inside the plugin directory.
+**Workspace rule**: Run standard scripts directly from the plugin. Whenever custom contrast matrices, multi-factor designs, or bespoke figures are needed, copy the script and `../../lib/_common.R` into `<project>/scripts/`, adapt the workspace copy, and never edit files inside the plugin directory.
 
 # Tools
 

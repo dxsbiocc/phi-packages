@@ -18,7 +18,7 @@ phi:
 
 Quantify global and feature-level coupling between two omics blocks (`mo_pair_assoc.py`) and decompose 2+ matched-sample omics modalities into block-balanced shared and modality-specific latent factors (`mo_factor_integration.py`). Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run `mo_pair_assoc.py` and `mo_factor_integration.py` directly from the plugin for standard cross-block coupling and MFA/Consensus SVD integration. Whenever you need custom distance metrics, custom feature pre-filtering, or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run `mo_pair_assoc.py` and `mo_factor_integration.py` directly from the plugin for standard cross-block coupling and MFA/Consensus SVD integration. Whenever you need custom distance metrics, custom feature pre-filtering, or standalone reproducible project scripts, copy the script + `../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 
