@@ -1,0 +1,195 @@
+# Tool parameter specifications for scatac-preprocess
+skill: scatac-preprocess
+environment: plugin:single-cell-atac
+
+tools:
+  - name: inspect
+    script: ./scripts/scatac_inspect.py
+    run: [python, ./scripts/scatac_inspect.py]
+    approval: read
+    timeoutSeconds: 600
+    description: >-
+      Inspect a scATAC fragments.tsv.gz, BAM, .h5ad, or peak/tile matrix and
+      optionally import fragments into a backed SnapATAC2 .h5ad.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: 10x fragments.tsv.gz, BAM, .h5ad, or peak/tile matrix.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional .h5ad path to import fragments or save standardized AnnData.
+      genome:
+        type: string
+        default: hg38
+        description: Genome build (hg38, mm10, hg19, mm39).
+      chrom_sizes:
+        type: string
+        format: input-path
+        required: false
+        description: Optional 2-column chromosome sizes file.
+      min_num_fragments:
+        type: integer
+        default: 200
+        description: Minimum fragments per barcode when importing fragments.
+
+  - name: qc
+    script: ./scripts/scatac_qc.py
+    run: [python, ./scripts/scatac_qc.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Compute scATAC QC metrics (n_fragment, TSSe, frac_dup, frac_mito),
+      optionally run SnapATAC2 Scrublet doublet detection, and filter cells.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input SnapATAC2 .h5ad path.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output QC-filtered .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for QC plots and cell metrics TSV.
+      gtf:
+        type: string
+        format: input-path
+        required: false
+        description: Optional GTF/GFF3 annotation for TSSe (uses genome preset if omitted).
+      genome:
+        type: string
+        default: hg38
+        description: Genome preset (hg38, mm10, hg19, mm39) for TSSe.
+      min_counts:
+        type: integer
+        default: 1000
+        description: Minimum unique fragments per cell.
+      max_counts:
+        type: integer
+        default: 100000
+        description: Maximum unique fragments per cell.
+      min_tsse:
+        type: number
+        default: 5.0
+        description: Minimum TSS enrichment score.
+      max_mito:
+        type: number
+        default: 0.1
+        description: Maximum mitochondrial fragment fraction (0-1).
+      detect_doublets:
+        type: boolean
+        default: false
+        description: Run SnapATAC2 Scrublet doublet detection and remove doublets.
+
+  - name: preprocess
+    script: ./scripts/scatac_preprocess.py
+    run: [python, ./scripts/scatac_preprocess.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Build genomic tile matrix, mask blacklist regions, select variable
+      features, compute spectral embedding, k-NN graph, UMAP, and Leiden clusters.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input QC-filtered SnapATAC2 .h5ad path.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output processed .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for UMAP and cluster summary outputs.
+      bin_size:
+        type: integer
+        default: 500
+        description: Genomic tile bin size in bp.
+      n_features:
+        type: integer
+        default: 50000
+        description: Number of top variable tiles/peaks to select.
+      genome:
+        type: string
+        default: hg38
+        description: Genome build for offline ENCODE blacklist (hg38/mm10).
+      blacklist:
+        type: string
+        format: input-path
+        required: false
+        description: Optional custom blacklist BED file.
+      n_comps:
+        type: integer
+        default: 30
+        description: Number of spectral embedding components.
+      n_neighbors:
+        type: integer
+        default: 15
+        description: k-NN neighbors for graph construction.
+      resolutions:
+        type: array[number]
+        required: false
+        description: Leiden clustering resolution(s) (default 0.5).
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: integrate
+    script: ./scripts/scatac_integrate.py
+    run: [python, ./scripts/scatac_integrate.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Integrate multi-sample scATAC datasets on X_spectral using Harmony or MNN
+      and quantify k-NN batch mixing entropy before vs after integration.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input SnapATAC2 .h5ad with X_spectral.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output integrated .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for before/after integration UMAP plot.
+      batch_key:
+        type: string
+        required: true
+        description: obs column defining batches/samples.
+      method:
+        type: string
+        enum: [harmony, mnn]
+        default: harmony
+        description: Batch integration method.
+      n_neighbors:
+        type: integer
+        default: 15
+        description: k-NN neighbors after integration.
+      resolution:
+        type: number
+        default: 0.5
+        description: Leiden clustering resolution after integration.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.

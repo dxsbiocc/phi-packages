@@ -4,10 +4,13 @@ import { existsSync, globSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
-const pySpecs = globSync(join(ROOT, 'resources/plugins/*/environments/*/pyproject.toml')).sort()
+const pySpecs = [
+  ...globSync(join(ROOT, 'resources/plugins/*/environments/pyproject.toml')),
+  ...globSync(join(ROOT, 'resources/plugins/*/environments/*/pyproject.toml'))
+].sort()
 
 test('all Python environments have uv pyproject.toml specs with no-build enforced', () => {
-  assert.equal(pySpecs.length, 20, `expected 20 Python uv specs, found ${pySpecs.length}`)
+  assert.equal(pySpecs.length, 19, `expected 19 Python uv specs, found ${pySpecs.length}`)
 
   for (const file of pySpecs) {
     const raw = readFileSync(file, 'utf8')
@@ -19,7 +22,7 @@ test('all Python environments have uv pyproject.toml specs with no-build enforce
 })
 
 test('single-cell-atac declares win-x64 unavailable with signac alternative', () => {
-  const unavailFile = join(ROOT, 'resources/plugins/single-cell-atac/environments/single-cell-atac/win-x64.unavailable.json')
+  const unavailFile = join(ROOT, 'resources/plugins/single-cell-atac/environments/win-x64.unavailable.json')
   assert.ok(existsSync(unavailFile), 'single-cell-atac must have win-x64.unavailable.json')
   const data = JSON.parse(readFileSync(unavailFile, 'utf8'))
   assert.equal(data.platform, 'win-x64')
@@ -28,7 +31,7 @@ test('single-cell-atac declares win-x64 unavailable with signac alternative', ()
 })
 
 test('spatial-transcriptomics configures dl.omicsagent.cn pypi-gapfill find-links', () => {
-  const file = join(ROOT, 'resources/plugins/spatial-transcriptomics/environments/spatial-transcriptomics/pyproject.toml')
+  const file = join(ROOT, 'resources/plugins/spatial-transcriptomics/environments/pyproject.toml')
   const raw = readFileSync(file, 'utf8')
   assert.match(raw, /https:\/\/dl\.omicsagent\.cn\/pypi-gapfill\//)
 })
@@ -63,7 +66,6 @@ test('phi:base@1 ships unified Python uv spec + cross-platform lock and consolid
   }
 
   const lightweightPlugins = [
-    'bulk-rna-seq',
     'clinical',
     'clinical-germline',
     'crispr',

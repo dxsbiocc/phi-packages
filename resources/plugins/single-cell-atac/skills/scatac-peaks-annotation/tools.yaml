@@ -1,0 +1,143 @@
+# Tool parameter specifications for scatac-peaks-annotation
+skill: scatac-peaks-annotation
+environment: plugin:single-cell-atac
+
+tools:
+  - name: peaks
+    script: ./scripts/scatac_peaks.py
+    run: [python, ./scripts/scatac_peaks.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Call per-cluster MACS3 peaks, merge consensus peaks, and optionally build
+      a cell-by-peak count matrix .h5ad.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered SnapATAC2 .h5ad with fragments.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output .h5ad path storing peak annotations.
+      peak_matrix:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad path for the cell-by-peak count matrix.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for merged consensus_peaks.tsv table.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster/cell-type column for per-group MACS3 peak calling.
+      genome:
+        type: string
+        default: hg38
+        description: Genome preset (hg38, mm10, hg19, mm39).
+      chrom_sizes:
+        type: string
+        format: input-path
+        required: false
+        description: Optional 2-column chromosome sizes file.
+      qvalue:
+        type: number
+        default: 0.05
+        description: MACS3 q-value cutoff.
+      half_width:
+        type: integer
+        default: 250
+        description: Fixed half-width (bp) around peak summits when merging.
+
+  - name: markers
+    script: ./scripts/scatac_markers.py
+    run: [python, ./scripts/scatac_markers.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Identify cluster-specific differentially accessible regions (DARs) via
+      SnapATAC2 marker_regions.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input peak/tile .h5ad with cluster labels.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for scatac_marker_regions.tsv.
+      group_by:
+        type: string
+        default: leiden
+        description: obs column defining clusters or cell types.
+      pvalue:
+        type: number
+        default: 0.05
+        description: Adjusted p-value cutoff.
+
+  - name: annotate
+    script: ./scripts/scatac_annotate.py
+    run: [python, ./scripts/scatac_annotate.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Compute SnapATAC2 gene activity matrix and annotate scATAC clusters via
+      scRNA-seq sc.tl.ingest label transfer or explicit cluster mapping.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered SnapATAC2 .h5ad.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output annotated .h5ad path.
+      gene_activity_out:
+        type: string
+        format: project-path
+        required: false
+        description: Optional .h5ad path to save the computed gene activity matrix.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for annotation tables and UMAP plot.
+      gtf:
+        type: string
+        format: input-path
+        required: false
+        description: GTF/GFF3 gene annotation for make_gene_matrix.
+      genome:
+        type: string
+        default: hg38
+        description: Genome preset if --gtf is omitted.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster column to annotate.
+      label_col:
+        type: string
+        default: cell_type
+        description: Target obs column for assigned cell types.
+      rna_reference:
+        type: string
+        format: input-path
+        required: false
+        description: Optional labeled scRNA-seq .h5ad for sc.tl.ingest label transfer.
+      ref_label_col:
+        type: string
+        default: cell_type
+        description: Label column in scRNA reference obs.
+      mapping:
+        type: string
+        required: false
+        description: Optional explicit cluster->cell_type JSON path or '0=CD4_T,1=B_cell'.

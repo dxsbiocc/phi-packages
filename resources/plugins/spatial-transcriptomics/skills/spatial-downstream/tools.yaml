@@ -1,0 +1,184 @@
+# Tool parameter specifications for spatial-downstream
+skill: spatial-downstream
+environment: plugin:spatial-transcriptomics
+
+tools:
+  - name: spatial
+    script: ./scripts/st_spatial.py
+    run: [python, ./scripts/st_spatial.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Compute spatially variable genes (Moran's I) and Squidpy neighborhood
+      enrichment Z-scores on spatial coordinates.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input spatial .h5ad with obsm['spatial'].
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad storing Moran's I and neighborhood stats.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for SVG table and neighborhood heatmap.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster/domain column for neighborhood enrichment.
+      n_neighs:
+        type: integer
+        default: 6
+        description: Spatial neighbors if spatial_connectivities missing.
+      n_perms:
+        type: integer
+        default: 100
+        description: Permutations for Moran's I and neighborhood enrichment.
+      top_n:
+        type: integer
+        default: 20
+        description: Top SVGs to include in JSON summary.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: niche
+    script: ./scripts/st_niche.py
+    run: [python, ./scripts/st_niche.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Discover multicellular spatial niches via local neighborhood composition
+      k-means clustering with optional replicate-level niche DA.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input spatial .h5ad with obsm['spatial'].
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output .h5ad storing obs['niche'].
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for niche map and summary tables.
+      group_by:
+        type: string
+        default: leiden
+        description: Cell-type or cluster column used to build local neighborhood composition.
+      n_niches:
+        type: integer
+        default: 5
+        description: Number of spatial niches.
+      n_neighs:
+        type: integer
+        default: 12
+        description: Spatial neighbors defining each spot/cell's local niche.
+      sample_col:
+        type: string
+        required: false
+        description: Optional replicate sample column for cross-condition niche DA.
+      condition_col:
+        type: string
+        required: false
+        description: Optional condition column for cross-condition niche DA.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: trajectory
+    script: ./scripts/st_trajectory.py
+    run: [python, ./scripts/st_trajectory.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Compute PAGA + Diffusion Pseudotime (DPT) from a biologically chosen root
+      cluster and map pseudotime onto spatial tissue coordinates.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered spatial .h5ad with neighbor graph.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output .h5ad storing PAGA/diffmap/dpt_pseudotime.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for spatial pseudotime map and gene trends.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster/domain/niche column in adata.obs.
+      root_cluster:
+        type: string
+        required: false
+        description: Biologically chosen starting cluster/domain.
+      n_dcs:
+        type: integer
+        default: 10
+        description: Diffusion components for DPT.
+
+  - name: communication
+    script: ./scripts/st_communication.py
+    run: [python, ./scripts/st_communication.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Screen heteromeric ligand-receptor interactions globally or stratified by
+      spatial niche on unscaled lognorm expression with permutation FDR.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input annotated spatial .h5ad.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for spatial L-R interactions and hub heatmap.
+      group_by:
+        type: string
+        default: leiden
+        description: Cell-type/domain column for sender-receiver pairs.
+      stratify_by:
+        type: string
+        required: false
+        description: Optional spatial niche column for niche-stratified L-R screening.
+      interactions:
+        type: string
+        format: input-path
+        required: false
+        description: Optional L-R table TSV/CSV (ligand/receptor or OmniPath columns).
+      min_pct:
+        type: number
+        default: 0.1
+        description: Minimum expressing fraction per subunit.
+      n_perms:
+        type: integer
+        default: 200
+        description: Permutations per stratum.
+      max_fdr:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.

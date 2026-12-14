@@ -1,0 +1,134 @@
+# Tool parameter specifications for spatial-domains-annotation
+skill: spatial-domains-annotation
+environment: plugin:spatial-transcriptomics
+
+tools:
+  - name: markers
+    script: ./scripts/st_markers.py
+    run: [python, ./scripts/st_markers.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Identify spatial cluster/domain marker genes via rank_genes_groups on
+      unscaled lognorm expression, exporting tables and a dotplot.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered spatial .h5ad.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad storing rank_genes_groups.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for marker tables and dotplot.
+      group_by:
+        type: string
+        default: leiden
+        description: obs column defining spatial domains/clusters.
+      method:
+        type: string
+        enum: [wilcoxon, t-test, t-test_overestim_var, logreg]
+        default: wilcoxon
+        description: Statistical test.
+      min_logfc:
+        type: number
+        default: 0.25
+        description: Minimum log2FC for significant markers.
+      max_padj:
+        type: number
+        default: 0.05
+        description: Maximum BH adjusted p-value.
+      top_n:
+        type: integer
+        default: 5
+        description: Top markers per group.
+
+  - name: annotate
+    script: ./scripts/st_annotate.py
+    run: [python, ./scripts/st_annotate.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Annotate spatial clusters/domains via marker-panel scoring or explicit
+      cluster-to-label mapping and plot annotated spatial maps.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered spatial .h5ad.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output annotated .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for annotation table and spatial map.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster column to annotate.
+      label_col:
+        type: string
+        default: domain
+        description: Target obs column for domain/cell-type labels.
+      marker_panel:
+        type: string
+        format: input-path
+        required: false
+        description: Marker panel JSON/TSV/CSV for score-based annotation.
+      min_score:
+        type: number
+        default: 0.1
+        description: Minimum mean panel score (else Unassigned).
+      mapping:
+        type: string
+        required: false
+        description: Explicit cluster->label JSON path or '0=Tumor,1=Stroma'.
+
+  - name: deconvolve
+    script: ./scripts/st_deconvolve.py
+    run: [python, ./scripts/st_deconvolve.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Estimate cell-type proportions per multicellular spatial spot via
+      Non-Negative Least Squares (NNLS) against an annotated scRNA-seq reference.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input spatial .h5ad (e.g. Visium/Stereo-seq spots).
+      reference:
+        type: string
+        format: input-path
+        required: true
+        description: Annotated scRNA-seq reference .h5ad.
+      ref_label_col:
+        type: string
+        default: cell_type
+        description: Cell-type column in reference obs.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad storing obsm['deconv_proportions'] and dominant_cell_type.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for proportion table and dominant cell-type map.
+      n_top_genes:
+        type: integer
+        default: 1000
+        description: Top variable shared genes used to build signature matrix.

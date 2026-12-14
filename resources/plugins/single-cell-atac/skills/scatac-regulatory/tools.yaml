@@ -1,0 +1,126 @@
+# Tool parameter specifications for scatac-regulatory
+skill: scatac-regulatory
+environment: plugin:single-cell-atac
+
+tools:
+  - name: motif
+    script: ./scripts/scatac_motif.py
+    run: [python, ./scripts/scatac_motif.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Run TF motif enrichment on cluster-specific accessible peak sets via
+      SnapATAC2 using cis-BP or custom JASPAR/MEME motifs and genome FASTA.
+    params:
+      markers:
+        type: string
+        format: input-path
+        required: true
+        description: TSV of cluster marker regions (columns: group, region).
+      fasta:
+        type: string
+        format: input-path
+        required: true
+        description: Reference genome FASTA (.fa/.fasta) for sequence extraction.
+      motifs:
+        type: string
+        format: input-path
+        required: false
+        description: Optional JASPAR/MEME motif file (uses cis_bp preset if omitted).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for scatac_motif_enrichment.tsv.
+      max_fdr:
+        type: number
+        default: 0.05
+        description: Adjusted p-value cutoff for enriched motifs.
+
+  - name: tf_deviation
+    script: ./scripts/scatac_tf_deviation.py
+    run: [python, ./scripts/scatac_tf_deviation.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Compute accessibility-matched chromVAR-style per-cell TF motif deviation
+      Z-scores, group-level Mann-Whitney FDR summaries, and a heatmap.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input cell-by-peak .h5ad path.
+      motif_matches:
+        type: string
+        format: input-path
+        required: true
+        description: TSV/CSV of peak-to-motif binary matches (columns: peak, motif).
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad storing obsm['X_tf_deviation'].
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for TF deviation summary and heatmap.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster or cell-type column in adata.obs.
+      n_bg:
+        type: integer
+        default: 50
+        description: Number of accessibility-matched background peak sets.
+      min_peaks:
+        type: integer
+        default: 10
+        description: Minimum matched peaks required per motif.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed for background sampling.
+
+  - name: peak2gene
+    script: ./scripts/scatac_peak2gene.py
+    run: [python, ./scripts/scatac_peak2gene.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Link cis accessible peaks to nearby gene activity or paired scRNA
+      expression within a genomic TSS distance window via Pearson correlation.
+    params:
+      peak_matrix:
+        type: string
+        format: input-path
+        required: true
+        description: Cell-by-peak .h5ad path.
+      gene_matrix:
+        type: string
+        format: input-path
+        required: true
+        description: Matched-barcode gene activity or paired scRNA .h5ad path.
+      gene_tss:
+        type: string
+        format: input-path
+        required: true
+        description: TSV/CSV of gene TSS coordinates (columns: gene, chrom, tss).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for scatac_peak2gene_links.tsv.
+      window_bp:
+        type: integer
+        default: 250000
+        description: Maximum cis distance (bp) from TSS.
+      min_corr:
+        type: number
+        default: 0.2
+        description: Minimum positive Pearson correlation.
+      max_fdr:
+        type: number
+        default: 0.05
+        description: Maximum BH FDR cutoff.

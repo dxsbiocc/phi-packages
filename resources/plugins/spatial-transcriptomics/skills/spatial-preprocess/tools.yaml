@@ -1,0 +1,139 @@
+# Tool parameter specifications for spatial-preprocess
+skill: spatial-preprocess
+environment: plugin:spatial-transcriptomics
+
+tools:
+  - name: inspect
+    script: ./scripts/st_inspect.py
+    run: [python, ./scripts/st_inspect.py]
+    approval: read
+    timeoutSeconds: 600
+    description: >-
+      Inspect a Visium/HD, Stereo-seq (.gef/.gem), Xenium/CosMx/MERSCOPE, or
+      .h5ad spatial dataset and optionally save a standardized .h5ad.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Spatial .h5ad, Visium/HD dir/.h5, Stereo-seq .gef/.gem, or imaging dir.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional .h5ad path to save standardized spatial AnnData.
+      platform:
+        type: string
+        enum: [auto, visium, visium_hd, stereoseq, xenium, cosmx, merscope]
+        default: auto
+        description: Spatial platform hint.
+      bin_size:
+        type: integer
+        required: false
+        description: Stereo-seq square bin size (e.g. 20 or 50).
+      cellbin:
+        type: boolean
+        default: false
+        description: Load Stereo-seq SAW cellbin segmented cells.
+
+  - name: qc
+    script: ./scripts/st_qc.py
+    run: [python, ./scripts/st_qc.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Compute spatial QC metrics (counts, detected genes, MT%), filter spots/cells
+      and genes, and plot tissue-coordinate spatial QC maps.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input spatial .h5ad or platform directory.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output QC-filtered .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for spatial QC maps and metrics TSV.
+      min_counts:
+        type: integer
+        default: 100
+        description: Minimum UMI counts per spot/cell.
+      max_counts:
+        type: integer
+        required: false
+        description: Optional maximum UMI counts per spot/cell.
+      min_genes:
+        type: integer
+        default: 50
+        description: Minimum detected genes per spot/cell.
+      mt_max:
+        type: number
+        default: 25.0
+        description: Maximum mitochondrial percentage (0-100).
+      min_cells:
+        type: integer
+        default: 3
+        description: Minimum spots/cells expressing a gene.
+      mt_pattern:
+        type: string
+        default: "^MT-"
+        description: Mitochondrial gene regex (^MT- human, ^mt- mouse).
+
+  - name: preprocess
+    script: ./scripts/st_preprocess.py
+    run: [python, ./scripts/st_preprocess.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Normalize counts (preserving layers['lognorm']), select HVGs, run PCA,
+      Leiden clustering, UMAP, and build the Squidpy spatial adjacency graph.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input QC-filtered spatial .h5ad.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output processed .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for UMAP and spatial cluster plots.
+      scale_factor:
+        type: number
+        default: 10000.0
+        description: Library-size normalization target sum.
+      n_top_genes:
+        type: integer
+        default: 2000
+        description: Number of highly variable genes.
+      n_pcs:
+        type: integer
+        default: 30
+        description: Number of principal components.
+      n_neighbors:
+        type: integer
+        default: 15
+        description: Expression k-NN neighbors.
+      spatial_neighbors:
+        type: integer
+        default: 6
+        description: Spatial adjacency neighbors (6 for Visium hex grid).
+      resolutions:
+        type: array[number]
+        required: false
+        description: Leiden clustering resolution(s) (default 0.5).
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.

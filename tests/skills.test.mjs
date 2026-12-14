@@ -129,6 +129,42 @@ test('single-cell is pure Python (4 focused skills with click scripts and lib/_c
   }
 })
 
+test('single-cell-atac and spatial-transcriptomics follow the 4-skill click + lib/_common.py architecture', () => {
+  const checks = [
+    {
+      plugin: 'single-cell-atac',
+      workflow: 'scatac-workflow',
+      skills: {
+        'scatac-preprocess': ['scatac_inspect.py', 'scatac_qc.py', 'scatac_preprocess.py', 'scatac_integrate.py'],
+        'scatac-peaks-annotation': ['scatac_peaks.py', 'scatac_markers.py', 'scatac_annotate.py'],
+        'scatac-regulatory': ['scatac_motif.py', 'scatac_tf_deviation.py', 'scatac_peak2gene.py'],
+      },
+    },
+    {
+      plugin: 'spatial-transcriptomics',
+      workflow: 'spatial-workflow',
+      skills: {
+        'spatial-preprocess': ['st_inspect.py', 'st_qc.py', 'st_preprocess.py'],
+        'spatial-domains-annotation': ['st_markers.py', 'st_annotate.py', 'st_deconvolve.py'],
+        'spatial-downstream': ['st_spatial.py', 'st_niche.py', 'st_trajectory.py', 'st_communication.py'],
+      },
+    },
+  ]
+  for (const { plugin, workflow, skills } of checks) {
+    const pluginDir = join(root, 'resources/plugins', plugin)
+    assert.equal(existsSync(join(pluginDir, 'lib/_common.py')), true, `${plugin}: missing lib/_common.py`)
+    assert.equal(existsSync(join(pluginDir, 'skills', workflow, 'SKILL.md')), true, `${plugin}: missing ${workflow}/SKILL.md`)
+    for (const [skill, scripts] of Object.entries(skills)) {
+      const sdir = join(pluginDir, 'skills', skill)
+      assert.equal(existsSync(join(sdir, 'tools.yaml')), true, `${plugin}/${skill}: missing tools.yaml`)
+      for (const name of scripts) {
+        const src = readFileSync(join(sdir, 'scripts', name), 'utf8')
+        assert.match(src, /import click/, `${plugin}/${skill}/${name} must use click`)
+      }
+    }
+  }
+})
+
 test('find-skills searches the public skills ecosystem', () => {
   const text = readFileSync(join(skillRoot, 'find-skills/SKILL.md'), 'utf8')
   assert.match(text, /npx skills find/)

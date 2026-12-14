@@ -11,7 +11,7 @@
     "standaloneSkills": 21,
     "connectors": 31,
     "plugins": 24,
-    "pluginSkills": 38,
+    "pluginSkills": 44,
     "wrapperAdapters": 2209,
     "importedFiles": 7885,
     "importedBytes": 85272892
@@ -436,8 +436,8 @@
     {
       "path": "resources/plugins/single-cell-atac/",
       "kind": "plugin",
-      "origin": "Authored in phi-packages. Single-cell ATAC plugin (toolPrefix scatac, agent SingleCellAtac) with one Python-route skill (scatac-workflow, twelve scatac_* tools: inspect/qc/preprocess/peaks/markers/annotate/motif/tf_deviation/peak2gene/integrate/notebook/env_probe) and one private locked environment plugin:single-cell-atac (Python 3.12 + snapatac2 2.10 + scanpy 1.12 + ipykernel, pure conda, three-platform explicit locks). assets/fragments (18 steps, 7 presets) drives both script tools and the notebook renderer (RENDERER_VERSION=3). chrom_sizes bundled offline (hg38/mm10/hg19/mm39); ENCODE hg38/mm10 blacklist inlined base64-gzip in assets/fragments/blacklist.py; GFF3/FASTA are user input-path resources.",
-      "packageVersion": "0.3.0"
+      "origin": "Authored in phi-packages. 1.0.0 restructures single-cell-atac into a pure-Python SnapATAC2 + Scanpy + Click 4-skill architecture matching bulk-rna-seq and single-cell (plugin:single-cell-atac uv env, lib/_common.py, lib/_blacklist.py, scatac-workflow + scatac-preprocess + scatac-peaks-annotation + scatac-regulatory, 10 standalone Click scripts with tools.yaml).",
+      "packageVersion": "1.0.0"
     },
     {
       "path": "resources/plugins/chromatin-profiling/",
@@ -553,7 +553,7 @@
       "path": "resources/plugins/spatial-transcriptomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.4.0",
+      "packageVersion": "1.0.0",
       "origin": "Authored in phi-packages. Spatial transcriptomics downstream plugin (toolPrefix st, agent SpatialTranscriptomics, skill spatial-workflow, twelve st_py_* tools: inspect/qc/preprocess/integrate/markers/annotate/geneset/spatial/niche/trajectory/deconvolve/communication + st_py_notebook/env_probe) in plugin:spatial-transcriptomics (Python 3.12 + scanpy 1.12 + squidpy 1.8 + spatialdata 0.8, three-platform explicit locks) covering 10x Visium/Visium HD and BGI Stereo-seq QC, multi-slice Harmony/ComBat integration, spatial gene-program scoring + Moran's I, SVGs, neighborhood/interaction/Ripley topology, UTAG-style spatial niches, spatial PAGA/DPT trajectory, NNLS deconvolution, and stratified ligand-receptor communication. Knowledge layer originally distilled from OSTA (CC-BY-4.0) and seven Stereo-seq papers; no upstream text, figures, or data copied."
     },
     {

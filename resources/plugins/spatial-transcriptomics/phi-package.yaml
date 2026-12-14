@@ -1,19 +1,22 @@
 schemaVersion: 1
 id: spatial-transcriptomics
 type: plugin
-version: 0.4.0
+version: 1.0.0
 title: Spatial Transcriptomics
 summary: >-
-  Spatial transcriptomics (scanpy/squidpy/spatialdata, st_py_) for Visium/HD,
-  Stereo-seq, Xenium, CosMx, and MERSCOPE: QC, clustering, SVGs,
-  neighbourhood/Ripley stats, niches with replicate DA, trajectory, NNLS
-  deconv, and L-R communication.
+  Pure-Python Scanpy + Squidpy + SpatialData spatial transcriptomics plugin
+  (st_): Visium/HD, Stereo-seq, Xenium/CosMx/MERSCOPE ingestion, spatial QC,
+  clustering & graphs, domain markers, panel annotation, NNLS deconvolution,
+  Moran's I SVGs, spatial niches & DA, PAGA/DPT trajectory, and L-R signaling.
 toolPrefix: st
 components:
   agents:
     - agents/SpatialTranscriptomics.md
   skills:
     - skills/spatial-workflow
+    - skills/spatial-preprocess
+    - skills/spatial-domains-annotation
+    - skills/spatial-downstream
 environments:
   spatial-transcriptomics:
-    spec: environments/spatial-transcriptomics/environment.yml
+    pyproject: environments/pyproject.toml

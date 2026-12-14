@@ -1,19 +1,22 @@
 schemaVersion: 1
 id: single-cell-atac
 type: plugin
-version: 0.3.0
+version: 1.0.0
 title: Single-cell ATAC
 summary: >-
-  scATAC analysis in Python/snapatac2 + scanpy (scatac_), privately locked.
-  From 10x fragments or peak/tile matrices: QC (TSSe, doublets), clustering,
-  MACS3 peaks, markers, gene activity, motif enrichment, chromVAR TF
-  deviations and Peak-to-Gene links.
+  Pure-Python SnapATAC2 + Scanpy scATAC-seq plugin (scatac_): fragment/TSSe QC
+  & Scrublet doublets, spectral embedding & Leiden clustering, Harmony/MNN
+  integration, MACS3 peaks, DAR markers, gene activity & scRNA transfer, motif
+  enrichment, chromVAR TF deviations, and peak-to-gene links.
 toolPrefix: scatac
 components:
   agents:
     - agents/SingleCellAtac.md
   skills:
     - skills/scatac-workflow
+    - skills/scatac-preprocess
+    - skills/scatac-peaks-annotation
+    - skills/scatac-regulatory
 environments:
   single-cell-atac:
-    spec: environments/single-cell-atac/environment.yml
+    pyproject: environments/pyproject.toml

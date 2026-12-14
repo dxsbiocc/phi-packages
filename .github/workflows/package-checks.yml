@@ -91,52 +91,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mamba-org/setup-micromamba@v2
-        with:
-          environment-name: phi-scanpy-ci
-          create-args: >-
-            --file resources/plugins/single-cell/environments/locks/linux-x64.txt
+      - uses: astral-sh/setup-uv@v5
       - name: Run single-cell Scanpy end-to-end tests
-        shell: bash -el {0}
         env:
           MPLBACKEND: Agg
         run: |
-          micromamba activate phi-scanpy-ci
-          python tests/test_single_cell_and_literature_plugins.py -v
+          uv run --project resources/plugins/single-cell/environments python tests/test_single_cell_and_literature_plugins.py -v
 
   scatac-plugin-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mamba-org/setup-micromamba@v2
-        with:
-          environment-name: phi-scatac-ci
-          create-args: >-
-            --file resources/plugins/single-cell-atac/environments/single-cell-atac/locks/linux-x64.txt
-      - name: Run single-cell-atac locked environment tests
-        shell: bash -el {0}
+      - uses: astral-sh/setup-uv@v5
+      - name: Run single-cell-atac uv environment tests
         env:
           MPLBACKEND: Agg
         run: |
-          micromamba activate phi-scatac-ci
-          python tests/test_chromatin_and_scatac_plugins.py -v
+          uv run --project resources/plugins/single-cell-atac/environments python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
 
   spatial-plugin-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mamba-org/setup-micromamba@v2
-        with:
-          environment-name: phi-spatial-ci
-          create-args: >-
-            --file resources/plugins/spatial-transcriptomics/environments/spatial-transcriptomics/locks/linux-x64.txt
-      - name: Run spatial-transcriptomics 0.2.0 end-to-end tests
-        shell: bash -el {0}
+      - uses: astral-sh/setup-uv@v5
+      - name: Run spatial-transcriptomics uv environment tests
         env:
           MPLBACKEND: Agg
         run: |
-          micromamba activate phi-spatial-ci
-          python tests/test_spatial_plugin.py -v
+          uv run --project resources/plugins/spatial-transcriptomics/environments python tests/test_spatial_plugin.py -v
 
   chip-plugin-tests:
     runs-on: ubuntu-latest
