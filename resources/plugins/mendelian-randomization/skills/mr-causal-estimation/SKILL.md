@@ -22,6 +22,9 @@ Estimate two-sample MR causal effects via IVW (random/fixed), MR-Egger (with ple
 | Tool | Purpose | Jump |
 | --- | --- | --- |
 | `mr_estimate.py` | Estimate two-sample MR causal effects (IVW MRE/FE, MR-Egger + intercept, Weighted Median/Mode, Q/I², LOO, and Steiger) | [Usage](#mr_estimatepy) |
+| `mr_mvmr.py` | Run Multivariable Mendelian Randomization (MVMR-IVW, MVMR-Egger, Sanderson-Windmeijer conditional F_SW) across K >= 2 correlated exposures | [Usage](#mr_mvmrpy) |
+| `mr_presso.py` | Run MR-PRESSO Global horizontal pleiotropy test, per-SNP Bonferroni Outlier detection, Outlier-corrected IVW, and Distortion test | [Usage](#mr_pressopy) |
+| `mr_mediation.py` | Run Two-Step Mediation MR (direct/indirect effect decomposition, mediation proportion %, Delta/Sobel + bootstrap 95% CIs, BH-FDR) | [Usage](#mr_mediationpy) |
 
 ---
 
@@ -37,6 +40,21 @@ python ./scripts/mr_estimate.py \
   --output_dir <output_dir>
 ```
 Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `mr_mvmr.py`
+
+### When to Use
+- Multivariable Mendelian Randomization (Sanderson et al. 2019, 2021) across `K >= 2` correlated exposures: multiplicative random-effects MVMR-IVW direct causal effects, MVMR-Egger pleiotropy intercept test, Cochran's `Q_A`, and exact Sanderson-Windmeijer conditional F-statistics (`F_SW < 10` flags weak conditional instruments).
+
+### How to Use
+```bash
+python ./scripts/mr_mvmr.py \
+  --mvmr_input <mvmr_wide_table> \
+  --exposures LDL,HDL,TG \
+  --output_dir <output_dir>
+```
 
 ---
 

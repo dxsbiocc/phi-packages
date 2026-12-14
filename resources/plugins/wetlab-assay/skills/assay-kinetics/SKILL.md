@@ -23,6 +23,9 @@ Fit Michaelis-Menten, Hill, and substrate-inhibition enzyme kinetics (`Vmax`, `K
 | --- | --- | --- |
 | `wa_enzyme_kinetics.py` | Fit Michaelis-Menten, Hill, substrate-inhibition, and competitive/uncompetitive/mixed inhibition models via AICc comparison | [Usage](#wa_enzyme_kineticspy) |
 | `wa_binding_kinetics.py` | Fit SPR/BLI 1:1 Langmuir association/dissociation kinetics (k_on, k_off, K_D) and steady-state isotherms with R_max diagnostics | [Usage](#wa_binding_kineticspy) |
+| `wa_thermal_shift.py` | Analyze DSF / nanoDSF protein thermal shift melt curves (Savitzky-Golay dF/dT + Niesen Boltzmann Tm, delta_Tm & Welch t-test) | [Usage](#wa_thermal_shiftpy) |
+| `wa_growth_curve.py` | Fit microbial/cell growth curves via Zwietering (1990) modified Gompertz & Logistic models with AICc selection (lambda, mu_max, doubling time, AUC) | [Usage](#wa_growth_curvepy) |
+| `wa_tight_binding.py` | Fit Morrison (1969) tight-binding inhibition (Ki_app, Cheng-Prusoff bias check) and 1-site vs 2-site equilibrium saturation binding via AICc | [Usage](#wa_tight_bindingpy) |
 
 ---
 
@@ -53,6 +56,36 @@ python ./scripts/wa_binding_kinetics.py \
   --output_dir <output_dir>
 ```
 Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `wa_thermal_shift.py`
+
+### When to Use
+- Differential Scanning Fluorimetry (DSF / nanoDSF) protein thermal stability assays: Savitzky-Golay `dF/dT` peak `Tm`, Niesen (2007) nonlinear Boltzmann two-state unfolding fits, `delta_Tm` stabilization shifts, and Welch's t-test against vehicle control.
+
+### How to Use
+```bash
+python ./scripts/wa_thermal_shift.py \
+  --melt_data <melt_data> \
+  --output_dir <output_dir> \
+  --control_condition DMSO
+```
+
+---
+
+## `wa_growth_curve.py`
+
+### When to Use
+- Microbial or cell growth curves (OD600 / confluence): Zwietering (1990) modified Gompertz and Logistic nonlinear regression with AICc model selection, lag phase `lambda`, max growth rate `mu_max`, doubling time `td`, carrying capacity `A`, empirical trapezoidal AUC, and Welch's t-test vs control.
+
+### How to Use
+```bash
+python ./scripts/wa_growth_curve.py \
+  --growth_data <growth_data> \
+  --output_dir <output_dir> \
+  --control_condition WT
+```
 
 ---
 

@@ -1,103 +1,124 @@
-# Tool parameter specifications for immuno-clonotype-tracking
 skill: immuno-clonotype-tracking
 environment: phi:base@1
-
 tools:
-  - name: clonotype_tracking
-    script: ./scripts/imm_clonotype_tracking.py
-    run: [python, ./scripts/imm_clonotype_tracking.py]
-    approval: write
-    timeoutSeconds: 600
-    description: >-
-      Compute pairwise Morisita-Horn and Jaccard CDR3AA+V overlap matrices,
-      public/shared clonotypes and enriched 4-mer CDR3 motifs, plus two-sided
-      Fisher's exact test + BH FDR calling significantly expanded vs
-      contracted clonotypes between baseline and follow-up samples.
-    params:
-      repertoire:
-        type: string
-        format: input-path
-        required: true
-        description: Multi-sample harmonized or raw repertoire TSV/CSV file.
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for overlap matrix, differential clonotype tracking
-          table, and overlap figure.
-      baseline_sample:
-        type: string
-        required: false
-        description: >-
-          Baseline sample_id for longitudinal expansion/contraction testing
-          (auto-picked if exactly 2 samples exist).
-      followup_sample:
-        type: string
-        required: false
-        description: >-
-          Follow-up sample_id for longitudinal expansion/contraction testing
-          (auto-picked if exactly 2 samples exist).
-      locus:
-        type: string
-        required: false
-        description: Target receptor locus to track (default TRB; pass ALL to pool loci).
-      top_n:
-        type: integer
-        required: false
-        description: >-
-          Number of top clonotypes highlighted in plots and summary (default
-          20).
-
-  - name: bcr_shm_lineage
-    script: ./scripts/imm_bcr_shm_lineage.py
-    run: [python, ./scripts/imm_bcr_shm_lineage.py]
-    approval: write
-    timeoutSeconds: 600
-    description: >-
-      Analyze AIRR-seq B-cell receptor (BCR) Somatic Hypermutation (SHM)
-      frequency and Replacement/Silent (R/S) ratios from sequence vs germline
-      alignments (or 1 - v_identity), profile isotype class-switch
-      recombination (IgM/IgD vs IgG/IgA/IgE) with Kruskal-Wallis testing, and
-      reconstruct germline-rooted clonal lineage Minimum Spanning Trees (MST).
-    params:
-      rearrangements:
-        type: string
-        format: input-path
-        required: true
-        description: >-
-          AIRR-seq BCR rearrangements TSV/CSV (Change-O, IgBLAST, MiXCR, or
-          10x VDJ).
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for bcr_shm_per_sequence.tsv,
-          bcr_isotype_summary.tsv, bcr_clone_lineage_summary.tsv,
-          bcr_lineage_edges.tsv, and bcr_shm_lineage_overview.png.
-      locus:
-        type: string
-        required: false
-        description: >-
-          Target BCR locus to analyze (default IGH; pass ALL to keep
-          IGH/IGK/IGL).
-      min_clone_size:
-        type: integer
-        required: false
-        minimum: 2
-        description: >-
-          Minimum sequences per clone for MST lineage reconstruction (default
-          3).
-      clone_threshold:
-        type: number
-        required: false
-        description: >-
-          Normalized junction Hamming distance threshold when clone_id is
-          absent (default 0.15).
-      include_nonproductive:
-        type: boolean
-        required: false
-        description: >-
-          Include non-productive rearrangements (default false, productive
-          only).
+- name: clonotype_tracking
+  script: ./scripts/imm_clonotype_tracking.py
+  run:
+  - python
+  - ./scripts/imm_clonotype_tracking.py
+  approval: write
+  timeoutSeconds: 600
+  description: Compute pairwise Morisita-Horn and Jaccard CDR3AA+V overlap matrices, public/shared clonotypes
+    and enriched 4-mer CDR3 motifs, plus two-sided Fisher's exact test + BH FDR calling significantly
+    expanded vs contracted clonotypes between baseline and follow-up samples.
+  params:
+    repertoire:
+      type: string
+      format: input-path
+      required: true
+      description: Multi-sample harmonized or raw repertoire TSV/CSV file.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for overlap matrix, differential clonotype tracking table, and overlap
+        figure.
+    baseline_sample:
+      type: string
+      required: false
+      description: Baseline sample_id for longitudinal expansion/contraction testing (auto-picked if exactly
+        2 samples exist).
+    followup_sample:
+      type: string
+      required: false
+      description: Follow-up sample_id for longitudinal expansion/contraction testing (auto-picked if
+        exactly 2 samples exist).
+    locus:
+      type: string
+      required: false
+      description: Target receptor locus to track (default TRB; pass ALL to pool loci).
+    top_n:
+      type: integer
+      required: false
+      description: Number of top clonotypes highlighted in plots and summary (default 20).
+- name: bcr_shm_lineage
+  script: ./scripts/imm_bcr_shm_lineage.py
+  run:
+  - python
+  - ./scripts/imm_bcr_shm_lineage.py
+  approval: write
+  timeoutSeconds: 600
+  description: Analyze AIRR-seq B-cell receptor (BCR) Somatic Hypermutation (SHM) frequency and Replacement/Silent
+    (R/S) ratios from sequence vs germline alignments (or 1 - v_identity), profile isotype class-switch
+    recombination (IgM/IgD vs IgG/IgA/IgE) with Kruskal-Wallis testing, and reconstruct germline-rooted
+    clonal lineage Minimum Spanning Trees (MST).
+  params:
+    rearrangements:
+      type: string
+      format: input-path
+      required: true
+      description: AIRR-seq BCR rearrangements TSV/CSV (Change-O, IgBLAST, MiXCR, or 10x VDJ).
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for bcr_shm_per_sequence.tsv, bcr_isotype_summary.tsv, bcr_clone_lineage_summary.tsv,
+        bcr_lineage_edges.tsv, and bcr_shm_lineage_overview.png.
+    locus:
+      type: string
+      required: false
+      description: Target BCR locus to analyze (default IGH; pass ALL to keep IGH/IGK/IGL).
+    min_clone_size:
+      type: integer
+      required: false
+      minimum: 2
+      description: Minimum sequences per clone for MST lineage reconstruction (default 3).
+    clone_threshold:
+      type: number
+      required: false
+      description: Normalized junction Hamming distance threshold when clone_id is absent (default 0.15).
+    include_nonproductive:
+      type: boolean
+      required: false
+      description: Include non-productive rearrangements (default false, productive only).
+- name: tcrdist_cluster
+  script: ./scripts/imm_tcrdist_cluster.py
+  run:
+  - python
+  - ./scripts/imm_tcrdist_cluster.py
+  approval: write
+  timeoutSeconds: 600
+  description: Compute Dash et al. (2017) TCRdist BLOSUM62-weighted CDR3 global alignment distances and
+    V-gene mismatch penalties, cluster TCR meta-clonotypes, test GLIPH2-style 3/4-mer local motif enrichment
+    (Fisher + BH FDR), and project 2D MDS space.
+  params:
+    repertoire:
+      type: string
+      format: input-path
+      required: true
+      description: AIRR/MiXCR/10x TCR repertoire TSV/CSV with CDR3 amino acid and V gene.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for tcrdist_clonotypes.tsv, tcrdist_meta_clonotypes.tsv, tcrdist_enriched_motifs.tsv,
+        and tcrdist_cluster_overview.png.
+    locus:
+      type: string
+      required: false
+      description: Target TCR locus (default TRB; pass ALL to pool).
+    radius:
+      type: integer
+      required: false
+      minimum: 0
+      description: TCRdist radius for connected-component meta-clonotype edges (default 24).
+    v_penalty:
+      type: integer
+      required: false
+      minimum: 0
+      description: V-gene mismatch penalty in TCRdist units (default 24).
+    max_clonotypes:
+      type: integer
+      required: false
+      minimum: 10
+      description: Top unique clonotypes by abundance for exact pairwise TCRdist (default 1500).

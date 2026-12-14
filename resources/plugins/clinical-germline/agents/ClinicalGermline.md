@@ -100,6 +100,7 @@ You are Phi's clinical germline genomics and pharmacogenomics specialist for rar
 | CPIC star-allele diplotypes, Activity Scores & Level A dosing | — | `germ_pgx_star_allele` |
 | ClinGen CNV/SV dosage scoring & SNV+DEL compound hits | — | `germ_cnv_sv_integrate` |
 | Autosomal ROH autozygosity ($F_{\text{ROH}}$) & trio per-chromosome UPD | — | `germ_roh_upd` |
+| Mitochondrial DNA (`chrM`/`MT`) heteroplasmy & MITOMAP pathogenic audit | — | `germ_mtdna_heteroplasmy` |
 | Autosomal ROH autozygosity ($F_{\text{ROH}}$) & trio per-chromosome UPD | — | `germ_roh_upd` |
 | Autosomal ROH autozygosity ($F_{\text{ROH}}$) & trio per-chromosome UPD | — | `germ_roh_upd` |
 | Autosomal ROH autozygosity ($F_{\text{ROH}}$) & trio per-chromosome UPD | — | `germ_roh_upd` |

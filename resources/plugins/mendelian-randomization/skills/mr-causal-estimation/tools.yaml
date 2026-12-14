@@ -52,3 +52,147 @@ tools:
         description: >-
           Output directory for mr_results.tsv, mr_singlesnp_loo.tsv, and
           mr-diagnostics.png.
+
+  - name: mvmr
+    script: ./scripts/mr_mvmr.py
+    run: [python, ./scripts/mr_mvmr.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Multivariable Mendelian Randomization (Sanderson et al. 2019, 2021):
+      simultaneously estimate direct causal effects of K >= 2 correlated
+      exposures via multiplicative random-effects MVMR-IVW and MVMR-Egger
+      (pleiotropy intercept test), with exact Sanderson-Windmeijer conditional
+      F-statistics (F_SW) and weak-instrument diagnostics.
+    params:
+      mvmr_input:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Harmonized wide TSV/CSV with SNP, beta_out, se_out, and beta_<exp>,
+          se_<exp> columns for each exposure.
+      exposures:
+        type: string
+        required: true
+        description: >-
+          Comma-separated list of >=2 exposure names matching beta_<exp> and
+          se_<exp> columns (e.g. LDL,HDL,TG).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for MVMR direct effects, conditional F-stats, and
+          forest/F_SW diagnostic plot.
+      outcome_binary:
+        type: boolean
+        required: false
+        description: >-
+          Also report exponentiated Odds Ratios (OR, 95% CI) for binary
+          outcomes (default false).
+
+  - name: presso
+    script: ./scripts/mr_presso.py
+    run: [python, ./scripts/mr_presso.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      MR-PRESSO (Verbanck et al., Nature Genetics 2018): Global horizontal
+      pleiotropy test via Leave-One-Out IVW RSS simulation, per-SNP Bonferroni
+      Outlier detection, Outlier-corrected IVW estimation, and Distortion test.
+    params:
+      harmonized:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Harmonized exposure-outcome TSV/CSV with SNP, beta_exp, se_exp,
+          beta_out, se_out.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for mr_presso_summary.tsv, mr_presso_outliers.tsv,
+          and mr_presso_diagnostics.png.
+      n_sim:
+        type: integer
+        required: false
+        minimum: 200
+        description: >-
+          Number of parametric Monte Carlo null simulations (default 2000).
+      alpha:
+        type: number
+        required: false
+        description: >-
+          Significance threshold for global and Bonferroni outlier tests
+          (default 0.05).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for reproducibility (default 42).
+
+  - name: mediation
+    script: ./scripts/mr_mediation.py
+    run: [python, ./scripts/mr_mediation.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Two-Step Mediation Mendelian Randomization (Burgess 2017; Carter 2021):
+      decompose total causal effect into direct and mediated indirect effects
+      (beta_xm * beta_my), mediation proportion (PM%), exact Delta/Sobel SEs,
+      parametric bootstrap 95% CIs, suppression flags, and BH-FDR across
+      multi-mediator screens.
+    params:
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for mr_mediation_results.tsv and
+          mr_mediation_overview.png.
+      mediation_table:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional TSV/CSV with mediator, beta_total, se_total, beta_xm,
+          se_xm, beta_my, se_my for batch screening.
+      mediator_name:
+        type: string
+        required: false
+        description: Mediator label for single-mediator CLI mode (default Mediator).
+      beta_total:
+        type: number
+        required: false
+        description: Total MR causal effect of exposure on outcome (X -> Y).
+      se_total:
+        type: number
+        required: false
+        description: Standard error of beta_total (> 0).
+      beta_xm:
+        type: number
+        required: false
+        description: Step-1 MR effect of exposure on mediator (X -> M).
+      se_xm:
+        type: number
+        required: false
+        description: Standard error of beta_xm (> 0).
+      beta_my:
+        type: number
+        required: false
+        description: Step-2 MR/MVMR direct effect of mediator on outcome (M -> Y | X).
+      se_my:
+        type: number
+        required: false
+        description: Standard error of beta_my (> 0).
+      n_boot:
+        type: integer
+        required: false
+        minimum: 500
+        description: Parametric Monte Carlo bootstrap draws for 95% CIs (default 10000).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for bootstrap reproducibility (default 42).

@@ -23,6 +23,7 @@ Track shared, expanded, and contracted TCR/BCR clonotypes across longitudinal ti
 | --- | --- | --- |
 | `imm_clonotype_tracking.py` | Compute Morisita-Horn/Jaccard CDR3+V overlap matrices, public clonotypes, and longitudinal Fisher expansion/contraction | [Usage](#imm_clonotype_trackingpy) |
 | `imm_bcr_shm_lineage.py` | Quantify AIRR-seq BCR Somatic Hypermutation (SHM & R/S ratio), isotype class-switching, and germline-rooted MST clonal lineage trees | [Usage](#imm_bcr_shm_lineagepy) |
+| `imm_tcrdist_cluster.py` | Compute Dash (2017) BLOSUM62 TCRdist meta-clonotype clusters, GLIPH2-style 3/4-mer motif enrichment, and 2D MDS embedding | [Usage](#imm_tcrdist_clusterpy) |
 
 ---
 

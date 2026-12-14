@@ -99,3 +99,140 @@ tools:
         description: >-
           Fit per-concentration local Rmax instead of the default globally
           shared Rmax (default false).
+
+  - name: thermal_shift
+    script: ./scripts/wa_thermal_shift.py
+    run: [python, ./scripts/wa_thermal_shift.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Analyze Differential Scanning Fluorimetry (DSF / nanoDSF) thermal shift
+      melt curves using Savitzky-Golay dF/dT first-derivative peak Tm and
+      Niesen (2007) nonlinear Boltzmann two-state unfolding fits, reporting
+      delta_Tm stabilization shifts and Welch's t-test vs vehicle control.
+    params:
+      melt_data:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Long-format DSF TSV/CSV with temperature, fluorescence, condition,
+          and optional replicate/well.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for curve fits, condition summary, and 2-panel
+          melt/derivative figure.
+      control_condition:
+        type: string
+        required: false
+        description: >-
+          Control/vehicle condition name (e.g. DMSO or Buffer) for delta_Tm
+          and Welch t-test.
+      temp_min:
+        type: number
+        required: false
+        description: Optional minimum temperature cutoff (°C).
+      temp_max:
+        type: number
+        required: false
+        description: Optional maximum temperature cutoff (°C).
+
+  - name: growth_curve
+    script: ./scripts/wa_growth_curve.py
+    run: [python, ./scripts/wa_growth_curve.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Fit microbial and cell growth curves (OD600 / confluence) using
+      Zwietering (1990) modified Gompertz and Logistic nonlinear models with
+      AICc model selection, extracting lag phase lambda, max growth rate
+      mu_max, doubling time td, carrying capacity A, empirical AUC, and
+      Welch's t-test vs control.
+    params:
+      growth_data:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Long-format TSV/CSV with time, signal/od600, condition, and optional
+          replicate/well.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for curve fits, condition summary, and 2-panel
+          growth-kinetics figure.
+      control_condition:
+        type: string
+        required: false
+        description: >-
+          Optional control condition name for Welch t-test on mu_max and AUC.
+      time_unit:
+        type: string
+        required: false
+        description: Time unit label for plots (default h).
+
+  - name: tight_binding
+    script: ./scripts/wa_tight_binding.py
+    run: [python, ./scripts/wa_tight_binding.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Morrison (1969) tight-binding enzyme inhibition (Ki_app, [E]_t/Ki_app
+      regime check, competitive Ki vs naive Cheng-Prusoff bias) and 1-site vs
+      2-site equilibrium saturation binding (Bmax, Kd, NS slope) with AICc
+      model selection and Scatchard diagnostic visualization.
+    params:
+      binding_data:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          TSV/CSV with conc (inhibitor/ligand), response (velocity/bound), and
+          optional compound/condition column.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for parameter table, fitted curves, and 2-panel
+          figure.
+      mode:
+        type: string
+        enum: [morrison, saturation]
+        required: false
+        description: >-
+          Analysis mode: morrison (tight-binding) or saturation (1-site vs
+          2-site) (default morrison).
+      enzyme_conc:
+        type: number
+        required: false
+        description: >-
+          Known total enzyme concentration [E]_t in same units as inhibitor
+          conc (optional; fitted if omitted).
+      substrate_conc:
+        type: number
+        required: false
+        description: >-
+          Optional substrate concentration [S] to convert Ki_app ->
+          competitive Ki.
+      km:
+        type: number
+        required: false
+        description: >-
+          Optional Michaelis constant Km (same units as [S]) for competitive
+          Ki conversion.
+      include_nonspecific:
+        type: boolean
+        required: false
+        description: >-
+          Include linear nonspecific binding term NS*[L] in saturation mode
+          (default false).
+      conc_unit:
+        type: string
+        required: false
+        description: Concentration unit label for plots (default nM).

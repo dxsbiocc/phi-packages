@@ -97,3 +97,142 @@ tools:
         type: string
         required: false
         description: Concentration unit label for plots and metadata (default uM).
+
+  - name: nca_pk
+    script: ./scripts/pgx_nca_pk.py
+    run: [python, ./scripts/pgx_nca_pk.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Non-Compartmental Pharmacokinetic Analysis (WinNonlin / PKNCA standard):
+      Cmax, Tmax, exact Linear-Up / Log-Down trapezoidal AUC(0->tlast) and
+      AUMC(0->tlast), automated optimal adjusted-R^2 terminal slope lambda_z,
+      t1/2, AUC(0->inf), %AUC_extrap QC, CL/F, Vz/F, MRT, and optional FDA
+      80%-125% Bioequivalence GMR + 90% CI.
+    params:
+      pk_data:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Concentration-time TSV/CSV with subject_id, time, conc, and optional
+          group/formulation and dose.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for NCA subject parameters, group summary, optional
+          BE 90% CI table, and linear/semi-log PK figure.
+      dose:
+        type: number
+        required: false
+        description: >-
+          Uniform administered dose (overrides or used when dose column is
+          absent).
+      reference_group:
+        type: string
+        required: false
+        description: >-
+          Optional reference formulation/group name to compute FDA 80%-125%
+          Bioequivalence 90% CI.
+      time_unit:
+        type: string
+        required: false
+        description: Time unit label for plots (default h).
+      conc_unit:
+        type: string
+        required: false
+        description: Concentration unit label for plots (default ng/mL).
+
+  - name: pk_sim
+    script: ./scripts/pgx_pk_sim.py
+    run: [python, ./scripts/pgx_pk_sim.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Compartmental Multi-Dose Steady-State PK Simulator (1-compartment oral,
+      IV bolus, IV infusion & 2-compartment IV bolus) with optional loading
+      dose, log-normal IIV population 90% prediction intervals, accumulation
+      ratio R_ac, and therapeutic window [MEC, MTC] target attainment (PTA%).
+    params:
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for PK summary, trajectory table, and figure.
+      dose:
+        type: number
+        required: true
+        description: Maintenance dose (mg).
+      tau:
+        type: number
+        required: true
+        description: Dosing interval in hours (e.g. 12 or 24).
+      cl:
+        type: number
+        required: true
+        description: Clearance CL (L/h).
+      v1:
+        type: number
+        required: true
+        description: Central volume of distribution V1 (L).
+      route:
+        type: string
+        enum: [oral, iv_bolus, iv_infusion]
+        required: false
+        description: Administration route (default oral).
+      ka:
+        type: number
+        required: false
+        description: Oral first-order absorption rate constant ka in h^-1 (default 1.0).
+      bioavail:
+        type: number
+        required: false
+        description: Oral bioavailability F in (0, 1] (default 1.0).
+      infusion_duration:
+        type: number
+        required: false
+        description: IV infusion duration in hours when route=iv_infusion (default 1.0).
+      q_inter:
+        type: number
+        required: false
+        description: Optional 2-compartment inter-compartmental clearance Q (L/h, for iv_bolus).
+      v2:
+        type: number
+        required: false
+        description: Optional 2-compartment peripheral volume V2 (L, for iv_bolus).
+      n_doses:
+        type: integer
+        required: false
+        minimum: 1
+        description: Number of doses to simulate (default 10).
+      loading_dose:
+        type: number
+        required: false
+        description: Optional first-dose loading dose (mg).
+      mec:
+        type: number
+        required: false
+        description: Optional Minimum Effective Concentration (mg/L) for %T > MEC.
+      mtc:
+        type: number
+        required: false
+        description: Optional Minimum Toxic Concentration (mg/L) for therapeutic window.
+      n_subjects:
+        type: integer
+        required: false
+        minimum: 1
+        description: Number of virtual subjects for Monte Carlo IIV simulation (default 1).
+      cv_cl:
+        type: number
+        required: false
+        description: Inter-individual CV on CL (fraction, default 0.25).
+      cv_v:
+        type: number
+        required: false
+        description: Inter-individual CV on V1 (fraction, default 0.20).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for population simulation (default 42).

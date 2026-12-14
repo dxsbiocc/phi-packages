@@ -1,128 +1,157 @@
-# Tool parameter specifications for germline-structural-pgx
 skill: germline-structural-pgx
 environment: phi:base@1
-
 tools:
-  - name: cnv_sv_integrate
-    script: ./scripts/germ_cnv_sv_integrate.py
-    run: [python, ./scripts/germ_cnv_sv_integrate.py]
-    approval: write
-    timeoutSeconds: 600
-    description: >-
-      Score germline CNV/SV calls (DEL, DUP, INV, BND) using ClinGen/ACMG 2020
-      Riggs dosage-sensitivity criteria and cross-reference rare coding SNVs
-      to uncover trans-acting SNV + exon-DEL compound heterozygotes.
-    params:
-      sv_calls:
-        type: string
-        format: input-path
-        required: true
-        description: >-
-          Germline CNV/SV BED, TSV/CSV, or VCF from Manta, CNVkit, ExomeDepth,
-          or GATK-gCNV.
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for classified germline CNV/SV TSV, SNV+CNV
-          compound hits TSV, and dosage summary figure.
-      snv_candidates:
-        type: string
-        format: input-path
-        required: false
-        description: >-
-          Optional rare SNV/indel candidates TSV from germ_vcf_filter or
-          germ_acmg_prioritize to detect SNV + DEL compound heterozygotes.
-      gene_bed:
-        type: string
-        format: input-path
-        required: false
-        description: >-
-          Optional exon/gene coordinate BED/TSV augmenting built-in ClinGen
-          dosage-sensitive gene intervals.
-
-  - name: pgx_star_allele
-    script: ./scripts/germ_pgx_star_allele.py
-    run: [python, ./scripts/germ_pgx_star_allele.py]
-    approval: write
-    timeoutSeconds: 600
-    description: >-
-      Resolve CPIC star-allele diplotypes, Activity Scores, metabolizer and
-      transporter phenotypes, and CPIC Level A clinical dosing alerts across
-      CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, NUDT15, and UGT1A1
-      from pre-called diplotypes or rsID/VCF genotypes.
-    params:
-      genotypes:
-        type: string
-        format: input-path
-        required: true
-        description: >-
-          Germline VCF/VCF.gz or TSV/CSV with star-allele diplotypes (gene,
-          diplotype) or rsID/position genotypes.
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for CPIC diplotype phenotypes TSV, drug
-          recommendations TSV, and actionability overview figure.
-
-  - name: roh_upd
-    script: ./scripts/germ_roh_upd.py
-    run: [python, ./scripts/germ_roh_upd.py]
-    approval: write
-    timeoutSeconds: 600
-    description: >-
-      Detect autosomal Runs of Homozygosity (ROH) with heterozygous error
-      tolerance, calculate genome-wide autozygosity (F_ROH) and consanguinity
-      tier, and audit trio VCFs per chromosome for maternal or paternal
-      Uniparental Disomy (UPD) via obligate-heterozygote Mendelian violations.
-    params:
-      vcf:
-        type: string
-        format: input-path
-        required: true
-        description: Single-sample or trio germline VCF/VCF.gz file.
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for roh_segments.tsv, upd_chromosome_summary.tsv,
-          and roh_upd_ideogram.png.
-      proband_id:
-        type: string
-        required: false
-        description: Proband sample ID in VCF (defaults to first sample).
-      mother_id:
-        type: string
-        required: false
-        description: Optional mother sample ID in VCF for trio UPD detection.
-      father_id:
-        type: string
-        required: false
-        description: Optional father sample ID in VCF for trio UPD detection.
-      min_roh_kb:
-        type: number
-        required: false
-        description: Minimum ROH segment length in kb (default 500).
-      min_roh_snps:
-        type: integer
-        required: false
-        minimum: 5
-        description: Minimum SNVs per ROH segment (default 15).
-      max_het_rate:
-        type: number
-        required: false
-        description: Max heterozygous genotyping-error rate inside ROH (default 0.05).
-      min_dp:
-        type: integer
-        required: false
-        minimum: 0
-        description: Minimum genotype read depth DP filter (default 10).
-      min_gq:
-        type: integer
-        required: false
-        minimum: 0
-        description: Minimum genotype quality GQ filter (default 20).
+- name: cnv_sv_integrate
+  script: ./scripts/germ_cnv_sv_integrate.py
+  run:
+  - python
+  - ./scripts/germ_cnv_sv_integrate.py
+  approval: write
+  timeoutSeconds: 600
+  description: Score germline CNV/SV calls (DEL, DUP, INV, BND) using ClinGen/ACMG 2020 Riggs dosage-sensitivity
+    criteria and cross-reference rare coding SNVs to uncover trans-acting SNV + exon-DEL compound heterozygotes.
+  params:
+    sv_calls:
+      type: string
+      format: input-path
+      required: true
+      description: Germline CNV/SV BED, TSV/CSV, or VCF from Manta, CNVkit, ExomeDepth, or GATK-gCNV.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for classified germline CNV/SV TSV, SNV+CNV compound hits TSV, and
+        dosage summary figure.
+    snv_candidates:
+      type: string
+      format: input-path
+      required: false
+      description: Optional rare SNV/indel candidates TSV from germ_vcf_filter or germ_acmg_prioritize
+        to detect SNV + DEL compound heterozygotes.
+    gene_bed:
+      type: string
+      format: input-path
+      required: false
+      description: Optional exon/gene coordinate BED/TSV augmenting built-in ClinGen dosage-sensitive
+        gene intervals.
+- name: pgx_star_allele
+  script: ./scripts/germ_pgx_star_allele.py
+  run:
+  - python
+  - ./scripts/germ_pgx_star_allele.py
+  approval: write
+  timeoutSeconds: 600
+  description: Resolve CPIC star-allele diplotypes, Activity Scores, metabolizer and transporter phenotypes,
+    and CPIC Level A clinical dosing alerts across CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT,
+    NUDT15, and UGT1A1 from pre-called diplotypes or rsID/VCF genotypes.
+  params:
+    genotypes:
+      type: string
+      format: input-path
+      required: true
+      description: Germline VCF/VCF.gz or TSV/CSV with star-allele diplotypes (gene, diplotype) or rsID/position
+        genotypes.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for CPIC diplotype phenotypes TSV, drug recommendations TSV, and actionability
+        overview figure.
+- name: roh_upd
+  script: ./scripts/germ_roh_upd.py
+  run:
+  - python
+  - ./scripts/germ_roh_upd.py
+  approval: write
+  timeoutSeconds: 600
+  description: Detect autosomal Runs of Homozygosity (ROH) with heterozygous error tolerance, calculate
+    genome-wide autozygosity (F_ROH) and consanguinity tier, and audit trio VCFs per chromosome for maternal
+    or paternal Uniparental Disomy (UPD) via obligate-heterozygote Mendelian violations.
+  params:
+    vcf:
+      type: string
+      format: input-path
+      required: true
+      description: Single-sample or trio germline VCF/VCF.gz file.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for roh_segments.tsv, upd_chromosome_summary.tsv, and roh_upd_ideogram.png.
+    proband_id:
+      type: string
+      required: false
+      description: Proband sample ID in VCF (defaults to first sample).
+    mother_id:
+      type: string
+      required: false
+      description: Optional mother sample ID in VCF for trio UPD detection.
+    father_id:
+      type: string
+      required: false
+      description: Optional father sample ID in VCF for trio UPD detection.
+    min_roh_kb:
+      type: number
+      required: false
+      description: Minimum ROH segment length in kb (default 500).
+    min_roh_snps:
+      type: integer
+      required: false
+      minimum: 5
+      description: Minimum SNVs per ROH segment (default 15).
+    max_het_rate:
+      type: number
+      required: false
+      description: Max heterozygous genotyping-error rate inside ROH (default 0.05).
+    min_dp:
+      type: integer
+      required: false
+      minimum: 0
+      description: Minimum genotype read depth DP filter (default 10).
+    min_gq:
+      type: integer
+      required: false
+      minimum: 0
+      description: Minimum genotype quality GQ filter (default 20).
+- name: mtdna_heteroplasmy
+  script: ./scripts/germ_mtdna_heteroplasmy.py
+  run:
+  - python
+  - ./scripts/germ_mtdna_heteroplasmy.py
+  approval: write
+  timeoutSeconds: 600
+  description: Audit mitochondrial DNA (chrM/MT) heteroplasmy fractions, read depth, strand bias, rCRS
+    gene annotations, MITOMAP Confirmed Pathogenic variants (MELAS/MERRF/LHON/NARP/deafness), and trio
+    maternal transmission vs paternal contamination.
+  params:
+    vcf:
+      type: string
+      format: input-path
+      required: true
+      description: Single-sample or trio VCF/VCF.gz containing chrM/MT variants.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for mtdna_variants.tsv, mtdna_summary.tsv, and mtdna_heteroplasmy_map.png.
+    proband_id:
+      type: string
+      required: false
+      description: Proband sample ID in VCF (defaults to first sample).
+    mother_id:
+      type: string
+      required: false
+      description: Optional mother sample ID for maternal transmission audit.
+    father_id:
+      type: string
+      required: false
+      description: Optional father sample ID for paternal leakage / contamination check.
+    min_hf:
+      type: number
+      required: false
+      description: Minimum proband heteroplasmy fraction to report (default 0.01).
+    min_dp:
+      type: integer
+      required: false
+      minimum: 1
+      description: Minimum proband mtDNA read depth DP (default 20).

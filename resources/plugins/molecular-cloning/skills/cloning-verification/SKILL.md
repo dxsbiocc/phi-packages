@@ -22,6 +22,7 @@ Align Sanger sequencing reads (FASTA/FASTQ/AB1 text exports) against the expecte
 | Tool | Purpose | Jump |
 | --- | --- | --- |
 | `mc_sanger_verify.py` | Align Sanger reads/FASTA against expected construct reference to verify insert junctions, ORFs, and point/indel mutations | [Usage](#mc_sanger_verifypy) |
+| `mc_crispr_edit_quant.py` | Quantify CRISPR amplicon editing outcomes (CRISPResso2-style NHEJ/HDR/frameshift profiling via exact affine-gap NW alignment) | [Usage](#mc_crispr_edit_quantpy) |
 
 ---
 

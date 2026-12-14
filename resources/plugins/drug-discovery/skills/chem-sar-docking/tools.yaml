@@ -8,10 +8,9 @@ tools:
   - ./scripts/chem_sar_cliff.py
   approval: write
   timeoutSeconds: 600
-  description: 'Structure-Activity Relationship (SAR) and activity-cliff analysis:
-    normalize potency to pIC50, compute Ligand Efficiency (LE) and Lipophilic Ligand
-    Efficiency (LLE), build pairwise ECFP4 Tanimoto similarity matrix, compute Guha-Van
-    Drie SALI, and flag Activity Cliffs.'
+  description: 'Structure-Activity Relationship (SAR) and activity-cliff analysis: normalize potency to
+    pIC50, compute Ligand Efficiency (LE) and Lipophilic Ligand Efficiency (LLE), build pairwise ECFP4
+    Tanimoto similarity matrix, compute Guha-Van Drie SALI, and flag Activity Cliffs.'
   params:
     compounds:
       type: string
@@ -21,14 +20,12 @@ tools:
     potency_col:
       type: string
       required: true
-      description: Column name containing potency measurements (e.g. ic50_nm, ki_nm,
-        or pic50).
+      description: Column name containing potency measurements (e.g. ic50_nm, ki_nm, or pic50).
     output_dir:
       type: string
       format: project-path
       required: true
-      description: Output directory for sar_metrics.tsv, activity_cliffs.tsv, and
-        sar_lle_cliff_landscape.png.
+      description: Output directory for sar_metrics.tsv, activity_cliffs.tsv, and sar_lle_cliff_landscape.png.
     potency_scale:
       type: string
       enum:
@@ -48,8 +45,7 @@ tools:
     similarity_threshold:
       type: number
       required: false
-      description: Minimum ECFP4 Tanimoto similarity to flag an activity cliff pair
-        (default 0.55).
+      description: Minimum ECFP4 Tanimoto similarity to flag an activity cliff pair (default 0.55).
 - name: docking_eval
   script: ./scripts/chem_docking_eval.py
   run:
@@ -57,17 +53,16 @@ tools:
   - ./scripts/chem_docking_eval.py
   approval: write
   timeoutSeconds: 600
-  description: 'Virtual-screening docking and co-folding score evaluation: join ligand
-    structures, filter PAINS/Brenk alerts, compute size-normalized LE_dock and SILE,
-    fuse optional auxiliary scores via consensus ranking, and select cluster-diverse
-    top hits.'
+  description: 'Virtual-screening docking and co-folding score evaluation: join ligand structures, filter
+    PAINS/Brenk alerts, compute size-normalized LE_dock and SILE, fuse optional auxiliary scores via consensus
+    ranking, and select cluster-diverse top hits.'
   params:
     docking_scores:
       type: string
       format: input-path
       required: true
-      description: Docking/affinity score TSV/CSV (Vina, GNINA, Glide, or boltz2)
-        with compound ID, score, and optional SMILES.
+      description: Docking/affinity score TSV/CSV (Vina, GNINA, Glide, or boltz2) with compound ID, score,
+        and optional SMILES.
     score_col:
       type: string
       required: true
@@ -85,13 +80,12 @@ tools:
     higher_is_better:
       type: boolean
       required: false
-      description: Set true when larger primary scores are better (e.g. CNNscore or
-        pKd); default false for negative deltaG/Vina kcal/mol.
+      description: Set true when larger primary scores are better (e.g. CNNscore or pKd); default false
+        for negative deltaG/Vina kcal/mol.
     aux_score_col:
       type: string
       required: false
-      description: Optional secondary score column (e.g. cnn_score) for consensus
-        Z-score and rank fusion.
+      description: Optional secondary score column (e.g. cnn_score) for consensus Z-score and rank fusion.
     top_n:
       type: integer
       required: false
@@ -103,10 +97,9 @@ tools:
   - ./scripts/chem_scaffold_mmp.py
   approval: write
   timeoutSeconds: 600
-  description: 'RDKit Bemis-Murcko scaffold decomposition (exact and generic frameworks),
-    Taylor-Butina ECFP4 Tanimoto chemical-series clustering, and Hussain-Rea Matched
-    Molecular Pair Analysis (rdMMPA) quantifying median delta-pIC50, delta-cLogP,
-    and delta-TPSA across R1 >> R2 transformations.'
+  description: RDKit Bemis-Murcko scaffold decomposition (exact and generic frameworks), Taylor-Butina
+    ECFP4 Tanimoto chemical-series clustering, and Hussain-Rea Matched Molecular Pair Analysis (rdMMPA)
+    quantifying median delta-pIC50, delta-cLogP, and delta-TPSA across R1 >> R2 transformations.
   params:
     compounds:
       type: string
@@ -117,13 +110,12 @@ tools:
       type: string
       format: project-path
       required: true
-      description: Output directory for scaffold_clusters.tsv, mmp_pairs.tsv,
-        mmp_transformations.tsv, and scaffold_mmp_overview.png.
+      description: Output directory for scaffold_clusters.tsv, mmp_pairs.tsv, mmp_transformations.tsv,
+        and scaffold_mmp_overview.png.
     potency_col:
       type: string
       required: false
-      description: Optional potency column (e.g. pIC50, ic50_nm) for MMP delta-potency
-        analysis.
+      description: Optional potency column (e.g. pIC50, ic50_nm) for MMP delta-potency analysis.
     potency_scale:
       type: string
       enum:
@@ -135,9 +127,55 @@ tools:
     cluster_cutoff:
       type: number
       required: false
-      description: Taylor-Butina Tanimoto distance cutoff (default 0.35, i.e. similarity
-        >= 0.65).
+      description: Taylor-Butina Tanimoto distance cutoff (default 0.35, i.e. similarity >= 0.65).
     max_mmp_rgroup_atoms:
       type: integer
       required: false
       description: Maximum heavy atoms in a variable R-group for MMPA (default 13).
+- name: rgroup_freewilson
+  script: ./scripts/chem_rgroup_freewilson.py
+  run:
+  - python
+  - ./scripts/chem_rgroup_freewilson.py
+  approval: write
+  timeoutSeconds: 600
+  description: RDKit rdFMCS + rdRGroupDecomposition R-group SAR matrix and Free-Wilson (1964) additive
+    QSAR regression with Leave-One-Out Q2/RMSE, non-additive synergy/antagonism flagging, and untested
+    virtual R-group enumeration.
+  params:
+    compounds:
+      type: string
+      format: input-path
+      required: true
+      description: Input compound table (.tsv/.csv) with SMILES and potency.
+    potency_col:
+      type: string
+      required: true
+      description: Potency column name (e.g. pIC50, ic50_nm).
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for rgroup_matrix_predictions.tsv, free_wilson_effects.tsv, virtual_rgroup_proposals.tsv,
+        and rgroup_freewilson_overview.png.
+    potency_scale:
+      type: string
+      enum:
+      - pIC50
+      - nM
+      - uM
+      required: false
+      description: Scale of potency_col (default pIC50).
+    core_smarts:
+      type: string
+      required: false
+      description: Optional SMARTS/SMILES core scaffold (auto-detected via rdFMCS if omitted).
+    ridge_alpha:
+      type: number
+      required: false
+      description: Ridge L2 regularization alpha for Free-Wilson regression (default 1e-3).
+    top_virtual:
+      type: integer
+      required: false
+      minimum: 1
+      description: Maximum untested virtual R-group combinations to output (default 25).

@@ -60,7 +60,7 @@ Load only the skill(s) matching the active stage of the study:
 
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
-| Audit HTS screening plates (Z'-factor, SSMD, positive/negative control separation, edge effects) and fit 4-parameter logistic (4PL) dose-response curves for IC50, EC50, AUC, Emax, and R^2 quality metrics | `pgx-preprocess-curves` | `hts_qc`, `dose_response` |
+| Audit HTS screening plates (Z'-factor, SSMD, positive/negative control separation, edge effects), fit 4-parameter logistic (4PL) dose-response curves, run Non-Compartmental PK Analysis (NCA) + FDA Bioequivalence, and simulate compartmental multi-dose steady-state PK & target attainment | `pgx-preprocess-curves` | `hts_qc`, `dose_response`, `nca_pk`, `pk_sim` |
 | Quantify pairwise drug-combination synergy and antagonism surfaces across dose matrices using Bliss independence, Loewe additivity, HSA, and ZIP reference models | `pgx-synergy` | `synergy` |
 | Identify genomic/expression drug-sensitivity biomarkers with BH-FDR and tissue covariate adjustment, and train/evaluate cross-validated ridge/elastic-net cohort drug-response predictors | `pgx-biomarker-cohort` | `biomarker`, `predict_cohort` |
 
@@ -73,6 +73,8 @@ You are Phi's pharmacogenomics and drug-screening analysis specialist.
 | Public GDSC / DepMap / PharmGKB / CPIC database lookup | `pharmacogenomics` MCP connector (when enabled in workspace) |
 | High-throughput screen plate QC ($Z'$-factor, SSMD, `B-score`) | `pgx_hts_qc` |
 | Dose-response curve fitting ($\text{IC}_{50}, \text{EC}_{50}, \text{AUC}, \text{AAC}, E_{\infty}$) | `pgx_dose_response` |
+| Non-Compartmental PK Analysis ($C_{\max}, T_{\max}, \text{AUC}_{0\to\infty}, \lambda_z, t_{1/2}, CL/F, V_z/F$) & FDA Bioequivalence | `pgx_nca_pk` |
+| 1/2-Compartment multi-dose steady-state PK simulator & PTA% | `pgx_pk_sim` |
 | 2D drug-combination synergy (**ZIP**, **Bliss**, **Loewe**, **HSA**) | `pgx_synergy` |
 | Genomic/transcriptomic biomarker screening vs drug response | `pgx_biomarker` |
 | Cell-line-to-patient cohort drug sensitivity prediction (`RidgeCV`) | `pgx_predict_cohort` |

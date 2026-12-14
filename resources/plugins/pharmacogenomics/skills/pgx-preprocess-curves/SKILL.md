@@ -23,6 +23,8 @@ Audit HTS screening plates (Z'-factor, SSMD, positive/negative control separatio
 | --- | --- | --- |
 | `pgx_hts_qc.py` | Evaluate 96/384-well HTS plates via Z'-factor, SSMD, spatial row/column bias diagnostics, B-score normalization, and hit calling | [Usage](#pgx_hts_qcpy) |
 | `pgx_dose_response.py` | Fit 4-parameter log-logistic Hill dose-response curves (IC50, EC50, Emax, AUC/AAC) with range-boundary censoring | [Usage](#pgx_dose_responsepy) |
+| `pgx_nca_pk.py` | Run WinNonlin/PKNCA Non-Compartmental Pharmacokinetic Analysis (Cmax, Tmax, Linear-Up/Log-Down AUC/AUMC, lambda_z, t1/2, CL/F, Vz/F) and FDA 80%-125% Bioequivalence | [Usage](#pgx_nca_pkpy) |
+| `pgx_pk_sim.py` | Simulate 1/2-compartment multi-dose steady-state PK profiles (Cmax_ss, Cmin_ss, R_ac), population 90% PI, and therapeutic window target attainment (PTA%) | [Usage](#pgx_pk_simpy) |
 
 ---
 
@@ -53,6 +55,22 @@ python ./scripts/pgx_dose_response.py \
   --output_dir <output_dir>
 ```
 Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `pgx_nca_pk.py`
+
+### When to Use
+- Non-Compartmental Pharmacokinetic Analysis (WinNonlin / PKNCA standard) on plasma concentration-time profiles: `Cmax`, `Tmax`, Linear-Up / Log-Down trapezoidal `AUC(0->tlast)` and `AUMC(0->tlast)`, optimal adjusted-R² terminal slope `lambda_z`, `t1/2`, `AUC(0->inf)`, `%AUC_extrap` QC (`>20%`), `CL/F`, `Vz/F`, `MRT`, and optional FDA 80%-125% Bioequivalence GMR + 90% CI.
+
+### How to Use
+```bash
+python ./scripts/pgx_nca_pk.py \
+  --pk_data <pk_data> \
+  --output_dir <output_dir> \
+  --dose 100 \
+  --reference_group Reference
+```
 
 ---
 

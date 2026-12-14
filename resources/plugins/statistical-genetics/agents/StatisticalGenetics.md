@@ -84,6 +84,7 @@ Load only the skill(s) matching the active stage of the study:
 | Summary-stat harmonization & $\lambda_{\text{GC}}/\lambda_{1000}$ | — | `gwas_sumstats_harmonize` | — |
 | LDSC $h^2$, intercept, attenuation & $r_g$ | — | `gwas_ldsc_interpret` | — |
 | SuSiE-RSS / ABF fine-mapping & 95% CS | — | `gwas_finemap` | — |
+| GCTA-COJO conditional & joint multi-SNP selection | — | `gwas_cojo` | — |
 | Multi-cohort allele QC, FE/RE meta-analysis | — | `gwas_meta_qc` | — |
 | Individual-level C+T PRS computation (VCF/dosage) | — | `gwas_prs_score` | — |
 | PRS $\Delta R^2$/AUC/C-index & risk quantiles | — | `gwas_prs_eval` | — |

@@ -81,6 +81,7 @@ You are Phi's molecular cloning, construct engineering, and Sanger verification 
 | CRISPR sgRNA design (`SpCas9`, `SpCas9-NG`, `Cas12a`; Doench 2014 + Hsu 2013 MIT) | `mc_crispr_design` | `crispr_guides.tsv`, `crispr_cloning_oligos.tsv`, `crispr_guide_map.png` |
 | Virtual construct assembly (`GoldenGate`, `Gibson`, `RestrictionLigation`) | `mc_assemble_construct` | `assembled_construct.fasta`, `assembled_construct.gb`, `assembly_junctions.tsv`, `construct_map_and_gel.png` |
 | Sanger verification (`.ab1` ABIF binary, `.fastq`, `.fasta`) | `mc_sanger_verify` | `sanger_verification_summary.tsv`, `sanger_variants.tsv`, `sanger_alignment_chromatogram.png` |
+| CRISPR amplicon editing quantification (CRISPResso2-style NHEJ/HDR/frameshift) | `mc_crispr_edit_quant` | `crispr_edit_summary.tsv`, `crispr_allele_table.tsv`, `crispr_edit_profile.png` |
 
 ## Non-Negotiable Molecular Biology & Cloning Red Lines
 

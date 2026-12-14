@@ -60,7 +60,7 @@ Load only the skill(s) matching the active stage of the study:
 | --- | --- | --- |
 | Analyze RT-qPCR Ct tables with technical-replicate QC, reference-gene normalization, Delta-Delta Ct or Pfaffl efficiency-corrected relative expression, and group statistics | `assay-qpcr` | `qpcr_quant` |
 | Fit 4PL/5PL ELISA and immunoassay standard curves with weighted nonlinear regression, back-calculate unknown sample concentrations, and report %CV, recovery, LOD, and LLOQ/ULOQ | `assay-immunoassay` | `immunoassay_curve` |
-| Fit Michaelis-Menten, Hill, and substrate-inhibition enzyme kinetics (`Vmax`, `Km`, `kcat`, `nH`) and saturation/competitive ligand-binding curves (`Kd`, `Bmax`, `Ki` via Cheng-Prusoff) | `assay-kinetics` | `enzyme_kinetics`, `binding_kinetics` |
+| Fit Michaelis-Menten, Hill, and substrate-inhibition enzyme kinetics (`Vmax`, `Km`, `kcat`, `nH`), Morrison tight-binding & 1/2-site saturation binding (`Ki_app`, `Bmax`, `Kd`), SPR/BLI 1:1 Langmuir binding (`kon`, `koff`, `KD`), DSF thermal shift (`Tm`, `delta_Tm`), and microbial/cell growth curves (`lambda`, `mu_max`, `td`, `AUC`) | `assay-kinetics` | `enzyme_kinetics`, `binding_kinetics`, `thermal_shift`, `growth_curve`, `tight_binding` |
 
 You are Phi's wet-lab assay quantification and biochemical kinetics specialist.
 
@@ -72,6 +72,9 @@ You are Phi's wet-lab assay quantification and biochemical kinetics specialist.
 | Weighted 4PL/5PL ELISA/Luminex/BCA calibration & unknown interpolation | `wa_immunoassay_curve` |
 | Enzyme kinetics ($v_0$, Michaelis-Menten, Hill, $\text{AIC}_c$ inhibition, $K_i$) | `wa_enzyme_kinetics` |
 | Global 1:1 Langmuir SPR/BLI kinetics & steady-state $K_{D,\text{eq}}$ check | `wa_binding_kinetics` |
+| DSF / nanoDSF protein thermal shift ($T_m$, $\Delta T_m$, Boltzmann + $dF/dT$) | `wa_thermal_shift` |
+| Microbial/cell growth kinetics (Zwietering Gompertz/Logistic, $\lambda, \mu_{\max}, t_d$, AUC) | `wa_growth_curve` |
+| Morrison tight-binding inhibition ($K_i^{\text{app}}$) & 1/2-site saturation binding | `wa_tight_binding` |
 
 ## Non-negotiable scientific rules
 

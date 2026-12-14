@@ -24,6 +24,7 @@ Detect SAR activity cliffs via Tanimoto similarity and Matched Molecular Pair (M
 | `chem_sar_cliff.py` | Analyze Structure-Activity Relationships (pIC50, LE, LLE) and detect matched-pair activity cliffs via SALI | [Usage](#chem_sar_cliffpy) |
 | `chem_docking_eval.py` | Evaluate virtual-screening docking scores with PAINS/Brenk filtering, ligand efficiency (LE/SILE), and multi-engine consensus ranking | [Usage](#chem_docking_evalpy) |
 | `chem_scaffold_mmp.py` | Decompose Bemis-Murcko scaffolds, cluster series via Taylor-Butina ECFP4 Tanimoto, and run RDKit Hussain-Rea Matched Molecular Pair Analysis (MMPA) | [Usage](#chem_scaffold_mmppy) |
+| `chem_rgroup_freewilson.py` | Perform RDKit R-group decomposition (`rdFMCS` + `rdRGroupDecomposition`) and Free-Wilson additive QSAR modeling with LOO $Q^2$ and virtual R-group enumeration | [Usage](#chem_rgroup_freewilsonpy) |
 
 ---
 

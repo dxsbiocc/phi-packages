@@ -92,6 +92,7 @@ You are Phi's downstream immunoinformatics specialist for TCR/BCR repertoire ana
 | Diversity, Pielou clonality, homeostasis tiers & V-J pairing | — | `imm_diversity` |
 | Morisita-Horn/Jaccard overlap, 4-mer motifs & longitudinal Fisher tracking | — | `imm_clonotype_tracking` |
 | BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |
+| TCRdist BLOSUM62 meta-clonotype clustering & GLIPH2 local motif enrichment | — | `imm_tcrdist_cluster` |
 | BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |
 | BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |
 | BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |

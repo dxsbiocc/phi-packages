@@ -1,4 +1,3 @@
-# Tool parameter specifications for cloning-verification
 skill: cloning-verification
 environment: phi:base@1
 tools:
@@ -80,3 +79,58 @@ tools:
       format: input-path
       required: false
       description: Optional second construct to rank best diagnostic enzymes
+- name: crispr_edit_quant
+  script: ./scripts/mc_crispr_edit_quant.py
+  run:
+  - python
+  - ./scripts/mc_crispr_edit_quant.py
+  approval: write
+  timeoutSeconds: 600
+  description: CRISPResso2-style amplicon sequencing editing quantification using exact affine-gap Needleman-Wunsch
+    alignment around the SpCas9/Cas12a cleavage site, classifying UNMODIFIED, HDR, NHEJ_DEL/INS/SUB, and
+    frameshift vs in-frame fractions.
+  params:
+    reads:
+      type: string
+      format: input-path
+      required: true
+      description: Amplicon sequencing reads (.fastq, .fastq.gz, or .fasta).
+    amplicon_fasta:
+      type: string
+      format: input-path
+      required: true
+      description: Reference WT amplicon FASTA file.
+    guide_seq:
+      type: string
+      required: true
+      description: 20-23 nt sgRNA/crRNA spacer sequence (without PAM).
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for crispr_edit_summary.tsv, crispr_allele_table.tsv, and crispr_edit_profile.png.
+    hdr_amplicon:
+      type: string
+      format: input-path
+      required: false
+      description: Optional expected HDR edited amplicon FASTA file.
+    nuclease:
+      type: string
+      enum:
+      - SpCas9
+      - Cas12a
+      required: false
+      description: Nuclease cleavage offset model (default SpCas9).
+    quant_window:
+      type: integer
+      required: false
+      minimum: 1
+      description: Quantification window half-width around cut site in bp (default 3).
+    min_avg_q:
+      type: number
+      required: false
+      description: Minimum mean Phred Q-score per FASTQ read (default 20.0).
+    min_identity:
+      type: number
+      required: false
+      description: Minimum alignment identity to reference amplicon (default 0.60).

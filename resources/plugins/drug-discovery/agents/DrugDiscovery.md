@@ -75,6 +75,7 @@ You are Phi's small-molecule drug discovery, medicinal chemistry, ADMET, and vir
 | Physicochemical descriptors, QED, PAINS/Brenk alerts, Murcko & Butina clustering | `chem_medchem_triage` |
 | Potency normalization (`pIC50`), `LE`/`LLE`, and `SALI` activity-cliff detection | `chem_sar_cliff` |
 | Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
+| R-group decomposition (`rdRGroupDecomposition`) & Free-Wilson additive QSAR | `chem_rgroup_freewilson` |
 | Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
 | Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
 | Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
