@@ -1,10 +1,17 @@
-# multi-omics · 0.2.1
+# multi-omics · 1.0.0
 
 Cross-modality multi-omics joint integration plugin (`toolPrefix: mo`, agent
-`MultiOmics`, private pure-conda environment `plugin:multi-omics` with
-three-platform explicit locks).
+`MultiOmics`, bound to `phi:base@1`).
 
-## Scope & division of work
+## Architecture (4 Skills + Shared `lib/_common.py`)
+
+- `skills/multiomics-workflow` — orchestrator skill (triage, scope boundaries, and stage routing; no executable scripts).
+- `skills/multiomics-preprocess` — `mo_inspect.py`, `mo_rna_protein.py` (`tools.yaml` + JSON output schemas).
+- `skills/multiomics-integration` — `mo_pair_assoc.py`, `mo_factor_integration.py` (`tools.yaml` + JSON output schemas).
+- `skills/multiomics-subtyping` — `mo_subtype.py` (`tools.yaml` + JSON output schema).
+- `lib/_common.py` — shared matrix loading, scale inference, compositional CLR/log1p/z-score transforms, metadata alignment, BH FDR, and artifact provenance utilities.
+
+## Scope & Division of Work
 
 - **Single-modality QC, normalization, and differential testing**: run first in
   the respective domain plugins (`bulk-rna-seq`, `proteomics`, `metabolomics`,

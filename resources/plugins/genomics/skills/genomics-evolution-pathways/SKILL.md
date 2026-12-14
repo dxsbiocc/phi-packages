@@ -1,0 +1,95 @@
+---
+name: genomics-evolution-pathways
+description: >-
+  Compute FoCR-compliant Tumor Mutational Burden (TMB) and CNV-aware MATH
+  intratumor heterogeneity, test pairwise somatic co-occurrence/exclusivity and
+  the 10 canonical Sanchez-Vega oncogenic signaling pathways plus cohort/clinical
+  differential mutation testing, and estimate McGranahan/PyClone Cancer Cell
+  Fraction (CCF) clonal vs subclonal architecture with Williams 1/f neutral tail
+  testing.
+phi:
+  environment: phi:base@1
+  tools: ./tools.yaml
+  attachTo:
+    - Genomics
+---
+
+# Role & Scope
+
+Quantify Tumor Mutational Burden (TMB), intratumor heterogeneity (MATH), somatic co-occurrence/exclusivity, canonical oncogenic signaling pathways (Sanchez-Vega et al., Cell 2018), cohort/clinical differential mutation frequencies, and Cancer Cell Fraction (CCF) clonal architecture. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
+
+**Workspace rule**: Run standard burden, pathway, and clonality analyses directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom pathway gene sets, custom driver lists, custom subclonal VAF windows) or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+
+# Tools
+
+| Tool | Purpose | Jump |
+| --- | --- | --- |
+| `gen_tmb_ith.py` | FoCR TMB (`mutations / capture_size_mb`), CNV-aware Mroz/Rocco `MATH` score & clinical group tests | [Usage](#gen_tmb_ithpy) |
+| `gen_interactions.py` | Pairwise Fisher co-occurrence/exclusivity (+ BH FDR), 10 Sanchez-Vega pathways & cohort/group diff | [Usage](#gen_interactionspy) |
+| `gen_clonality.py` | Binomial multiplicity MLE & Clopper-Pearson 95% CI CCF, clonal/subclonal drivers & Williams $1/f$ tail | [Usage](#gen_clonalitypy) |
+
+---
+
+## `gen_tmb_ith.py`
+
+### When to Use
+- Compute per-sample coding non-synonymous TMB (`mutations / capture_size_mb`) and MATH (`100 * MAD(VAF) / median(VAF)`) after confirming the assay's callable coding territory (`--capture_size_mb`).
+- Always pass `--seg` when copy-number segments are available so variants inside CNV-altered regions (`|Segment_Mean| >= cnv_seg_cutoff`) are excluded from MATH VAF spread calculations.
+
+### How to Use
+```bash
+python ./scripts/gen_tmb_ith.py \
+  --maf results/cohort.maf \
+  --capture_size_mb 38.0 \
+  --min_vaf 0.05 \
+  --seg data/cnv.seg \
+  --clinical data/clinical.tsv --group_col response \
+  --output_dir results/tmb_ith
+```
+Verify `tmb_median`, `tmb_high_ge10_samples`, `math_median`, `cnv_filtered_for_math`, and `group_comparison` in stdout JSON.
+
+---
+
+## `gen_interactions.py`
+
+### When to Use
+- Identify statistically significant co-occurring or mutually exclusive driver pairs (2×2 Fisher's exact test + BH FDR), summarize altered sample fractions across the 10 canonical Sanchez-Vega oncogenic pathways, and optionally compare mutation prevalence between two clinical groups (`--clinical --group_col --case --control`) or two cohorts (`--compare_maf`).
+
+### How to Use
+```bash
+python ./scripts/gen_interactions.py \
+  --maf results/cohort.maf \
+  --clinical data/clinical.tsv \
+  --group_col response --case responder --control nonresponder \
+  --top_genes 20 --min_mut 3 --fdr 0.05 \
+  --output_dir results/interactions
+```
+Verify `n_significant_pairs`, `pathways`, `cohort_comparison`, and rendered plots (`oncogenic-pathways.png`, `somatic-interactions.png`) in stdout JSON.
+
+---
+
+## `gen_clonality.py`
+
+### When to Use
+- Estimate per-variant Cancer Cell Fraction (`CCF`) with Binomial multiplicity MLE and exact Clopper-Pearson 95% CIs, separate clonal (`ccf_ci_high >= 0.95` or `ccf >= clonal_ccf_cutoff`) from subclonal driver mutations, and evaluate Williams et al. (2016) neutral subclonal tail linearity ($M(f) \propto 1/f$ over $0.12 \le \text{VAF} \le 0.24$).
+- Pass `--purity_table` and `--segments` whenever measured purity/ploidy and copy-number tables exist.
+
+### How to Use
+```bash
+python ./scripts/gen_clonality.py \
+  --maf results/cohort.maf \
+  --purity_table data/purity.tsv \
+  --segments data/cnv_segments.tsv \
+  --clonal_ccf_cutoff 0.85 \
+  --output_dir results/clonality
+```
+Verify `median_ccf`, `median_clonal_fraction`, `median_r2_neutral`, `samples`, and `ccf_clonal_architecture.png` in stdout JSON.
+
+---
+
+# Pitfalls & Troubleshooting
+
+- **Fabricated `capture_size_mb`**: Never guess WES vs targeted panel territory; ask the user or verify the capture BED/kit size before calling `gen_tmb_ith.py`.
+- **Oncogenicity vs clinical actionability**: Pathway hits in `gen_interactions.py` reflect biological oncogenicity, not AMP/ASCO/CAP Tier I therapeutic actionability.
+- **Unmeasured purity or copy number in CCF**: When `--purity_table` or `--segments` is omitted, `gen_clonality.py` falls back to `default_purity` (`0.70`) and `default_cn` (`2`); disclose those assumptions prominently when reporting clonal vs subclonal driver calls.
+- **Small cohort power**: Pairwise interaction and differential mutation tests require adequate sample size (`n >= 2` per group minimum; larger cohorts needed for FDR-controlled power).

@@ -1,0 +1,74 @@
+# Tool parameter specifications for chem-admet-triage
+skill: chem-admet-triage
+environment: plugin:drug-discovery
+
+tools:
+  - name: medchem_triage
+    script: ./scripts/chem_medchem_triage.py
+    run: [python, ./scripts/chem_medchem_triage.py]
+    approval: write
+    output: ./schemas/medchem-triage-result.json
+    timeoutSeconds: 600
+    description: >-
+      Medicinal chemistry library triage: compute MW, cLogP, TPSA, HBD, HBA,
+      RotBonds, Fsp3, QED, synthetic complexity (1-10), Lipinski Ro5 & Veber
+      compliance, PAINS & Brenk structural alerts, Bemis-Murcko scaffolds, and
+      Taylor-Butina ECFP4 diversity clusters with lead-like/drug-like tiers.
+    params:
+      compounds:
+        type: string
+        format: input-path
+        required: true
+        description: Input TSV/CSV table containing compound SMILES and optional IDs.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for medchem_triage.tsv, scaffold_summary.tsv, and
+          chemical_space_qed.png.
+      smiles_col:
+        type: string
+        required: false
+        description: Optional SMILES column name (auto-detected if omitted).
+      id_col:
+        type: string
+        required: false
+        description: Optional compound ID column name (auto-detected if omitted).
+      cluster_cutoff:
+        type: number
+        required: false
+        description: >-
+          Taylor-Butina Tanimoto distance cutoff in (0, 1) (default 0.4,
+          corresponding to similarity >= 0.6).
+
+  - name: admet_profile
+    script: ./scripts/chem_admet_profile.py
+    run: [python, ./scripts/chem_admet_profile.py]
+    approval: write
+    output: ./schemas/admet-profile-result.json
+    timeoutSeconds: 600
+    description: >-
+      Physicochemical ADMET and safety liability profiling: BOILED-Egg HIA and
+      BBB permeation classification, Wager CNS MPO (0-6), Delaney ESOL aqueous
+      solubility logS, Pfizer 3/75 promiscuity risk, GSK 4/400 ADMET risk, and
+      hERG basic-amine lipophilicity liability flagging.
+    params:
+      compounds:
+        type: string
+        format: input-path
+        required: true
+        description: Input TSV/CSV compound table with SMILES and optional compound IDs.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for admet_profile.tsv and boiled_egg_admet.png.
+      smiles_col:
+        type: string
+        required: false
+        description: Optional SMILES column name (auto-detected if omitted).
+      id_col:
+        type: string
+        required: false
+        description: Optional compound ID column name (auto-detected if omitted).

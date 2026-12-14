@@ -1,0 +1,121 @@
+# Tool parameter specifications for genomics-preprocess
+skill: genomics-preprocess
+environment: phi:base@1
+
+tools:
+  - name: vcf2maf
+    script: ./scripts/gen_vcf2maf.py
+    run: [python, ./scripts/gen_vcf2maf.py]
+    approval: write
+    output: ./schemas/vcf2maf-result.json
+    timeoutSeconds: 600
+    description: >-
+      Convert an annotated somatic VCF (.vcf or .vcf.gz from nf-core/sarek,
+      VEP CSQ, SnpEff ANN, or ANNOVAR) into a GDC-compliant MAF TSV with
+      severity-prioritized transcript selection, t_depth/t_ref_count/t_alt_count/t_vaf
+      extraction, and optional 3-mer Context extraction from a reference FASTA
+      for downstream SBS96 signature refitting.
+    params:
+      vcf:
+        type: string
+        format: input-path
+        required: true
+        description: Annotated somatic VCF file (.vcf or .vcf.gz).
+      output_maf:
+        type: string
+        format: project-path
+        required: true
+        description: Output GDC MAF TSV path (.maf or .tsv).
+      tumor_sample:
+        type: string
+        required: false
+        description: Optional explicit tumor sample column or barcode.
+      normal_sample:
+        type: string
+        required: false
+        description: Optional matched normal sample column name in the VCF.
+      include_filtered:
+        type: boolean
+        default: false
+        description: Retain non-PASS VCF records instead of filtering to PASS / '.' only.
+      pass_only:
+        type: boolean
+        required: false
+        description: CLI alias to retain only PASS / '.' records (defaults to inverse of include_filtered).
+      ref_fasta:
+        type: string
+        format: input-path
+        required: false
+        description: Optional reference genome FASTA (.fa/.fasta) to populate 3-mer Context for SBS96.
+      ncbi_build:
+        type: string
+        default: GRCh38
+        description: Genome build identifier written to NCBI_Build.
+
+  - name: inspect
+    script: ./scripts/gen_inspect.py
+    run: [python, ./scripts/gen_inspect.py]
+    approval: read
+    output: ./schemas/inspect-result.json
+    timeoutSeconds: 300
+    description: >-
+      Inspect a MAF (.maf/.maf.gz/.tsv) somatic mutation table, optional
+      clinical metadata table, and optional CBS/CNVkit .seg file: validate
+      mandatory GDC MAF fields, summarize non-synonymous vs silent counts,
+      check VAF and depth availability, verify clinical sample overlap, and
+      flag quality or formatting issues. Call first before downstream steps.
+    params:
+      maf:
+        type: string
+        format: input-path
+        required: true
+        description: Somatic MAF file (.maf, .maf.gz, or .tsv).
+      clinical:
+        type: string
+        format: input-path
+        required: false
+        description: Optional clinical metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Clinical sample ID column (default Tumor_Sample_Barcode or first column).
+      vaf_col:
+        type: string
+        required: false
+        description: Optional explicit VAF column name in the MAF.
+      seg:
+        type: string
+        format: input-path
+        required: false
+        description: Optional CBS/CNVkit copy-number segment file (.seg/.tsv).
+
+  - name: summary
+    script: ./scripts/gen_summary.py
+    run: [python, ./scripts/gen_summary.py]
+    approval: write
+    output: ./schemas/summary-result.json
+    timeoutSeconds: 600
+    description: >-
+      Summarize cohort somatic mutations (non-synonymous variant
+      classifications, per-sample burden, top mutated genes), compute the
+      6-class SNV substitution spectrum and Ti/Tv ratio, and render a MAF
+      summary dashboard and waterfall oncoplot (tracking Multi_Hit genes).
+    params:
+      maf:
+        type: string
+        format: input-path
+        required: true
+        description: Somatic MAF file (.maf, .maf.gz, or .tsv).
+      top_genes:
+        type: integer
+        default: 20
+        description: Number of top mutated genes to show in the oncoplot.
+      include_silent:
+        type: boolean
+        default: true
+        description: Include Silent/non-coding variants in Ti/Tv spectrum.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for gene/sample/TiTv tables and summary/oncoplot PNGs.

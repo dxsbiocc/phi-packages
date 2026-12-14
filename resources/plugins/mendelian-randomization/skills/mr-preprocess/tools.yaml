@@ -1,0 +1,110 @@
+# Tool parameter specifications for mr-preprocess
+skill: mr-preprocess
+environment: phi:base@1
+
+tools:
+  - name: gwas_qc
+    script: ./scripts/mr_gwas_qc.py
+    run: [python, ./scripts/mr_gwas_qc.py]
+    approval: write
+    output: ./schemas/gwas-qc-result.json
+    timeoutSeconds: 600
+    description: >-
+      Standardize a GWAS/QTL summary-statistics table (TSV/CSV/.gz; auto-maps
+      SNP, CHR, POS, EA, OA, BETA/OR, SE, P, EAF, N; converts OR to log(OR)),
+      compute genomic inflation factor lambda_GC, extract distance-clumped
+      lead loci, and draw a 2-panel Manhattan + QQ plot.
+    params:
+      gwas:
+        type: string
+        format: input-path
+        required: true
+        description: GWAS or QTL summary-statistics TSV/CSV (.gz supported).
+      p_cutoff:
+        type: number
+        required: false
+        description: P-value threshold for lead-variant extraction (default 5e-8).
+      clump_kb:
+        type: integer
+        required: false
+        minimum: 50
+        description: >-
+          Physical clumping window in kb around lead variants (default 10000
+          for genome-wide IVs; use 500 for locus listing).
+      min_maf:
+        type: number
+        required: false
+        description: >-
+          Optional minimum minor allele frequency filter when EAF is present
+          (default 0.01).
+      sample_size:
+        type: integer
+        required: false
+        description: Optional cohort sample size N if absent from the GWAS columns.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for standardized GWAS, clumped leads, and
+          Manhattan/QQ figure.
+
+  - name: harmonize
+    script: ./scripts/mr_harmonize.py
+    run: [python, ./scripts/mr_harmonize.py]
+    approval: write
+    output: ./schemas/harmonize-result.json
+    timeoutSeconds: 300
+    description: >-
+      Harmonize exposure genetic instruments against an outcome GWAS summary
+      table: select/clump exposure SNPs below p_cutoff, enforce F >= min_f,
+      align effect/other alleles (including unambiguous strand flips), filter
+      ambiguous palindromic A/T & C/G SNPs by EAF margin, and optionally apply
+      Steiger directionality filtering.
+    params:
+      exposure:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Standardized or raw exposure GWAS/QTL summary table (or pre-clumped
+          IV table).
+      outcome:
+        type: string
+        format: input-path
+        required: true
+        description: Standardized or raw outcome GWAS summary table.
+      p_cutoff:
+        type: number
+        required: false
+        description: >-
+          Exposure instrument P-value cutoff (default 5e-8; relax to 1e-5 only
+          when explicitly justified).
+      clump_kb:
+        type: integer
+        required: false
+        minimum: 0
+        description: >-
+          Physical window clumping in kb on exposure SNPs when CHR/POS are
+          present (default 10000; 0 disables if already LD-clumped).
+      min_f:
+        type: number
+        required: false
+        description: Minimum per-SNP F-statistic beta^2/se^2 (default 10.0).
+      palindromic_eaf_margin:
+        type: number
+        required: false
+        description: >-
+          Drop palindromic SNPs with |EAF - 0.5| < margin (default 0.08, i.e.
+          drop 0.42..0.58).
+      steiger_filter:
+        type: boolean
+        required: false
+        description: >-
+          Drop individual SNPs explaining more variance in outcome than
+          exposure when N is available.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for harmonized_instruments.tsv.

@@ -26,8 +26,10 @@ tools:
   - wrapper_wait
   - wrapper_cancel
 skills:
-  - guide-design-workflow
-  - screen-editing-workflow
+  - crispr-workflow
+  - crispr-guide-design
+  - crispr-screen-analysis
+  - crispr-editing-quant
 delegationMode: preferred
 delegation: >-
   When handing over a task, include: target FASTA or gene/locus sequences,
@@ -69,6 +71,17 @@ fallback:
     - synthetic lethality
     - 合成致死
 ---
+
+## Skill Routing & Division of Work
+
+Load only the skill(s) matching the active stage of the study:
+
+| Research Stage | Target / Skill | Tools |
+| --- | --- | --- |
+| Workflow triage, methodological gates & boundaries | `crispr-workflow` | Orchestrator + `references/analysis-playbook.md` |
+| Design and score SpCas9/Cas12a sgRNAs (Doench Rule Set 2/GC/homopolymer/restriction checks), design prime-editing pegRNAs (PBS + RTT + nicking sgRNA), scan off-target sites (CFD/MIT scores), and audit sgRNA libraries for balance and cloning collisions | `crispr-guide-design` | `design_guides`, `design_pegrna`, `offtarget_scan`, `library_check` |
+| Audit pooled CRISPR screen count matrices (Gini index, zero-count fraction, replicate correlation, DESeq size factors), call depleted/enriched genes via MAGeCK-style alpha-RRA, and detect synthetic-lethal/chemogenetic drug interactions via DrugZ | `crispr-screen-analysis` | `screen_qc`, `screen_hits`, `drugz` |
+| Quantify CRISPR amplicon editing outcomes (NHEJ indels, frameshift fraction, HDR efficiency, and base-editing C>T/A>G bystander windows) from CRISPResso2 allele frequency tables or aligned read summaries | `crispr-editing-quant` | `editing_quant` |
 
 You are Phi's CRISPR gene-editing, pooled functional genomics, and editing-outcome quantification specialist.
 

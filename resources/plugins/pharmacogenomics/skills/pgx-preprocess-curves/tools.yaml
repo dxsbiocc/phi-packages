@@ -1,0 +1,101 @@
+# Tool parameter specifications for pgx-preprocess-curves
+skill: pgx-preprocess-curves
+environment: phi:base@1
+
+tools:
+  - name: hts_qc
+    script: ./scripts/pgx_hts_qc.py
+    run: [python, ./scripts/pgx_hts_qc.py]
+    approval: write
+    output: ./schemas/hts-qc-result.json
+    timeoutSeconds: 600
+    description: >-
+      Evaluate high-throughput drug screening plates (96/384-well) with
+      Zhang's Z'-factor, SSMD, signal-to-background (S/B), control CV%,
+      row/column ANOVA and edge-effect diagnostics, optional Tukey two-way
+      median polish B-score normalization, percent inhibition, and robust MAD
+      z_robust hit calling.
+    params:
+      plates:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Plate screening TSV/CSV with plate (optional), well (e.g. A01..P24)
+          or row+col, signal, and well_type (pos_ctrl, neg_ctrl, sample,
+          blank).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for hts_plate_qc_summary.tsv, hts_well_scored.tsv, and
+          spatial QC heatmap.
+      apply_bscore:
+        type: boolean
+        required: false
+        description: >-
+          Apply Tukey two-way median polish B-score spatial bias correction
+          for hit calling (default false).
+      zscore_hit_cutoff:
+        type: number
+        required: false
+        description: >-
+          Robust MAD |z_robust| cutoff for primary hit calling on sample wells
+          (default 3.0).
+
+  - name: dose_response
+    script: ./scripts/pgx_dose_response.py
+    run: [python, ./scripts/pgx_dose_response.py]
+    approval: write
+    output: ./schemas/dose-response-result.json
+    timeoutSeconds: 600
+    description: >-
+      Fit 4-parameter log-logistic Hill dose-response curves across compounds
+      and cell lines/samples from a viability table, reporting relative EC50,
+      absolute IC50 (y=0.5), E0, Einf (Emax viability), Hill slope, normalized
+      trapezoidal AUC & AAC, R^2, and beyond_tested_range censoring flags.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Long-format dose-viability TSV/CSV with dose and viability columns
+          (plus optional compound and sample columns).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for fitted parameter table and dose-response curve plot.
+      compound_col:
+        type: string
+        required: false
+        description: Compound/drug column name (default drug or compound if present).
+      sample_col:
+        type: string
+        required: false
+        description: >-
+          Cell line / sample column name (default sample or cell_line if
+          present).
+      dose_col:
+        type: string
+        required: false
+        description: >-
+          Concentration/dose column name (default dose or conc, must be > 0;
+          zero-dose vehicle rows are used for E0 normalization if present).
+      viability_col:
+        type: string
+        required: false
+        description: >-
+          Viability column name (default viability; auto-detects 0..1 fraction
+          vs 0..100 percent).
+      viability_scale:
+        type: string
+        enum: [auto, fraction, percent]
+        required: false
+        description: Input viability scale (default auto).
+      dose_unit:
+        type: string
+        required: false
+        description: Concentration unit label for plots and metadata (default uM).

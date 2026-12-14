@@ -1,0 +1,272 @@
+# Tool parameter specifications for chromatin-diff-annotation
+skill: chromatin-diff-annotation
+environment: plugin:chromatin-profiling
+
+tools:
+  - name: diff
+    script: ./scripts/chip_diff.R
+    run: [Rscript, ./scripts/chip_diff.R]
+    approval: write
+    timeoutSeconds: 3600
+    description: >-
+      Differential chromatin binding across conditions. Supports DiffBind
+      (deseq2 or edger) on consensus peak counts for TF/narrow marks and
+      CUT&Tag, csaw sliding-window QL for broad marks (linux-x64/darwin-x64),
+      and cross-platform Rsamtools+edgeR QL sliding windows (window_edger) for
+      broad marks on Apple Silicon and peakless datasets.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: DiffBind sample sheet CSV (SampleID, Condition, Replicate, Peaks, PeakCaller, bamReads).
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional path to save analyzed DBA/region object as .rds (writes result table beside it).
+      figures_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for MA plot PNG.
+      method:
+        type: string
+        enum: [deseq2, edger, csaw, window_edger]
+        default: deseq2
+        description: Differential binding engine.
+      sample_sheet:
+        type: string
+        format: input-path
+        required: false
+        description: DiffBind-format CSV; omit when input is already a sample sheet.
+      peaks:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit peak files (DiffBind route); empty derives them from sample_sheet.
+      bam:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit indexed BAM files; empty derives them from sample_sheet or bam_dir.
+      bam_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Directory of indexed .bam files.
+      paired_end:
+        type: boolean
+        default: false
+        description: Sequencing is paired-end.
+      blacklist:
+        type: string
+        format: input-path
+        required: false
+        description: User ENCODE blacklist BED; overrides inlined hg38/mm10 lists.
+      genome:
+        type: string
+        required: false
+        description: Genome build (hg38 or mm10) selecting the inlined ENCODE v2 blacklist.
+      min_occupancy:
+        type: integer
+        default: 2
+        description: Consensus occupancy threshold for DiffBind route.
+      contrast:
+        type: array
+        items: { type: string }
+        required: false
+        description: Explicit contrast [column, treated, control]; empty tests all condition pairs with enough replicates.
+      min_members:
+        type: integer
+        default: 2
+        description: Minimum biological replicates per group for a contrast.
+      fdr:
+        type: number
+        default: 0.05
+        description: FDR cutoff for calling a peak/region differential.
+      lfc:
+        type: number
+        default: 0.0
+        description: Minimum absolute log2 fold change.
+      top_n:
+        type: integer
+        default: 20
+        description: Top differential peaks/regions included in returned summary table.
+      csaw_width:
+        type: integer
+        default: 150
+        description: csaw window width in bp.
+      csaw_spacing:
+        type: integer
+        default: 50
+        description: csaw window spacing and merge tolerance in bp.
+      csaw_filter:
+        type: string
+        default: global
+        description: csaw filterWindows type (default global).
+      fragment_size:
+        type: integer
+        default: 200
+        description: csaw single-end fragment extension in bp.
+      window_width:
+        type: integer
+        default: 2000
+        description: Window width (bp) for window_edger broad-mark differential testing.
+      window_spacing:
+        type: integer
+        default: 2000
+        description: Window spacing / merge gap tolerance (bp) for window_edger.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: annotate
+    script: ./scripts/chip_annotate.R
+    run: [Rscript, ./scripts/chip_annotate.R]
+    approval: write
+    timeoutSeconds: 3600
+    description: >-
+      Annotate peaks to genomic features with ChIPseeker (promoter/exon/intron/
+      intergenic distribution, nearest gene, distance to TSS) and draw TSS
+      coverage profiles and peak heatmaps. Follows the lean annotation strategy:
+      requires a user GTF/GFF3 (gtf) or prebuilt TxDb .sqlite (txdb).
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Peak file/dir, DiffBind sample sheet, or saved .rds (DBA, GRanges, or GRangesList).
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional path to save object as .rds (writes annotation.csv beside it).
+      figures_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for feature-distribution, tss-distance, tss-profile, and peak-heatmap PNGs.
+      peaks:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit peak files; empty derives them from sample_sheet or input.
+      sample_sheet:
+        type: string
+        format: input-path
+        required: false
+        description: DiffBind-format CSV; omit when input is already a sample sheet.
+      gtf:
+        type: string
+        format: input-path
+        required: false
+        description: User GTF/GFF3 to build a TxDb via txdbmaker::makeTxDbFromGFF (required if txdb is absent).
+      txdb:
+        type: string
+        format: input-path
+        required: false
+        description: User prebuilt TxDb .sqlite (AnnotationDbi::loadDb); overrides gtf.
+      org_db:
+        type: string
+        required: false
+        description: Installed org.db package name (e.g. org.Hs.eg.db) for gene symbols; omit to report gene IDs.
+      tss_upstream:
+        type: integer
+        default: 3000
+        description: TSS region upstream extent in bp.
+      tss_downstream:
+        type: integer
+        default: 3000
+        description: TSS region downstream extent in bp.
+      blacklist:
+        type: string
+        format: input-path
+        required: false
+        description: Optional user ENCODE blacklist BED.
+      genome:
+        type: string
+        required: false
+        description: Optional genome build (hg38 or mm10) for ENCODE v2 blacklist filtering.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: visualize
+    script: ./scripts/chip_visualize.R
+    run: [Rscript, ./scripts/chip_visualize.R]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Exploratory visualization of a peak x sample count matrix: sample PCA on
+      log2-normalized counts and peak-overlap UpSet plot. Accepts either a count
+      table or peaks + indexed BAMs.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Peak x sample count table (.csv/.tsv), or peaks + BAMs / sample sheet to count here.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional path to save object as .rds (writes counts.csv and normalized_counts.csv beside it).
+      figures_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for sample-pca.png and peak-upset.png.
+      counts:
+        type: string
+        format: input-path
+        required: false
+        description: Explicit peak x sample count table; omit when input is already a table.
+      peaks:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit peak files for the counting route.
+      bam:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit indexed BAM files for the counting route.
+      bam_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Directory of indexed .bam files.
+      sample_sheet:
+        type: string
+        format: input-path
+        required: false
+        description: DiffBind-format CSV for sample Condition colouring or counting route.
+      paired_end:
+        type: boolean
+        default: false
+        description: Sequencing is paired-end.
+      blacklist:
+        type: string
+        format: input-path
+        required: false
+        description: Optional user ENCODE blacklist BED.
+      genome:
+        type: string
+        required: false
+        description: Optional genome build (hg38 or mm10) for ENCODE v2 blacklist filtering.
+      min_occupancy:
+        type: integer
+        default: 2
+        description: Consensus occupancy threshold for the counting route.
+      normalize_method:
+        type: string
+        enum: [libsize, rpkm, none]
+        default: libsize
+        description: Library-size CPM (libsize), RPKM, or none.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.

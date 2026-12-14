@@ -46,14 +46,14 @@ class TestProteinDesignPluginContract(unittest.TestCase):
 
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: protein-design", manifest)
-        self.assertIn("version: 0.2.1", manifest)
+        self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: pd", manifest)
         for skill in ("protein-design-workflow", "structure-input-prep", "design-evaluation"):
             self.assertIn(f"skills/{skill}", manifest)
             self.assertTrue((PLUGIN_DIR / "skills" / skill / "SKILL.md").is_file())
-        eval_skill = (PLUGIN_DIR / "skills" / "design-evaluation" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("    - name: developability_audit", eval_skill)
-        self.assertIn("      output: ./schemas/developability-audit-result.json", eval_skill)
+        eval_skill = (PLUGIN_DIR / "skills" / "design-evaluation" / "tools.yaml").read_text(encoding="utf-8")
+        self.assertIn("  - name: developability_audit", eval_skill)
+        self.assertIn("    output: ./schemas/developability-audit-result.json", eval_skill)
         self.assertTrue((PLUGIN_DIR / "skills" / "design-evaluation" / "schemas" / "developability-audit-result.json").is_file())
 
 

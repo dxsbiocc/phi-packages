@@ -1,0 +1,155 @@
+# Tool parameter specifications for proteomics-de-ptm
+skill: proteomics-de-ptm
+environment: phi:base@1
+
+tools:
+  - name: de
+    script: ./scripts/prot_de.py
+    run: [python, ./scripts/prot_de.py]
+    approval: write
+    output: ./schemas/de-result.json
+    timeoutSeconds: 600
+    description: >-
+      Differential protein abundance between two conditions using Smyth
+      empirical-Bayes moderated t-test / moderated linear model (supporting
+      covariates and paired-sample blocking), Welch t-test, or Mann-Whitney U
+      with Benjamini-Hochberg FDR, volcano plot, and MA plot.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Normalized log2 protein intensity matrix TSV/CSV (from prot_qc_impute or prot_rollup).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV.
+      id_col:
+        type: string
+        required: false
+        description: Optional protein identifier column (auto-detected if omitted).
+      sample_col:
+        type: string
+        required: false
+        description: Metadata sample ID column (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Metadata condition column.
+      case:
+        type: string
+        required: true
+        description: Case / treatment group label in group_col.
+      control:
+        type: string
+        required: true
+        description: Control / reference group label in group_col.
+      method:
+        type: string
+        enum: [moderated_t, welch, mannwhitney]
+        default: moderated_t
+        description: Statistical test (moderated_t recommended for small-n proteomics).
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated metadata covariates (e.g. age,sex,batch) for moderated linear model adjustment (requires method=moderated_t).
+      paired_col:
+        type: string
+        required: false
+        description: Optional metadata subject/donor column for paired-sample fixed-effect or paired t/Wilcoxon modeling.
+      fdr:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff for calling regulated proteins.
+      log2fc:
+        type: number
+        default: 1.0
+        description: Minimum absolute log2 fold-change cutoff.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for de_results.tsv, de-volcano.png, and de-ma.png.
+
+  - name: ptm
+    script: ./scripts/prot_ptm.py
+    run: [python, ./scripts/prot_ptm.py]
+    approval: write
+    output: ./schemas/ptm-result.json
+    timeoutSeconds: 600
+    description: >-
+      PTM / phosphoproteomics site-level differential analysis with optional
+      total-protein abundance normalization (site_log2 - protein_log2),
+      covariate/paired linear modeling, and Kinase-Substrate Enrichment
+      Analysis (KSEA z-score + BH FDR).
+    params:
+      ptm_matrix:
+        type: string
+        format: input-path
+        required: true
+        description: Log2 PTM/phosphosite intensity matrix TSV/CSV (with site_id and optional protein/gene column).
+      protein_matrix:
+        type: string
+        format: input-path
+        required: false
+        description: Optional matched log2 total-protein matrix for total-protein abundance normalization.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV.
+      site_col:
+        type: string
+        required: false
+        description: Column holding PTM site IDs (auto-detected if omitted).
+      protein_col:
+        type: string
+        required: false
+        description: Optional column in ptm_matrix linking each site to its parent protein/gene ID.
+      sample_col:
+        type: string
+        required: false
+        description: Metadata sample ID column (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Metadata condition column.
+      case:
+        type: string
+        required: true
+        description: Case / treatment condition label.
+      control:
+        type: string
+        required: true
+        description: Control / reference condition label.
+      kinase_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional TSV/CSV with kinase and site_id (or substrate) columns for KSEA.
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated metadata covariates for moderated linear model adjustment.
+      paired_col:
+        type: string
+        required: false
+        description: Optional metadata subject/donor column for paired-sample PTM modeling.
+      min_substrates:
+        type: integer
+        default: 3
+        description: Minimum quantified substrates required to score a kinase in KSEA.
+      fdr:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff for regulated sites and kinases.
+      log2fc:
+        type: number
+        default: 1.0
+        description: Minimum absolute log2FC cutoff for regulated PTM sites.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for ptm_de_results.tsv, ksea_results.tsv, and figures.

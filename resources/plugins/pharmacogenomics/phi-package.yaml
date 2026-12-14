@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: pharmacogenomics
 type: plugin
-version: 0.3.0
+version: 1.0.0
 title: Pharmacogenomics
 summary: >-
   Pharmacogenomics & drug screening workflow (pgx_): HTS plate QC & B-score
@@ -14,6 +14,9 @@ components:
     - agents/Pharmacogenomics.md
   skills:
     - skills/pgx-workflow
+    - skills/pgx-preprocess-curves
+    - skills/pgx-synergy
+    - skills/pgx-biomarker-cohort
 environments:
   pharmacogenomics:
     pyproject: environments/pyproject.toml

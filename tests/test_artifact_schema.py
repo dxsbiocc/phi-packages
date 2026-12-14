@@ -45,7 +45,7 @@ class TestPhase0ArtifactSchemaAndScientificContext(unittest.TestCase):
         """B-01 regression: write_artifact emits x-scientificContext, passes schema, and gate reads genomeBuild."""
         crispr_common = _load_module(
             "crispr_guide_common",
-            ROOT / "resources/plugins/crispr/skills/guide-design-workflow/scripts/_common.py",
+            ROOT / "resources/plugins/crispr/lib/_common.py",
         )
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
@@ -78,7 +78,7 @@ class TestPhase0ArtifactSchemaAndScientificContext(unittest.TestCase):
             if all(importlib.util.find_spec(m) is not None for m in ("numpy", "pandas")):
                 germ_common = _load_module(
                     "clinical_germline_common",
-                    ROOT / "resources/plugins/clinical-germline/skills/germline-workflow/scripts/_common.py",
+                    ROOT / "resources/plugins/clinical-germline/lib/_common.py",
                 )
                 germ_table = tdir / "germline.tsv"
                 germ_table.write_text("gene\tclass\nSCN1A\tPathogenic\n", encoding="utf-8")

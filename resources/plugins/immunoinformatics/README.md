@@ -4,6 +4,16 @@ Downstream TCR/BCR immune repertoire, HLA genotyping consensus, and neoantigen p
 
 All code in `plugin:immunoinformatics` is 100% original MIT-licensed Python with zero AGPL (`immunarch`/`immcantation`) or NPOSL (`pVACtools`) dependencies.
 
+
+## Architecture (v1.0.0)
+
+Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
+
+- **`immuno-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
+- **`immuno-repertoire-qc`** — Inspect and validate AIRR/MiXCR/10x VDJ immune repertoire tables (productive fraction, chain composition, CDR3 length, V/J gene usage) and compute Shannon/Simpson/Chao1/D50 clonality and Hill diversity spectra (`tools.yaml`: `repertoire_inspect`, `diversity`).
+- **`immuno-clonotype-tracking`** — Track shared, expanded, and contracted TCR/BCR clonotypes across longitudinal timepoints or tissues with Morisita-Horn/Jaccard overlap and Fisher exact expansion tests (`tools.yaml`: `clonotype_tracking`).
+- **`immuno-hla-neoantigen`** — Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygosity, HED/supertype metrics) and prioritize somatic neoantigen peptides by MHC presentation, agretopicity, expression, clonality, and self-similarity (`tools.yaml`: `hla_summary`, `neoantigen_prioritize`).
+
 ## Division of Work: Upstream `nf-core` Wrappers vs. `imm_*` Tools
 
 | Stage / Task | Heavy Upstream Wrapper (`nf-core/modules/*`) | Deterministic Downstream Tool (`plugin:immunoinformatics`) |

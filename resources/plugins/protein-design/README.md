@@ -2,6 +2,15 @@
 
 专注从头蛋白设计、蛋白-蛋白结合体（PPI Binder）与蛋白-小分子结合体设计的 Phi 专属领域插件。
 
+
+## Architecture (v1.0.0)
+
+Organized into focused skills and declarative `tools.yaml` manifests:
+
+- **`protein-design-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
+- **`structure-input-prep`** — PDB/mmCIF structure inspection and RFD3 contig/JSON validation (`tools.yaml`: `inspect_structure`, `validate_rfd3_spec`).
+- **`design-evaluation`** — Campaign funnel diagnostics and pre-wetlab developability audit (`tools.yaml`: `funnel_report`, `developability_audit`).
+
 ## 分工边界
 
 - **重型计算（GPU 推理、批量结构预测与流水线调度）**：统一由 `resources/wrappers/` 中的 Nextflow Wrapper 执行，通过 `wrapper_search` / `wrapper_inspect` / `wrapper_plan_run` 调度：

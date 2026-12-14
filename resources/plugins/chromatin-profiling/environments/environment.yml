@@ -1,0 +1,43 @@
+name: chromatin-profiling
+description: >-
+  Private R/Bioconductor bulk chromatin profiling (ChIP-seq, CUT&Tag, CUT&RUN)
+  environment: R 4.5 + DiffBind, csaw (darwin-x64/linux-x64), ChIPseeker,
+  DESeq2, edgeR, GenomicRanges, GenomicAlignments, Rsamtools, rtracklayer,
+  GenomicFeatures, txdbmaker, Biostrings, ComplexHeatmap, and ggplot2/ragg.
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - bioconductor-diffbind
+  - conda: bioconductor-csaw
+    platforms:
+      - darwin-x64
+      - linux-x64
+  - bioconductor-chipseeker
+  - bioconductor-deseq2
+  - bioconductor-edger
+  - bioconductor-genomicranges
+  - bioconductor-genomicalignments
+  - bioconductor-rsamtools
+  - bioconductor-rtracklayer
+  - bioconductor-genomicfeatures
+  - bioconductor-txdbmaker
+  - bioconductor-biostrings
+  - bioconductor-complexheatmap
+  - r-ggplot2
+  - r-ragg
+  - r-rcolorbrewer
+  - r-dplyr
+  - r-tidyr
+  - r-readr
+  - r-tibble
+  - r-jsonlite
+  - r-ggupset
+sourcePackages:
+  - language: r
+    name: GenomeInfoDbData
+    source: github
+    repo: Bioconductor/GenomeInfoDbData
+    ref: b5339e03cc0c9c188e773a7ec2b80a146601595a
+    sha256: 1eccebf119d4de560b4f601eddb863436889630fdee3d0185f89e32ca4e14125

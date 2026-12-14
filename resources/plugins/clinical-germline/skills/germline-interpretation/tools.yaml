@@ -1,0 +1,78 @@
+# Tool parameter specifications for germline-interpretation
+skill: germline-interpretation
+environment: phi:base@1
+
+tools:
+  - name: acmg_prioritize
+    script: ./scripts/germ_acmg_prioritize.py
+    run: [python, ./scripts/germ_acmg_prioritize.py]
+    approval: write
+    output: ./schemas/acmg-prioritize-result.json
+    timeoutSeconds: 600
+    description: >-
+      Classify rare germline variants under ACMG/AMP 2015 + ClinGen Pejaver
+      (2022) + Tavtigian (2020) Bayesian point-scale rules (PVS1, PS1/PS5,
+      PS2, PM2_Supporting, PM3, PM4, PP3, BA1, BS1, BP4, BP7) and flag ACMG SF
+      v3.2 actionable secondary-finding genes.
+    params:
+      variants:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Variant TSV/CSV from germ_vcf_filter or annotated variant table with
+          gene, consequence, and gnomad_af.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for ACMG classified variants TSV and evidence
+          summary figure.
+      lof_genes:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional TSV/TXT of known haploinsufficient / LoF-mechanism genes
+          (augments built-in 80+ gene baseline).
+
+  - name: phenotype_rank
+    script: ./scripts/germ_phenotype_rank.py
+    run: [python, ./scripts/germ_phenotype_rank.py]
+    approval: write
+    output: ./schemas/phenotype-rank-result.json
+    timeoutSeconds: 600
+    description: >-
+      Compute Information-Content-weighted HPO phenotypic similarity between
+      patient HPO terms/symptoms and rare-disease genes, integrating ACMG
+      points and inheritance fit into an Exomiser-inspired diagnostic score
+      (0..100).
+    params:
+      variants:
+        type: string
+        format: input-path
+        required: true
+        description: Variant TSV/CSV from germ_acmg_prioritize or germ_vcf_filter.
+      hpo_terms:
+        type: array
+        items:
+          type: string
+        required: true
+        description: >-
+          Patient HPO term IDs (e.g. HP:0001250, HP:0001263) or symptom
+          keywords (e.g. seizures, cardiomyopathy).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for diagnostic gene ranking TSV, phenotype-matched
+          variants TSV, and prioritization plot.
+      hpo_annotations:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional HPO genes_to_phenotype.txt TSV augmenting the built-in
+          multi-system rare-disease HPO mapping.

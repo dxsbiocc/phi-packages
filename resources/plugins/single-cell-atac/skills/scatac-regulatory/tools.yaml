@@ -16,7 +16,7 @@ tools:
         type: string
         format: input-path
         required: true
-        description: TSV of cluster marker regions (columns: group, region).
+        description: "TSV of cluster marker regions (columns: group, region)."
       fasta:
         type: string
         format: input-path
@@ -55,7 +55,7 @@ tools:
         type: string
         format: input-path
         required: true
-        description: TSV/CSV of peak-to-motif binary matches (columns: peak, motif).
+        description: "TSV/CSV of peak-to-motif binary matches (columns: peak, motif)."
       output:
         type: string
         format: project-path
@@ -106,7 +106,7 @@ tools:
         type: string
         format: input-path
         required: true
-        description: TSV/CSV of gene TSS coordinates (columns: gene, chrom, tss).
+        description: "TSV/CSV of gene TSS coordinates (columns: gene, chrom, tss)."
       output_dir:
         type: string
         format: project-path

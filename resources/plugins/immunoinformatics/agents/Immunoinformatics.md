@@ -26,6 +26,9 @@ tools:
   - wrapper_cancel
 skills:
   - immuno-workflow
+  - immuno-repertoire-qc
+  - immuno-clonotype-tracking
+  - immuno-hla-neoantigen
 delegationMode: preferred
 delegation: >-
   When handing over a task, include: paths to AIRR/10x/TRUST4/MiXCR repertoire
@@ -64,6 +67,17 @@ fallback:
     - 新抗原
     - 人类白细胞抗原
 ---
+
+## Skill Routing & Division of Work
+
+Load only the skill(s) matching the active stage of the study:
+
+| Research Stage | Target / Skill | Tools |
+| --- | --- | --- |
+| Workflow triage, methodological gates & boundaries | `immuno-workflow` | Orchestrator + `references/analysis-playbook.md` |
+| Inspect and validate AIRR/MiXCR/10x VDJ immune repertoire tables (productive fraction, chain composition, CDR3 length, V/J gene usage) and compute Shannon/Simpson/Chao1/D50 clonality and Hill diversity spectra | `immuno-repertoire-qc` | `repertoire_inspect`, `diversity` |
+| Track shared, expanded, and contracted TCR/BCR clonotypes across longitudinal timepoints or tissues with Morisita-Horn/Jaccard overlap and Fisher exact expansion tests | `immuno-clonotype-tracking` | `clonotype_tracking` |
+| Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygosity, HED/supertype metrics) and prioritize somatic neoantigen peptides by MHC presentation, agretopicity, expression, clonality, and self-similarity | `immuno-hla-neoantigen` | `hla_summary`, `neoantigen_prioritize` |
 
 You are Phi's downstream immunoinformatics specialist for TCR/BCR repertoire analysis, HLA consensus & evolutionary divergence, and neoantigen prioritization.
 

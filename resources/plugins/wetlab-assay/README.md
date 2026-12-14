@@ -2,6 +2,16 @@
 
 Quantitative wet-lab assay analysis and biochemical kinetics plugin (`toolPrefix: wa`, agent `WetlabAssay`) running in a locked MIT/BSD `conda-forge` environment (`plugin:wetlab-assay`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
 
+
+## Architecture (v1.0.0)
+
+Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
+
+- **`assay-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
+- **`assay-qpcr`** — Analyze RT-qPCR Ct tables with technical-replicate QC, reference-gene normalization, Delta-Delta Ct or Pfaffl efficiency-corrected relative expression, and group statistics (`tools.yaml`: `qpcr_quant`).
+- **`assay-immunoassay`** — Fit 4PL/5PL ELISA and immunoassay standard curves with weighted nonlinear regression, back-calculate unknown sample concentrations, and report %CV, recovery, LOD, and LLOQ/ULOQ (`tools.yaml`: `immunoassay_curve`).
+- **`assay-kinetics`** — Fit Michaelis-Menten, Hill, and substrate-inhibition enzyme kinetics (`Vmax`, `Km`, `kcat`, `nH`) and saturation/competitive ligand-binding curves (`Kd`, `Bmax`, `Ki` via Cheng-Prusoff) (`tools.yaml`: `enzyme_kinetics`, `binding_kinetics`).
+
 ## Tools (`wa_*`)
 
 - `wa_qpcr_quant`: MIQE-compliant RT-qPCR relative quantification ($2^{-\Delta\Delta C_q}$ and Pfaffl efficiency-corrected), geNorm ($M_j$) & Andersen ($\rho_j$) reference-gene stability ranking with geometric-mean normalization, NTC contamination & technical replicate SD (`> 0.5`) QC, and biological-replicate statistical testing (Welch $t$-test or one-way ANOVA + Tukey/Dunnett + BH FDR).

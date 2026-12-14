@@ -1,0 +1,94 @@
+# Tool parameter specifications for design-evaluation
+skill: design-evaluation
+environment: phi:python@1
+
+tools:
+  - name: funnel_report
+    script: ./scripts/funnel_report.py
+    run: [python, ./scripts/funnel_report.py]
+    approval: read
+    output: ./schemas/funnel-report-result.json
+    timeoutSeconds: 60
+    description: >-
+      Summarize a protein design campaign from DESIGN_FILTER outputs
+      (`merged.tsv`, optional `filtered.tsv` and `summary.json`): reports
+      total/passing/selected counts, pass rate, numeric quantiles (min,
+      median, p90, max) for key metrics, unique parent backbone counts, and
+      top ranked candidates.
+    params:
+      merged_tsv:
+        type: string
+        format: input-path
+        required: true
+        description: Path to merged.tsv produced by local/modules/design-filter.
+      filtered_tsv:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional path to filtered.tsv produced by
+          local/modules/design-filter.
+      summary_json:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional path to summary.json produced by
+          local/modules/design-filter.
+      top_k:
+        type: integer
+        required: false
+        description: >-
+          Number of top candidates to include in the JSON preview (default
+          10).
+
+  - name: developability_audit
+    script: ./scripts/developability_audit.py
+    run: [python, ./scripts/developability_audit.py]
+    approval: write
+    output: ./schemas/developability-audit-result.json
+    timeoutSeconds: 120
+    description: >-
+      Run a pure-stdlib pre-wetlab biophysical and chemical-liability audit on
+      candidate protein sequences from a FASTA file or a DESIGN_FILTER table
+      (`filtered.tsv` / `merged.tsv`), writing `developability_audit.tsv` and
+      its `.phi-artifact.json` sidecar into `output_dir`.
+    params:
+      sequences_input:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Protein FASTA (.fa/.fasta) or TSV/CSV table containing designed
+          sequences.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for developability_audit.tsv and its .phi-artifact.json
+          sidecar.
+      seq_col:
+        type: string
+        required: false
+        description: >-
+          Sequence column name when sequences_input is a TSV/CSV
+          (auto-detected if omitted).
+      id_col:
+        type: string
+        required: false
+        description: >-
+          Candidate ID column name when sequences_input is a TSV/CSV
+          (auto-detected if omitted).
+      buffer_ph:
+        type: number
+        required: false
+        description: >-
+          Assay/purification buffer pH for net charge and pI-proximity warning
+          (default 7.4).
+      max_hydrophobic_patch:
+        type: number
+        required: false
+        description: >-
+          Maximum acceptable 9-aa sliding-window Kyte-Doolittle average before
+          flagging (default 2.2).

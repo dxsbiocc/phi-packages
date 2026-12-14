@@ -1,0 +1,71 @@
+# Tool parameter specifications for germline-structural-pgx
+skill: germline-structural-pgx
+environment: phi:base@1
+
+tools:
+  - name: cnv_sv_integrate
+    script: ./scripts/germ_cnv_sv_integrate.py
+    run: [python, ./scripts/germ_cnv_sv_integrate.py]
+    approval: write
+    output: ./schemas/cnv-sv-integrate-result.json
+    timeoutSeconds: 600
+    description: >-
+      Score germline CNV/SV calls (DEL, DUP, INV, BND) using ClinGen/ACMG 2020
+      Riggs dosage-sensitivity criteria and cross-reference rare coding SNVs
+      to uncover trans-acting SNV + exon-DEL compound heterozygotes.
+    params:
+      sv_calls:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Germline CNV/SV BED, TSV/CSV, or VCF from Manta, CNVkit, ExomeDepth,
+          or GATK-gCNV.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for classified germline CNV/SV TSV, SNV+CNV
+          compound hits TSV, and dosage summary figure.
+      snv_candidates:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional rare SNV/indel candidates TSV from germ_vcf_filter or
+          germ_acmg_prioritize to detect SNV + DEL compound heterozygotes.
+      gene_bed:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional exon/gene coordinate BED/TSV augmenting built-in ClinGen
+          dosage-sensitive gene intervals.
+
+  - name: pgx_star_allele
+    script: ./scripts/germ_pgx_star_allele.py
+    run: [python, ./scripts/germ_pgx_star_allele.py]
+    approval: write
+    output: ./schemas/pgx-star-allele-result.json
+    timeoutSeconds: 600
+    description: >-
+      Resolve CPIC star-allele diplotypes, Activity Scores, metabolizer and
+      transporter phenotypes, and CPIC Level A clinical dosing alerts across
+      CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, DPYD, TPMT, NUDT15, and UGT1A1
+      from pre-called diplotypes or rsID/VCF genotypes.
+    params:
+      genotypes:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Germline VCF/VCF.gz or TSV/CSV with star-allele diplotypes (gene,
+          diplotype) or rsID/position genotypes.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for CPIC diplotype phenotypes TSV, drug
+          recommendations TSV, and actionability overview figure.

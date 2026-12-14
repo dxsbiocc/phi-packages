@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: methylation
 type: plugin
-version: 0.1.3
+version: 1.0.0
 title: DNA Methylation
 summary: >-
   Downstream DNA methylation analysis (meth_): Bismark/MethylDackel coverage &
@@ -14,6 +14,9 @@ components:
     - agents/Methylation.md
   skills:
     - skills/methylation-workflow
+    - skills/methylation-preprocess
+    - skills/methylation-dmr
+    - skills/methylation-annotation
 environments:
   methylation:
     pyproject: environments/pyproject.toml

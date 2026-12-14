@@ -1,0 +1,372 @@
+# Tool parameter specifications for clinical-causal-evidence
+skill: clinical-causal-evidence
+environment: phi:base@1
+
+tools:
+  - name: psm_iptw
+    script: ./scripts/clin_psm_iptw.py
+    run: [python, ./scripts/clin_psm_iptw.py]
+    approval: write
+    output: ./schemas/psm-iptw-result.json
+    timeoutSeconds: 600
+    description: >-
+      Propensity score causal inference via greedy 1:k caliper matching (PSM)
+      and stabilized truncated Inverse Probability of Treatment Weighting
+      (IPTW): checks positivity/common support, computes unweighted/PSM/IPTW
+      covariate SMDs (flagging |SMD| >= 0.10), exports matched cohort, and
+      estimates causal treatment effects for continuous, binary, or survival
+      outcomes.
+    params:
+      clinical:
+        type: string
+        format: input-path
+        required: true
+        description: Clinical cohort table TSV/CSV.
+      treatment_col:
+        type: string
+        required: true
+        description: Binary treatment/exposure column (0/1 or Control/Treated).
+      covariates:
+        type: array
+        items:
+          type: string
+        required: true
+        description: Baseline confounder columns for propensity score modeling.
+      treated_label:
+        type: string
+        required: false
+        description: Optional explicit value in treatment_col denoting the treated group.
+      outcome_col:
+        type: string
+        required: false
+        description: >-
+          Optional outcome column (or survival event column) for causal effect
+          estimation.
+      outcome_type:
+        type: string
+        enum: [auto, binary, continuous, survival]
+        required: false
+        description: Outcome type (auto-inferred by default).
+      time_col:
+        type: string
+        required: false
+        description: Follow-up time column (required when outcome_type is survival).
+      method:
+        type: string
+        enum: [both, psm, iptw]
+        required: false
+        description: Propensity score adjustment method (default both).
+      caliper_sd:
+        type: number
+        required: false
+        description: Matching caliper in units of SD(logit PS) (default 0.2).
+      ratio:
+        type: integer
+        required: false
+        minimum: 1
+        maximum: 5
+        description: >-
+          Maximum control matches per treated subject in 1:k PSM (default 1).
+      truncate_pct:
+        type: number
+        required: false
+        description: >-
+          Lower/upper quantile truncation for stabilized IPTW weights (default
+          0.01).
+      sample_col:
+        type: string
+        required: false
+        description: Optional sample/patient ID column.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for covariate_balance_smd.tsv,
+          psm_matched_cohort.tsv, and psm_iptw_diagnostics.png.
+
+  - name: subgroup_interaction
+    script: ./scripts/clin_subgroup_interaction.py
+    run: [python, ./scripts/clin_subgroup_interaction.py]
+    approval: write
+    output: ./schemas/subgroup-interaction-result.json
+    timeoutSeconds: 300
+    description: >-
+      Stratified subgroup effect estimation and formal multiplicative
+      treatment-by-subgroup interaction testing (P for interaction via LRT /
+      joint Wald chi-square) with BH-FDR multiplicity control and
+      NEJM/Lancet-style subgroup forest plot across Cox PH, Logistic, and
+      Linear models.
+    params:
+      clinical:
+        type: string
+        format: input-path
+        required: true
+        description: Clinical cohort table TSV/CSV.
+      exposure_col:
+        type: string
+        required: true
+        description: Primary treatment or exposure column (binary or continuous).
+      subgroups:
+        type: array
+        items:
+          type: string
+        required: true
+        description: >-
+          Candidate subgroup modifier columns (continuous columns are
+          auto-dichotomized at the median).
+      outcome_col:
+        type: string
+        required: true
+        description: >-
+          Clinical outcome column (or survival event indicator when model_type
+          is cox).
+      model_type:
+        type: string
+        enum: [auto, cox, logistic, linear]
+        required: false
+        description: Regression family (auto-inferred by default; cox requires time_col).
+      time_col:
+        type: string
+        required: false
+        description: Follow-up time column (required for Cox PH subgroup interaction).
+      adjust_covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Optional baseline covariates to adjust for across strata and
+          interaction models.
+      exposed_label:
+        type: string
+        required: false
+        description: >-
+          Optional explicit value in exposure_col denoting the exposed/treated
+          arm.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for subgroup_interaction.tsv and
+          subgroup_forest_plot.png.
+
+  - name: meta
+    script: ./scripts/clin_meta.py
+    run: [python, ./scripts/clin_meta.py]
+    approval: write
+    output: ./schemas/meta-result.json
+    timeoutSeconds: 300
+    description: >-
+      Study-level Fixed-Effect and Random-Effects (DerSimonian-Laird,
+      Paule-Mandel, and Hartung-Knapp-Sidik-Jonkman) meta-analysis from
+      pre-computed effect sizes/SEs/CIs or 2x2 contingency counts (with
+      Haldane-Anscombe 0.5 continuity correction): reports Q, I^2, tau^2, 95%
+      prediction interval, Egger's test, subgroup Q_between, Leave-One-Out
+      sensitivity, and forest + funnel plots.
+    params:
+      studies:
+        type: string
+        format: input-path
+        required: true
+        description: Study-level summary table TSV/CSV.
+      study_col:
+        type: string
+        required: true
+        description: Study identifier column.
+      effect_col:
+        type: string
+        required: false
+        description: >-
+          Study effect estimate column (log-HR/log-OR/SMD/MD, or ratio-scale
+          HR/OR/RR with is_ratio_scale).
+      se_col:
+        type: string
+        required: false
+        description: Standard error column (on log scale when is_ratio_scale is used).
+      ci_low_col:
+        type: string
+        required: false
+        description: >-
+          Lower 95% CI column (alternative to se_col).
+      ci_high_col:
+        type: string
+        required: false
+        description: >-
+          Upper 95% CI column (alternative to se_col).
+      is_ratio_scale:
+        type: boolean
+        required: false
+        description: >-
+          Set true when effect_col and ci_low/ci_high are exponentiated
+          HR/OR/RR > 0 (default false).
+      ai_col:
+        type: string
+        required: false
+        description: 2x2 treated events count column.
+      bi_col:
+        type: string
+        required: false
+        description: 2x2 treated non-events count column.
+      ci_col:
+        type: string
+        required: false
+        description: 2x2 control events count column.
+      di_col:
+        type: string
+        required: false
+        description: 2x2 control non-events count column.
+      measure:
+        type: string
+        enum: [OR, RR, RD]
+        required: false
+        description: Effect measure when pooling 2x2 counts (default OR).
+      subgroup_col:
+        type: string
+        required: false
+        description: >-
+          Optional study-level subgroup column for stratified pooling and
+          Q_between test.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for meta_summary.tsv, meta_leave_one_out.tsv, and
+          meta_forest_funnel.png.
+
+  - name: sample_size
+    script: ./scripts/clin_sample_size.py
+    run: [python, ./scripts/clin_sample_size.py]
+    approval: write
+    output: ./schemas/sample-size-result.json
+    timeoutSeconds: 300
+    description: >-
+      Prospective clinical study sample-size and statistical power calculator
+      across survival_logrank (Schoenfeld 1983), two_proportions
+      (Fleiss/Casagrande superiority and Farrington-Manning 1990
+      non-inferiority), two_means (exact non-central t-distribution), and
+      diagnostic_auc (Hanley & McNeil 1982), with dropout inflation and
+      conservative/target/optimistic power curves.
+    params:
+      design:
+        type: string
+        enum: [survival_logrank, two_proportions, two_means, diagnostic_auc]
+        required: true
+        description: Clinical study endpoint / test family.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for power_curve_grid.tsv and
+          sample_size_power_curve.png.
+      solve_for:
+        type: string
+        enum: [sample_size, power]
+        required: false
+        description: >-
+          Solve for required sample size given target power, or achieved power
+          given n_total (default sample_size).
+      alpha:
+        type: number
+        required: false
+        description: Type I error rate alpha (default 0.05).
+      power:
+        type: number
+        required: false
+        description: >-
+          Target statistical power 1 - beta when solve_for is sample_size
+          (default 0.80).
+      n_total:
+        type: integer
+        required: false
+        minimum: 4
+        description: Total enrolled sample size when solve_for is power.
+      allocation_ratio:
+        type: number
+        required: false
+        description: >-
+          Experimental-to-control arm allocation ratio k = N_exp / N_ctrl
+          (default 1.0).
+      one_sided:
+        type: boolean
+        required: false
+        description: >-
+          Use one-sided significance testing instead of two-sided (default
+          false).
+      dropout_rate:
+        type: number
+        required: false
+        description: >-
+          Anticipated attrition/dropout fraction in [0, 1) used to inflate
+          enrolled N (default 0.10).
+      hr:
+        type: number
+        required: false
+        description: >-
+          Target hazard ratio (HR != 1) for survival_logrank.
+      event_rate_ctrl:
+        type: number
+        required: false
+        description: >-
+          Control-arm cumulative event probability in (0, 1] for
+          survival_logrank.
+      median_surv_ctrl:
+        type: number
+        required: false
+        description: >-
+          Control-arm median survival time (alternative to event_rate_ctrl
+          when paired with accrual_time/followup_time).
+      accrual_time:
+        type: number
+        required: false
+        description: >-
+          Uniform patient accrual duration in same time unit as
+          median_surv_ctrl.
+      followup_time:
+        type: number
+        required: false
+        description: >-
+          Minimum post-accrual follow-up duration in same time unit as
+          median_surv_ctrl.
+      p_ctrl:
+        type: number
+        required: false
+        description: Control-arm event/response proportion in (0, 1) for two_proportions.
+      p_exp:
+        type: number
+        required: false
+        description: >-
+          Experimental-arm event/response proportion in (0, 1) for
+          two_proportions.
+      non_inferiority_margin:
+        type: number
+        required: false
+        description: >-
+          Optional Farrington-Manning non-inferiority margin delta in (0, 1)
+          for two_proportions.
+      mean_diff:
+        type: number
+        required: false
+        description: Expected difference in means (mu_exp - mu_ctrl) for two_means.
+      sd:
+        type: number
+        required: false
+        description: >-
+          Common within-group standard deviation (> 0) for two_means.
+      auc_target:
+        type: number
+        required: false
+        description: Expected diagnostic ROC AUC under H1 in (0, 1) for diagnostic_auc.
+      auc_null:
+        type: number
+        required: false
+        description: Null hypothesis ROC AUC in (0, 1) for diagnostic_auc (default 0.50).
+      prevalence:
+        type: number
+        required: false
+        description: >-
+          Positive-case disease prevalence in (0, 1) for diagnostic_auc
+          (default 0.30).

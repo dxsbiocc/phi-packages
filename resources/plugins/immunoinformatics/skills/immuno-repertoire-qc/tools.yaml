@@ -1,0 +1,95 @@
+# Tool parameter specifications for immuno-repertoire-qc
+skill: immuno-repertoire-qc
+environment: phi:base@1
+
+tools:
+  - name: repertoire_inspect
+    script: ./scripts/imm_repertoire_inspect.py
+    run: [python, ./scripts/imm_repertoire_inspect.py]
+    approval: write
+    output: ./schemas/repertoire-inspect-result.json
+    timeoutSeconds: 600
+    description: >-
+      Harmonize AIRR, 10x Cell Ranger V(D)J, TRUST4, and MiXCR repertoire
+      tables into standardized AIRR-compatible TSV with per-sample QC metrics
+      (productive %, out-of-frame/stop %, chain breakdown, CDR3 AA length &
+      Kyte-Doolittle hydropathy) and spectratype QC figure.
+    params:
+      inputs:
+        type: array
+        items:
+          type: string
+          format: input-path
+        required: true
+        description: >-
+          Input repertoire TSV/CSV files (AIRR, 10x
+          filtered_contig_annotations.csv, TRUST4 report, or MiXCR clones).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for harmonized repertoire TSV, per-sample QC
+          summary, and spectratype figure.
+      format:
+        type: string
+        enum: [auto, airr, cellranger_vdj, trust4, mixcr]
+        required: false
+        description: Input repertoire table format (default auto detects per file).
+      chain_filter:
+        type: string
+        enum: [all, TCR, BCR, TRB, TRA, IGH]
+        required: false
+        description: >-
+          Receptor chain filter applied to harmonized repertoire output
+          (default all).
+      productive_only:
+        type: boolean
+        required: false
+        description: >-
+          Retain only productive clonotypes in harmonized_repertoire.tsv after
+          computing sample QC metrics (default false).
+
+  - name: diversity
+    script: ./scripts/imm_diversity.py
+    run: [python, ./scripts/imm_diversity.py]
+    approval: write
+    output: ./schemas/diversity-result.json
+    timeoutSeconds: 600
+    description: >-
+      Compute per-sample repertoire diversity (Shannon entropy in bits and
+      nats, Pielou clonality, Gini-Simpson, Inverse Simpson, D50), clonal
+      homeostasis space tiers, V-J gene pairing usage matrix, and optional
+      Mann-Whitney / Kruskal-Wallis + BH FDR group comparisons.
+    params:
+      repertoire:
+        type: string
+        format: input-path
+        required: true
+        description: Harmonized or raw repertoire TSV/CSV file.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for diversity metrics, V-J pairing matrix, optional
+          group stats, and 2-panel homeostasis figure.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional sample metadata TSV/CSV containing sample_id/sample and
+          grouping columns.
+      group_col:
+        type: string
+        required: false
+        description: >-
+          Metadata column name defining sample groups for statistical
+          comparison.
+      locus:
+        type: string
+        required: false
+        description: >-
+          Target receptor locus to analyze (default TRB; pass ALL to pool
+          loci).

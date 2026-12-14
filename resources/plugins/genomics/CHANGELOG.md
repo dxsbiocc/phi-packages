@@ -1,5 +1,11 @@
 # Changelog — genomics
 
+## 1.0.0 (2026-12-14)
+
+- Refactor `genomics` into the standard 4-skill omics plugin architecture (`genomics-workflow` orchestrator + `genomics-preprocess`, `genomics-signatures-cnv`, and `genomics-evolution-pathways` executable skills) with 1:1 `tools.yaml` specifications and per-skill `schemas/`.
+- Extract shared Python utilities to `lib/_common.py` and update all 10 scripts (`gen_vcf2maf.py`, `gen_inspect.py`, `gen_summary.py`, `gen_fetch_signatures.py`, `gen_signatures.py`, `gen_cnv.py`, `gen_hrd_msi.py`, `gen_tmb_ith.py`, `gen_interactions.py`, `gen_clonality.py`) to resolve `lib/_common.py` cleanly, tag artifact provenance with the owning skill, and use explicit `encoding="utf-8"` for all text I/O.
+- Bind `agents/Genomics.md` and executable skills to `phi:base@1` while keeping all existing scientific logic, CLI flags, JSON outputs, and schemas intact.
+
 ## 0.4.1 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

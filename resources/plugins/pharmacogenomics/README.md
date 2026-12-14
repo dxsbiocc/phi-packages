@@ -2,6 +2,16 @@
 
 Pharmacogenomics, high-throughput drug screening, cross-cohort drug sensitivity prediction, and combination therapy synergy plugin (`toolPrefix: pgx`, agent `Pharmacogenomics`) in a locked offline Python environment (`plugin:pharmacogenomics`: Python 3.13 + `pandas/numpy/scipy/scikit-learn/matplotlib-base`).
 
+
+## Architecture (v1.0.0)
+
+Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
+
+- **`pgx-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
+- **`pgx-preprocess-curves`** — Audit HTS screening plates (Z'-factor, SSMD, positive/negative control separation, edge effects) and fit 4-parameter logistic (4PL) dose-response curves for IC50, EC50, AUC, Emax, and R^2 quality metrics (`tools.yaml`: `hts_qc`, `dose_response`).
+- **`pgx-synergy`** — Quantify pairwise drug-combination synergy and antagonism surfaces across dose matrices using Bliss independence, Loewe additivity, HSA, and ZIP reference models (`tools.yaml`: `synergy`).
+- **`pgx-biomarker-cohort`** — Identify genomic/expression drug-sensitivity biomarkers with BH-FDR and tissue covariate adjustment, and train/evaluate cross-validated ridge/elastic-net cohort drug-response predictors (`tools.yaml`: `biomarker`, `predict_cohort`).
+
 ## Relationship with `pharmacogenomics` MCP connector
 
 - **Upstream database lookup (`resources/connectors/mcp-servers/pharmacogenomics`)**: queries public GDSC, PRISM/DepMap, PharmGKB, and CPIC reference records.

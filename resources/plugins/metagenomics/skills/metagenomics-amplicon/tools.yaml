@@ -1,0 +1,56 @@
+# Tool parameter specifications for metagenomics-amplicon
+skill: metagenomics-amplicon
+environment: phi:base@1
+
+tools:
+  - name: amplicon_unifrac
+    script: ./scripts/amplicon_unifrac.py
+    run: [python, ./scripts/amplicon_unifrac.py]
+    approval: write
+    output: ./schemas/amplicon-unifrac-result.json
+    timeoutSeconds: 1800
+    description: >-
+      Compute exact Normalized Weighted UniFrac and Unweighted UniFrac distance
+      matrices from an ASV x sample count table and a rooted Newick phylogenetic
+      tree (e.g., nf-core/ampliseq or QIIME 2 export), matching ASVs strictly by
+      identifier (never by row position). Runs PCoA, PERMANOVA, and PERMDISP on
+      the chosen UniFrac metric and writes both distance matrices, PCoA
+      coordinates, and ordination figure.
+    params:
+      asv_table:
+        type: string
+        format: input-path
+        required: true
+        description: ASV x sample count matrix TSV/CSV (first column = ASV ID).
+      tree:
+        type: string
+        format: input-path
+        required: true
+        description: Rooted phylogenetic tree in Newick format matching ASV IDs.
+      metric:
+        type: string
+        enum: [weighted, unweighted]
+        default: weighted
+        description: UniFrac metric used for PCoA, PERMANOVA, and PERMDISP.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata CSV/TSV with a group column.
+      group_col:
+        type: string
+        default: group
+        description: Metadata column defining groups.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for UniFrac matrices, PCoA coordinates, and figure.
+      permutations:
+        type: integer
+        default: 999
+        description: PERMANOVA/PERMDISP permutations (minimum 99).
+      seed:
+        type: integer
+        default: 12345
+        description: RNG seed for permutations.

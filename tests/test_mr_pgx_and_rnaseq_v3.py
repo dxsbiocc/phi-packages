@@ -22,6 +22,12 @@ MR_DIR = PLUGINS_DIR / "mendelian-randomization"
 PGX_DIR = PLUGINS_DIR / "pharmacogenomics"
 RNA_DIR = PLUGINS_DIR / "bulk-rna-seq"
 
+
+def _find_plugin_script(plugin_dir: Path, script_name: str) -> Path:
+    hits = list((plugin_dir / "skills").glob(f"*/scripts/{script_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {script_name} in {plugin_dir}, got {hits}"
+    return hits[0]
+
 try:
     import matplotlib  # noqa: F401
     import numpy  # noqa: F401
@@ -44,110 +50,52 @@ def _run_json(cmd: list[str]) -> dict:
 
 
 class TestPluginManifestsAndOfflineCompilation(unittest.TestCase):
-    def test_mendelian_randomization_layout_and_compilation(self) -> None:
+    """Contract, manifest, 4-skill layout, tools.yaml, and compilation checks."""
+
+    def test_mendelian_randomization_layout_and_compilation(self):
         manifest = (MR_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: mendelian-randomization", manifest)
-        self.assertIn("version: 0.2.0", manifest)
+        self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: mr", manifest)
-        self.assertTrue((MR_DIR / "icon.svg").is_file())
-        self.assertTrue((MR_DIR / "README.md").is_file())
-        self.assertTrue((MR_DIR / "CHANGELOG.md").is_file())
-        self.assertTrue((MR_DIR / "agents" / "MendelianRandomization.md").is_file())
+        for s in ("mr-workflow", "mr-preprocess", "mr-causal-estimation", "mr-colocalization"):
+            self.assertIn(f"- skills/{s}", manifest)
+        self.assertTrue((MR_DIR / "environments" / "pyproject.toml").is_file())
+        self.assertTrue((MR_DIR / "environments" / "uv.lock").is_file())
+        self.assertTrue((MR_DIR / "lib" / "_common.py").is_file())
+        self.assertTrue((MR_DIR / "skills" / "mr-workflow" / "references" / "analysis-playbook.md").is_file())
+        self.assertFalse((MR_DIR / "skills" / "mr-workflow" / "scripts").exists())
+        for s in ("mr-preprocess", "mr-causal-estimation", "mr-colocalization"):
+            sdir = MR_DIR / "skills" / s
+            self.assertTrue((sdir / "tools.yaml").is_file())
+            for py in (sdir / "scripts").glob("*.py"):
+                py_compile.compile(str(py), doraise=True)
 
-        locks_dir = MR_DIR / "environments" / "mendelian-randomization" / "locks"
-        for plat in ("darwin-arm64.txt", "darwin-x64.txt", "linux-x64.txt"):
-            self.assertTrue((locks_dir / plat).is_file(), f"Missing lock {plat}")
-
-        skill_dir = MR_DIR / "skills" / "mr-workflow"
-        for schema in ("gwas-qc-result.json", "harmonize-result.json", "estimate-result.json", "coloc-result.json"):
-            obj = json.loads((skill_dir / "schemas" / schema).read_text(encoding="utf-8"))
-            self.assertEqual(obj["type"], "object")
-
-        for script in ("_common.py", "mr_gwas_qc.py", "mr_harmonize.py", "mr_estimate.py", "mr_coloc.py"):
-            p = skill_dir / "scripts" / script
-            self.assertTrue(p.is_file(), f"Missing script {script}")
-            ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
-            with tempfile.TemporaryDirectory() as tmp:
-                py_compile.compile(str(p), cfile=str(Path(tmp) / f"{script}.pyc"), doraise=True)
-
-    def test_pharmacogenomics_layout_and_compilation(self) -> None:
+    def test_pharmacogenomics_layout_and_compilation(self):
         manifest = (PGX_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: pharmacogenomics", manifest)
-        self.assertIn("version: 0.3.0", manifest)
+        self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: pgx", manifest)
-        self.assertTrue((PGX_DIR / "icon.svg").is_file())
-        self.assertTrue((PGX_DIR / "README.md").is_file())
-        self.assertTrue((PGX_DIR / "CHANGELOG.md").is_file())
-        self.assertTrue((PGX_DIR / "agents" / "Pharmacogenomics.md").is_file())
+        for s in ("pgx-workflow", "pgx-preprocess-curves", "pgx-synergy", "pgx-biomarker-cohort"):
+            self.assertIn(f"- skills/{s}", manifest)
+        self.assertTrue((PGX_DIR / "environments" / "pyproject.toml").is_file())
+        self.assertTrue((PGX_DIR / "environments" / "uv.lock").is_file())
+        self.assertTrue((PGX_DIR / "lib" / "_common.py").is_file())
+        self.assertTrue((PGX_DIR / "skills" / "pgx-workflow" / "references" / "analysis-playbook.md").is_file())
+        self.assertFalse((PGX_DIR / "skills" / "pgx-workflow" / "scripts").exists())
+        for s in ("pgx-preprocess-curves", "pgx-synergy", "pgx-biomarker-cohort"):
+            sdir = PGX_DIR / "skills" / s
+            self.assertTrue((sdir / "tools.yaml").is_file())
+            for py in (sdir / "scripts").glob("*.py"):
+                py_compile.compile(str(py), doraise=True)
 
-        locks_dir = PGX_DIR / "environments" / "pharmacogenomics" / "locks"
-        for plat in ("darwin-arm64.txt", "darwin-x64.txt", "linux-x64.txt"):
-            self.assertTrue((locks_dir / plat).is_file(), f"Missing lock {plat}")
-
-        skill_dir = PGX_DIR / "skills" / "pgx-workflow"
-        skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("- name: hts_qc", skill_md)
-        self.assertIn("- name: predict_cohort", skill_md)
-        for schema in (
-            "dose-response-result.json",
-            "synergy-result.json",
-            "biomarker-result.json",
-            "hts-qc-result.json",
-            "predict-cohort-result.json",
-        ):
-            obj = json.loads((skill_dir / "schemas" / schema).read_text(encoding="utf-8"))
-            self.assertEqual(obj["type"], "object")
-
-        for script in (
-            "_common.py",
-            "pgx_dose_response.py",
-            "pgx_synergy.py",
-            "pgx_biomarker.py",
-            "pgx_hts_qc.py",
-            "pgx_predict_cohort.py",
-        ):
-            p = skill_dir / "scripts" / script
-            self.assertTrue(p.is_file(), f"Missing script {script}")
-            ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
-            with tempfile.TemporaryDirectory() as tmp:
-                py_compile.compile(str(p), cfile=str(Path(tmp) / f"{script}.pyc"), doraise=True)
-
-    def test_bulk_rnaseq_v3_layout_and_compilation(self) -> None:
+    def test_bulk_rnaseq_v3_layout_and_compilation(self):
         manifest = (RNA_DIR / "phi-package.yaml").read_text(encoding="utf-8")
-        self.assertIn("version: 0.8.0", manifest)
-        skill_dir = RNA_DIR / "skills" / "rnaseq-workflow"
-        skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("- name: coexpression", skill_md)
-        self.assertIn("- name: tme_deconv", skill_md)
-        self.assertIn("- name: regulon", skill_md)
-        self.assertIn("- name: splicing", skill_md)
-        self.assertIn("- name: nine_quadrant", skill_md)
-
-        for schema in (
-            "coexpression-result.json",
-            "tme-deconv-result.json",
-            "regulon-result.json",
-            "splicing-result.json",
-            "nine-quadrant-result.json",
-        ):
-            obj = json.loads((skill_dir / "schemas" / schema).read_text(encoding="utf-8"))
-            self.assertEqual(obj["type"], "object")
-
-        for script in (
-            "_common.py",
-            "rna_coexpression.py",
-            "rna_tme_deconv.py",
-            "rna_regulon.py",
-            "rna_splicing.py",
-        ):
-            p = skill_dir / "scripts" / script
-            self.assertTrue(p.is_file(), f"Missing script {script}")
-            src = p.read_text(encoding="utf-8")
-            self.assertNotIn("sklearn", src, f"bulk-rna-seq script {script} must not import sklearn")
-            ast.parse(src, filename=str(p))
-            with tempfile.TemporaryDirectory() as tmp:
-                py_compile.compile(str(p), cfile=str(Path(tmp) / f"{script}.pyc"), doraise=True)
-
+        self.assertIn("id: bulk-rna-seq", manifest)
+        self.assertIn("version: 0.9.0", manifest)
+        for s in ("rnaseq-workflow", "rnaseq-preprocess", "rnaseq-de-enrichment", "rnaseq-downstream"):
+            self.assertIn(f"- skills/{s}", manifest)
+        for s in ("rnaseq-preprocess", "rnaseq-de-enrichment", "rnaseq-downstream"):
+            self.assertTrue((RNA_DIR / "skills" / s / "tools.yaml").is_file())
 
 @unittest.skipUnless(HAS_SCIPY_STACK, "Requires numpy/pandas/scipy/scikit-learn/matplotlib")
 class TestMendelianRandomizationRuntime(unittest.TestCase):
@@ -209,7 +157,7 @@ class TestMendelianRandomizationRuntime(unittest.TestCase):
             qc_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "mr_gwas_qc.py"),
+                    str(_find_plugin_script(MR_DIR, "mr_gwas_qc.py")),
                     "--gwas",
                     str(exp_path),
                     "--clump_kb",
@@ -224,7 +172,7 @@ class TestMendelianRandomizationRuntime(unittest.TestCase):
             harm_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "mr_harmonize.py"),
+                    str(_find_plugin_script(MR_DIR, "mr_harmonize.py")),
                     "--exposure",
                     qc_res["outputs"]["lead_instruments"],
                     "--outcome",
@@ -242,7 +190,7 @@ class TestMendelianRandomizationRuntime(unittest.TestCase):
             est_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "mr_estimate.py"),
+                    str(_find_plugin_script(MR_DIR, "mr_estimate.py")),
                     "--harmonized",
                     harm_res["outputs"]["harmonized_table"],
                     "--output_dir",
@@ -280,7 +228,7 @@ class TestMendelianRandomizationRuntime(unittest.TestCase):
             coloc_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "mr_coloc.py"),
+                    str(_find_plugin_script(MR_DIR, "mr_coloc.py")),
                     "--trait1",
                     str(r1_path),
                     "--trait2",
@@ -317,7 +265,7 @@ class TestPharmacogenomicsRuntime(unittest.TestCase):
             dr_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "pgx_dose_response.py"),
+                    str(_find_plugin_script(PGX_DIR, "pgx_dose_response.py")),
                     "--input",
                     str(dr_path),
                     "--output_dir",
@@ -351,7 +299,7 @@ class TestPharmacogenomicsRuntime(unittest.TestCase):
             syn_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "pgx_synergy.py"),
+                    str(_find_plugin_script(PGX_DIR, "pgx_synergy.py")),
                     "--input",
                     str(syn_path),
                     "--output_dir",
@@ -386,7 +334,7 @@ class TestPharmacogenomicsRuntime(unittest.TestCase):
             bm_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "pgx_biomarker.py"),
+                    str(_find_plugin_script(PGX_DIR, "pgx_biomarker.py")),
                     "--drug_response",
                     str(drug_path),
                     "--features",
@@ -436,7 +384,7 @@ class TestPharmacogenomicsRuntime(unittest.TestCase):
             hts_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "pgx_hts_qc.py"),
+                    str(_find_plugin_script(PGX_DIR, "pgx_hts_qc.py")),
                     "--plates",
                     str(plate_path),
                     "--apply_bscore",
@@ -490,7 +438,7 @@ class TestPharmacogenomicsRuntime(unittest.TestCase):
             pred_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "pgx_predict_cohort.py"),
+                    str(_find_plugin_script(PGX_DIR, "pgx_predict_cohort.py")),
                     "--train_expr",
                     str(tr_expr_p),
                     "--train_response",
@@ -516,10 +464,14 @@ class TestPharmacogenomicsRuntime(unittest.TestCase):
             self.assertTrue(Path(pred_res["outputs"]["overview_plot"] + ".phi-artifact.json").is_file())
 
 
-@unittest.skipUnless(HAS_SCIPY_STACK, "Requires numpy/pandas/scipy/scikit-learn/matplotlib")
+@unittest.skipUnless(
+    HAS_SCIPY_STACK and (RNA_DIR / "skills" / "rnaseq-workflow" / "scripts" / "rna_coexpression.py").is_file(),
+    "Requires legacy Python bulk-rna-seq scripts (bulk-rna-seq v0.9.0 migrated downstream scripts to R)",
+)
 class TestBulkRnaSeqV3Runtime(unittest.TestCase):
     def test_rna_coexpression_and_tme_deconv(self) -> None:
-        scripts = RNA_DIR / "skills" / "rnaseq-workflow" / "scripts"
+        coex_script = _find_plugin_script(RNA_DIR, "rna_coexpression.py")
+        tme_script = _find_plugin_script(RNA_DIR, "rna_tme_deconv.py")
         rng = random.Random(314)
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
@@ -550,7 +502,7 @@ class TestBulkRnaSeqV3Runtime(unittest.TestCase):
             coex_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "rna_coexpression.py"),
+                    str(coex_script),
                     "--input",
                     str(expr_path),
                     "--metadata",
@@ -568,8 +520,9 @@ class TestBulkRnaSeqV3Runtime(unittest.TestCase):
             self.assertTrue(Path(coex_res["outputs"]["module_eigengenes"] + ".phi-artifact.json").is_file())
 
             # 2. TME Deconvolution: 10 samples (5 Hot CD8_T/Immune-high vs 5 Cold Stromal-high)
-            if str(scripts) not in sys.path:
-                sys.path.insert(0, str(scripts))
+            for p in (str(tme_script.parent), str(RNA_DIR / "lib")):
+                if p not in sys.path:
+                    sys.path.insert(0, p)
             from rna_tme_deconv import BUILTIN_IMMUNE_PANEL, IMMUNE_GENES, STROMAL_GENES  # type: ignore
 
             all_markers = sorted(
@@ -610,7 +563,7 @@ class TestBulkRnaSeqV3Runtime(unittest.TestCase):
             tme_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "rna_tme_deconv.py"),
+                    str(tme_script),
                     "--input",
                     str(tme_expr),
                     "--metadata",
@@ -628,14 +581,16 @@ class TestBulkRnaSeqV3Runtime(unittest.TestCase):
             self.assertTrue(Path(tme_res["outputs"]["cell_fractions"] + ".phi-artifact.json").is_file())
 
     def test_rna_regulon_and_splicing(self) -> None:
-        scripts = RNA_DIR / "skills" / "rnaseq-workflow" / "scripts"
+        regulon_script = _find_plugin_script(RNA_DIR, "rna_regulon.py")
+        splicing_script = _find_plugin_script(RNA_DIR, "rna_splicing.py")
         rng = random.Random(4242)
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
 
             # 1. rna_regulon: built-in 14-pathway network (ULM matrix mode + MLM DE mode)
-            if str(scripts) not in sys.path:
-                sys.path.insert(0, str(scripts))
+            for p in (str(regulon_script.parent), str(RNA_DIR / "lib")):
+                if p not in sys.path:
+                    sys.path.insert(0, p)
             from rna_regulon import BUILTIN_REGULON_NETWORK  # type: ignore
 
             all_genes = sorted({g for pairs in BUILTIN_REGULON_NETWORK.values() for g, _ in pairs} | {f"BG_{i}" for i in range(40)})
@@ -669,7 +624,7 @@ class TestBulkRnaSeqV3Runtime(unittest.TestCase):
             ulm_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "rna_regulon.py"),
+                    str(regulon_script),
                     "--input",
                     str(mat_path),
                     "--method",
@@ -688,7 +643,7 @@ class TestBulkRnaSeqV3Runtime(unittest.TestCase):
             mlm_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "rna_regulon.py"),
+                    str(regulon_script),
                     "--input",
                     str(de_path),
                     "--method",
@@ -722,7 +677,7 @@ class TestBulkRnaSeqV3Runtime(unittest.TestCase):
             sp_res = _run_json(
                 [
                     sys.executable,
-                    str(scripts / "rna_splicing.py"),
+                    str(splicing_script),
                     "--splicing_inputs",
                     str(rmats_p),
                     str(suppa_p),

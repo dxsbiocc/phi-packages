@@ -1,5 +1,11 @@
 # Changelog — crispr
 
+## [1.0.0] - 2026-12-14
+
+### Changed
+- Refactored `crispr` to the modular 4-skill architecture (`crispr-workflow` orchestrator + `crispr-guide-design`, `crispr-screen-analysis`, `crispr-editing-quant`).
+- Extracted shared utilities to `lib/` and moved tool parameter specifications into declarative `tools.yaml` manifests.
+
 ## 0.2.1 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

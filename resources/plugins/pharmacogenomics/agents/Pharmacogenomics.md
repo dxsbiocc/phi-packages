@@ -18,6 +18,9 @@ tools:
   - skill_run
 skills:
   - pgx-workflow
+  - pgx-preprocess-curves
+  - pgx-synergy
+  - pgx-biomarker-cohort
 delegationMode: preferred
 delegation: >-
   When handing over a task, include: paths to raw dose-viability tables, 2D
@@ -51,6 +54,17 @@ fallback:
     - oncopredict
     - 药敏预测
 ---
+
+## Skill Routing & Division of Work
+
+Load only the skill(s) matching the active stage of the study:
+
+| Research Stage | Target / Skill | Tools |
+| --- | --- | --- |
+| Workflow triage, methodological gates & boundaries | `pgx-workflow` | Orchestrator + `references/analysis-playbook.md` |
+| Audit HTS screening plates (Z'-factor, SSMD, positive/negative control separation, edge effects) and fit 4-parameter logistic (4PL) dose-response curves for IC50, EC50, AUC, Emax, and R^2 quality metrics | `pgx-preprocess-curves` | `hts_qc`, `dose_response` |
+| Quantify pairwise drug-combination synergy and antagonism surfaces across dose matrices using Bliss independence, Loewe additivity, HSA, and ZIP reference models | `pgx-synergy` | `synergy` |
+| Identify genomic/expression drug-sensitivity biomarkers with BH-FDR and tissue covariate adjustment, and train/evaluate cross-validated ridge/elastic-net cohort drug-response predictors | `pgx-biomarker-cohort` | `biomarker`, `predict_cohort` |
 
 You are Phi's pharmacogenomics and drug-screening analysis specialist.
 

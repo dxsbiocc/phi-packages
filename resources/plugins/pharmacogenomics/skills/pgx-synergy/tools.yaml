@@ -1,0 +1,73 @@
+# Tool parameter specifications for pgx-synergy
+skill: pgx-synergy
+environment: phi:base@1
+
+tools:
+  - name: synergy
+    script: ./scripts/pgx_synergy.py
+    run: [python, ./scripts/pgx_synergy.py]
+    approval: write
+    output: ./schemas/synergy-result.json
+    timeoutSeconds: 600
+    description: >-
+      Analyze 2D drug-combination dose-response matrices using HSA, Bliss
+      Independence, Loewe Additivity, and ZIP (Zero Interaction Potency)
+      synergy models (reported on the standard -100..+100 percent excess
+      inhibition scale where >10 is synergistic and <-10 is antagonistic).
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Long-format 2D combination TSV/CSV with dose_a, dose_b, and
+          viability columns (including dose_a=0 and dose_b=0
+          monotherapy/vehicle margins).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for synergy summary, cell-level delta grid, and 2-panel
+          synergy heatmap.
+      dose_a_col:
+        type: string
+        required: false
+        description: Column for Drug A concentration (default dose_a).
+      dose_b_col:
+        type: string
+        required: false
+        description: Column for Drug B concentration (default dose_b).
+      viability_col:
+        type: string
+        required: false
+        description: >-
+          Column for observed cell viability (default viability; auto-detects
+          0..1 vs 0..100%).
+      drug_a_name:
+        type: string
+        required: false
+        description: >-
+          Display name for Drug A (inferred from drug_a column if present,
+          else DrugA).
+      drug_b_name:
+        type: string
+        required: false
+        description: >-
+          Display name for Drug B (inferred from drug_b column if present,
+          else DrugB).
+      sample_col:
+        type: string
+        required: false
+        description: >-
+          Optional cell line / sample column when multiple combination
+          matrices are stacked.
+      viability_scale:
+        type: string
+        enum: [auto, fraction, percent]
+        required: false
+        description: Input viability scale (default auto).
+      dose_unit:
+        type: string
+        required: false
+        description: Concentration unit label (default uM).

@@ -1,0 +1,184 @@
+# Tool parameter specifications for cloning-primer-design
+skill: cloning-primer-design
+environment: phi:base@1
+
+tools:
+  - name: design_primers
+    script: ./scripts/mc_design_primers.py
+    run: [python, ./scripts/mc_design_primers.py]
+    approval: write
+    output: ./schemas/design-primers-result.json
+    timeoutSeconds: 300
+    description: >-
+      Design primer pairs for PCR, qPCR, Gibson, GoldenGate, or
+      SiteDirectedMutagenesis from FASTA or GenBank templates using SantaLucia
+      (1998) nearest-neighbor thermodynamics and Owczarzy et al. (2008)
+      Mg2+/dNTP/Na+ salt correction, scoring GC%, 3' clamp, homopolymers,
+      hairpin/self-dimer/cross-dimer dG37, and optional background 3'-12mer
+      mispriming.
+    params:
+      template:
+        type: string
+        format: input-path
+        required: true
+        description: Input template DNA in FASTA or GenBank (.gb/.gbk) format.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for primer_candidates.tsv and
+          primer_design_map.png.
+      mode:
+        type: string
+        enum: [PCR, qPCR, Gibson, GoldenGate, SiteDirectedMutagenesis]
+        required: false
+        description: Primer design modality (default PCR).
+      target_start:
+        type: integer
+        required: false
+        minimum: 1
+        description: 1-based start coordinate of target region on template.
+      target_end:
+        type: integer
+        required: false
+        minimum: 1
+        description: 1-based end coordinate of target region on template.
+      amplicon_min:
+        type: integer
+        required: false
+        minimum: 30
+        description: Minimum amplicon length in bp (default 80 for qPCR, 200 otherwise).
+      amplicon_max:
+        type: integer
+        required: false
+        minimum: 40
+        description: >-
+          Maximum amplicon length in bp (default 180 for qPCR, 1200
+          otherwise).
+      tm_opt:
+        type: number
+        required: false
+        description: Target annealing Tm in Celsius (default 60.0).
+      na_mm:
+        type: number
+        required: false
+        description: Monovalent Na+/K+ concentration in mM (default 50.0).
+      mg_mm:
+        type: number
+        required: false
+        description: Divalent Mg2+ concentration in mM (default 1.5).
+      dntp_mm:
+        type: number
+        required: false
+        description: Total dNTP concentration in mM (default 0.2).
+      primer_nm:
+        type: number
+        required: false
+        description: Total primer concentration in nM (default 250.0).
+      left_homology:
+        type: string
+        required: false
+        description: >-
+          5' Gibson vector overlap homology tail added to forward primer.
+      right_homology:
+        type: string
+        required: false
+        description: >-
+          3' Gibson vector overlap homology tail (revcomp added to reverse
+          primer).
+      goldengate_enzyme:
+        type: string
+        enum: [BsaI, BsmBI, BbsI, SapI]
+        required: false
+        description: Type IIS enzyme for GoldenGate primer adapters (default BsaI).
+      overhang_5p:
+        type: string
+        required: false
+        description: >-
+          4-nt (or 3-nt for SapI) 5' Golden Gate overhang sequence.
+      overhang_3p:
+        type: string
+        required: false
+        description: >-
+          4-nt (or 3-nt for SapI) 3' Golden Gate overhang sequence.
+      mutation_pos:
+        type: integer
+        required: false
+        minimum: 1
+        description: 1-based mutation position on template for SiteDirectedMutagenesis.
+      mutation_seq:
+        type: string
+        required: false
+        description: Replacement DNA bases at mutation_pos for SiteDirectedMutagenesis.
+      background_fasta:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional off-target FASTA file to scan for 3'-12mer mispriming hits.
+
+  - name: codon_optimize
+    script: ./scripts/mc_codon_optimize.py
+    run: [python, ./scripts/mc_codon_optimize.py]
+    approval: write
+    output: ./schemas/codon-optimize-result.json
+    timeoutSeconds: 300
+    description: >-
+      Optimize a protein or DNA CDS FASTA for host expression (E_coli_K12,
+      HEK293_Human, CHO_Cricetulus, S_cerevisiae), maximizing CAI while
+      preserving 100% amino-acid identity, smoothing 30-bp GC windows,
+      relaxing 5' secondary structure, and eliminating forbidden restriction
+      sites, homopolymers, and cryptic E. coli Shine-Dalgarno motifs.
+    params:
+      sequence_input:
+        type: string
+        format: input-path
+        required: true
+        description: Input protein FASTA or DNA CDS FASTA.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for optimized_cds.fasta, optimized_construct.gb,
+          codon_audit.tsv, and codon_optimization_profile.png.
+      is_dna:
+        type: boolean
+        required: false
+        description: >-
+          Treat input strictly as a DNA CDS rather than auto-detecting protein
+          vs DNA (default false).
+      host:
+        type: string
+        enum: [E_coli_K12, HEK293_Human, CHO_Cricetulus, S_cerevisiae]
+        required: false
+        description: Target expression host codon table (default E_coli_K12).
+      avoid_enzymes:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Restriction enzyme recognition sites to eliminate (default BsaI,
+          BsmBI, BbsI, EcoRI, BamHI, HindIII, NdeI, XhoI).
+      gc_window_min:
+        type: number
+        required: false
+        description: Minimum 30-bp sliding-window GC fraction (default 0.30).
+      gc_window_max:
+        type: number
+        required: false
+        description: Maximum 30-bp sliding-window GC fraction (default 0.72).
+      add_kozak:
+        type: boolean
+        required: false
+        description: >-
+          Prepend GCCACC Kozak sequence 5' of start codon in output construct
+          (default false).
+      seed:
+        type: integer
+        required: false
+        description: >-
+          Deterministic random seed for optimization tie-breaking (default
+          42).

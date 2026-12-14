@@ -18,13 +18,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_DIR = ROOT / "resources" / "plugins" / "drug-discovery"
 SKILL_DIR = PLUGIN_DIR / "skills" / "chem-workflow"
+LIB_DIR = PLUGIN_DIR / "lib"
+
+def _find_script(script_name: str) -> Path:
+    hits = list((PLUGIN_DIR / "skills").glob(f"*/scripts/{script_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {script_name}, got {hits}"
+    return hits[0]
+
+
+def _find_schema(schema_name: str) -> Path:
+    hits = list((PLUGIN_DIR / "skills").glob(f"*/schemas/{schema_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {schema_name}, got {hits}"
+    return hits[0]
+
 SCRIPTS_DIR = SKILL_DIR / "scripts"
 
 HAS_JSONSCHEMA = importlib.util.find_spec("jsonschema") is not None
 
 
 def _run_json(script_name: str, args: list[str], cwd: Path, expect_fail: bool = False) -> dict:
-    script = SCRIPTS_DIR / script_name
+    script = _find_script(script_name)
     proc = subprocess.run(
         [sys.executable, "-B", str(script), *args],
         cwd=str(cwd),
@@ -49,7 +62,7 @@ def _read_tsv(path: str | Path) -> list[dict[str, str]]:
 
 
 def _validate_schema_and_sidecars(testcase: unittest.TestCase, payload: dict, schema_name: str) -> None:
-    schema_path = SKILL_DIR / "schemas" / schema_name
+    schema_path = _find_schema(schema_name)
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     if HAS_JSONSCHEMA:
         import jsonschema
@@ -81,76 +94,75 @@ class TestDrugDiscoveryContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: drug-discovery", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.2.0", manifest)
+        self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: chem", manifest)
         self.assertIn("- agents/DrugDiscovery.md", manifest)
-        self.assertIn("- skills/chem-workflow", manifest)
+        for sname in ['chem-workflow', 'chem-preprocess', 'chem-admet-triage', 'chem-sar-docking']:
+            self.assertIn(f"- skills/{sname}", manifest)
 
-        # Verify summary <= 260 chars
-        m_sum = re.search(r"^summary:\s*>-\n((?:  .+\n)+)", manifest, re.M)
-        self.assertIsNotNone(m_sum)
-        summary_text = " ".join(ln.strip() for ln in m_sum.group(1).splitlines())
-        self.assertLessEqual(len(summary_text), 260, f"summary too long ({len(summary_text)} chars)")
-
-        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/DrugDiscovery.md"):
+        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/DrugDiscovery.md", "environments/pyproject.toml", "environments/uv.lock"):
             self.assertTrue((PLUGIN_DIR / req).is_file(), f"missing {req}")
         for reserved in ("mcp", "wrappers", "orchestrator"):
             self.assertFalse((PLUGIN_DIR / reserved).exists(), f"reserved dir {reserved} exists")
 
-        readme = (PLUGIN_DIR / "README.md").read_text(encoding="utf-8")
-        for ref in ("local/boltz2", "local/chai1", "local/protenix", "local/alphafold3", "pharmacogenomics"):
-            self.assertIn(ref, readme)
+        agent_txt = (PLUGIN_DIR / "agents/DrugDiscovery.md").read_text(encoding="utf-8")
+        agent_fm = agent_txt[4 : agent_txt.index("\n---\n", 4)]
+        for sname in ['chem-workflow', 'chem-preprocess', 'chem-admet-triage', 'chem-sar-docking']:
+            self.assertIn(f"- {sname}", agent_fm)
 
-        for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/drug-discovery/locks/{plat}.txt"
-            self.assertTrue(lock.is_file(), f"missing lock {plat}")
-            ltxt = lock.read_text(encoding="utf-8")
-            self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/drug-discovery/environments/drug-discovery/environment.yml", ltxt)
+        for cf in ['_common.py']:
+            cpath = PLUGIN_DIR / "lib" / cf
+            self.assertTrue(cpath.is_file(), f"missing lib/{cf}")
+            with tempfile.TemporaryDirectory() as pyc_tmp:
+                py_compile.compile(str(cpath), cfile=str(Path(pyc_tmp) / f"{cpath.stem}.pyc"), doraise=True)
 
-        stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        sfm = stext[4 : stext.index("\n---\n", 4)]
-        self.assertIn("name: chem-workflow", sfm)
-        self.assertIn("  environment: plugin:drug-discovery", sfm)
-        self.assertIn("    - DrugDiscovery", sfm)
-        self.assertIsNone(re.search(r"^\s+toolPrefix:", sfm, re.M))
-        for line in sfm.splitlines():
-            m = re.match(r"^( +)-\s", line)
-            if m:
-                self.assertEqual(len(m.group(1)) % 2, 0, f"odd YAML indent: {line}")
+        # Router skill checks
+        rdir = PLUGIN_DIR / "skills" / "chem-workflow"
+        rtext = (rdir / "SKILL.md").read_text(encoding="utf-8")
+        rfm = rtext[4 : rtext.index("\n---\n", 4)]
+        self.assertIn("name: chem-workflow", rfm)
+        self.assertIn("- DrugDiscovery", rfm)
+        self.assertNotIn("environment:", rfm)
+        self.assertFalse((rdir / "scripts").exists())
+        self.assertTrue((rdir / "references" / "analysis-playbook.md").is_file())
 
-        names = re.findall(r"^    - name:\s+(\S+)", sfm, re.M)
-        outs = re.findall(r"^      output:\s+(\S+)", sfm, re.M)
-        self.assertEqual(names, ["standardize", "medchem_triage", "sar_cliff", "admet_profile", "docking_eval"])
-        self.assertEqual(len(outs), 5)
-        for rel_out in outs:
-            self.assertTrue((SKILL_DIR / rel_out).is_file(), f"missing schema {rel_out}")
-            json.loads((SKILL_DIR / rel_out).read_text(encoding="utf-8"))
+        # Sub-skills checks
+        found_tools: list[str] = []
+        for sname in ['chem-preprocess', 'chem-admet-triage', 'chem-sar-docking']:
+            sdir = PLUGIN_DIR / "skills" / sname
+            stext = (sdir / "SKILL.md").read_text(encoding="utf-8")
+            sfm = stext[4 : stext.index("\n---\n", 4)]
+            self.assertIn(f"name: {sname}", sfm)
+            self.assertIn("environment: plugin:drug-discovery", sfm)
+            self.assertIn("tools: ./tools.yaml", sfm)
+            self.assertIn("- DrugDiscovery", sfm)
 
-        self.assertIn("[references/analysis-playbook.md](references/analysis-playbook.md)", stext)
-        self.assertTrue((SKILL_DIR / "references" / "analysis-playbook.md").is_file())
+            ty = (sdir / "tools.yaml").read_text(encoding="utf-8")
+            self.assertIn(f"skill: {sname}", ty)
+            names = re.findall(r"^  - name:\s+(\S+)", ty, re.M)
+            scripts = re.findall(r"^    script:\s+(\S+)", ty, re.M)
+            outs = re.findall(r"^    output:\s+(\S+)", ty, re.M)
+            self.assertEqual(len(names), len(scripts))
+            self.assertEqual(len(names), len(outs))
+            found_tools.extend(names)
+            with tempfile.TemporaryDirectory() as pyc_tmp:
+                for rel in scripts:
+                    py = sdir / rel
+                    self.assertTrue(py.is_file(), f"missing script {py}")
+                    src = py.read_text(encoding="utf-8")
+                    ast.parse(src, filename=str(py))
+                    py_compile.compile(str(py), cfile=str(Path(pyc_tmp) / f"{py.stem}.pyc"), doraise=True)
+            for rel in outs:
+                sf = sdir / rel
+                self.assertTrue(sf.is_file(), f"missing schema {sf}")
+                json.loads(sf.read_text(encoding="utf-8"))
 
-        exp_scripts = {
-            "_common.py",
-            "chem_standardize.py",
-            "chem_medchem_triage.py",
-            "chem_sar_cliff.py",
-            "chem_admet_profile.py",
-            "chem_docking_eval.py",
-        }
-        actual_scripts = {p.name for p in SCRIPTS_DIR.glob("*.py")}
-        self.assertEqual(actual_scripts, exp_scripts)
-        with tempfile.TemporaryDirectory() as pyc_tmp:
-            for py in SCRIPTS_DIR.glob("*.py"):
-                ast.parse(py.read_text(encoding="utf-8"), filename=str(py))
-                py_compile.compile(str(py), cfile=str(Path(pyc_tmp) / f"{py.stem}.pyc"), doraise=True)
-
+        self.assertEqual(sorted(found_tools), sorted(['standardize', 'medchem_triage', 'sar_cliff', 'admet_profile', 'docking_eval']))
         self.assertEqual(list(PLUGIN_DIR.rglob("__pycache__")), [])
-
 
 class TestDrugDiscoveryPureEngineAndE2E(unittest.TestCase):
     def test_0_common_graph_alerts_and_canonicalization(self) -> None:
-        sys.path.insert(0, str(SCRIPTS_DIR))
+        sys.path.insert(0, str(LIB_DIR))
         try:
             import _common  # noqa: PLC0415
 

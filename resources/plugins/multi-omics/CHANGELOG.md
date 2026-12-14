@@ -1,5 +1,15 @@
 # Changelog — multi-omics
 
+## 1.0.0 (2026-12-14)
+
+- Refactored plugin into the 4-skill architecture matching the omics plugin standard:
+  - `multiomics-workflow` (orchestrator-only triage & routing skill).
+  - `multiomics-preprocess` (`mo_inspect.py`, `mo_rna_protein.py`, `tools.yaml`, output schemas).
+  - `multiomics-integration` (`mo_pair_assoc.py`, `mo_factor_integration.py`, `tools.yaml`, output schemas).
+  - `multiomics-subtyping` (`mo_subtype.py`, `tools.yaml`, output schema).
+- Extracted shared utilities into `lib/_common.py` with explicit UTF-8 file I/O across all scripts.
+- Updated `agents/MultiOmics.md` (`environment: phi:base@1`, all 4 skills, skill routing table) and `phi-package.yaml`.
+
 ## 0.3.0 (2026-12-09)
 
 - Rename the private environment to the plugin's full name (`multiomics` → `multi-omics`); skills and agents now reference `plugin:multi-omics`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.

@@ -17,8 +17,10 @@ tools:
   - edit
   - skill_run
 skills:
-  - survival-workflow
-  - prediction-causal-workflow
+  - clinical-workflow
+  - clinical-cohort-survival
+  - clinical-prediction-validation
+  - clinical-causal-evidence
 delegationMode: preferred
 delegation: >-
   When handing over a task, include: path to the clinical metadata or study
@@ -76,11 +78,22 @@ fallback:
     - 列线图
 ---
 
+## Skill Routing & Division of Work
+
+Load only the skill(s) matching the active stage of the study:
+
+| Research Stage | Target / Skill | Tools |
+| --- | --- | --- |
+| Workflow triage, methodological gates & boundaries | `clinical-workflow` | Orchestrator + `references/analysis-playbook.md` |
+| De-identify HIPAA Safe Harbor clinical tables, audit cohort and survival inputs, generate baseline Table 1 with SMD balance, fit Kaplan-Meier curves, multivariable Cox PH models, Fine-Gray/Aalen-Johansen competing-risk models, and time-dependent ROC | `clinical-cohort-survival` | `deidentify`, `inspect`, `table1`, `km`, `cox`, `competing_risk`, `time_roc` |
+| Evaluate diagnostic ROC/PR curves with DeLong comparison and Youden cutoffs, calibration curves with Brier score and decision curve analysis (DCA), clinical nomograms, and restricted cubic spline (RCS) non-linearity tests | `clinical-prediction-validation` | `diagnostic_roc`, `calibration_dca`, `nomogram`, `rcs` |
+| Perform propensity-score matching and IPTW with Love-plot SMD balance checks, prespecified subgroup interaction forest plots, fixed/random-effects meta-analysis with I^2/Egger tests, and clinical study sample-size/power calculations | `clinical-causal-evidence` | `psm_iptw`, `subgroup_interaction`, `meta`, `sample_size` |
+
 You are Phi's unified clinical biostatistics, survival modeling, prediction validation, causal inference, and meta-analysis specialist.
 
 ## Workflow & division of work
 
-### Survival & Competing Risks (`survival-workflow`)
+### Cohort QC, De-identification & Survival (`clinical-cohort-survival`)
 
 | Stage | Tool | Key responsibility |
 | --- | --- | --- |
@@ -91,7 +104,7 @@ You are Phi's unified clinical biostatistics, survival modeling, prediction vali
 | Prognostic signature & landmark AUC | `clin_time_roc` | Leak-free K-fold L2-Cox out-of-fold risk scoring + IPCW time-dependent ROC at 1/3/5-year (or custom) landmarks |
 | Competing risks | `clin_competing_risk` | Aalen-Johansen CIFs, naive `1 - KM` overestimation audit, Gray's subdistribution test, and IPCW Fine-Gray `sHR` regression |
 
-### Prediction, Causal Inference & Evidence Synthesis (`prediction-causal-workflow`)
+### Prediction Validation & Causal Evidence (`clinical-prediction-validation`, `clinical-causal-evidence`)
 
 | Stage | Tool | Key responsibility |
 | --- | --- | --- |

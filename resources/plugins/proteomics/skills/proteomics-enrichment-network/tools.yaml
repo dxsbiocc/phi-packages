@@ -1,0 +1,159 @@
+# Tool parameter specifications for proteomics-enrichment-network
+skill: proteomics-enrichment-network
+environment: phi:base@1
+
+tools:
+  - name: fetch_db
+    script: ./scripts/prot_fetch_db.py
+    run: [python, ./scripts/prot_fetch_db.py]
+    approval: write
+    output: ./schemas/fetch-db-result.json
+    timeoutSeconds: 300
+    description: >-
+      Download and SHA-256-cache OmniPath enzyme-substrate site tables (for
+      prot_ptm --kinase_table KSEA) or MSigDB 2024.1 Hs/Mm GMT gene sets
+      (for prot_enrichment --gmt) into the project directory.
+    params:
+      resource:
+        type: string
+        enum: [kinase_substrates, hallmark, reactome, go_bp]
+        default: kinase_substrates
+        description: Knowledge resource to download.
+      species:
+        type: string
+        enum: [human, mouse, rat]
+        default: human
+        description: Target organism (MSigDB GMTs support human and mouse; rat is supported for kinase_substrates).
+      modification:
+        type: string
+        enum: [phosphorylation, ubiquitination, acetylation, all]
+        default: phosphorylation
+        description: PTM modification filter when resource=kinase_substrates.
+      site_sep:
+        type: string
+        enum: ["_", ":"]
+        default: "_"
+        description: Separator between substrate gene symbol and residue position in site_id.
+      source_url:
+        type: string
+        required: false
+        description: Optional override download URL (supports file:// for offline testing/caching).
+      force:
+        type: boolean
+        default: false
+        description: Re-download even if a cached file already passes SHA-256 verification.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Project directory where the formatted TSV/GMT and manifest are written.
+
+  - name: enrichment
+    script: ./scripts/prot_enrichment.py
+    run: [python, ./scripts/prot_enrichment.py]
+    approval: write
+    output: ./schemas/enrichment-result.json
+    timeoutSeconds: 1200
+    description: >-
+      Offline pathway enrichment from a full proteomics DE table against a GMT
+      gene-set file: hypergeometric ORA strictly against the detected-proteome
+      universe and/or deterministic pre-ranked GSEA (ES/NES/FDR + leading-edge
+      proteins) plus NES barplot.
+    params:
+      de_table:
+        type: string
+        format: input-path
+        required: true
+        description: Full unfiltered DE table from prot_de.
+      gmt:
+        type: string
+        format: input-path
+        required: true
+        description: GMT gene-set file (gene symbols matching de_table IDs).
+      mode:
+        type: string
+        enum: [both, ora, gsea]
+        default: both
+        description: Which enrichment method(s) to run.
+      direction:
+        type: string
+        enum: [both, up, down]
+        default: both
+        description: Foreground direction for ORA.
+      fdr:
+        type: number
+        default: 0.05
+        description: DE and pathway BH FDR cutoff.
+      log2fc:
+        type: number
+        default: 1.0
+        description: DE |log2FC| cutoff for ORA foreground.
+      min_set_size:
+        type: integer
+        default: 5
+        description: Minimum pathway overlap with detected proteome.
+      max_set_size:
+        type: integer
+        default: 500
+        description: Maximum pathway overlap with detected proteome.
+      permutations:
+        type: integer
+        default: 500
+        description: GSEA permutation count.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed for deterministic GSEA permutations.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for ora_results.tsv, gsea_results.tsv, and enrichment-dotplot.png.
+
+  - name: network
+    script: ./scripts/prot_network.py
+    run: [python, ./scripts/prot_network.py]
+    approval: write
+    output: ./schemas/network-result.json
+    timeoutSeconds: 600
+    description: >-
+      Build a protein co-abundance correlation network across top variable or
+      regulated proteins, extract connected modules and weighted hub scores,
+      and write edge list, hub ranking, and clustered correlation heatmap.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Normalized log2 protein intensity matrix TSV/CSV.
+      de_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional prot_de output to prioritize regulated proteins.
+      id_col:
+        type: string
+        required: false
+        description: Optional protein identifier column (auto-detected if omitted).
+      top_n:
+        type: integer
+        default: 80
+        description: Maximum number of top variable or regulated proteins to include.
+      method:
+        type: string
+        enum: [spearman, pearson]
+        default: spearman
+        description: Pairwise correlation metric.
+      min_abs_corr:
+        type: number
+        default: 0.7
+        description: Minimum |r| threshold to retain an edge.
+      fdr:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff for correlation edges.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for coabundance_edges.tsv, protein_hubs.tsv, and coabundance-heatmap.png.

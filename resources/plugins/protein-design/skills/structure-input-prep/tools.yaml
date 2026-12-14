@@ -1,0 +1,59 @@
+# Tool parameter specifications for structure-input-prep
+skill: structure-input-prep
+environment: phi:python@1
+
+tools:
+  - name: inspect_structure
+    script: ./scripts/inspect_structure.py
+    run: [python, ./scripts/inspect_structure.py]
+    approval: read
+    output: ./schemas/inspect-structure-result.json
+    timeoutSeconds: 60
+    description: >-
+      Inspect a PDB or mmCIF structure file and report exact protein chain
+      IDs, residue numbering ranges, internal numbering gaps, polymer length,
+      and non-water HETATM ligands (name, chain, atom count). Run before
+      authoring any RFD3 contig or chain selection.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Path to a PDB (.pdb) or mmCIF (.cif/.mmcif) structure file.
+
+  - name: validate_rfd3_spec
+    script: ./scripts/validate_rfd3_spec.py
+    run: [python, ./scripts/validate_rfd3_spec.py]
+    approval: read
+    output: ./schemas/validate-rfd3-spec-result.json
+    timeoutSeconds: 60
+    description: >-
+      Validate an RFdiffusion3 input JSON file or a quick contig string
+      (optionally cross-checking referenced chains, residue ranges, and ligand
+      codes against an input PDB/mmCIF structure) before submitting a GPU
+      wrapper run.
+    params:
+      inputs_json:
+        type: string
+        format: input-path
+        required: false
+        description: Optional path to an RFD3 JSON specification file.
+      contig:
+        type: string
+        required: false
+        description: >-
+          Optional RFD3 contig string to validate directly (e.g. "A1-100/0
+          60-90").
+      input_structure:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional target PDB/mmCIF structure to cross-check chain IDs,
+          residue ranges, and ligands.
+      ligand:
+        type: string
+        required: false
+        description: >-
+          Optional comma-separated ligand residue code(s) to verify against
+          input_structure.

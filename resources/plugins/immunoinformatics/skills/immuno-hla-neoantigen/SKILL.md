@@ -1,0 +1,64 @@
+---
+name: immuno-hla-neoantigen
+description: >-
+  Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies,
+  homozygosity, HED/supertype metrics) and prioritize somatic neoantigen
+  peptides by MHC presentation, agretopicity, expression, clonality, and
+  self-similarity.
+phi:
+  environment: phi:base@1
+  tools: ./tools.yaml
+  attachTo:
+    - Immunoinformatics
+---
+
+# Role & Scope
+
+Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygosity, HED/supertype metrics) and prioritize somatic neoantigen peptides by MHC presentation, agretopicity, expression, clonality, and self-similarity. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
+
+**Workspace rule**: Run standard analysis steps directly from the plugin to avoid extra copy overhead. Whenever you need custom logic or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+
+# Tools
+
+| Tool | Purpose | Jump |
+| --- | --- | --- |
+| `imm_hla_summary.py` | Standardize OptiType/arcasHLA/seq2HLA/HLA-LA calls to 2-field alleles and compute HLA-I evolutionary divergence (HED) | [Usage](#imm_hla_summarypy) |
+| `imm_neoantigen_prioritize.py` | Prioritize somatic neoantigens by MHC presentation, agretopicity (MT/WT ratio), clonality, and tumor expression | [Usage](#imm_neoantigen_prioritizepy) |
+
+---
+
+## `imm_hla_summary.py`
+
+### When to Use
+- Standardize OptiType, arcasHLA, seq2HLA, HLA-LA, and cohort HLA tables to 2-field (4-digit) alleles across Class I (HLA-A/B/C) and Class II (HLA-DRB1/DQB1/DPB1), flag Class I homozygosity, and compute approximate pocket-Grantham HLA Evolutionary Divergence (HED).
+
+### How to Use
+```bash
+python ./scripts/imm_hla_summary.py \
+  --hla_inputs <hla_inputs> \
+  --output_dir <output_dir>
+```
+Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `imm_neoantigen_prioritize.py`
+
+### When to Use
+- Prioritize candidate neoantigens from upstream MHC binding predictions or somatic peptide tables (with built-in anchor-motif PSSM IC50 estimation), computing Differential Agretopicity Index (DAI), anchor vs TCR-contact mutation status, foreignness/hydropathy, TPM/VAF/CCF gates, and composite immunogenicity score (0..100).
+
+### How to Use
+```bash
+python ./scripts/imm_neoantigen_prioritize.py \
+  --candidates <candidates> \
+  --output_dir <output_dir>
+```
+Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+# Pitfalls & Troubleshooting
+
+- **2-field (4-digit) HLA resolution requirement**: Peptide-MHC binding depends on the peptide-binding groove (2-field resolution, e.g. `HLA-A*02:01`); flag 1-field calls as insufficient for reliable affinity prediction.
+- **Agretopicity & self-tolerance**: Strong mutant MHC binding alone is insufficient—check the mutant-to-wildtype affinity ratio (agretopicity), clonal VAF/CCF, and RNA expression to prioritize truly immunogenic neoantigens.
+- **Surrogate PSSM vs NetMHCpan/MHCflurry**: When upstream NetMHCpan/MHCflurry predictions are absent and built-in PSSM scoring is used, explicitly report scores as first-pass triage requiring orthogonal predictor validation.

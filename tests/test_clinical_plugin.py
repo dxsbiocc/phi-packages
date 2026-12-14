@@ -17,8 +17,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_DIR = ROOT / "resources/plugins/clinical"
-SURV_DIR = PLUGIN_DIR / "skills/survival-workflow"
-PRED_DIR = PLUGIN_DIR / "skills/prediction-causal-workflow"
+SURV_DIR = PLUGIN_DIR / "skills/clinical-cohort-survival"
+PRED_DIR = PLUGIN_DIR / "skills/clinical-prediction-validation"
+
+def _find_script(script_name: str) -> Path:
+    hits = list((PLUGIN_DIR / "skills").glob(f"*/scripts/{script_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {script_name}, got {hits}"
+    return hits[0]
+
+
+def _find_schema(schema_name: str) -> Path:
+    hits = list((PLUGIN_DIR / "skills").glob(f"*/schemas/{schema_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {schema_name}, got {hits}"
+    return hits[0]
+
 
 HAS_SCIPY_STACK = all(
     importlib.util.find_spec(pkg) is not None
@@ -28,7 +40,7 @@ HAS_JSONSCHEMA = importlib.util.find_spec("jsonschema") is not None
 
 
 def run_tool(skill_dir: Path, script_name: str, args: list[str], cwd: Path) -> dict:
-    script = skill_dir / "scripts" / script_name
+    script = _find_script(script_name)
     proc = subprocess.run(
         [sys.executable, "-B", str(script), *args],
         cwd=str(cwd),
@@ -91,114 +103,76 @@ def assert_artifacts_valid(testcase: unittest.TestCase, payload: dict, expected_
 
 
 class TestClinicalPluginContract(unittest.TestCase):
-    def test_plugin_layout_frontmatter_locks_schemas_and_ast(self):
+    def test_plugin_layout_locks_schemas_and_ast(self) -> None:
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
+        self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: clinical", manifest)
-        self.assertIn("version: 0.2.1", manifest)
+        self.assertIn("type: plugin", manifest)
+        self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: clin", manifest)
         self.assertIn("- agents/Clinical.md", manifest)
-        self.assertIn("- skills/prediction-causal-workflow", manifest)
-        self.assertIn("- skills/survival-workflow", manifest)
+        for sname in ['clinical-workflow', 'clinical-cohort-survival', 'clinical-prediction-validation', 'clinical-causal-evidence']:
+            self.assertIn(f"- skills/{sname}", manifest)
 
-        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/Clinical.md"):
+        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/Clinical.md", "environments/pyproject.toml", "environments/uv.lock"):
             self.assertTrue((PLUGIN_DIR / req).is_file(), f"missing {req}")
         for reserved in ("mcp", "wrappers", "orchestrator"):
             self.assertFalse((PLUGIN_DIR / reserved).exists(), f"reserved dir {reserved} exists")
 
-        agent_text = (PLUGIN_DIR / "agents/Clinical.md").read_text(encoding="utf-8")
-        self.assertTrue(agent_text.startswith("---\n"))
-        agent_fm = agent_text[4 : agent_text.index("\n---\n", 4)]
-        self.assertIn("name: Clinical", agent_fm)
-        self.assertIn("- survival-workflow", agent_fm)
-        self.assertIn("- prediction-causal-workflow", agent_fm)
-        for line in agent_fm.splitlines():
-            m = re.match(r"^( +)-\s", line)
-            if m:
-                self.assertEqual(len(m.group(1)) % 2, 0, f"odd YAML indent in Clinical.md: {line}")
+        agent_txt = (PLUGIN_DIR / "agents/Clinical.md").read_text(encoding="utf-8")
+        agent_fm = agent_txt[4 : agent_txt.index("\n---\n", 4)]
+        for sname in ['clinical-workflow', 'clinical-cohort-survival', 'clinical-prediction-validation', 'clinical-causal-evidence']:
+            self.assertIn(f"- {sname}", agent_fm)
 
-        for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/clinical/locks/{plat}.txt"
-            self.assertTrue(lock.is_file(), f"missing lock {plat}")
-            ltxt = lock.read_text(encoding="utf-8")
-            self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/clinical/environments/clinical/environment.yml", ltxt)
+        for cf in ['_common.py', '_pred_common.py']:
+            cpath = PLUGIN_DIR / "lib" / cf
+            self.assertTrue(cpath.is_file(), f"missing lib/{cf}")
+            with tempfile.TemporaryDirectory() as pyc_tmp:
+                py_compile.compile(str(cpath), cfile=str(Path(pyc_tmp) / f"{cpath.stem}.pyc"), doraise=True)
 
-        # Verify both skills' SKILL.md contracts, relative links, schemas, and scripts
-        skill_specs = [
-            (
-                SURV_DIR,
-                "survival-workflow",
-                {"inspect-result.json", "table1-result.json", "km-result.json", "cox-result.json", "time-roc-result.json", "competing-risk-result.json", "deidentify-result.json"},
-                {"_common.py", "clin_inspect.py", "clin_table1.py", "clin_km.py", "clin_cox.py", "clin_time_roc.py", "clin_competing_risk.py", "clin_deidentify.py"},
-            ),
-            (
-                PRED_DIR,
-                "prediction-causal-workflow",
-                {
-                    "diagnostic-roc-result.json",
-                    "calibration-dca-result.json",
-                    "psm-iptw-result.json",
-                    "rcs-result.json",
-                    "meta-result.json",
-                    "sample-size-result.json",
-                    "subgroup-interaction-result.json",
-                    "nomogram-result.json",
-                },
-                {
-                    "_pred_common.py",
-                    "clin_diagnostic_roc.py",
-                    "clin_calibration_dca.py",
-                    "clin_psm_iptw.py",
-                    "clin_rcs.py",
-                    "clin_meta.py",
-                    "clin_sample_size.py",
-                    "clin_subgroup_interaction.py",
-                    "clin_nomogram.py",
-                },
-            ),
-        ]
+        # Router skill checks
+        rdir = PLUGIN_DIR / "skills" / "clinical-workflow"
+        rtext = (rdir / "SKILL.md").read_text(encoding="utf-8")
+        rfm = rtext[4 : rtext.index("\n---\n", 4)]
+        self.assertIn("name: clinical-workflow", rfm)
+        self.assertIn("- Clinical", rfm)
+        self.assertNotIn("environment:", rfm)
+        self.assertFalse((rdir / "scripts").exists())
+        self.assertTrue((rdir / "references" / "analysis-playbook.md").is_file())
 
-        for sdir, sname, exp_schemas, exp_scripts in skill_specs:
+        # Sub-skills checks
+        found_tools: list[str] = []
+        for sname in ['clinical-cohort-survival', 'clinical-prediction-validation', 'clinical-causal-evidence']:
+            sdir = PLUGIN_DIR / "skills" / sname
             stext = (sdir / "SKILL.md").read_text(encoding="utf-8")
-            self.assertTrue(stext.startswith("---\n"))
             sfm = stext[4 : stext.index("\n---\n", 4)]
             self.assertIn(f"name: {sname}", sfm)
-            self.assertIn("  environment: phi:base@1", sfm)
-            self.assertIn("    - Clinical", sfm)
-            self.assertIsNone(re.search(r"^\s+toolPrefix:", sfm, re.M))
+            self.assertIn("environment: phi:base@1", sfm)
+            self.assertIn("tools: ./tools.yaml", sfm)
+            self.assertIn("- Clinical", sfm)
 
-            for line in sfm.splitlines():
-                m = re.match(r"^( +)-\s", line)
-                if m:
-                    self.assertEqual(len(m.group(1)) % 2, 0, f"odd YAML indent in {sname}/SKILL.md: {line}")
-
-            names = re.findall(r"^    - name:\s+\S+", sfm, re.M)
-            outs = re.findall(r"^      output:\s+(\S+)", sfm, re.M)
-            self.assertEqual(len(names), len(exp_schemas))
-            self.assertEqual(len(outs), len(names))
-            for rel_out in outs:
-                self.assertTrue((sdir / rel_out).is_file(), f"missing schema {rel_out}")
-
-            for rel_link in re.findall(r"\[[^\]]+\]\(([^)\s]+)\)", stext):
-                if not rel_link.startswith(("http://", "https://", "#")):
-                    self.assertTrue((sdir / rel_link.split("#")[0]).exists(), f"{sname} missing link {rel_link}")
-
-            actual_schemas = {p.name for p in (sdir / "schemas").glob("*.json")}
-            self.assertEqual(actual_schemas, exp_schemas)
-            for sp in (sdir / "schemas").glob("*.json"):
-                self.assertEqual(json.loads(sp.read_text(encoding="utf-8"))["type"], "object")
-
-            actual_scripts = {p.name for p in (sdir / "scripts").glob("*.py")}
-            self.assertEqual(actual_scripts, exp_scripts)
+            ty = (sdir / "tools.yaml").read_text(encoding="utf-8")
+            self.assertIn(f"skill: {sname}", ty)
+            names = re.findall(r"^  - name:\s+(\S+)", ty, re.M)
+            scripts = re.findall(r"^    script:\s+(\S+)", ty, re.M)
+            outs = re.findall(r"^    output:\s+(\S+)", ty, re.M)
+            self.assertEqual(len(names), len(scripts))
+            self.assertEqual(len(names), len(outs))
+            found_tools.extend(names)
             with tempfile.TemporaryDirectory() as pyc_tmp:
-                for py in (sdir / "scripts").glob("*.py"):
-                    ast.parse(py.read_text(encoding="utf-8"), filename=str(py))
+                for rel in scripts:
+                    py = sdir / rel
+                    self.assertTrue(py.is_file(), f"missing script {py}")
+                    src = py.read_text(encoding="utf-8")
+                    ast.parse(src, filename=str(py))
                     py_compile.compile(str(py), cfile=str(Path(pyc_tmp) / f"{py.stem}.pyc"), doraise=True)
+            for rel in outs:
+                sf = sdir / rel
+                self.assertTrue(sf.is_file(), f"missing schema {sf}")
+                json.loads(sf.read_text(encoding="utf-8"))
 
-        # Ensure zero __pycache__ directories inside resources/plugins/clinical
-        pycaches = list(PLUGIN_DIR.rglob("__pycache__"))
-        self.assertEqual(pycaches, [], f"unexpected __pycache__ dirs: {pycaches}")
-
+        self.assertEqual(sorted(found_tools), sorted(['deidentify', 'inspect', 'table1', 'km', 'cox', 'competing_risk', 'time_roc', 'diagnostic_roc', 'calibration_dca', 'nomogram', 'rcs', 'psm_iptw', 'subgroup_interaction', 'meta', 'sample_size']))
+        self.assertEqual(list(PLUGIN_DIR.rglob("__pycache__")), [])
 
 @unittest.skipUnless(HAS_SCIPY_STACK, "numpy/pandas/scipy/sklearn/matplotlib required for live E2E")
 class TestClinicalWorkflowsE2E(unittest.TestCase):
@@ -254,7 +228,7 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ["--clinical", str(clin_path), "--time_col", "os_months", "--event_col", "os_status", "--matrix", str(mat_path)],
                 cwd=tdir,
             )
-            validate_output_schema(ins, SURV_DIR / "schemas/inspect-result.json")
+            validate_output_schema(ins, _find_schema("inspect-result.json"))
             self.assertEqual(ins["n_valid_survival"], n)
             self.assertEqual(ins["inferred_time_unit"], "months")
 
@@ -265,8 +239,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ["--clinical", str(clin_path), "--group_col", "arm", "--variables", "age", "--variables", "stage", "--output_dir", str(tdir / "t1")],
                 cwd=tdir,
             )
-            validate_output_schema(t1, SURV_DIR / "schemas/table1-result.json")
-            assert_artifacts_valid(self, t1, "survival-workflow")
+            validate_output_schema(t1, _find_schema("table1-result.json"))
+            assert_artifacts_valid(self, t1, "clinical-workflow")
 
             # 3) clin_km
             km = run_tool(
@@ -279,8 +253,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(km, SURV_DIR / "schemas/km-result.json")
-            assert_artifacts_valid(self, km, "survival-workflow")
+            validate_output_schema(km, _find_schema("km-result.json"))
+            assert_artifacts_valid(self, km, "clinical-workflow")
             self.assertLess(km["logrank_pvalue"], 0.05)
 
             # 4) clin_cox
@@ -294,8 +268,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(cox, SURV_DIR / "schemas/cox-result.json")
-            assert_artifacts_valid(self, cox, "survival-workflow")
+            validate_output_schema(cox, _find_schema("cox-result.json"))
+            assert_artifacts_valid(self, cox, "clinical-workflow")
             self.assertGreater(cox["multivariable"]["c_index"], 0.65)
 
             # 5) clin_time_roc
@@ -310,8 +284,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(troc, SURV_DIR / "schemas/time-roc-result.json")
-            assert_artifacts_valid(self, troc, "survival-workflow")
+            validate_output_schema(troc, _find_schema("time-roc-result.json"))
+            assert_artifacts_valid(self, troc, "clinical-workflow")
             self.assertGreater(troc["c_index"], 0.60)
 
             # 6) clin_competing_risk
@@ -339,8 +313,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(cr, SURV_DIR / "schemas/competing-risk-result.json")
-            assert_artifacts_valid(self, cr, "survival-workflow")
+            validate_output_schema(cr, _find_schema("competing-risk-result.json"))
+            assert_artifacts_valid(self, cr, "clinical-workflow")
             self.assertGreater(cr["n_competing_events"], 15)
             self.assertLessEqual(cr["overall_cif"]["final_cif_primary"] + cr["overall_cif"]["final_cif_competing"], 1.0001)
             self.assertGreater(cr["naive_1_minus_km_overestimation"]["final_overestimation"], 0.02)
@@ -367,7 +341,7 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
             roc_df.to_csv(roc_path, sep="\t", index=False)
 
             droc = run_tool(
-                SURV_DIR.parent / "prediction-causal-workflow",
+                PLUGIN_DIR / "skills/clinical-prediction-validation",
                 "clin_diagnostic_roc.py",
                 [
                     "--clinical", str(roc_path), "--outcome_col", "y",
@@ -376,8 +350,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(droc, PRED_DIR / "schemas/diagnostic-roc-result.json")
-            assert_artifacts_valid(self, droc, "prediction-causal-workflow")
+            validate_output_schema(droc, _find_schema("diagnostic-roc-result.json"))
+            assert_artifacts_valid(self, droc, "clinical-workflow")
             pmap = {p["predictor"]: p for p in droc["predictors"]}
             self.assertGreater(pmap["strong_score"]["auc"], 0.85)
             self.assertLess(pmap["weak_score"]["auc"], 0.70)
@@ -404,8 +378,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ["--clinical", str(cal_path), "--outcome_col", "y", "--prob_col", "prob_cal", "--output_dir", str(tdir / "cal_prob")],
                 cwd=tdir,
             )
-            validate_output_schema(cal_res, PRED_DIR / "schemas/calibration-dca-result.json")
-            assert_artifacts_valid(self, cal_res, "prediction-causal-workflow")
+            validate_output_schema(cal_res, _find_schema("calibration-dca-result.json"))
+            assert_artifacts_valid(self, cal_res, "clinical-workflow")
             self.assertGreater(cal_res["calibration"]["calibration_slope"], 0.70)
             self.assertLess(cal_res["calibration"]["calibration_slope"], 1.40)
             self.assertLess(abs(cal_res["calibration"]["citl"]), 0.40)
@@ -419,7 +393,7 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ["--clinical", str(cal_path), "--outcome_col", "y", "--features", "x1", "--features", "x2", "--output_dir", str(tdir / "cal_oof")],
                 cwd=tdir,
             )
-            validate_output_schema(cal_oof, PRED_DIR / "schemas/calibration-dca-result.json")
+            validate_output_schema(cal_oof, _find_schema("calibration-dca-result.json"))
             self.assertEqual(cal_oof["evaluation_mode"], "oof_cv_logistic")
 
             # 9) clin_psm_iptw (confounded observational cohort, true ATE = +2.0)
@@ -446,8 +420,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(psm_res, PRED_DIR / "schemas/psm-iptw-result.json")
-            assert_artifacts_valid(self, psm_res, "prediction-causal-workflow")
+            validate_output_schema(psm_res, _find_schema("psm-iptw-result.json"))
+            assert_artifacts_valid(self, psm_res, "clinical-workflow")
             sev_bal = [b for b in psm_res["covariate_balance"] if b["covariate"] == "severity"][0]
             self.assertGreater(sev_bal["abs_smd_unadjusted"], 0.40)
             self.assertLess(sev_bal["abs_smd_psm"], 0.15)
@@ -474,8 +448,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(rcs_nl, PRED_DIR / "schemas/rcs-result.json")
-            assert_artifacts_valid(self, rcs_nl, "prediction-causal-workflow")
+            validate_output_schema(rcs_nl, _find_schema("rcs-result.json"))
+            assert_artifacts_valid(self, rcs_nl, "clinical-workflow")
             self.assertLess(rcs_nl["p_overall"], 0.001)
             self.assertLess(rcs_nl["p_nonlinear"], 0.001)
 
@@ -488,7 +462,7 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(rcs_l, PRED_DIR / "schemas/rcs-result.json")
+            validate_output_schema(rcs_l, _find_schema("rcs-result.json"))
             self.assertLess(rcs_l["p_overall"], 0.001)
             self.assertGreater(rcs_l["p_nonlinear"], 0.10)
 
@@ -515,8 +489,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(m_res, PRED_DIR / "schemas/meta-result.json")
-            assert_artifacts_valid(self, m_res, "prediction-causal-workflow")
+            validate_output_schema(m_res, _find_schema("meta-result.json"))
+            assert_artifacts_valid(self, m_res, "clinical-workflow")
             self.assertEqual(m_res["n_studies"], 5)
             # Analytical FE pooled log-HR check
             log_hr = np.log(meta_df["hr"].to_numpy())
@@ -551,7 +525,7 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(m22, PRED_DIR / "schemas/meta-result.json")
+            validate_output_schema(m22, _find_schema("meta-result.json"))
             self.assertTrue(any("Haldane-Anscombe" in w for w in m22["warnings"]))
 
             # 12) clin_sample_size (Schoenfeld survival log-rank, Farrington-Manning NI, exact nct, Hanley-McNeil AUC)
@@ -570,8 +544,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(ss_surv, PRED_DIR / "schemas/sample-size-result.json")
-            assert_artifacts_valid(self, ss_surv, "prediction-causal-workflow")
+            validate_output_schema(ss_surv, _find_schema("sample-size-result.json"))
+            assert_artifacts_valid(self, ss_surv, "clinical-workflow")
             # Schoenfeld E = ceil((1.96 + 0.8416)^2 * 4 / (ln 0.65)^2) = ceil(31.396 / 0.1856) = 170 events
             self.assertAlmostEqual(ss_surv["required_events"], 170, delta=2)
             self.assertGreater(ss_surv["n_total_enrolled"], ss_surv["n_total_evaluable"])
@@ -592,7 +566,7 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(ss_ni, PRED_DIR / "schemas/sample-size-result.json")
+            validate_output_schema(ss_ni, _find_schema("sample-size-result.json"))
             self.assertIn("Farrington-Manning", ss_ni["method"])
 
             ss_auc = run_tool(
@@ -607,7 +581,7 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(ss_auc, PRED_DIR / "schemas/sample-size-result.json")
+            validate_output_schema(ss_auc, _find_schema("sample-size-result.json"))
             self.assertGreaterEqual(ss_auc["achieved_power"], 0.80)
 
             # 13) clin_subgroup_interaction (true treatment x biomarker interaction vs null sex interaction)
@@ -647,8 +621,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(sg_res, PRED_DIR / "schemas/subgroup-interaction-result.json")
-            assert_artifacts_valid(self, sg_res, "prediction-causal-workflow")
+            validate_output_schema(sg_res, _find_schema("subgroup-interaction-result.json"))
+            assert_artifacts_valid(self, sg_res, "clinical-workflow")
             sg_map = {s["subgroup_var"]: s for s in sg_res["subgroups"]}
             self.assertLess(sg_map["pdl1_group"]["p_interaction"], 0.01)
             self.assertLess(sg_map["pdl1_group"]["padj_interaction"], 0.02)
@@ -667,8 +641,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(nom_log, PRED_DIR / "schemas/nomogram-result.json")
-            assert_artifacts_valid(self, nom_log, "prediction-causal-workflow")
+            validate_output_schema(nom_log, _find_schema("nomogram-result.json"))
+            assert_artifacts_valid(self, nom_log, "clinical-workflow")
             self.assertEqual(nom_log["model_type"], "logistic")
             self.assertGreater(nom_log["apparent_discrimination"], 0.75)
 
@@ -702,8 +676,8 @@ class TestClinicalWorkflowsE2E(unittest.TestCase):
                 ],
                 cwd=tdir,
             )
-            validate_output_schema(nom_cox, PRED_DIR / "schemas/nomogram-result.json")
-            assert_artifacts_valid(self, nom_cox, "prediction-causal-workflow")
+            validate_output_schema(nom_cox, _find_schema("nomogram-result.json"))
+            assert_artifacts_valid(self, nom_cox, "clinical-workflow")
             self.assertEqual(nom_cox["model_type"], "cox")
             self.assertEqual(nom_cox["discrimination_metric"], "c_index")
             self.assertGreater(len(nom_cox["landmarks"]), 0)

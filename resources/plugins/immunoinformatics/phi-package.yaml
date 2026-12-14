@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: immunoinformatics
 type: plugin
-version: 0.2.0
+version: 1.0.0
 title: Immunoinformatics
 summary: >-
   Downstream immunoinformatics workflow (imm_): AIRR/10x/TRUST4/MiXCR
@@ -14,6 +14,9 @@ components:
     - agents/Immunoinformatics.md
   skills:
     - skills/immuno-workflow
+    - skills/immuno-repertoire-qc
+    - skills/immuno-clonotype-tracking
+    - skills/immuno-hla-neoantigen
 environments:
   immunoinformatics:
     pyproject: environments/pyproject.toml

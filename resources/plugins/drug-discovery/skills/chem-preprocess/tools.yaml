@@ -1,0 +1,50 @@
+# Tool parameter specifications for chem-preprocess
+skill: chem-preprocess
+environment: plugin:drug-discovery
+
+tools:
+  - name: standardize
+    script: ./scripts/chem_standardize.py
+    run: [python, ./scripts/chem_standardize.py]
+    approval: write
+    output: ./schemas/standardize-result.json
+    timeoutSeconds: 600
+    description: >-
+      Standardize small-molecule structures (TSV/CSV/SMI/SDF): strip salts and
+      solvents keeping the largest organic fragment, neutralize ionized
+      groups, canonicalize SMILES, compute structure keys (InChIKey or graph
+      hash), flag invalid SMILES and stereochemistry, and deduplicate
+      compounds.
+    params:
+      compounds:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Input TSV/CSV/SMI/SDF compound file containing SMILES and optional
+          compound IDs.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for standardized_compounds.tsv and
+          standardization_summary.png.
+      smiles_col:
+        type: string
+        required: false
+        description: >-
+          Optional column name containing SMILES strings (auto-detected if
+          omitted).
+      id_col:
+        type: string
+        required: false
+        description: >-
+          Optional column name containing compound identifiers (auto-detected
+          if omitted).
+      keep_duplicates:
+        type: boolean
+        required: false
+        description: >-
+          Retain duplicate canonical structures instead of collapsing to
+          unique keys (default false).

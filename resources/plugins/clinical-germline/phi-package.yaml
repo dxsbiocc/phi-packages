@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: clinical-germline
 type: plugin
-version: 0.2.0
+version: 1.0.0
 title: Clinical Germline
 summary: >-
   Downstream clinical germline & PGx workflow (germ_): Mendelian inheritance
@@ -14,6 +14,9 @@ components:
     - agents/ClinicalGermline.md
   skills:
     - skills/germline-workflow
+    - skills/germline-preprocess
+    - skills/germline-interpretation
+    - skills/germline-structural-pgx
 environments:
   clinical-germline:
     pyproject: environments/pyproject.toml

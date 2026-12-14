@@ -2,6 +2,16 @@
 
 Small-molecule cheminformatics, medicinal chemistry triage, SAR activity-cliff analysis, physicochemical ADMET profiling, and virtual-screening hit evaluation plugin (`toolPrefix: chem`, agent `DrugDiscovery`) running in a locked `conda-forge` environment (`plugin:drug-discovery`: Python 3.12 + RDKit + NumPy/pandas/SciPy/Matplotlib), with a deterministic pure-Python SMILES molecular graph fallback when RDKit is unavailable.
 
+
+## Architecture (v1.0.0)
+
+Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
+
+- **`chem-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
+- **`chem-preprocess`** — Standardize, salt-strip, neutralize, tautomer-canonicalize, and deduplicate small-molecule SMILES/SDF compound tables with RDKit before downstream triage or SAR (`tools.yaml`: `standardize`).
+- **`chem-admet-triage`** — Compute physicochemical descriptors, QED, synthetic accessibility (SA), Lipinski/Veber drug-likeness, PAINS/Brenk/NIH structural alerts, and rule-based ADMET/BBB/hERG/CYP liability profiles (`tools.yaml`: `medchem_triage`, `admet_profile`).
+- **`chem-sar-docking`** — Detect SAR activity cliffs via Tanimoto similarity and Matched Molecular Pair (MMP) potency jumps, and evaluate structure-based docking poses (affinity, ligand efficiency, LE/LLE, and consensus ranking) (`tools.yaml`: `sar_cliff`, `docking_eval`).
+
 ## Tools (`chem_*`)
 
 - `chem_standardize`: Salt/solvent stripping (retaining largest organic heavy-atom fragment), common functional-group neutralization, canonical SMILES, structure-key generation (`InChIKey` or deterministic graph hash), invalid-SMILES & stereochemistry flagging, and duplicate collapsing.

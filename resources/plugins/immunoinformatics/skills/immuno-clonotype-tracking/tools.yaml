@@ -1,0 +1,51 @@
+# Tool parameter specifications for immuno-clonotype-tracking
+skill: immuno-clonotype-tracking
+environment: phi:base@1
+
+tools:
+  - name: clonotype_tracking
+    script: ./scripts/imm_clonotype_tracking.py
+    run: [python, ./scripts/imm_clonotype_tracking.py]
+    approval: write
+    output: ./schemas/clonotype-tracking-result.json
+    timeoutSeconds: 600
+    description: >-
+      Compute pairwise Morisita-Horn and Jaccard CDR3AA+V overlap matrices,
+      public/shared clonotypes and enriched 4-mer CDR3 motifs, plus two-sided
+      Fisher's exact test + BH FDR calling significantly expanded vs
+      contracted clonotypes between baseline and follow-up samples.
+    params:
+      repertoire:
+        type: string
+        format: input-path
+        required: true
+        description: Multi-sample harmonized or raw repertoire TSV/CSV file.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for overlap matrix, differential clonotype tracking
+          table, and overlap figure.
+      baseline_sample:
+        type: string
+        required: false
+        description: >-
+          Baseline sample_id for longitudinal expansion/contraction testing
+          (auto-picked if exactly 2 samples exist).
+      followup_sample:
+        type: string
+        required: false
+        description: >-
+          Follow-up sample_id for longitudinal expansion/contraction testing
+          (auto-picked if exactly 2 samples exist).
+      locus:
+        type: string
+        required: false
+        description: Target receptor locus to track (default TRB; pass ALL to pool loci).
+      top_n:
+        type: integer
+        required: false
+        description: >-
+          Number of top clonotypes highlighted in plots and summary (default
+          20).

@@ -1,18 +1,25 @@
-# methylation · 0.1.3
+# methylation · 1.0.0
 
 Downstream DNA methylation analysis plugin (`toolPrefix: meth`, agent
-`Methylation`, private locked Python 3.13 environment `plugin:methylation`) for
-bisulfite/enzymatic sequencing (`nf-core/methylseq`, Bismark `.cov.gz`,
-MethylDackel `.bedGraph`) and methylation arrays (Illumina 450K / EPIC
-$\beta$-value matrices).
+`Methylation`, bound to `phi:base@1`) for bisulfite/enzymatic sequencing
+(`nf-core/methylseq`, Bismark `.cov.gz`, MethylDackel `.bedGraph`) and
+methylation arrays (Illumina 450K / EPIC $\beta$-value matrices).
 
-## Scope & division of work
+## Architecture (4 Skills + Shared `lib/_common.py`)
+
+- `skills/methylation-workflow` — orchestrator skill (triage, scope boundaries, and stage routing; no executable scripts).
+- `skills/methylation-preprocess` — `meth_inspect.py`, `meth_merge.py`, `meth_qc.py` (`tools.yaml` + JSON output schemas).
+- `skills/methylation-dmr` — `meth_dmr.py` (`tools.yaml` + JSON output schema).
+- `skills/methylation-annotation` — `meth_annotate.py` (`tools.yaml` + JSON output schema).
+- `lib/_common.py` — shared coverage parsing, matrix scale handling, Smyth empirical-Bayes moderation, BH FDR, and artifact provenance utilities.
+
+## Scope & Division of Work
 
 - **Upstream alignment, deduplication, and methylation extraction**: run via
   `nf-core/methylseq`, `nf-core/bismark/*`, or `nf-core/methyldackel/*` wrappers
   (raw `.idat` fluorescence preprocessing for BeadChip arrays requires `minfi` /
   `sesame` externally before importing the normalized $\beta$ matrix).
-- **Downstream statistical & biological chain (this plugin, 5 `meth_*` tools)**:
+- **Downstream statistical & biological chain (5 `meth_*` tools)**:
   1. `meth_inspect` — identify Bismark `.cov(.gz)`, MethylDackel `.bedGraph(.gz)`,
      or CpG/probe $\beta$ / $M$-value matrices, check coverage depth, bimodal
      $\beta$ range $[0, 1]$, and metadata alignment.

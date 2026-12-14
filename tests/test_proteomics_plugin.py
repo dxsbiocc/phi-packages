@@ -20,19 +20,25 @@ import numpy as np
 import pandas as pd
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS_DIR = os.path.join(
-    REPO_ROOT,
-    "resources",
-    "plugins",
-    "proteomics",
-    "skills",
-    "proteomics-workflow",
-    "scripts",
-)
+PLUGIN_DIR = os.path.join(REPO_ROOT, "resources", "plugins", "proteomics")
+SKILLS_DIR = os.path.join(PLUGIN_DIR, "skills")
+
+SCRIPT_SKILLS = {
+    "prot_inspect.py": "proteomics-preprocess",
+    "prot_rollup.py": "proteomics-preprocess",
+    "prot_qc_impute.py": "proteomics-preprocess",
+    "prot_de.py": "proteomics-de-ptm",
+    "prot_ptm.py": "proteomics-de-ptm",
+    "prot_fetch_db.py": "proteomics-enrichment-network",
+    "prot_enrichment.py": "proteomics-enrichment-network",
+    "prot_network.py": "proteomics-enrichment-network",
+}
 
 
 def run_tool(script_name, args):
-    cmd = [sys.executable, os.path.join(SCRIPTS_DIR, script_name)] + args
+    skill_name = SCRIPT_SKILLS[script_name]
+    script_path = os.path.join(SKILLS_DIR, skill_name, "scripts", script_name)
+    cmd = [sys.executable, script_path] + args
     env = {**os.environ, "MPLBACKEND": "Agg"}
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=180)
     if proc.returncode != 0:
@@ -142,6 +148,46 @@ class TestProteomicsPlugin(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.tmpdir.cleanup()
+
+    def test_00_four_skill_structure_and_tools_yaml(self):
+        self.assertTrue(os.path.isfile(os.path.join(PLUGIN_DIR, "lib", "_common.py")))
+
+        wf_dir = os.path.join(SKILLS_DIR, "proteomics-workflow")
+        self.assertTrue(os.path.isfile(os.path.join(wf_dir, "SKILL.md")))
+        self.assertFalse(os.path.exists(os.path.join(wf_dir, "scripts")))
+        self.assertFalse(os.path.exists(os.path.join(wf_dir, "tools.yaml")))
+        wf_text = Path(wf_dir, "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("environment:", wf_text.split("---\n", 2)[1])
+
+        expected_exec = {
+            "proteomics-preprocess": (
+                ["prot_inspect.py", "prot_rollup.py", "prot_qc_impute.py"],
+                ["inspect-result.json", "rollup-result.json", "qc-impute-result.json"],
+            ),
+            "proteomics-de-ptm": (
+                ["prot_de.py", "prot_ptm.py"],
+                ["de-result.json", "ptm-result.json"],
+            ),
+            "proteomics-enrichment-network": (
+                ["prot_fetch_db.py", "prot_enrichment.py", "prot_network.py"],
+                ["fetch-db-result.json", "enrichment-result.json", "network-result.json"],
+            ),
+        }
+        for skill_name, (scripts, schemas) in expected_exec.items():
+            sdir = os.path.join(SKILLS_DIR, skill_name)
+            skill_md = Path(sdir, "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("environment: phi:base@1", skill_md)
+            self.assertIn("tools: ./tools.yaml", skill_md)
+            tools_yaml = Path(sdir, "tools.yaml").read_text(encoding="utf-8")
+            self.assertIn(f"skill: {skill_name}", tools_yaml)
+            for script in scripts:
+                self.assertTrue(os.path.isfile(os.path.join(sdir, "scripts", script)))
+                self.assertIn(f"./scripts/{script}", tools_yaml)
+            for schema in schemas:
+                schema_path = os.path.join(sdir, "schemas", schema)
+                self.assertTrue(os.path.isfile(schema_path))
+                json.loads(Path(schema_path).read_text(encoding="utf-8"))
+                self.assertIn(f"./schemas/{schema}", tools_yaml)
 
     def test_01_inspect_qc_de_enrichment_network_and_ptm(self):
         # 1. prot_inspect
@@ -490,6 +536,315 @@ class TestProteomicsPlugin(unittest.TestCase):
         kdf = pd.read_csv(ksea_res["output_path"], sep="\t")
         self.assertEqual(list(kdf.columns), ["kinase", "site_id", "substrate_gene", "residue", "modification"])
         self.assertIn("LMNA_S22", set(kdf["site_id"]))
+
+        # Cache must invalidate when modification or site_sep changes
+        ksea_colon = run_tool(
+            "prot_fetch_db.py",
+            [
+                "--resource", "kinase_substrates",
+                "--species", "human",
+                "--modification", "phosphorylation",
+                "--site_sep", ":",
+                "--source_url", raw_enz.as_uri(),
+                "--output_dir", fetch_dir,
+            ],
+        )
+        self.assertFalse(ksea_colon["cached"])
+        kdf_colon = pd.read_csv(ksea_colon["output_path"], sep="\t")
+        self.assertIn("LMNA:S22", set(kdf_colon["site_id"]))
+
+    def test_05_adversarial_json_contaminants_collinearity_and_rollup(self):
+        sys.modules.pop("_common", None)
+        sys.path.insert(0, os.path.join(PLUGIN_DIR, "lib"))
+        import _common as prot_common
+
+        # 1. Strict JSON sanitization: NaN/Inf must serialize as null with allow_nan=False
+        sanitized = prot_common._sanitize_json(
+            {"a": float("nan"), "b": float("inf"), "c": float("-inf"), "d": [np.float64(1.5), np.int64(3)]}
+        )
+        raw_json = json.dumps(sanitized, allow_nan=False)
+        parsed = json.loads(raw_json)
+        self.assertIsNone(parsed["a"])
+        self.assertIsNone(parsed["b"])
+        self.assertIsNone(parsed["c"])
+        self.assertEqual(parsed["d"], [1.5, 3])
+
+        # 2. Semicolon-delimited contaminant / decoy tokens & case-insensitive flags
+        cdf = pd.DataFrame(
+            {
+                "Majority protein IDs": ["P12345;CON__KRT1", "P99999;REV__DECOY1", "P55555", "P66666"],
+                "Potential contaminant": ["", "", "true", ""],
+            }
+        )
+        cmask = prot_common.contaminant_mask(cdf, "Majority protein IDs")
+        self.assertEqual(cmask.tolist(), [True, True, True, False])
+
+        # 3. Single-batch metadata must NOT be flagged as confounded
+        single_batch_meta = pd.DataFrame(
+            {
+                "sample": ["S1", "S2", "S3", "S4"],
+                "condition": ["ctrl", "ctrl", "trt", "trt"],
+                "batch": ["B1", "B1", "B1", "B1"],
+            }
+        )
+        collin_single = prot_common.check_collinearity(single_batch_meta, "condition", "batch")
+        self.assertFalse(collin_single["confounded"])
+
+        confounded_meta = pd.DataFrame(
+            {
+                "sample": ["S1", "S2", "S3", "S4"],
+                "condition": ["ctrl", "ctrl", "trt", "trt"],
+                "batch": ["B1", "B1", "B2", "B2"],
+            }
+        )
+        collin_conf = prot_common.check_collinearity(confounded_meta, "condition", "batch")
+        self.assertTrue(collin_conf["confounded"])
+
+        # 4. prot_inspect on UTF-8 BOM + 0-row table produces strict JSON (no NaN)
+        empty_bom_path = os.path.join(self.work, "empty_bom.tsv")
+        Path(empty_bom_path).write_text("\ufeffprotein_id\tS1\tS2\n", encoding="utf-8")
+        insp_empty = run_tool("prot_inspect.py", ["--input", empty_bom_path])
+        self.assertEqual(insp_empty["id_col"], "protein_id")
+        self.assertEqual(insp_empty["n_features"], 0)
+        self.assertEqual(insp_empty["overall_missing_fraction"], 0.0)
+
+        # 5. prot_rollup deduplicates repeated protein IDs ("P001;P001") and sums on linear scale
+        pep_dup = pd.DataFrame(
+            [
+                {"Precursor.Id": "PEP1", "Protein.Group": "P001;P001", "S1": 20.0, "S2": 20.0},
+                {"Precursor.Id": "PEP2", "Protein.Group": "P001", "S1": 20.0, "S2": 20.0},
+            ]
+        )
+        pep_dup_path = os.path.join(self.work, "pep_dup.tsv")
+        pep_dup.to_csv(pep_dup_path, sep="\t", index=False)
+        roll_sum_dir = os.path.join(self.work, "rollup_sum_adv")
+        roll_sum = run_tool(
+            "prot_rollup.py",
+            [
+                "--input", pep_dup_path,
+                "--method", "sum",
+                "--shared_peptides", "unique_only",
+                "--min_peptides", "2",
+                "--output_dir", roll_sum_dir,
+            ],
+        )
+        self.assertEqual(roll_sum["n_shared_peptides_dropped"], 0)
+        self.assertEqual(roll_sum["n_proteins_quantified"], 1)
+        sum_mat = pd.read_csv(roll_sum["protein_matrix"], sep="\t").set_index("protein_id")
+        # Linear sum of two 2^20 intensities is 2^21 -> log2 == 21.0 (NOT 40.0)
+        self.assertAlmostEqual(float(sum_mat.loc["P001", "S1"]), 21.0, places=3)
+
+    def test_06_adversarial_knn_minprob_combat_and_constant_pca(self):
+        sys.modules.pop("_common", None)
+        sys.path.insert(0, os.path.join(PLUGIN_DIR, "lib"))
+        import _common as prot_common
+
+        rng = np.random.default_rng(77)
+        samples = ["S1", "S2", "S3", "S4"]
+        # 12 proteins x 4 samples with an all-NaN row and an all-NaN column
+        data = rng.normal(22.0, 1.0, size=(12, 4))
+        data[0, 1] = np.nan
+        data[1, :] = np.nan  # all-NaN protein row
+        data[:, 3] = np.nan  # all-NaN sample column
+        df_knn = pd.DataFrame(data, columns=samples)
+        df_knn.insert(0, "protein_id", [f"K{i:02d}" for i in range(12)])
+        knn_path = os.path.join(self.work, "knn_edge.tsv")
+        df_knn.to_csv(knn_path, sep="\t", index=False)
+
+        knn_dir = os.path.join(self.work, "qc_knn_edge")
+        knn_res = run_tool(
+            "prot_qc_impute.py",
+            [
+                "--input", knn_path,
+                "--min_valid_frac", "0.0",
+                "--filter_mode", "overall",
+                "--normalization", "none",
+                "--imputation", "knn",
+                "--knn_k", "5",
+                "--output_dir", knn_dir,
+            ],
+        )
+        knn_out = pd.read_csv(knn_res["processed_matrix"], sep="\t").set_index("protein_id")
+        self.assertEqual(list(knn_out.columns), samples)
+        self.assertTrue(np.isfinite(knn_out.loc["K00", "S2"]))
+        self.assertTrue(knn_out.loc["K01"].isna().all())
+        self.assertTrue(knn_out["S4"].isna().all())
+
+        # MinProb must leave completely empty sample column as NaN rather than fabricating N(-1.8, 0.3)
+        mp_dir = os.path.join(self.work, "qc_mp_edge")
+        mp_res = run_tool(
+            "prot_qc_impute.py",
+            [
+                "--input", knn_path,
+                "--min_valid_frac", "0.0",
+                "--filter_mode", "overall",
+                "--normalization", "none",
+                "--imputation", "minprob",
+                "--seed", "42",
+                "--output_dir", mp_dir,
+            ],
+        )
+        mp_out = pd.read_csv(mp_res["processed_matrix"], sep="\t").set_index("protein_id")
+        self.assertTrue(mp_out["S4"].isna().all())
+
+        # ComBat with constant (zero-variance) features and partial-NaN rank-deficient feature
+        cb_samples = [f"C{i}" for i in range(8)]
+        cb_mat = pd.DataFrame(rng.normal(20.0, 0.5, size=(15, 8)), index=[f"F{i}" for i in range(15)], columns=cb_samples)
+        cb_mat.iloc[:, 4:] += 2.0  # batch effect
+        cb_mat.loc["F0"] = 18.0  # zero-variance constant feature
+        cb_mat.loc["F1", cb_samples[4:]] = np.nan  # missing entire batch B2 -> rank-deficient partial row
+        cb_batch = pd.Series(["B1"] * 4 + ["B2"] * 4, index=cb_samples)
+        cb_adj, cb_info = prot_common.combat_batch_correct(cb_mat, cb_batch)
+        self.assertTrue(cb_info["applied"])
+        # Constant feature preserved untouched, partial-NaN rank-deficient feature preserved untouched, variable features finite
+        self.assertTrue(np.allclose(cb_adj.loc["F0"].to_numpy(), 18.0))
+        self.assertTrue(cb_adj.loc["F1", cb_samples[4:]].isna().all())
+        self.assertTrue(np.isfinite(cb_adj.iloc[2:].to_numpy()).all())
+
+        # Zero-variance complete matrix must not emit NaN in PCA JSON
+        const_df = pd.DataFrame(
+            {"protein_id": ["C1", "C2", "C3", "C4"], "S1": [20.0] * 4, "S2": [20.0] * 4, "S3": [20.0] * 4}
+        )
+        const_path = os.path.join(self.work, "const_mat.tsv")
+        const_df.to_csv(const_path, sep="\t", index=False)
+        const_dir = os.path.join(self.work, "qc_const")
+        const_res = run_tool(
+            "prot_qc_impute.py",
+            [
+                "--input", const_path,
+                "--normalization", "none",
+                "--imputation", "none",
+                "--output_dir", const_dir,
+            ],
+        )
+        self.assertIsNone(const_res["pca"])
+
+    def test_07_adversarial_ebayes_d0_inf_ptm_ksea_gsea_and_network(self):
+        sys.modules.pop("_common", None)
+        sys.path.insert(0, os.path.join(PLUGIN_DIR, "lib"))
+        import _common as prot_common
+
+        # 1. Homogeneous variances -> Smyth d0 == inf limit handled cleanly (finite pvals, JSON-safe d0=None)
+        n_feat = 30
+        base_ctrl = np.tile(np.array([19.8, 20.0, 20.2, 20.0]), (n_feat, 1))
+        base_case = np.tile(np.array([19.8, 20.0, 20.2, 20.0]), (n_feat, 1))
+        base_case[:5, :] += 2.0
+        base_ctrl[10, :] = 20.0  # zero-variance feature
+        base_case[10, :] = 20.0
+        eb_res = prot_common.moderated_t_test(base_case, base_ctrl)
+        self.assertTrue(eb_res["shrunk"])
+        self.assertTrue(eb_res["d0_infinite"])
+        self.assertIsNone(eb_res["d0"])
+        self.assertTrue(np.all(np.isfinite(eb_res["pvalue"][:5])))
+        self.assertTrue(np.all(eb_res["padj"][:5] < 1e-3))
+
+        # 2. PTM partial protein overlap + KSEA delta == 0 (identical site log2FCs)
+        samples = [f"CTRL_{i}" for i in range(1, 5)] + [f"TRT_{i}" for i in range(1, 5)]
+        ptm_rows = []
+        for i in range(10):
+            # First 5 match PROT000..PROT004; next 5 have unmatched parent UNMATCHED_i
+            parent = f"PROT{i:03d}" if i < 5 else f"UNMATCHED_{i}"
+            row = {"site_id": f"{parent}_S{10 + i}", "protein_id": parent}
+            for s in samples:
+                row[s] = 20.0
+            ptm_rows.append(row)
+        ptm_edge_path = os.path.join(self.work, "ptm_edge.tsv")
+        pd.DataFrame(ptm_rows).to_csv(ptm_edge_path, sep="\t", index=False)
+
+        prot_rows = []
+        for i in range(5):
+            row = {"protein_id": f"PROT{i:03d}"}
+            for s in samples:
+                row[s] = 18.0
+            prot_rows.append(row)
+        prot_edge_path = os.path.join(self.work, "prot_edge.tsv")
+        pd.DataFrame(prot_rows).to_csv(prot_edge_path, sep="\t", index=False)
+
+        kt_edge = pd.DataFrame(
+            [{"kinase": "KIN1", "site_id": f"PROT{i:03d}_S{10 + i}"} for i in range(4)]
+        )
+        kt_edge_path = os.path.join(self.work, "kt_edge.tsv")
+        kt_edge.to_csv(kt_edge_path, sep="\t", index=False)
+
+        ptm_edge_dir = os.path.join(self.work, "ptm_edge_out")
+        ptm_edge_res = run_tool(
+            "prot_ptm.py",
+            [
+                "--ptm_matrix", ptm_edge_path,
+                "--protein_matrix", prot_edge_path,
+                "--metadata", self.meta_path,
+                "--case", "treated",
+                "--control", "control",
+                "--kinase_table", kt_edge_path,
+                "--min_substrates", "3",
+                "--output_dir", ptm_edge_dir,
+            ],
+        )
+        self.assertEqual(ptm_edge_res["n_sites_protein_normalized"], 5)
+        ptm_df = pd.read_csv(ptm_edge_res["ptm_de_table"], sep="\t").set_index("site_id")
+        self.assertTrue(bool(ptm_df.loc["PROT000_S10", "protein_normalized"]))
+        self.assertFalse(bool(ptm_df.loc["UNMATCHED_5_S15", "protein_normalized"]))
+        self.assertEqual(ptm_edge_res["ksea"]["top_kinases"][0]["zscore"], 0.0)
+        self.assertEqual(ptm_edge_res["ksea"]["top_kinases"][0]["padj"], 1.0)
+
+        # 3. GSEA must skip pathways where k == n (all ranked proteins in set) without ZeroDivisionError
+        de_small = pd.DataFrame(
+            {
+                "protein_id": [f"G{i}" for i in range(6)],
+                "log2fc": [2.0, 1.5, 1.2, -1.1, -1.6, -2.1],
+                "stat": [4.0, 3.0, 2.0, -2.0, -3.0, -4.0],
+                "pvalue": [1e-4, 1e-3, 1e-2, 1e-2, 1e-3, 1e-4],
+                "padj": [3e-4, 2e-3, 1e-2, 1e-2, 2e-3, 3e-4],
+            }
+        )
+        de_small_path = os.path.join(self.work, "de_small.tsv")
+        de_small.to_csv(de_small_path, sep="\t", index=False)
+        gmt_full_path = os.path.join(self.work, "gmt_full.gmt")
+        Path(gmt_full_path).write_text(
+            "ALL_SIX\tna\tG0\tG1\tG2\tG3\tG4\tG5\n"
+            "SUBSET_FIVE\tna\tG0\tG1\tG2\tG3\tG4\n",
+            encoding="utf-8",
+        )
+        enr_edge_dir = os.path.join(self.work, "enr_edge")
+        enr_edge = run_tool(
+            "prot_enrichment.py",
+            [
+                "--de_table", de_small_path,
+                "--gmt", gmt_full_path,
+                "--mode", "gsea",
+                "--min_set_size", "5",
+                "--permutations", "50",
+                "--output_dir", enr_edge_dir,
+            ],
+        )
+        self.assertEqual(enr_edge["gsea"]["n_pathways_tested"], 1)
+
+        # 4. prot_network with a zero-variance protein must succeed cleanly without NaN JSON
+        net_df = pd.DataFrame(
+            {
+                "protein_id": ["N1", "N2", "N3", "N4", "CONST"],
+                "S1": [1.0, 1.1, 5.0, 4.9, 10.0],
+                "S2": [2.0, 2.1, 4.0, 3.9, 10.0],
+                "S3": [3.0, 3.1, 3.0, 2.9, 10.0],
+                "S4": [4.0, 4.1, 2.0, 1.9, 10.0],
+                "S5": [5.0, 5.1, 1.0, 0.9, 10.0],
+            }
+        )
+        net_path = os.path.join(self.work, "net_const.tsv")
+        net_df.to_csv(net_path, sep="\t", index=False)
+        net_dir = os.path.join(self.work, "net_const_out")
+        net_res = run_tool(
+            "prot_network.py",
+            [
+                "--input", net_path,
+                "--method", "pearson",
+                "--min_abs_corr", "0.8",
+                "--output_dir", net_dir,
+            ],
+        )
+        self.assertEqual(net_res["n_proteins"], 5)
+        hubs_df = pd.read_csv(net_res["hubs_table"], sep="\t").set_index("protein_id")
+        self.assertEqual(int(hubs_df.loc["CONST", "degree"]), 0)
 
 
 if __name__ == "__main__":

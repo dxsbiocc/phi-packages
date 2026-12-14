@@ -1,5 +1,10 @@
 # Changelog — protein-design
 
+## [1.0.0] - 2026-12-14
+
+### Changed
+- Migrated `structure-input-prep` and `design-evaluation` tool declarations from inline `SKILL.md` frontmatter to declarative `tools.yaml` manifests.
+
 ## 0.2.1 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

@@ -1,0 +1,253 @@
+# Tool parameter specifications for crispr-guide-design
+skill: crispr-guide-design
+environment: phi:base@1
+
+tools:
+  - name: design_guides
+    script: ./scripts/crispr_design_guides.py
+    run: [python, ./scripts/crispr_design_guides.py]
+    approval: write
+    output: ./schemas/design-guides-result.json
+    timeoutSeconds: 300
+    description: >-
+      Design CRISPR guide RNAs from target FASTA sequences across SpCas9,
+      SpCas9-NG, SaCas9, or Cas12a nucleases in knockout, CRISPRi, CRISPRa,
+      CBE, or ABE mode, computing efficiency score, Bae et al. MMEJ
+      out-of-frame KO score, Pol III/restriction enzyme flags, CBE/ABE window
+      bystander & stop-codon annotations, and ready-to-order Golden Gate
+      oligos.
+    params:
+      target_fasta:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Input FASTA containing one or more target transcripts, exons, or
+          genomic loci.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for designed_guides.tsv and guide_design_overview.png.
+      nuclease:
+        type: string
+        enum: [SpCas9, SpCas9-NG, SaCas9, Cas12a]
+        required: false
+        description: Nuclease PAM and spacer architecture (default SpCas9).
+      mode:
+        type: string
+        enum: [knockout, CRISPRi, CRISPRa, CBE, ABE]
+        required: false
+        description: Editing modality (default knockout).
+      cloning_backbone:
+        type: string
+        enum: [lentiCRISPRv2_BsmBI, pX330_BbsI, pLKO5_BsmBI, none]
+        required: false
+        description: >-
+          Golden Gate vector overhangs for oligo generation (default
+          lentiCRISPRv2_BsmBI).
+      avoid_enzymes:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Restriction enzyme names whose recognition sites should be flagged
+          (default BsmBI, BbsI).
+      gc_min:
+        type: number
+        required: false
+        description: Minimum acceptable spacer GC fraction (default 0.35).
+      gc_max:
+        type: number
+        required: false
+        description: Maximum acceptable spacer GC fraction (default 0.75).
+      top_n:
+        type: integer
+        required: false
+        minimum: 1
+        description: >-
+          Number of top-ranked guides highlighted per target in JSON summary
+          (default 10).
+
+  - name: design_pegrna
+    script: ./scripts/crispr_design_pegrna.py
+    run: [python, ./scripts/crispr_design_pegrna.py]
+    approval: write
+    output: ./schemas/design-pegrna-result.json
+    timeoutSeconds: 300
+    description: >-
+      Design Prime Editing (PE2, PE3, and PE3b) pegRNAs, optional 3'-tevopreQ1
+      epegRNAs, and opposite-strand nicking sgRNAs (ngRNAs) from wild-type and
+      edited DNA sequences (>=60 bp), scoring SantaLucia PBS Tm, RTT 5'-C
+      scaffold-pairing penalties, Pol III TTTT motifs, and synonymous
+      PAM-disrupting codon hints.
+    params:
+      wt_seq:
+        type: string
+        required: true
+        description: >-
+          Unambiguous wild-type DNA sequence (>= 60 bp) flanking the desired
+          edit (5'->3').
+      edited_seq:
+        type: string
+        required: true
+        description: >-
+          Desired post-edit DNA sequence (>= 60 bp) sharing 5' and 3' flanks
+          with wt_seq (5'->3').
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for pegrna_candidates.tsv, ngrna_candidates.tsv, and
+          pegrna_architecture.png.
+      nuclease:
+        type: string
+        enum: [SpCas9, SpCas9-NG]
+        required: false
+        description: Prime editor nickase PAM architecture (default SpCas9).
+      pbs_min:
+        type: integer
+        required: false
+        minimum: 7
+        maximum: 20
+        description: Minimum Primer Binding Site (PBS) length in nt (default 10).
+      pbs_max:
+        type: integer
+        required: false
+        minimum: 8
+        maximum: 22
+        description: Maximum Primer Binding Site (PBS) length in nt (default 15).
+      rtt_homology_min:
+        type: integer
+        required: false
+        minimum: 5
+        maximum: 30
+        description: >-
+          Minimum post-edit 3' flap homology length in the RT template in nt
+          (default 8).
+      rtt_max:
+        type: integer
+        required: false
+        minimum: 10
+        maximum: 50
+        description: Maximum total RT template (RTT) length in nt (default 32).
+      add_epgrna_motif:
+        type: boolean
+        required: false
+        description: >-
+          Append the structured 3' tevopreQ1 pseudoknot motif (with 4-nt
+          linker) to protect epegRNAs from 3' exonucleases (default false).
+      cds_frame_offset:
+        type: integer
+        enum: [0, 1, 2]
+        required: false
+        description: >-
+          Optional 0-based reading-frame start offset on edited_seq to suggest
+          in-frame synonymous PAM-disrupting mutations.
+
+  - name: offtarget_scan
+    script: ./scripts/crispr_offtarget_scan.py
+    run: [python, ./scripts/crispr_offtarget_scan.py]
+    approval: write
+    output: ./schemas/offtarget-scan-result.json
+    timeoutSeconds: 600
+    description: >-
+      Perform a PAM-anchored mismatch off-target search (0..4 mismatches,
+      optional NAG/NGA non-canonical PAMs) across a reference/panel FASTA,
+      computing per-site and aggregate Hsu-Zhang MIT and Doench 2016 CFD
+      specificity scores and flagging seed-perfect off-targets.
+    params:
+      guides:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          TSV/CSV of candidate guides (designed_guides.tsv or 2-column
+          guide_id, spacer).
+      reference_fasta:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Reference, locus, transcriptome, or panel FASTA (up to ~100 MB; >250
+          MB should use nf-core/modules/bowtie or Cas-OFFinder).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for offtarget_sites.tsv, guide_specificity_summary.tsv,
+          and offtarget_specificity.png.
+      nuclease:
+        type: string
+        enum: [SpCas9, SpCas9-NG, SaCas9, Cas12a]
+        required: false
+        description: >-
+          Nuclease PAM architecture (auto-detected from guides table if
+          omitted, default SpCas9).
+      max_mismatches:
+        type: integer
+        required: false
+        minimum: 0
+        maximum: 4
+        description: Maximum mismatches allowed in the protospacer (default 3).
+      canonical_pam_only:
+        type: boolean
+        required: false
+        description: >-
+          Restrict SpCas9 off-target search strictly to canonical NGG PAMs,
+          excluding non-canonical NAG and NGA PAMs (default false).
+
+  - name: library_check
+    script: ./scripts/crispr_library_check.py
+    run: [python, ./scripts/crispr_library_check.py]
+    approval: write
+    output: ./schemas/library-check-result.json
+    timeoutSeconds: 300
+    description: >-
+      Audit a pooled CRISPR sgRNA library (TSV, CSV, or FASTA) prior to oligo
+      pool synthesis or mageck count for duplicate IDs/spacers, invalid IUPAC
+      bases, length uniformity, guides-per-gene coverage, non-targeting
+      control fraction, Pol III TTTT terminators, cloning enzyme collisions,
+      and GC outliers.
+    params:
+      library:
+        type: string
+        format: input-path
+        required: true
+        description: sgRNA library TSV/CSV/FASTA table.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for library_qc_per_gene.tsv, library_flagged_guides.tsv,
+          and library_qc_summary.png.
+      sgrna_col:
+        type: string
+        required: false
+        description: sgRNA ID column name (auto-detected if omitted).
+      seq_col:
+        type: string
+        required: false
+        description: Spacer sequence column name (auto-detected if omitted).
+      gene_col:
+        type: string
+        required: false
+        description: Target gene column name (auto-detected if omitted).
+      control_prefix:
+        type: string
+        required: false
+        description: >-
+          Comma-separated prefixes/substrings identifying non-targeting or
+          safe-harbor controls (default NonTargeting,SafeHarbor,NTC,CTRL).
+      avoid_enzymes:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Restriction enzyme recognition motifs to flag inside spacers
+          (default BsmBI, BbsI).

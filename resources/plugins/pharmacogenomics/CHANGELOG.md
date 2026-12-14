@@ -1,5 +1,11 @@
 # Changelog — pharmacogenomics
 
+## [1.0.0] - 2026-12-14
+
+### Changed
+- Refactored `pharmacogenomics` to the modular 4-skill architecture (`pgx-workflow` orchestrator + `pgx-preprocess-curves`, `pgx-synergy`, `pgx-biomarker-cohort`).
+- Extracted shared utilities to `lib/` and moved tool parameter specifications into declarative `tools.yaml` manifests.
+
 ## 0.3.0 (2026-12-09)
 
 - Rename the private environment to the plugin's full name (`pgx` → `pharmacogenomics`); skills and agents now reference `plugin:pharmacogenomics`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.

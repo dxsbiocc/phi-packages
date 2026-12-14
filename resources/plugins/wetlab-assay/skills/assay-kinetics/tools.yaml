@@ -1,0 +1,103 @@
+# Tool parameter specifications for assay-kinetics
+skill: assay-kinetics
+environment: phi:base@1
+
+tools:
+  - name: enzyme_kinetics
+    script: ./scripts/wa_enzyme_kinetics.py
+    run: [python, ./scripts/wa_enzyme_kinetics.py]
+    approval: write
+    output: ./schemas/enzyme-kinetics-result.json
+    timeoutSeconds: 600
+    description: >-
+      Steady-state Michaelis-Menten and Hill enzyme kinetics, optional
+      progress-curve initial-velocity (v0) extraction, AICc-ranked global
+      reversible inhibitor mechanism discrimination (Competitive,
+      Uncompetitive, Noncompetitive, Mixed), kcat/Km, and Cheng-Prusoff Ki.
+    params:
+      kinetics_data:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          TSV/CSV with substrate_conc, velocity, and optional inhibitor_conc
+          (or time, signal, substrate_conc when from_progress_curves is true).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for kinetics model comparison, velocity fit table, and
+          2-panel Michaelis-Menten/Lineweaver-Burk figure.
+      from_progress_curves:
+        type: boolean
+        required: false
+        description: >-
+          Set true when kinetics_data contains time and signal progress curves
+          requiring automated initial-velocity (v0) extraction (default
+          false).
+      enzyme_conc:
+        type: number
+        required: false
+        description: >-
+          Optional total enzyme concentration [E]t in the same molar units as
+          substrate_conc to compute kcat and kcat/Km.
+      ic50:
+        type: number
+        required: false
+        description: >-
+          Optional measured IC50 value (requires cheng_prusoff_substrate) to
+          compute Cheng-Prusoff Ki.
+      cheng_prusoff_substrate:
+        type: number
+        required: false
+        description: >-
+          Substrate concentration [S] used in the IC50 assay for Cheng-Prusoff
+          Ki calculation.
+
+  - name: binding_kinetics
+    script: ./scripts/wa_binding_kinetics.py
+    run: [python, ./scripts/wa_binding_kinetics.py]
+    approval: write
+    output: ./schemas/binding-kinetics-result.json
+    timeoutSeconds: 600
+    description: >-
+      Global 1:1 Langmuir SPR/BLI binding kinetics (kon, koff, KD, t1/2, Rmax)
+      across multi-concentration sensorgrams with reduced chi^2,
+      mass-transport and slow-off-rate diagnostics, and steady-state
+      equilibrium KD_eq isotherm cross-validation.
+    params:
+      sensorgrams:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Reference-subtracted SPR/BLI sensorgram TSV/CSV with time (s),
+          response, concentration (conc_m/conc_nm/conc), and optional phase
+          (assoc/dissoc).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for kinetic summary, fitted sensorgram traces, and 2-panel
+          sensorgram/isotherm figure.
+      dissociation_start:
+        type: number
+        required: false
+        description: >-
+          Time in seconds when buffer wash / dissociation begins (required if
+          phase column is absent).
+      conc_unit:
+        type: string
+        enum: [nM, uM, M]
+        required: false
+        description: >-
+          Concentration unit of the input concentration column when not
+          explicitly named conc_m (default nM).
+      local_rmax:
+        type: boolean
+        required: false
+        description: >-
+          Fit per-concentration local Rmax instead of the default globally
+          shared Rmax (default false).

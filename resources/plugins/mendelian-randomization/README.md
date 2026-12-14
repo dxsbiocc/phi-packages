@@ -4,6 +4,16 @@ Genetic epidemiology, GWAS summary-statistics QC, Two-Sample Mendelian
 Randomization (MR), and Bayesian colocalization plugin (`toolPrefix: mr`, agent
 `MendelianRandomization`, private locked Python 3.13 environment `plugin:mendelian-randomization`).
 
+
+## Architecture (v1.0.0)
+
+Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
+
+- **`mr-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
+- **`mr-preprocess`** — Audit GWAS summary statistics, select genome-wide significant instruments with F-statistic weak-instrument checks and distance clumping, and harmonize exposure/outcome effect alleles, strands, and palindromic EAFs (`tools.yaml`: `gwas_qc`, `harmonize`).
+- **`mr-causal-estimation`** — Estimate two-sample MR causal effects via IVW (random/fixed), MR-Egger (with pleiotropy intercept test), weighted median, weighted mode, Cochran's Q heterogeneity, leave-one-out diagnostics, and Steiger directionality (`tools.yaml`: `estimate`).
+- **`mr-colocalization`** — Run Giambartolomei Bayesian colocalization (Wakefield ABF: PP (`tools.yaml`: `coloc`).
+
 ## Tools (`mr_*`)
 
 1. `mr_gwas_qc` — standardize GWAS summary statistics (`BETA` or `OR -> log(OR)`,

@@ -1,0 +1,112 @@
+# Tool parameter specifications for gwas-heritability-finemap
+skill: gwas-heritability-finemap
+environment: phi:base@1
+
+tools:
+  - name: ldsc_interpret
+    script: ./scripts/gwas_ldsc_interpret.py
+    run: [python, ./scripts/gwas_ldsc_interpret.py]
+    approval: write
+    output: ./schemas/ldsc-interpret-result.json
+    timeoutSeconds: 600
+    description: >-
+      Run Bulik-Sullivan (2015) heteroscedasticity-weighted LD Score
+      Regression with genomic block jackknife SEs to estimate observed and
+      liability-scale h2, LDSC intercept, attenuation ratio, and optional
+      bivariate cross-trait genetic correlation rg.
+    params:
+      trait1_sumstats:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Primary trait GWAS summary-statistics TSV/CSV with SNP, Z (or
+          BETA+SE), N, and optional l2.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for ldsc_summary.tsv and ldsc_binned_chi2_fit.png.
+      ld_scores:
+        type: string
+        format: input-path
+        required: false
+        description: Optional external LD score table containing SNP and l2 columns.
+      trait2_sumstats:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional second trait summary-statistics table for bivariate genetic
+          correlation rg.
+      sample_prev:
+        type: number
+        required: false
+        description: >-
+          Optional sample case proportion (0..1) for Lee et al. (2011)
+          liability-scale h2.
+      pop_prev:
+        type: number
+        required: false
+        description: >-
+          Optional population prevalence (0..1) for Lee et al. (2011)
+          liability-scale h2.
+      n_blocks:
+        type: integer
+        required: false
+        minimum: 10
+        description: >-
+          Number of contiguous genomic block-jackknife blocks (default 50,
+          minimum 10).
+
+  - name: finemap
+    script: ./scripts/gwas_finemap.py
+    run: [python, ./scripts/gwas_finemap.py]
+    approval: write
+    output: ./schemas/finemap-result.json
+    timeoutSeconds: 600
+    description: >-
+      Run SuSiE-RSS multi-causal statistical fine-mapping on single-locus
+      summary statistics and regularized LD matrix R (or single-causal L=1
+      Wakefield ABF fallback when ld_matrix is omitted), outputting per-SNP
+      PIPs, purity-filtered 95% credible sets, and a locus PIP plot.
+    params:
+      locus_sumstats:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Single-locus summary-statistics TSV/CSV with SNP, POS, BETA+SE or Z,
+          and N.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for finemap_pip.tsv, credible_sets.tsv, and
+          finemap_pip_locus.png.
+      ld_matrix:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional M x M square LD correlation matrix (whitespace/TSV/CSV)
+          matching locus_sumstats order.
+      max_causal:
+        type: integer
+        required: false
+        minimum: 1
+        maximum: 10
+        description: >-
+          Maximum number of causal variants L in SuSiE-RSS (default 5, range
+          1..10).
+      coverage:
+        type: number
+        required: false
+        description: Target credible-set posterior probability coverage (default 0.95).
+      min_abs_corr:
+        type: number
+        required: false
+        description: >-
+          Minimum pairwise |r| purity filter for SuSiE credible sets (default
+          0.50).

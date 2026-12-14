@@ -1,0 +1,71 @@
+# Tool parameter specifications for crispr-editing-quant
+skill: crispr-editing-quant
+environment: phi:base@1
+
+tools:
+  - name: editing_quant
+    script: ./scripts/crispr_editing_quant.py
+    run: [python, ./scripts/crispr_editing_quant.py]
+    approval: write
+    output: ./schemas/editing-quant-result.json
+    timeoutSeconds: 300
+    description: >-
+      Quantify post-editing genome modification outcomes from raw amplicon
+      allele tables/FASTAs or nf-core/modules/crispresso2 allele frequency
+      tables, distinguishing Unmodified WT, productive Frameshift Indel KO,
+      In-frame Indel, Pure Substitution, clean HDR, and Imperfect HDR, plus
+      indel size spectrum and protospacer CBE/ABE target vs bystander rates.
+    params:
+      alleles:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Mode A input — TSV/CSV with sequence + count columns (and optional
+          sample), or amplicon FASTA.
+      crispresso_table:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Mode B input — Alleles_frequency_table_around_sgRNA_*.txt TSV
+          produced by nf-core/modules/crispresso2.
+      amplicon_seq:
+        type: string
+        required: true
+        description: >-
+          Wild-type reference amplicon DNA sequence (5'->3').
+      guide_seq:
+        type: string
+        required: true
+        description: >-
+          20-23 nt protospacer guide sequence located inside amplicon_seq
+          (either strand).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for editing_allele_summary.tsv,
+          indel_size_distribution.tsv, protospacer_base_matrix.tsv, and
+          editing_outcomes.png.
+      hdr_seq:
+        type: string
+        required: false
+        description: >-
+          Optional expected HDR donor amplicon sequence (5'->3') for knock-in
+          vs imperfect-HDR classification.
+      editor_mode:
+        type: string
+        enum: [nuclease, CBE, ABE]
+        required: false
+        description: >-
+          Editing modality determining base-conversion and product-purity
+          metrics (default nuclease).
+      window_bp:
+        type: integer
+        required: false
+        minimum: 2
+        description: >-
+          Half-window in bp around the cleavage site for editing
+          classification (default 10).

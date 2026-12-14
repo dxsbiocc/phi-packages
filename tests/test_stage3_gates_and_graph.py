@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unit & integration tests for Stage 3:
 - 3.1/3.3: scripts/lib/scientific_context_gate.py (valueSemantics, pseudoreplication, genomeBuild, ancestry equity)
-- 3.2: resources/plugins/clinical/skills/survival-workflow/scripts/clin_deidentify.py (offline PHI scan & de-ID)
+- 3.2: resources/plugins/clinical/skills/clinical-cohort-survival/scripts/clin_deidentify.py (offline PHI scan & de-ID)
 - 3.5: scripts/build-catalog-graph.mjs + docs/catalog-graph.json (EDAM workflow transition graph)
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts/lib"))
 
 import scientific_context_gate as scg  # noqa: E402
 
-CLIN_DEID = ROOT / "resources/plugins/clinical/skills/survival-workflow/scripts/clin_deidentify.py"
+CLIN_DEID = ROOT / "resources/plugins/clinical/skills/clinical-cohort-survival/scripts/clin_deidentify.py"
 CATALOG_GRAPH = ROOT / "docs/catalog-graph.json"
 
 

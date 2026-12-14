@@ -1,0 +1,80 @@
+# Tool parameter specifications for immuno-hla-neoantigen
+skill: immuno-hla-neoantigen
+environment: phi:base@1
+
+tools:
+  - name: hla_summary
+    script: ./scripts/imm_hla_summary.py
+    run: [python, ./scripts/imm_hla_summary.py]
+    approval: write
+    output: ./schemas/hla-summary-result.json
+    timeoutSeconds: 600
+    description: >-
+      Standardize OptiType, arcasHLA, seq2HLA, HLA-LA, and cohort HLA tables
+      to 2-field (4-digit) alleles across Class I (HLA-A/B/C) and Class II
+      (HLA-DRB1/DQB1/DPB1), flag Class I homozygosity, and compute approximate
+      pocket-Grantham HLA Evolutionary Divergence (HED).
+    params:
+      hla_inputs:
+        type: array
+        items:
+          type: string
+          format: input-path
+        required: true
+        description: >-
+          Input HLA typing files (OptiType TSV, arcasHLA JSON, seq2HLA
+          genotype TSV, HLA-LA bestguess TXT, or clinical HLA TSV/CSV).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for consensus HLA genotypes TSV and zygosity/HED
+          figure.
+
+  - name: neoantigen_prioritize
+    script: ./scripts/imm_neoantigen_prioritize.py
+    run: [python, ./scripts/imm_neoantigen_prioritize.py]
+    approval: write
+    output: ./schemas/neoantigen-prioritize-result.json
+    timeoutSeconds: 600
+    description: >-
+      Prioritize candidate neoantigens from upstream MHC binding predictions
+      or somatic peptide tables (with built-in anchor-motif PSSM IC50
+      estimation), computing Differential Agretopicity Index (DAI), anchor vs
+      TCR-contact mutation status, foreignness/hydropathy, TPM/VAF/CCF gates,
+      and composite immunogenicity score (0..100).
+    params:
+      candidates:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Candidate TSV/CSV with upstream MHC predictions (mt_epitope,
+          wt_epitope, hla_allele, ic50_mt, ic50_wt) or somatic peptides (gene,
+          wt_peptide, mt_peptide, optional tpm/vaf/ccf).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for prioritized neoantigens TSV and neoantigen
+          landscape figure.
+      hla_alleles:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Optional patient HLA alleles (e.g. HLA-A*02:01, HLA-B*07:02) for
+          built-in anchor-motif PSSM IC50 estimation when ic50_mt is absent.
+      ic50_cutoff_nm:
+        type: number
+        required: false
+        description: Binding affinity gate in nM for weak/strong binders (default 500.0).
+      min_tpm:
+        type: number
+        required: false
+        description: >-
+          Minimum transcript expression (TPM) gate when TPM is supplied
+          (default 1.0).

@@ -1,0 +1,254 @@
+# Tool parameter specifications for clinical-prediction-validation
+skill: clinical-prediction-validation
+environment: phi:base@1
+
+tools:
+  - name: diagnostic_roc
+    script: ./scripts/clin_diagnostic_roc.py
+    run: [python, ./scripts/clin_diagnostic_roc.py]
+    approval: write
+    output: ./schemas/diagnostic-roc-result.json
+    timeoutSeconds: 300
+    description: >-
+      Evaluate 1 or more continuous diagnostic biomarkers / risk scores
+      against a binary clinical outcome: empirical ROC AUC with exact Sun & Xu
+      / DeLong (1988) 95% CIs, paired two-sided DeLong Z-tests with BH FDR
+      comparing each predictor to the reference predictor, PR-AUC with
+      bootstrap 95% CI, and 2x2 sensitivity/specificity/PPV/NPV/LR+/LR- with
+      Wilson 95% CIs.
+    params:
+      clinical:
+        type: string
+        format: input-path
+        required: true
+        description: Clinical dataset TSV/CSV.
+      outcome_col:
+        type: string
+        required: true
+        description: Binary outcome column (e.g. 0/1 or Control/Case).
+      predictors:
+        type: array
+        items:
+          type: string
+        required: true
+        description: >-
+          Continuous biomarker or predicted risk score columns (first is
+          reference for paired DeLong).
+      positive_label:
+        type: string
+        required: false
+        description: >-
+          Optional explicit value in outcome_col representing the positive
+          class.
+      threshold:
+        type: number
+        required: false
+        description: >-
+          Optional pre-specified clinical cutoff (if omitted, uses Youden's J
+          with resubstitution caveat).
+      n_bootstrap:
+        type: integer
+        required: false
+        minimum: 50
+        maximum: 5000
+        description: >-
+          Stratified bootstrap replicates for PR-AUC 95% CI (default 500).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for bootstrap (default 42).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for diagnostic_metrics.tsv, delong_comparisons.tsv,
+          and diagnostic_roc_pr.png.
+
+  - name: calibration_dca
+    script: ./scripts/clin_calibration_dca.py
+    run: [python, ./scripts/clin_calibration_dca.py]
+    approval: write
+    output: ./schemas/calibration-dca-result.json
+    timeoutSeconds: 300
+    description: >-
+      TRIPOD calibration diagnostics and Vickers Decision Curve Analysis (DCA)
+      for predicted probabilities (prob_col) or leak-free stratified K-fold
+      out-of-fold L2 logistic regression on features: computes Brier score,
+      scaled Brier (IPA), E/O ratio, calibration-in-the-large, calibration
+      slope, Hosmer-Lemeshow test, and DCA net benefit / interventions
+      avoided.
+    params:
+      clinical:
+        type: string
+        format: input-path
+        required: true
+        description: Clinical dataset TSV/CSV.
+      outcome_col:
+        type: string
+        required: true
+        description: Binary outcome column.
+      prob_col:
+        type: string
+        required: false
+        description: >-
+          Pre-computed predicted probability column in [0, 1] (omit when
+          passing features).
+      features:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Predictor columns for leak-free stratified K-fold out-of-fold
+          logistic regression.
+      positive_label:
+        type: string
+        required: false
+        description: Optional explicit positive outcome label.
+      n_bins:
+        type: integer
+        required: false
+        minimum: 4
+        maximum: 20
+        description: Number of calibration quantile bins (default 10).
+      n_folds:
+        type: integer
+        required: false
+        minimum: 3
+        maximum: 10
+        description: Cross-validation folds when fitting features (default 5).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for stratified CV (default 42).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for calibration_bins.tsv, dca_curve.tsv, and
+          calibration_dca.png.
+
+  - name: nomogram
+    script: ./scripts/clin_nomogram.py
+    run: [python, ./scripts/clin_nomogram.py]
+    approval: write
+    output: ./schemas/nomogram-result.json
+    timeoutSeconds: 300
+    description: >-
+      Build a multivariable Cox PH (with Breslow baseline survival at landmark
+      horizons) or Logistic clinical prediction alignment nomogram: exports a
+      0-100 point scorecard per predictor, exact Total Points to predicted
+      event probability / landmark survival lookup table, EPV check, and
+      publication-ready nomogram figure.
+    params:
+      clinical:
+        type: string
+        format: input-path
+        required: true
+        description: Clinical dataset TSV/CSV.
+      predictors:
+        type: array
+        items:
+          type: string
+        required: true
+        description: >-
+          2 to 12 clinical/molecular predictor columns included in the
+          nomogram.
+      outcome_col:
+        type: string
+        required: true
+        description: >-
+          Binary outcome column (or survival event column when model_type is
+          cox).
+      model_type:
+        type: string
+        enum: [auto, cox, logistic]
+        required: false
+        description: >-
+          Nomogram regression family (auto selects cox when time_col is given,
+          else logistic).
+      time_col:
+        type: string
+        required: false
+        description: Follow-up time column (required for Cox survival nomogram).
+      landmarks:
+        type: array
+        items:
+          type: number
+        required: false
+        description: >-
+          Optional survival horizons (e.g. 12, 36, 60) mapped onto bottom
+          survival scales in Cox mode.
+      time_label:
+        type: string
+        required: false
+        description: >-
+          Optional display unit label for landmark survival scales (e.g.
+          months, years).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for nomogram_points_scorecard.tsv,
+          nomogram_total_points_lookup.tsv, and clinical_nomogram.png.
+
+  - name: rcs
+    script: ./scripts/clin_rcs.py
+    run: [python, ./scripts/clin_rcs.py]
+    approval: write
+    output: ./schemas/rcs-result.json
+    timeoutSeconds: 300
+    description: >-
+      Fit Harrell's Restricted Cubic Spline (RCS) regression (3, 4, or 5
+      knots) for linear, logistic, or Cox PH models with optional covariate
+      adjustment: performs Overall Association and Non-Linearity Wald
+      chi-square tests and computes delta-method 95% CI dose-response curves
+      relative to ref_value.
+    params:
+      clinical:
+        type: string
+        format: input-path
+        required: true
+        description: Clinical dataset TSV/CSV.
+      exposure_col:
+        type: string
+        required: true
+        description: Continuous exposure column to model via restricted cubic splines.
+      outcome_col:
+        type: string
+        required: true
+        description: Outcome column (or survival event indicator for Cox).
+      model_type:
+        type: string
+        enum: [auto, logistic, cox, linear]
+        required: false
+        description: Regression family (auto-inferred by default; cox requires time_col).
+      time_col:
+        type: string
+        required: false
+        description: Follow-up time column (required for Cox RCS).
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional confounding covariates to adjust for.
+      n_knots:
+        type: integer
+        enum: [3, 4, 5]
+        required: false
+        description: Number of Harrell canonical spline knots (default 4).
+      ref_value:
+        type: number
+        required: false
+        description: >-
+          Reference exposure value where OR/HR=1 or delta=0 (default cohort
+          median).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for rcs_curve.tsv and rcs_dose_response.png.

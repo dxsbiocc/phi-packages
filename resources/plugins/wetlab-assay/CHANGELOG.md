@@ -1,5 +1,11 @@
 # Changelog — wetlab-assay
 
+## [1.0.0] - 2026-12-14
+
+### Changed
+- Refactored `wetlab-assay` to the modular 4-skill architecture (`assay-workflow` orchestrator + `assay-qpcr`, `assay-immunoassay`, `assay-kinetics`).
+- Extracted shared utilities to `lib/` and moved tool parameter specifications into declarative `tools.yaml` manifests.
+
 ## 0.2.0 (2026-12-09)
 
 - Rename the private environment to the plugin's full name (`wa` → `wetlab-assay`); skills and agents now reference `plugin:wetlab-assay`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.

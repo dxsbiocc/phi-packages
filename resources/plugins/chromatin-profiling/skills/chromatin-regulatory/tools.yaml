@@ -1,0 +1,122 @@
+# Tool parameter specifications for chromatin-regulatory
+skill: chromatin-regulatory
+environment: plugin:chromatin-profiling
+
+tools:
+  - name: motif
+    script: ./scripts/chip_motif.R
+    run: [Rscript, ./scripts/chip_motif.R]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Transcription factor motif enrichment on centered peak windows vs a 5-bin
+      GC-matched genomic background (or user control BED) using Biostrings::PWM
+      both-strand scanning, one-sided Fisher exact tests, and BH FDR. Ships a
+      curated 20-TF vertebrate JASPAR core PFM panel and accepts custom
+      .jaspar/.pfm or MEME motif files.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Peak file (BED/narrowPeak/broadPeak), saved GRanges .rds, or differential region TSV/CSV (seqnames, start, end).
+      fasta:
+        type: string
+        format: input-path
+        required: true
+        description: Reference genome FASTA (.fa/.fa.gz) matching peak chromosome names.
+      motifs_file:
+        type: string
+        format: input-path
+        required: false
+        description: Optional JASPAR (.jaspar/.pfm) or MEME minimal motif file; omit to use curated 20-TF vertebrate core library.
+      background_peaks:
+        type: string
+        format: input-path
+        required: false
+        description: Optional explicit control background BED; omit for 5-bin GC-matched genomic sampling.
+      window:
+        type: integer
+        default: 200
+        description: Centered window width (bp) around each peak for motif scanning.
+      min_score:
+        type: string
+        default: "80%"
+        description: Biostrings::countPWM score threshold.
+      fdr:
+        type: number
+        default: 0.05
+        description: Significance BH FDR cutoff.
+      motif_output:
+        type: string
+        format: project-path
+        default: motif_enrichment.tsv
+        description: Output TSV path for motif enrichment statistics.
+      figures_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for motif-enrichment-dotplot.png.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: super_enhancer
+    script: ./scripts/chip_super_enhancer.R
+    run: [Rscript, ./scripts/chip_super_enhancer.R]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Identify Super-Enhancers (SE) vs Typical Enhancers (TE) from called
+      enhancer peaks (H3K27ac / BRD4 / MED1 BED/narrowPeak/broadPeak) using
+      ROSE stitching (default 12.5 kb), optional promoter TSS exclusion, and
+      exact normalized tangent inflection ranking, writing super_enhancers.tsv,
+      super_enhancers.bed, and hockey-stick curve PNG.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Enhancer peaks file (BED/narrowPeak/broadPeak).
+      se_output:
+        type: string
+        format: project-path
+        default: super_enhancers.tsv
+        description: Output TSV path for stitched ROSE domains (companion .bed written alongside).
+      figures_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for super-enhancer-hockeystick.png.
+      stitch_distance:
+        type: integer
+        default: 12500
+        description: Maximum genomic distance (bp) to stitch constituent enhancers.
+      tss_exclude_bp:
+        type: integer
+        default: 2500
+        description: Promoter exclusion radius around annotated TSS when gtf/txdb/tss_bed is provided.
+      tss_bed:
+        type: string
+        format: input-path
+        required: false
+        description: Optional TSS BED override for promoter exclusion.
+      gtf:
+        type: string
+        format: input-path
+        required: false
+        description: Optional gene annotation GTF/GFF3 for TSS exclusion.
+      txdb:
+        type: string
+        format: input-path
+        required: false
+        description: Optional prebuilt TxDb .sqlite for TSS exclusion.
+      signal_col:
+        type: string
+        required: false
+        description: Peak metadata column holding signal strength (default signalValue then score).
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.

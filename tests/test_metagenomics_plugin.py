@@ -59,10 +59,15 @@ def markdown_links(text: str):
 
 
 def script_tools():
-    """Yield (skill_dir, tool_dict) for every declared script tool."""
+    """Yield (skill_dir, tool_dict) for every declared script tool in tools.yaml."""
     for sd in sorted((PLUGIN / "skills").iterdir()):
-        fm, _ = frontmatter(sd / "SKILL.md")
-        for tool in fm.get("phi", {}).get("scripts", []):
+        if not sd.is_dir():
+            continue
+        tools_path = sd / "tools.yaml"
+        if not tools_path.exists():
+            continue
+        spec = yaml.safe_load(tools_path.read_text(encoding="utf-8"))
+        for tool in spec.get("tools", []):
             yield sd, tool
 
 
@@ -106,11 +111,46 @@ class PluginStructureTests(unittest.TestCase):
         self.assertEqual({str(p.relative_to(PLUGIN)) for p in (PLUGIN / "agents").glob("*.md")}, agents)
         self.assertEqual({str(p.relative_to(PLUGIN)) for p in (PLUGIN / "skills").iterdir() if p.is_dir()}, skills)
 
+    def test_four_skill_architecture_and_shared_lib(self):
+        self.assertTrue((PLUGIN / "lib" / "_common.py").is_file())
+        skills_dir = PLUGIN / "skills"
+        expected_skills = {
+            "metagenomics-workflow",
+            "metagenomics-profiling",
+            "metagenomics-mag",
+            "metagenomics-amplicon",
+        }
+        actual_skills = {p.name for p in skills_dir.iterdir() if p.is_dir()}
+        self.assertEqual(actual_skills, expected_skills)
+
+        wf_dir = skills_dir / "metagenomics-workflow"
+        wf_fm, _ = frontmatter(wf_dir / "SKILL.md")
+        self.assertEqual(wf_fm["name"], "metagenomics-workflow")
+        self.assertFalse((wf_dir / "scripts").exists())
+        self.assertFalse((wf_dir / "tools.yaml").exists())
+        self.assertNotIn("environment", wf_fm.get("phi", {}))
+        self.assertEqual(wf_fm.get("phi", {}).get("attachTo"), ["Metagenomics"])
+
+        for exec_skill in ("metagenomics-profiling", "metagenomics-mag", "metagenomics-amplicon"):
+            sd = skills_dir / exec_skill
+            fm, _ = frontmatter(sd / "SKILL.md")
+            phi = fm.get("phi", {})
+            self.assertEqual(phi.get("environment"), "phi:base@1")
+            self.assertEqual(phi.get("tools"), "./tools.yaml")
+            self.assertEqual(phi.get("attachTo"), ["Metagenomics"])
+            self.assertTrue((sd / "tools.yaml").is_file())
+            self.assertFalse((sd / "scripts" / "_common.py").exists())
+
     def test_environments_and_locks(self):
-        m = yaml.safe_load((PLUGIN / "phi-package.yaml").read_text())
+        m = yaml.safe_load((PLUGIN / "phi-package.yaml").read_text(encoding="utf-8"))
         for name, e in m.get("environments", {}).items():
+            if "pyproject" in e:
+                pyproj = PLUGIN / e["pyproject"]
+                self.assertTrue(pyproj.is_file(), f"{name}: missing {e['pyproject']}")
+                self.assertTrue((pyproj.parent / "uv.lock").is_file(), f"{name}: missing uv.lock")
+                continue
             spec_path = PLUGIN / e["spec"]
-            spec = yaml.safe_load(spec_path.read_text())
+            spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
             self.assertEqual(spec["name"], name)
             self.assertRegex(spec["name"], r"^[a-z][a-z0-9-]{0,62}$")
             self.assertTrue(set(spec) <= {"name", "channels", "dependencies", "description", "host", "sourcePackages"})
@@ -119,7 +159,7 @@ class PluginStructureTests(unittest.TestCase):
             for plat, sub in PLATFORMS.items():
                 lock = spec_path.parent / "locks" / f"{plat}.txt"
                 self.assertTrue(lock.exists(), f"{name}/{plat}")
-                lines = [l.strip() for l in lock.read_text().splitlines()
+                lines = [l.strip() for l in lock.read_text(encoding="utf-8").splitlines()
                          if l.strip() and not l.strip().startswith("#")]
                 self.assertEqual(lines[0], "@EXPLICIT", plat)
                 for l in lines[1:]:
@@ -174,10 +214,9 @@ class PluginStructureTests(unittest.TestCase):
             script = (sd / tool["run"][1]).resolve()
             self.assertTrue(script.is_file())
             self.assertTrue(str(script).startswith(str(sd.resolve())))
-            args = tool["args"]
-            self.assertEqual(args["type"], "object")
-            self.assertIs(args["additionalProperties"], False)
-            for pn, ps in args["properties"].items():
+            params = tool["params"]
+            self.assertIsInstance(params, dict)
+            for pn, ps in params.items():
                 self.assertRegex(pn, ARG_RE)
                 self.assertIn(ps["type"], TYPES)
                 if ps["type"] == "array":
@@ -185,17 +224,15 @@ class PluginStructureTests(unittest.TestCase):
                 if "format" in ps:
                     self.assertIn(ps["format"], PATH_FORMATS)
                     self.assertEqual(ps["type"], "string")
-            for r in args.get("required", []):
-                self.assertIn(r, args["properties"])
             self.assertIn(tool["approval"], ("read", "write"))
             if tool["approval"] == "read":
                 self.assertTrue(all(ps.get("format") != "project-path"
-                                    for ps in args["properties"].values()), final)
+                                    for ps in params.values()), final)
             self.assertTrue(1 <= tool.get("timeoutSeconds", 600) <= 86400)
             if "output" in tool:
                 sp = (sd / tool["output"]).resolve()
                 self.assertTrue(sp.is_file())
-                jsonschema.Draft7Validator.check_schema(json.loads(sp.read_text()))
+                jsonschema.Draft7Validator.check_schema(json.loads(sp.read_text(encoding="utf-8")))
         self.assertEqual(len(final_names), 19)
 
     def test_markdown_links_resolve(self):
@@ -422,8 +459,8 @@ class ScriptFunctionalTests(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, f"mg_{name} --help: {r.stderr[-200:]}")
             flags = {f.lstrip("-") for f in re.findall(r"(?<![\w-])(--[a-z][a-z0-9_-]*)", r.stdout)} - {"help"}
-            missing = set(tool["args"]["properties"]) - flags
-            self.assertFalse(missing, f"mg_{name}: declared args not flags: {missing}")
+            missing = set(tool["params"]) - flags
+            self.assertFalse(missing, f"mg_{name}: declared params not flags: {missing}")
 
     def test_inspect(self):
         obj = self.run_tool("inspect", ["--input", str(self.inp)])
@@ -431,8 +468,8 @@ class ScriptFunctionalTests(unittest.TestCase):
         kinds = {f["kind"] for f in obj["files"]}
         self.assertTrue({"eggnog_annotations", "prokka_summary", "prokka_features",
                          "prodigal_faa", "phylo_tree"} <= kinds, kinds)
-        self.assertIn("mg_mag_function (mag-workflow)", obj["ready_steps"])
-        self.assertIn("mg_mag_tree (mag-workflow)", obj["ready_steps"])
+        self.assertIn("mg_mag_function (metagenomics-mag)", obj["ready_steps"])
+        self.assertIn("mg_mag_tree (metagenomics-mag)", obj["ready_steps"])
         self.run_tool("inspect", ["--input", str(self.inp / "quality_report.tsv")])
 
     def test_merge_value_kinds(self):

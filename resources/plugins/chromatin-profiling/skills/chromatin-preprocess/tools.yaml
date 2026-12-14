@@ -1,0 +1,218 @@
+# Tool parameter specifications for chromatin-preprocess
+skill: chromatin-preprocess
+environment: plugin:chromatin-profiling
+
+tools:
+  - name: inspect
+    script: ./scripts/chip_inspect.R
+    run: [Rscript, ./scripts/chip_inspect.R]
+    approval: read
+    timeoutSeconds: 600
+    description: >-
+      Inspect a chromatin-profiling input and report its kind (peaks file/dir,
+      DiffBind sample sheet, count table, BAM file/dir, bigWig, saved .rds, or
+      annotation GTF/GFF3), shape, per-sample peak counts and median widths,
+      sample sheet columns/conditions, BAM index status, and ready follow-up
+      steps. With output and a sample sheet, builds and saves a DiffBind DBA
+      object.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Called peaks (BED/narrowPeak/broadPeak file or directory), DiffBind sample sheet CSV, count table, BAM file/dir, bigWig, saved .rds, or GTF/GFF3.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional path to save a DiffBind DBA object as .rds (sample-sheet input only).
+
+  - name: qc
+    script: ./scripts/chip_qc.R
+    run: [Rscript, ./scripts/chip_qc.R]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Compute per-sample ChIP/CUT&Tag quality metrics from called peaks plus
+      indexed BAMs: FRiP (fraction of reads in peaks), replicate reproducibility
+      (pairwise peak-overlap fraction proxy), and optional ENCODE blacklist
+      filtering.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Peaks directory/file or DiffBind sample sheet CSV with Peaks and bamReads columns.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional path to save the QC'd object/peaks as .rds.
+      figures_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for QC figures; omit to skip figures.
+      peaks:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit peak files; empty derives them from sample_sheet or input.
+      bam:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit indexed BAM files; empty derives them from sample_sheet, bam_dir, or input.
+      bam_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Directory of indexed .bam files (with .bai indexes).
+      sample_sheet:
+        type: string
+        format: input-path
+        required: false
+        description: DiffBind-format CSV; omit when input is already a sample sheet.
+      paired_end:
+        type: boolean
+        default: false
+        description: Sequencing is paired-end (affects FRiP counting).
+      blacklist:
+        type: string
+        format: input-path
+        required: false
+        description: User ENCODE blacklist BED; overrides the inlined hg38/mm10 lists.
+      genome:
+        type: string
+        required: false
+        description: Genome build (hg38 or mm10) selecting the inlined ENCODE v2 blacklist.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: consensus
+    script: ./scripts/chip_consensus.R
+    run: [Rscript, ./scripts/chip_consensus.R]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Build a reproducible consensus peakset from called peaks: optionally
+      remove ENCODE blacklist regions, disjoin peaks, retain intervals present
+      in at least min_occupancy samples, merge adjacent intervals, and draw an
+      overlap UpSet plot.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Peaks directory/file or DiffBind sample sheet CSV with a Peaks column.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional path to save consensus GRanges as .rds (writes consensus.bed and occupancy.csv beside it).
+      figures_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for the peak-overlap UpSet figure.
+      peaks:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit peak files; empty derives them from sample_sheet or input.
+      sample_sheet:
+        type: string
+        format: input-path
+        required: false
+        description: DiffBind-format CSV; omit when input is already a sample sheet.
+      blacklist:
+        type: string
+        format: input-path
+        required: false
+        description: User ENCODE blacklist BED; overrides inlined hg38/mm10 lists.
+      genome:
+        type: string
+        required: false
+        description: Genome build (hg38 or mm10) selecting the inlined ENCODE v2 blacklist.
+      min_occupancy:
+        type: integer
+        default: 2
+        description: Minimum number of samples a consensus peak must appear in.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: count
+    script: ./scripts/chip_count.R
+    run: [Rscript, ./scripts/chip_count.R]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Count reads in a consensus peakset across samples (summarizeOverlaps,
+      Union mode) and normalize for library size (CPM or RPKM) for exploration.
+      Populates a DiffBind DBA object when a sample sheet is provided.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Peaks directory/file plus BAMs, or DiffBind sample sheet CSV with Peaks and bamReads.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional path to save counted DBA object / consensus as .rds (writes counts.csv and normalized_counts.csv beside it).
+      figures_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for figures.
+      peaks:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit peak files; empty derives them from sample_sheet or input.
+      bam:
+        type: array
+        items: { type: string, format: input-path }
+        required: false
+        description: Explicit indexed BAM files; empty derives them from sample_sheet, bam_dir, or input.
+      bam_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Directory of indexed .bam files (with .bai indexes).
+      sample_sheet:
+        type: string
+        format: input-path
+        required: false
+        description: DiffBind-format CSV; omit when input is already a sample sheet.
+      paired_end:
+        type: boolean
+        default: false
+        description: Sequencing is paired-end (affects read counting).
+      blacklist:
+        type: string
+        format: input-path
+        required: false
+        description: User ENCODE blacklist BED; overrides inlined hg38/mm10 lists.
+      genome:
+        type: string
+        required: false
+        description: Genome build (hg38 or mm10) selecting the inlined ENCODE v2 blacklist.
+      min_occupancy:
+        type: integer
+        default: 2
+        description: Consensus occupancy threshold.
+      normalize_method:
+        type: string
+        enum: [libsize, rpkm, none]
+        default: libsize
+        description: Library-size CPM (libsize), RPKM, or none.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.

@@ -1,0 +1,478 @@
+# Tool parameter specifications for metagenomics-profiling
+skill: metagenomics-profiling
+environment: phi:base@1
+
+tools:
+  - name: inspect
+    script: ./scripts/project_inspect.py
+    run: [python, ./scripts/project_inspect.py]
+    approval: read
+    output: ./schemas/inspect-result.json
+    timeoutSeconds: 300
+    description: >-
+      Identify metagenomics profiling inputs (Kraken2 report, Bracken report,
+      MetaPhlAn profile, MPA table, HUMAnN genefamilies/pathabundance,
+      abundance matrix, samplesheet; also recognizes CheckM quality tables,
+      QUAST reports, Prokka/Prodigal/eggNOG outputs, and Newick trees as
+      metagenomics-mag inputs). Reports per-file kind, sample names, ranks
+      present, and ready follow-up steps.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: A report/table file, or a directory of per-sample reports.
+
+  - name: merge
+    script: ./scripts/merge_profiles.py
+    run: [python, ./scripts/merge_profiles.py]
+    approval: write
+    output: ./schemas/merge-result.json
+    timeoutSeconds: 600
+    description: >-
+      Merge per-sample taxonomic profiles into one taxa x sample TSV matrix at
+      a chosen rank. Kraken2 uses clade-assigned reads, Bracken uses
+      re-estimated reads (both counts); MetaPhlAn uses relative abundance
+      (0-100). Rank T keeps MetaPhlAn/MPA SGB (strain-level) rows and returns
+      an sgb_species mapping. Pass the returned value_kind to mg_diversity and
+      mg_differential.
+    params:
+      inputs:
+        type: array
+        items:
+          type: string
+          format: input-path
+        required: true
+        description: Per-sample report files of the same kind.
+      kind:
+        type: string
+        enum: [kraken2, bracken, metaphlan, mpa]
+        required: true
+        description: Report format of all inputs.
+      rank:
+        type: string
+        default: S
+        description: Taxonomic rank code (D/K/P/C/O/F/G/S/T; T = SGB/strain, MetaPhlAn/MPA only).
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output matrix TSV (rows taxa, columns samples).
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional CSV/TSV with sample names as first column; validates sample coverage.
+      min_abundance:
+        type: number
+        required: false
+        description: Drop taxa whose max abundance across samples is below this.
+      top:
+        type: integer
+        required: false
+        description: Keep only the N taxa with highest mean abundance (minimum 1).
+
+  - name: rarefaction
+    script: ./scripts/rarefaction.py
+    run: [python, ./scripts/rarefaction.py]
+    approval: write
+    output: ./schemas/rarefaction-result.json
+    timeoutSeconds: 1800
+    description: >-
+      Observed-richness rarefaction curves for an integer count matrix: seeded
+      without-replacement subsampling to a depth grid, mean richness with
+      spread band per sample, optional group coloring, and a flag for samples
+      whose curves have not plateaued. Integer counts only (kraken2/bracken);
+      rejects relative abundances.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Taxa x sample integer-count matrix TSV (from mg_merge).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for the curve table and figure.
+      points:
+        type: integer
+        default: 10
+        description: Number of depth grid points (minimum 2).
+      iterations:
+        type: integer
+        default: 10
+        description: Subsampling draws per depth (minimum 1).
+      seed:
+        type: integer
+        default: 12345
+        description: RNG seed for subsampling.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata; curves colored by group.
+      group_col:
+        type: string
+        default: group
+        description: Metadata column defining groups.
+
+  - name: diversity
+    script: ./scripts/diversity.py
+    run: [python, ./scripts/diversity.py]
+    approval: write
+    output: ./schemas/diversity-result.json
+    timeoutSeconds: 1800
+    description: >-
+      Alpha diversity (observed, Chao1, Shannon, Simpson, InvSimpson; the first
+      two only for counts), Bray-Curtis beta diversity, PCoA ordination with
+      variance explained, PERMANOVA and PERMDISP (homogeneity of multivariate
+      dispersions) when a group column is given, plus optional multi-covariate
+      marginal PERMANOVA (categorical or numeric metadata columns).
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Taxa x sample matrix TSV (from mg_merge or equivalent).
+      values:
+        type: string
+        enum: [counts, relative]
+        default: counts
+        description: What the matrix holds; relative skips observed/Chao1.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata with a group column and/or covariates.
+      group_col:
+        type: string
+        default: group
+        description: Metadata column defining groups.
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional metadata columns for marginal distance-based PERMANOVA.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for tables and figures.
+      permutations:
+        type: integer
+        default: 999
+        description: PERMANOVA/PERMDISP permutations (minimum 99).
+      seed:
+        type: integer
+        default: 12345
+        description: RNG seed for permutations.
+
+  - name: differential
+    script: ./scripts/differential.py
+    run: [python, ./scripts/differential.py]
+    approval: write
+    output: ./schemas/differential-result.json
+    timeoutSeconds: 1200
+    description: >-
+      Differential abundance between groups on any feature x sample matrix
+      (taxa from mg_merge, or functional groups from mg_function): two-sided
+      Mann-Whitney U with tie correction for two groups (log2 fold change +
+      effect size r), Kruskal-Wallis for more, Benjamini-Hochberg FDR across
+      features. Writes a ranked table and a volcano plot.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Feature x sample matrix TSV (taxa or functional groups).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata CSV/TSV with the group column.
+      group_col:
+        type: string
+        default: group
+        description: Metadata column defining groups.
+      case:
+        type: string
+        required: false
+        description: Group label treated as case (with control, restricts to two groups).
+      control:
+        type: string
+        required: false
+        description: Group label treated as control.
+      values:
+        type: string
+        enum: [counts, relative]
+        default: counts
+        description: Matrix value kind; sets the fold-change pseudocount.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for the table and volcano plot.
+      fdr:
+        type: number
+        default: 0.05
+        description: Significance threshold on BH FDR.
+      fc_threshold:
+        type: number
+        default: 1.0
+        description: Minimum absolute log2 fold change for two-group tests.
+
+  - name: function
+    script: ./scripts/function_table.py
+    run: [python, ./scripts/function_table.py]
+    approval: write
+    output: ./schemas/function-result.json
+    timeoutSeconds: 600
+    description: >-
+      Deterministic operations on HUMAnN-style functional tables (genefamilies,
+      pathabundance, or any feature x sample table): normalize columns to
+      relative abundance or CPM, regroup features via a two-column mapping TSV
+      (e.g. UniRef90 -> KO), or keep only stratified / unstratified rows.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Functional table TSV (features as rows, samples as columns).
+      action:
+        type: string
+        enum: [normalize, regroup, stratified, unstratified]
+        required: true
+        description: Operation to apply.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output table TSV.
+      unit:
+        type: string
+        enum: [relative, cpm]
+        default: relative
+        description: Normalization unit.
+      mapping:
+        type: string
+        format: input-path
+        required: false
+        description: Two-column TSV feature -> group, required for regroup.
+
+  - name: plot
+    script: ./scripts/plot_composition.py
+    run: [python, ./scripts/plot_composition.py]
+    approval: write
+    output: ./schemas/plot-result.json
+    timeoutSeconds: 600
+    description: >-
+      Composition figures from a taxa x sample matrix: stacked barplot of the
+      top N taxa (plus Other), optionally a group-mean barplot when metadata is
+      given, or a taxa x sample heatmap with optional log10 transform and
+      hierarchical clustering of rows/columns.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Taxa x sample matrix TSV.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for figures.
+      kind:
+        type: string
+        enum: [barplot, heatmap]
+        default: barplot
+        description: Figure type.
+      top:
+        type: integer
+        default: 20
+        description: Number of taxa to show (minimum 1).
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata for the group-mean barplot.
+      group_col:
+        type: string
+        default: group
+        description: Metadata column defining groups.
+      trans:
+        type: string
+        enum: [none, log10]
+        default: none
+        description: Heatmap transform.
+      pseudocount:
+        type: number
+        default: 1.0e-06
+        description: Pseudocount for log10 heatmap.
+      cluster:
+        type: string
+        enum: [none, rows, cols, both]
+        default: none
+        description: Heatmap only; reorder by average-linkage hierarchical clustering.
+
+  - name: network
+    script: ./scripts/network.py
+    run: [python, ./scripts/network.py]
+    approval: write
+    output: ./schemas/network-result.json
+    timeoutSeconds: 1200
+    description: >-
+      Spearman co-occurrence network analysis on a taxa or functional feature x
+      sample matrix with prevalence filtering, Benjamini-Hochberg FDR control,
+      hub node ranking (degree and weighted degree), and a co-occurrence
+      network figure.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Feature x sample abundance matrix TSV.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for network-edges.tsv, network-nodes.tsv, and figure.
+      min_prevalence:
+        type: number
+        default: 0.2
+        description: Minimum fraction of samples with abundance > 0.
+      top:
+        type: integer
+        default: 100
+        description: Maximum top-mean-abundance features to test when --features is omitted (minimum 2).
+      min_abs_rho:
+        type: number
+        default: 0.4
+        description: Minimum absolute Spearman correlation to retain an edge.
+      fdr:
+        type: number
+        default: 0.05
+        description: Maximum BH-adjusted q-value to retain an edge.
+      features:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional explicit subset of feature names (e.g. significant biomarkers).
+
+  - name: classify
+    script: ./scripts/classify.py
+    run: [python, ./scripts/classify.py]
+    approval: write
+    output: ./schemas/classify-result.json
+    timeoutSeconds: 1200
+    description: >-
+      Leak-free stratified k-fold cross-validated binary classification (case
+      vs control) on any taxonomic or functional feature x sample matrix:
+      strictly in-fold log1p + z-score scaling, in-fold mRMR or Mann-Whitney
+      feature selection, and L2-regularized logistic regression. Writes
+      out-of-fold predictions, feature-importance table, and pooled ROC curve.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Feature x sample abundance matrix TSV (species, gene families, or KOs).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata CSV/TSV with the group column.
+      group_col:
+        type: string
+        default: group
+        description: Metadata column defining groups.
+      case:
+        type: string
+        required: true
+        description: Group label treated as positive class (y=1).
+      control:
+        type: string
+        required: true
+        description: Group label treated as negative class (y=0).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for oof-predictions.tsv, feature-importance.tsv, and roc-curve.png.
+      top_features:
+        type: integer
+        default: 15
+        description: Number of features selected inside each training fold (minimum 1).
+      selector:
+        type: string
+        enum: [mrmr, mannwhitney]
+        default: mrmr
+        description: In-fold feature selector.
+      folds:
+        type: integer
+        default: 5
+        description: Number of stratified CV folds (minimum 2).
+      l2_alpha:
+        type: number
+        default: 1.0
+        description: L2 regularization strength for logistic regression.
+      seed:
+        type: integer
+        default: 12345
+        description: RNG seed for stratified fold splitting.
+
+  - name: multivariable
+    script: ./scripts/multivariable.py
+    run: [python, ./scripts/multivariable.py]
+    approval: write
+    output: ./schemas/multivariable-result.json
+    timeoutSeconds: 1200
+    description: >-
+      Compositionally-aware multivariable differential abundance via Centered
+      Log-Ratio (CLR) transformation + OLS linear regression with covariate
+      adjustment (e.g., sex, age, BMI) and Benjamini-Hochberg FDR control.
+      Writes multivariable-clr.tsv and multivariable-volcano.png.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Feature x sample abundance matrix TSV (taxa or functional groups).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata CSV/TSV containing exposure and covariate columns.
+      exposure:
+        type: string
+        default: group
+        description: Primary variable of interest in metadata (categorical or numeric).
+      reference:
+        type: string
+        required: false
+        description: Optional reference level when exposure is categorical.
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional confounding metadata columns to adjust for (e.g. [sex, age, bmi]).
+      min_prevalence:
+        type: number
+        default: 0.1
+        description: Minimum fraction of samples with abundance > 0.
+      pseudocount:
+        type: number
+        required: false
+        description: Optional positive pseudocount for CLR transform (default auto = 0.5 * min non-zero).
+      fdr:
+        type: number
+        default: 0.05
+        description: BH FDR significance threshold.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for multivariable-clr.tsv and volcano plot.

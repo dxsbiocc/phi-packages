@@ -1,0 +1,77 @@
+# Tool parameter specifications for germline-preprocess
+skill: germline-preprocess
+environment: phi:base@1
+
+tools:
+  - name: vcf_filter
+    script: ./scripts/germ_vcf_filter.py
+    run: [python, ./scripts/germ_vcf_filter.py]
+    approval: write
+    output: ./schemas/vcf-filter-result.json
+    timeoutSeconds: 600
+    description: >-
+      Filter single-sample or trio annotated VCF/VCF.gz (INFO/CSQ or INFO/ANN)
+      or variant TSV/CSV by read depth, genotype quality, coding/splice
+      consequence, and population AF, evaluating Mendelian inheritance fit (de
+      novo, AR homozygous, phased in-trans vs unphased compound het, AD, and
+      X-linked).
+    params:
+      variants:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Multi-sample or single-sample annotated VCF (.vcf/.vcf.gz) or
+          VEP/SnpEff TSV/CSV variant table.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for filtered germline candidates TSV, inheritance
+          gene summary TSV, and filtering funnel figure.
+      proband_id:
+        type: string
+        required: false
+        description: >-
+          Proband sample ID (auto-picked if the input contains a single
+          sample).
+      mother_id:
+        type: string
+        required: false
+        description: >-
+          Mother sample ID for trio de novo and trans compound-heterozygous
+          phasing.
+      father_id:
+        type: string
+        required: false
+        description: >-
+          Father sample ID for trio de novo and trans compound-heterozygous
+          phasing.
+      proband_sex:
+        type: string
+        enum: [unknown, male, female]
+        required: false
+        description: >-
+          Proband biological sex for X-linked hemizygous vs heterozygous
+          evaluation (default unknown).
+      max_af_dominant:
+        type: number
+        required: false
+        description: >-
+          Maximum population allele frequency for dominant/de novo candidates
+          (default 0.0001).
+      max_af_recessive:
+        type: number
+        required: false
+        description: >-
+          Maximum population allele frequency for recessive/X-linked
+          candidates (default 0.01).
+      min_dp:
+        type: integer
+        required: false
+        description: Minimum genotype read depth DP (default 10).
+      min_gq:
+        type: integer
+        required: false
+        description: Minimum genotype quality GQ (default 20).

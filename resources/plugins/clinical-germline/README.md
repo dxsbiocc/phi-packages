@@ -4,6 +4,16 @@ Downstream rare-disease germline variant interpretation and clinical pharmacogen
 
 All code in `plugin:clinical-germline` is 100% original MIT-licensed Python with zero non-commercial `InterVar` or `ANNOVAR` source code, implementing published ACMG/AMP 2015 (Richards et al.), Tavtigian et al. (2018/2020) Bayesian point-scale rules, ClinGen/Pejaver (2022) calibrated computational thresholds, ClinGen/ACMG (2020) Riggs dosage-sensitivity scoring, and CPIC diplotype-to-phenotype guidelines.
 
+
+## Architecture (v1.0.0)
+
+Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
+
+- **`germline-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
+- **`germline-preprocess`** — Filter germline VCF/variant tables by quality, genotype depth/VAF, population allele frequency (gnomAD), and inheritance mode (de novo, autosomal dominant, autosomal recessive, X-linked) prior to clinical interpretation (`tools.yaml`: `vcf_filter`).
+- **`germline-interpretation`** — Score germline variants under ACMG/AMP 2015 + ClinGen SVI evidence criteria and rank candidate disease genes against patient HPO phenotype profiles (`tools.yaml`: `acmg_prioritize`, `phenotype_rank`).
+- **`germline-structural-pgx`** — Integrate germline CNV/SV calls with SNV/indel candidates (including compound heterozygotes and ACMG/ClinGen dosage sensitivity) and call CPIC pharmacogenomic star alleles and metabolizer phenotypes (`tools.yaml`: `cnv_sv_integrate`, `pgx_star_allele`).
+
 ## Division of Work: Upstream `nf-core` Wrappers & Connectors vs. `germ_*` Tools
 
 | Stage / Task | Upstream Wrapper / Connector | Deterministic Downstream Tool (`plugin:clinical-germline`) |

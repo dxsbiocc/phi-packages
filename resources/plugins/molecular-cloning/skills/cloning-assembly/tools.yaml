@@ -1,0 +1,62 @@
+# Tool parameter specifications for cloning-assembly
+skill: cloning-assembly
+environment: phi:base@1
+
+tools:
+  - name: assemble_construct
+    script: ./scripts/mc_assemble_construct.py
+    run: [python, ./scripts/mc_assemble_construct.py]
+    approval: write
+    output: ./schemas/assemble-construct-result.json
+    timeoutSeconds: 300
+    description: >-
+      Virtually assemble DNA fragments and optional vector backbone using
+      GoldenGate (Type IIS overhang graph + fidelity & retained-site audit),
+      Gibson (15-60 bp terminal overlap stitching & Tm), or
+      RestrictionLigation (35+ Type II enzymes with compatible cohesive ends),
+      exporting FASTA, annotated GenBank .gb, junction audit TSV, and a
+      2-panel plasmid map + virtual 1% agarose gel.
+    params:
+      fragments:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Multi-record FASTA or GenBank (.gb) containing ordered DNA
+          fragments.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for assembled_construct.fasta,
+          assembled_construct.gb, assembly_junctions.tsv, and
+          construct_map_and_gel.png.
+      method:
+        type: string
+        enum: [GoldenGate, Gibson, RestrictionLigation]
+        required: true
+        description: Cloning assembly strategy.
+      vector:
+        type: string
+        format: input-path
+        required: false
+        description: Optional vector backbone FASTA or GenBank (.gb) file.
+      enzyme:
+        type: string
+        required: false
+        description: >-
+          Enzyme name(s) (e.g. BsaI for GoldenGate, or EcoRI,BamHI for
+          RestrictionLigation).
+      linear_product:
+        type: boolean
+        required: false
+        description: >-
+          Assemble a linear DNA product instead of a circular plasmid (default
+          false).
+      construct_name:
+        type: string
+        required: false
+        description: >-
+          Name for assembled plasmid/construct in FASTA and GenBank LOCUS
+          (default pAssembled).

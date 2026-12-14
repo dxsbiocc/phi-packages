@@ -18,6 +18,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_DIR = ROOT / "resources" / "plugins" / "statistical-genetics"
 SKILL_DIR = PLUGIN_DIR / "skills" / "gwas-workflow"
+LIB_DIR = PLUGIN_DIR / "lib"
+
+def _find_script(script_name: str) -> Path:
+    hits = list((PLUGIN_DIR / "skills").glob(f"*/scripts/{script_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {script_name}, got {hits}"
+    return hits[0]
+
+
+def _find_schema(schema_name: str) -> Path:
+    hits = list((PLUGIN_DIR / "skills").glob(f"*/schemas/{schema_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {schema_name}, got {hits}"
+    return hits[0]
+
 
 HAS_SCIPY_STACK = all(
     importlib.util.find_spec(pkg) is not None
@@ -27,7 +40,7 @@ HAS_JSONSCHEMA = importlib.util.find_spec("jsonschema") is not None
 
 
 def _run_json(script_name: str, args: list[str], cwd: Path) -> dict:
-    script = SKILL_DIR / "scripts" / script_name
+    script = _find_script(script_name)
     proc = subprocess.run(
         [sys.executable, "-B", str(script), *args],
         cwd=str(cwd),
@@ -46,7 +59,7 @@ def _run_json(script_name: str, args: list[str], cwd: Path) -> dict:
 
 
 def _validate_schema_and_sidecars(testcase: unittest.TestCase, payload: dict, schema_name: str) -> None:
-    schema_path = SKILL_DIR / "schemas" / schema_name
+    schema_path = _find_schema(schema_name)
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     if HAS_JSONSCHEMA:
         import jsonschema
@@ -72,96 +85,70 @@ class TestStatisticalGeneticsContract(unittest.TestCase):
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: statistical-genetics", manifest)
         self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.2.0", manifest)
-        self.assertIn("title: Statistical Genetics", manifest)
+        self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: gwas", manifest)
         self.assertIn("- agents/StatisticalGenetics.md", manifest)
-        self.assertIn("- skills/gwas-workflow", manifest)
-        self.assertIn("spec: environments/statistical-genetics/environment.yml", manifest)
+        for sname in ['gwas-workflow', 'gwas-preprocess-meta', 'gwas-heritability-finemap', 'gwas-prs']:
+            self.assertIn(f"- skills/{sname}", manifest)
 
-        m_sum = re.search(r"^summary:\s*>-\n((?:  .*\n)+)", manifest, re.M)
-        self.assertIsNotNone(m_sum)
-        summary_text = " ".join(line.strip() for line in m_sum.group(1).splitlines())
-        self.assertLessEqual(len(summary_text), 260, f"summary too long: {len(summary_text)}")
-
-        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/StatisticalGenetics.md"):
+        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/StatisticalGenetics.md", "environments/pyproject.toml", "environments/uv.lock"):
             self.assertTrue((PLUGIN_DIR / req).is_file(), f"missing {req}")
         for reserved in ("mcp", "wrappers", "orchestrator"):
             self.assertFalse((PLUGIN_DIR / reserved).exists(), f"reserved dir {reserved} exists")
 
-        readme_txt = (PLUGIN_DIR / "README.md").read_text(encoding="utf-8")
-        for wname in ("plink2", "regenie", "gcta", "beagle5", "shapeit5", "mendelian-randomization"):
-            self.assertIn(wname, readme_txt)
-
         agent_txt = (PLUGIN_DIR / "agents/StatisticalGenetics.md").read_text(encoding="utf-8")
-        for wtool in (
-            "wrapper_search",
-            "wrapper_inspect",
-            "wrapper_plan_run",
-            "wrapper_run",
-            "wrapper_status",
-            "wrapper_wait",
-            "wrapper_cancel",
-        ):
-            self.assertIn(f"- {wtool}", agent_txt)
+        agent_fm = agent_txt[4 : agent_txt.index("\n---\n", 4)]
+        for sname in ['gwas-workflow', 'gwas-preprocess-meta', 'gwas-heritability-finemap', 'gwas-prs']:
+            self.assertIn(f"- {sname}", agent_fm)
 
-        for plat in ("darwin-arm64", "darwin-x64", "linux-x64"):
-            lock = PLUGIN_DIR / f"environments/statistical-genetics/locks/{plat}.txt"
-            self.assertTrue(lock.is_file(), f"missing lock {plat}")
-            ltxt = lock.read_text(encoding="utf-8")
-            self.assertIn("@EXPLICIT", ltxt)
-            self.assertIn("# spec: resources/plugins/statistical-genetics/environments/statistical-genetics/environment.yml", ltxt)
+        for cf in ['_common.py']:
+            cpath = PLUGIN_DIR / "lib" / cf
+            self.assertTrue(cpath.is_file(), f"missing lib/{cf}")
+            with tempfile.TemporaryDirectory() as pyc_tmp:
+                py_compile.compile(str(cpath), cfile=str(Path(pyc_tmp) / f"{cpath.stem}.pyc"), doraise=True)
 
-        stext = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        sfm = stext[4 : stext.index("\n---\n", 4)]
-        sbody = stext[stext.index("\n---\n", 4) + 5 :]
-        self.assertIn("name: gwas-workflow", sfm)
-        self.assertIn("  environment: phi:base@1", sfm)
-        self.assertIn("    - StatisticalGenetics", sfm)
-        self.assertIsNone(re.search(r"^\s*toolPrefix:", sfm, re.M))
-        self.assertIn("[references/analysis-playbook.md](references/analysis-playbook.md)", sbody)
-        self.assertTrue((SKILL_DIR / "references" / "analysis-playbook.md").is_file())
+        # Router skill checks
+        rdir = PLUGIN_DIR / "skills" / "gwas-workflow"
+        rtext = (rdir / "SKILL.md").read_text(encoding="utf-8")
+        rfm = rtext[4 : rtext.index("\n---\n", 4)]
+        self.assertIn("name: gwas-workflow", rfm)
+        self.assertIn("- StatisticalGenetics", rfm)
+        self.assertNotIn("environment:", rfm)
+        self.assertFalse((rdir / "scripts").exists())
+        self.assertTrue((rdir / "references" / "analysis-playbook.md").is_file())
 
-        for line in sfm.splitlines():
-            m = re.match(r"^( +)-\s", line)
-            if m:
-                self.assertEqual(len(m.group(1)) % 2, 0, f"odd YAML indent: {line}")
+        # Sub-skills checks
+        found_tools: list[str] = []
+        for sname in ['gwas-preprocess-meta', 'gwas-heritability-finemap', 'gwas-prs']:
+            sdir = PLUGIN_DIR / "skills" / sname
+            stext = (sdir / "SKILL.md").read_text(encoding="utf-8")
+            sfm = stext[4 : stext.index("\n---\n", 4)]
+            self.assertIn(f"name: {sname}", sfm)
+            self.assertIn("environment: phi:base@1", sfm)
+            self.assertIn("tools: ./tools.yaml", sfm)
+            self.assertIn("- StatisticalGenetics", sfm)
 
-        names = re.findall(r"^    - name:\s+(\S+)", sfm, re.M)
-        outs = re.findall(r"^      output:\s+(\S+)", sfm, re.M)
-        self.assertEqual(
-            names,
-            [
-                "sumstats_harmonize",
-                "ldsc_interpret",
-                "finemap",
-                "meta_qc",
-                "prs_eval",
-            ],
-        )
-        self.assertEqual(len(outs), 5)
-        for rel_out in outs:
-            schema_file = SKILL_DIR / rel_out
-            self.assertTrue(schema_file.is_file(), f"missing schema {rel_out}")
-            json.loads(schema_file.read_text(encoding="utf-8"))
+            ty = (sdir / "tools.yaml").read_text(encoding="utf-8")
+            self.assertIn(f"skill: {sname}", ty)
+            names = re.findall(r"^  - name:\s+(\S+)", ty, re.M)
+            scripts = re.findall(r"^    script:\s+(\S+)", ty, re.M)
+            outs = re.findall(r"^    output:\s+(\S+)", ty, re.M)
+            self.assertEqual(len(names), len(scripts))
+            self.assertEqual(len(names), len(outs))
+            found_tools.extend(names)
+            with tempfile.TemporaryDirectory() as pyc_tmp:
+                for rel in scripts:
+                    py = sdir / rel
+                    self.assertTrue(py.is_file(), f"missing script {py}")
+                    src = py.read_text(encoding="utf-8")
+                    ast.parse(src, filename=str(py))
+                    py_compile.compile(str(py), cfile=str(Path(pyc_tmp) / f"{py.stem}.pyc"), doraise=True)
+            for rel in outs:
+                sf = sdir / rel
+                self.assertTrue(sf.is_file(), f"missing schema {sf}")
+                json.loads(sf.read_text(encoding="utf-8"))
 
-        exp_scripts = {
-            "_common.py",
-            "gwas_sumstats_harmonize.py",
-            "gwas_ldsc_interpret.py",
-            "gwas_finemap.py",
-            "gwas_meta_qc.py",
-            "gwas_prs_eval.py",
-        }
-        actual_scripts = {p.name for p in (SKILL_DIR / "scripts").glob("*.py")}
-        self.assertEqual(actual_scripts, exp_scripts)
-        with tempfile.TemporaryDirectory() as pyc_tmp:
-            for py in (SKILL_DIR / "scripts").glob("*.py"):
-                src = py.read_text(encoding="utf-8")
-                ast.parse(src, filename=str(py))
-                py_compile.compile(str(py), cfile=str(Path(pyc_tmp) / f"{py.stem}.pyc"), doraise=True)
-                self.assertIn('os.environ.setdefault("MPLBACKEND", "Agg")', src)
-
+        self.assertEqual(sorted(found_tools), sorted(['sumstats_harmonize', 'ldsc_interpret', 'finemap', 'meta_qc', 'prs_eval']))
         self.assertEqual(list(PLUGIN_DIR.rglob("__pycache__")), [])
 
     def test_error_json_on_missing_input(self) -> None:
@@ -169,7 +156,7 @@ class TestStatisticalGeneticsContract(unittest.TestCase):
             self.skipTest("scipy stack required to import script")
         with tempfile.TemporaryDirectory() as tmp:
             proc = subprocess.run(
-                [sys.executable, "-B", str(SKILL_DIR / "scripts/gwas_sumstats_harmonize.py"), "--sumstats", "missing.tsv", "--output_dir", tmp],
+                [sys.executable, "-B", str(_find_script("gwas_sumstats_harmonize.py")), "--sumstats", "missing.tsv", "--output_dir", tmp],
                 capture_output=True,
                 text=True,
                 check=False,

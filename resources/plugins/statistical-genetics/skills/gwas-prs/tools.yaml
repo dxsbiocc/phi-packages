@@ -1,0 +1,59 @@
+# Tool parameter specifications for gwas-prs
+skill: gwas-prs
+environment: phi:base@1
+
+tools:
+  - name: prs_eval
+    script: ./scripts/gwas_prs_eval.py
+    run: [python, ./scripts/gwas_prs_eval.py]
+    approval: write
+    output: ./schemas/prs-eval-result.json
+    timeoutSeconds: 600
+    description: >-
+      Standardize a polygenic risk score (prs_z), compare Clinical Covariates
+      Only vs Covariates + PRS models (delta-R2 / Nagelkerke / liability R2,
+      LRT P, delta-AUC or Cox PH delta-C-index), and compute OR/HR risk
+      stratification across PRS quantiles vs Middle 40-60%.
+    params:
+      cohort:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Individual-level TSV/CSV containing PRS, outcome, covariates, and
+          optional survival time.
+      prs_col:
+        type: string
+        required: true
+        description: Column name for the raw polygenic risk score.
+      outcome_col:
+        type: string
+        required: true
+        description: >-
+          Column name for the phenotype (continuous, binary 0/1, or event
+          indicator).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for prs_quantile_risk.tsv,
+          prs_model_comparison.tsv, and prs_stratification_plot.png.
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional covariate column names (e.g. age, sex, PC1, PC2).
+      time_col:
+        type: string
+        required: false
+        description: >-
+          Optional follow-up time column for Cox proportional hazards HR and
+          C-index evaluation.
+      pop_prev:
+        type: number
+        required: false
+        description: >-
+          Optional population prevalence (0..1) for Lee et al. (2012)
+          liability-scale R2.

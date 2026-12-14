@@ -1,0 +1,67 @@
+# Tool parameter specifications for assay-qpcr
+skill: assay-qpcr
+environment: phi:base@1
+
+tools:
+  - name: qpcr_quant
+    script: ./scripts/wa_qpcr_quant.py
+    run: [python, ./scripts/wa_qpcr_quant.py]
+    approval: write
+    output: ./schemas/qpcr-quant-result.json
+    timeoutSeconds: 600
+    description: >-
+      MIQE-compliant RT-qPCR relative quantification (2^-ddCq and Pfaffl
+      efficiency-corrected), geNorm M and Andersen reference-gene stability
+      ranking with geometric-mean normalization, NTC and technical replicate
+      SD QC guards, and biological-replicate statistical testing with BH FDR.
+    params:
+      cq_table:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Long-format qPCR Cq TSV/CSV with sample, group, gene, and cq columns
+          (technical replicate rows supported; Undetermined/NaN allowed for
+          NTCs).
+      reference_genes:
+        type: array
+        items:
+          type: string
+        required: true
+        description: >-
+          Reference (housekeeping) gene names used for geometric-mean
+          normalization and stability ranking.
+      control_group:
+        type: string
+        required: true
+        description: >-
+          Calibrator / control condition name for delta-delta Cq and group
+          comparisons.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for sample quantities, group comparisons, reference
+          stability tables, and summary figure.
+      standard_curve:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional TSV/CSV with gene, dilution_or_copy, and cq columns to
+          estimate gene-specific slope, R^2, and amplification efficiency E.
+      efficiencies:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Optional explicit per-gene amplification efficiencies as GENE=E
+          pairs (e.g. GAPDH=1.98; default 2.0 unless standard_curve provided).
+      ntc_group:
+        type: string
+        required: false
+        description: >-
+          Group or sample label identifying No-Template Control wells (default
+          NTC).

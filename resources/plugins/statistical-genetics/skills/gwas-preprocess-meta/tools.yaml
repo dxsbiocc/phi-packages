@@ -1,0 +1,110 @@
+# Tool parameter specifications for gwas-preprocess-meta
+skill: gwas-preprocess-meta
+environment: phi:base@1
+
+tools:
+  - name: sumstats_harmonize
+    script: ./scripts/gwas_sumstats_harmonize.py
+    run: [python, ./scripts/gwas_sumstats_harmonize.py]
+    approval: write
+    output: ./schemas/sumstats-harmonize-result.json
+    timeoutSeconds: 600
+    description: >-
+      Standardize GWAS summary statistics (PLINK2, REGENIE, SAIGE, BOLT-LMM,
+      or GWAS Catalog), convert OR/LOG10P, enforce IUPAC alleles & SE > 0,
+      filter MAF/INFO, compute lambda_GC & lambda_1000, extract clumped lead
+      loci, and render a 2-panel Manhattan + QQ plot.
+    params:
+      sumstats:
+        type: string
+        format: input-path
+        required: true
+        description: GWAS summary-statistics TSV/CSV (.gz supported).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for harmonized_sumstats.tsv, lead_loci.tsv, and
+          gwas_manhattan_qq.png.
+      n_cases:
+        type: integer
+        required: false
+        minimum: 1
+        description: >-
+          Optional case count for effective N (N_EFF) and case-control
+          lambda_1000 calculation.
+      n_controls:
+        type: integer
+        required: false
+        minimum: 1
+        description: >-
+          Optional control count for effective N (N_EFF) and case-control
+          lambda_1000 calculation.
+      min_maf:
+        type: number
+        required: false
+        minimum: 0
+        description: >-
+          Minimum minor allele frequency filter when EAF is present (default
+          0.01).
+      min_info:
+        type: number
+        required: false
+        minimum: 0
+        description: >-
+          Minimum imputation INFO score filter when INFO is present (default
+          0.80).
+      lead_window_kb:
+        type: integer
+        required: false
+        minimum: 1
+        description: >-
+          Minimum physical distance (kb) between independent lead loci
+          (default 500).
+      p_threshold:
+        type: number
+        required: false
+        description: >-
+          Genome-wide significance P-value threshold for lead loci (default
+          5e-8).
+
+  - name: meta_qc
+    script: ./scripts/gwas_meta_qc.py
+    run: [python, ./scripts/gwas_meta_qc.py]
+    approval: write
+    output: ./schemas/meta-qc-result.json
+    timeoutSeconds: 600
+    description: >-
+      Align alleles across >=2 GWAS cohorts, flag cross-cohort EAF outliers,
+      run Fixed-Effect IVW and DerSimonian-Laird Random-Effects meta-analysis
+      with Cochran's Q, I^2, and direction strings, and render heterogeneity
+      and EAF concordance diagnostics.
+    params:
+      cohorts:
+        type: array
+        items:
+          type: string
+          format: input-path
+        required: true
+        description: Two or more cohort GWAS summary-statistics TSV/CSV files.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for gwas_meta_sumstats.tsv, gwas_meta_top_hits.tsv,
+          and gwas_meta_heterogeneity.png.
+      cohort_names:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional labels corresponding to each cohort file.
+      eaf_diff_max:
+        type: number
+        required: false
+        minimum: 0
+        description: >-
+          Maximum cross-cohort EAF discrepancy before flagging an EAF outlier
+          (default 0.20).

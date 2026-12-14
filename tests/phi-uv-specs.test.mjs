@@ -84,13 +84,24 @@ test('phi:base@1 ships unified Python uv spec + cross-platform lock and consolid
   for (const plugin of lightweightPlugins) {
     const skillFiles = globSync(join(ROOT, 'resources/plugins', plugin, 'skills/*/SKILL.md'))
     assert.ok(skillFiles.length > 0, `${plugin}: expected at least one SKILL.md`)
+    let execSkillCount = 0
     for (const sf of skillFiles) {
       const sRaw = readFileSync(sf, 'utf8')
-      assert.match(
-        sRaw,
-        /^\s+environment:\s+phi:base@1\s*$/m,
-        `${sf}: lightweight plugin skill must bind to phi:base@1`
-      )
+      if (existsSync(join(dirname(sf), 'scripts'))) {
+        execSkillCount += 1
+        assert.match(
+          sRaw,
+          /^\s+environment:\s+phi:base@1\s*$/m,
+          `${sf}: lightweight plugin executable skill must bind to phi:base@1`
+        )
+      } else {
+        assert.doesNotMatch(
+          sRaw,
+          /^\s+environment:\s+\S+/m,
+          `${sf}: script-less orchestrator skill must not declare environment`
+        )
+      }
     }
+    assert.ok(execSkillCount > 0, `${plugin}: expected at least one executable skill bound to phi:base@1`)
   }
 })

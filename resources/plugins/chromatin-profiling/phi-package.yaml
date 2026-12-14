@@ -1,19 +1,23 @@
 schemaVersion: 1
 id: chromatin-profiling
 type: plugin
-version: 0.4.0
+version: 1.0.0
 title: Chromatin Profiling
 summary: >-
-  Downstream bulk ChIP-seq/CUT&Tag/CUT&RUN in R/Bioconductor (chip_): FRiP and
-  replicate QC, consensus peaks, DiffBind/csaw and cross-platform window_edger
-  differential binding, ChIPseeker annotation, PCA/UpSet, ROSE super-enhancers,
-  and GC-matched TF motif enrichment.
+  R/Bioconductor bulk ChIP-seq/CUT&Tag/CUT&RUN plugin: FRiP and replicate QC,
+  ENCODE blacklist filtering, consensus peaks, read counting, DiffBind/csaw and
+  cross-platform window_edger differential binding, ChIPseeker annotation,
+  PCA/UpSet, GC-matched TF motif enrichment, and ROSE super-enhancers.
 toolPrefix: chip
 components:
   agents:
     - agents/ChromatinProfiling.md
   skills:
     - skills/chromatin-workflow
+    - skills/chromatin-preprocess
+    - skills/chromatin-diff-annotation
+    - skills/chromatin-regulatory
 environments:
   chromatin-profiling:
-    spec: environments/chromatin-profiling/environment.yml
+    spec: environments/environment.yml
+    r: environments/r.yaml

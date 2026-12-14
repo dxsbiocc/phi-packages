@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: drug-discovery
 type: plugin
-version: 0.2.0
+version: 1.0.0
 title: Drug Discovery
 summary: >-
   Cheminformatics & small-molecule drug discovery workflow (chem_): SMILES
@@ -14,6 +14,9 @@ components:
     - agents/DrugDiscovery.md
   skills:
     - skills/chem-workflow
+    - skills/chem-preprocess
+    - skills/chem-admet-triage
+    - skills/chem-sar-docking
 environments:
   drug-discovery:
     pyproject: environments/pyproject.toml

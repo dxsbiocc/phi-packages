@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VCF2MAF = ROOT / "resources/plugins/genomics/skills/genomics-workflow/scripts/gen_vcf2maf.py"
+VCF2MAF = ROOT / "resources/plugins/genomics/skills/genomics-preprocess/scripts/gen_vcf2maf.py"
 RNA_ID_MAP = ROOT / "resources/plugins/bulk-rna-seq/skills/rnaseq-workflow/scripts/rna_id_map.py"
 RNA_GEO_IMPORT = ROOT / "resources/plugins/bulk-rna-seq/skills/rnaseq-workflow/scripts/rna_geo_import.py"
 

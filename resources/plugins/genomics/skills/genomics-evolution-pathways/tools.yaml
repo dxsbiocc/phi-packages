@@ -1,0 +1,171 @@
+# Tool parameter specifications for genomics-evolution-pathways
+skill: genomics-evolution-pathways
+environment: phi:base@1
+
+tools:
+  - name: tmb_ith
+    script: ./scripts/gen_tmb_ith.py
+    run: [python, ./scripts/gen_tmb_ith.py]
+    approval: write
+    output: ./schemas/tmb-ith-result.json
+    timeoutSeconds: 600
+    description: >-
+      Compute FoCR-compliant Tumor Mutational Burden (TMB = coding
+      non-synonymous mutations / capture_size_mb after VAF filtering) and
+      Mroz/Rocco Mutant-Allele Tumor Heterogeneity (MATH = 100 * MAD(VAF) /
+      median(VAF)) per sample, optionally excluding variants inside
+      CNV-altered segments (.seg) and testing group differences across a
+      clinical variable.
+    params:
+      maf:
+        type: string
+        format: input-path
+        required: true
+        description: Somatic MAF file (.maf, .maf.gz, or .tsv).
+      capture_size_mb:
+        type: number
+        required: true
+        description: Explicit callable coding territory in Mb (e.g. 38.0 for WES, 1.2 for a targeted panel).
+      min_vaf:
+        type: number
+        default: 0.05
+        description: Minimum VAF filter for TMB and MATH (ignored if VAF absent).
+      vaf_col:
+        type: string
+        required: false
+        description: Optional explicit VAF column name in the MAF.
+      seg:
+        type: string
+        format: input-path
+        required: false
+        description: Optional CBS/CNVkit .seg file to exclude CNV-altered loci from MATH.
+      cnv_seg_cutoff:
+        type: number
+        default: 0.2
+        description: Absolute Segment_Mean log2 ratio threshold defining CNV-altered regions.
+      clinical:
+        type: string
+        format: input-path
+        required: false
+        description: Optional clinical metadata TSV/CSV for group comparison.
+      sample_col:
+        type: string
+        required: false
+        description: Clinical sample ID column (default Tumor_Sample_Barcode or first column).
+      group_col:
+        type: string
+        required: false
+        description: Optional clinical column for Mann-Whitney / Kruskal-Wallis comparison of TMB and MATH.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for per-sample TMB/MATH table and distribution figures.
+
+  - name: interactions
+    script: ./scripts/gen_interactions.py
+    run: [python, ./scripts/gen_interactions.py]
+    approval: write
+    output: ./schemas/interactions-result.json
+    timeoutSeconds: 600
+    description: >-
+      Run pairwise Fisher's exact tests for somatic co-occurrence and mutual
+      exclusivity (with BH FDR), summarize alterations across the 10
+      canonical Sanchez-Vega (Cell 2018) oncogenic signaling pathways, and
+      optionally test differential mutation frequencies between two clinical
+      groups or two MAF cohorts (Fisher's exact test + odds ratio + BH FDR).
+    params:
+      maf:
+        type: string
+        format: input-path
+        required: true
+        description: Primary somatic MAF file (.maf, .maf.gz, or .tsv).
+      compare_maf:
+        type: string
+        format: input-path
+        required: false
+        description: Optional second cohort MAF for two-cohort differential mutation comparison.
+      clinical:
+        type: string
+        format: input-path
+        required: false
+        description: Optional clinical metadata TSV/CSV for within-cohort group comparison.
+      sample_col:
+        type: string
+        required: false
+        description: Clinical sample ID column.
+      group_col:
+        type: string
+        required: false
+        description: Clinical grouping column for differential mutation testing.
+      case:
+        type: string
+        required: false
+        description: Case group value in group_col (required when comparing clinical groups).
+      control:
+        type: string
+        required: false
+        description: Control group value in group_col (required when comparing clinical groups).
+      top_genes:
+        type: integer
+        default: 20
+        description: Top mutated genes for pairwise interaction matrix.
+      min_mut:
+        type: integer
+        default: 3
+        description: Minimum mutated samples required to test a gene in cohort comparison.
+      fdr:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff for highlighting significant pairs/genes.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for interactions, pathways, cohort comparison tables, and plots.
+
+  - name: clonality
+    script: ./scripts/gen_clonality.py
+    run: [python, ./scripts/gen_clonality.py]
+    approval: write
+    output: ./schemas/clonality-result.json
+    timeoutSeconds: 600
+    description: >-
+      Estimate McGranahan/PyClone-inspired Cancer Cell Fraction (CCF) with
+      Binomial multiplicity MLE and exact Clopper-Pearson 95% confidence
+      intervals from somatic variant counts, sample purity, and local copy
+      number; classify clonal vs subclonal driver mutations; and test
+      Williams et al. (2016) neutral tail linearity M(f) ~ 1/f.
+    params:
+      maf:
+        type: string
+        format: input-path
+        required: true
+        description: Somatic MAF/TSV with Hugo_Symbol, Tumor_Sample_Barcode, Chromosome, Start_Position, and counts or VAF+depth.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for clonality_variants.tsv, clonality_sample_summary.tsv, and ccf_clonal_architecture.png.
+      purity_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample purity/ploidy TSV/CSV (sample, purity, ploidy).
+      segments:
+        type: string
+        format: input-path
+        required: false
+        description: Optional CNV segment TSV/CSV (sample, chrom, start, end, total_cn or nMajor+nMinor).
+      default_purity:
+        type: number
+        default: 0.70
+        description: Fallback tumor purity when purity_table is omitted or sample is absent.
+      default_cn:
+        type: integer
+        default: 2
+        description: Fallback local total copy number when segments are omitted or locus uncovered.
+      clonal_ccf_cutoff:
+        type: number
+        default: 0.85
+        description: CCF threshold for clonal classification alongside 95% CI upper bound >= 0.95.

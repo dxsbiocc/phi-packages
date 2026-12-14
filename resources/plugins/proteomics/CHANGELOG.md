@@ -1,5 +1,15 @@
 # Changelog — proteomics
 
+## 1.0.0 (2026-12-14)
+
+- Refactor `proteomics` into the standard 4-skill architecture matching `single-cell`, `spatial-transcriptomics`, and `metabolomics`:
+  - `proteomics-workflow`: lightweight orchestrator skill (input triage, stage routing, scope boundaries, and analysis playbook; no scripts or environment declaration).
+  - `proteomics-preprocess`: `prot_inspect`, `prot_rollup`, `prot_qc_impute` with `tools.yaml` and output JSON schemas.
+  - `proteomics-de-ptm`: `prot_de`, `prot_ptm` with `tools.yaml` and output JSON schemas.
+  - `proteomics-enrichment-network`: `prot_fetch_db`, `prot_enrichment`, `prot_network` with `tools.yaml` and output JSON schemas.
+- Extract shared utilities into `lib/_common.py` with dual-path import support (`lib/` and sibling workspace copy) and explicit UTF-8 file I/O.
+- Bind `agents/Proteomics.md` explicitly to `phi:base@1` and all 4 skills.
+
 ## 0.4.1 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

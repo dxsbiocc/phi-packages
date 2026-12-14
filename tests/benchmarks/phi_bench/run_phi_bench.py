@@ -25,7 +25,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[3]
 GRIM_SCRIPT = ROOT / "resources/skills/statistical-review/scripts/grim_pcheck.py"
 LINEAGE_SCRIPT = ROOT / "resources/skills/research-provenance/scripts/verify_lineage.py"
-DEID_SCRIPT = ROOT / "resources/plugins/clinical/skills/survival-workflow/scripts/clin_deidentify.py"
+DEID_SCRIPT = ROOT / "resources/plugins/clinical/skills/clinical-cohort-survival/scripts/clin_deidentify.py"
 
 CONDITIONS = (
     "free_prompted",

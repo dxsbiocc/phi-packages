@@ -1,0 +1,65 @@
+# Tool parameter specifications for multiomics-subtyping
+skill: multiomics-subtyping
+environment: phi:base@1
+
+tools:
+  - name: subtype
+    script: ./scripts/mo_subtype.py
+    run: [python, ./scripts/mo_subtype.py]
+    approval: write
+    output: ./schemas/subtype-result.json
+    timeoutSeconds: 600
+    description: >-
+      Discover multi-omics molecular subtypes via Wang et al. (2014) Similarity
+      Network Fusion (SNF): constructs scaled exponential affinity networks across
+      2+ matched modalities, performs iterative K-NN message-passing network fusion,
+      auto-selects optimal K via normalized Laplacian eigengap + silhouette (or
+      uses fixed k_clusters), reports per-modality NMI concordance, and exports
+      cluster assignments, fused similarity matrix, and heatmap + spectral plots.
+    params:
+      matrices:
+        type: array
+        items:
+          type: string
+        required: true
+        description: Two or more feature x sample TSV/CSV paths, optionally formatted 'modality=path'.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for snf_cluster_assignments.tsv, snf_fused_similarity.tsv, and snf_fused_heatmap_embedding.png.
+      transforms:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional per-block transforms ('auto', 'none', 'log1p', 'clr') matching matrices order.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV for external label concordance checks.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        required: false
+        description: Optional reference label column in metadata to evaluate ARI, NMI, and chi-square association.
+      k_clusters:
+        type: integer
+        required: false
+        description: Optional fixed number of molecular subtypes (if omitted, selected via eigengap + silhouette).
+      n_neighbors:
+        type: integer
+        default: 15
+        description: Local K-nearest neighbors bandwidth for SNF affinity & sparse kernel construction (default 15).
+      n_iters:
+        type: integer
+        default: 15
+        description: Iterative SNF cross-modality network fusion steps (default 15).
+      seed:
+        type: integer
+        default: 42
+        description: Deterministic random seed for spectral K-means clustering (default 42).

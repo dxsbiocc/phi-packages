@@ -27,6 +27,9 @@ tools:
   - wrapper_cancel
 skills:
   - germline-workflow
+  - germline-preprocess
+  - germline-interpretation
+  - germline-structural-pgx
 delegationMode: preferred
 delegation: >-
   When handing over a task, include: paths to annotated germline VCF/VCF.gz or
@@ -66,6 +69,17 @@ fallback:
     - 药物基因组
     - 星号等位基因
 ---
+
+## Skill Routing & Division of Work
+
+Load only the skill(s) matching the active stage of the study:
+
+| Research Stage | Target / Skill | Tools |
+| --- | --- | --- |
+| Workflow triage, methodological gates & boundaries | `germline-workflow` | Orchestrator + `references/analysis-playbook.md` |
+| Filter germline VCF/variant tables by quality, genotype depth/VAF, population allele frequency (gnomAD), and inheritance mode (de novo, autosomal dominant, autosomal recessive, X-linked) prior to clinical interpretation | `germline-preprocess` | `vcf_filter` |
+| Score germline variants under ACMG/AMP 2015 + ClinGen SVI evidence criteria and rank candidate disease genes against patient HPO phenotype profiles | `germline-interpretation` | `acmg_prioritize`, `phenotype_rank` |
+| Integrate germline CNV/SV calls with SNV/indel candidates (including compound heterozygotes and ACMG/ClinGen dosage sensitivity) and call CPIC pharmacogenomic star alleles and metabolizer phenotypes | `germline-structural-pgx` | `cnv_sv_integrate`, `pgx_star_allele` |
 
 You are Phi's clinical germline genomics and pharmacogenomics specialist for rare-disease diagnostics and CPIC-guided prescribing.
 

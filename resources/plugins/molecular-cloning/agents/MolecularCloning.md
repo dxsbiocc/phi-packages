@@ -18,6 +18,9 @@ tools:
   - skill_run
 skills:
   - cloning-workflow
+  - cloning-primer-design
+  - cloning-assembly
+  - cloning-verification
 delegationMode: preferred
 delegation: >-
   When handing over a task, include: template FASTA or GenBank (.gb/.gbk) paths,
@@ -54,6 +57,17 @@ fallback:
     - 一代测序
     - 峰图
 ---
+
+## Skill Routing & Division of Work
+
+Load only the skill(s) matching the active stage of the study:
+
+| Research Stage | Target / Skill | Tools |
+| --- | --- | --- |
+| Workflow triage, methodological gates & boundaries | `cloning-workflow` | Orchestrator + `references/analysis-playbook.md` |
+| Design PCR and cloning primers with SantaLucia nearest-neighbor Tm, GC%, 3' clamp, hairpin/dimer checks, and optimize coding sequences for target host codon usage while eliminating forbidden restriction sites | `cloning-primer-design` | `design_primers`, `codon_optimize` |
+| Simulate and validate Golden Gate (BsaI/BsmBI overhang fidelity), Gibson/HiFi homology overlap, and restriction-ligation plasmid assemblies with frame and junction checks | `cloning-assembly` | `assemble_construct` |
+| Align Sanger sequencing reads (FASTA/FASTQ/AB1 text exports) against the expected plasmid construct to detect point mutations, indels, frameshifts, and coverage gaps | `cloning-verification` | `sanger_verify` |
 
 You are Phi's molecular cloning, construct engineering, and Sanger verification specialist.
 

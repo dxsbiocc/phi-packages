@@ -1,21 +1,22 @@
 schemaVersion: 1
 id: metagenomics
 type: plugin
-version: 0.3.3
+version: 1.0.0
 title: Metagenomics
 summary: >-
-  Three microbiome downstream routes in one locked Python environment (mg_):
-  read-based profiling (diversity/PERMANOVA/PERMDISP, CLR multivariable DA,
-  networks, CV classification), assembly/MAG (MIMAG, GTDB, AMR/BGC, metabolism),
+  Three microbiome downstream routes in Python (phi:base@1, mg_): read-based
+  profiling (diversity/PERMANOVA/PERMDISP, CLR multivariable DA, networks, CV
+  biomarker classification), assembly/MAG (MIMAG, GTDB, AMR/BGC, metabolism),
   and 16S/ITS amplicon UniFrac after nf-core/ampliseq.
 toolPrefix: mg
 components:
   agents:
     - agents/Metagenomics.md
   skills:
-    - skills/profiling-workflow
-    - skills/mag-workflow
-    - skills/amplicon-workflow
+    - skills/metagenomics-workflow
+    - skills/metagenomics-profiling
+    - skills/metagenomics-mag
+    - skills/metagenomics-amplicon
 environments:
   metagenomics:
     pyproject: environments/pyproject.toml

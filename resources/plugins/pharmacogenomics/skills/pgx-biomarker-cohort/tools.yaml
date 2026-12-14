@@ -1,0 +1,129 @@
+# Tool parameter specifications for pgx-biomarker-cohort
+skill: pgx-biomarker-cohort
+environment: phi:base@1
+
+tools:
+  - name: biomarker
+    script: ./scripts/pgx_biomarker.py
+    run: [python, ./scripts/pgx_biomarker.py]
+    approval: write
+    output: ./schemas/biomarker-result.json
+    timeoutSeconds: 600
+    description: >-
+      Screen somatic alterations (MAF file or binary gene x sample matrix via
+      Welch t-test, Mann-Whitney U, and Cohen's d) or continuous expression /
+      pathway matrices (Spearman rho) against drug sensitivity metrics
+      (IC50/LN_IC50/AUC/AAC) with explicit sensitivity polarity and BH FDR.
+    params:
+      drug_response:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Drug response matrix (samples x drugs or drugs x samples) or long
+          table (sample, drug, metric).
+      features:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          MAF somatic mutation table, binary alteration matrix (features x
+          samples), or continuous expression/score matrix (features x
+          samples).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for biomarker association table and volcano/boxplot
+          figure.
+      feature_type:
+        type: string
+        enum: [auto, maf, binary, continuous]
+        required: false
+        description: Genomic/molecular feature representation (default auto).
+      metric_col:
+        type: string
+        required: false
+        description: >-
+          Metric column in long-format drug_response (e.g. ln_ic50, ic50, auc,
+          aac).
+      sample_col:
+        type: string
+        required: false
+        description: Sample column in long-format drug_response (default sample).
+      drug_col:
+        type: string
+        required: false
+        description: Drug column in long-format drug_response (default drug or compound).
+      higher_is_sensitive:
+        type: boolean
+        required: false
+        description: >-
+          Set true when higher drug metric values mean greater sensitivity
+          (e.g. AAC or percent inhibition); leave false (default) for IC50,
+          LN_IC50, or viability AUC.
+      min_altered:
+        type: integer
+        required: false
+        minimum: 2
+        description: >-
+          Minimum altered and wild-type samples required per binary
+          feature-drug test (default 3).
+      fdr:
+        type: number
+        required: false
+        description: Benjamini-Hochberg FDR significance threshold (default 0.05).
+
+  - name: predict_cohort
+    script: ./scripts/pgx_predict_cohort.py
+    run: [python, ./scripts/pgx_predict_cohort.py]
+    approval: write
+    output: ./schemas/predict-cohort-result.json
+    timeoutSeconds: 900
+    description: >-
+      Translate reference cell-line drug sensitivity models to clinical tumor
+      expression cohorts using cross-platform gene-wise Z-score /
+      empirical-Bayes harmonization and 5-fold cross-validated RidgeCV,
+      flagging drugs with CV Pearson r < min_cv_r as
+      low_predictability_warning.
+    params:
+      train_expr:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Reference cell-line expression matrix TSV/CSV (genes x cell_lines or
+          cell_lines x genes).
+      train_response:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Reference cell-line drug response matrix or long table (sample,
+          drug, response).
+      clinical_expr:
+        type: string
+        format: input-path
+        required: true
+        description: Target clinical patient cohort expression matrix TSV/CSV.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for cohort_predicted_response.tsv,
+          drug_model_cv_metrics.tsv, and overview plot.
+      min_cv_r:
+        type: number
+        required: false
+        description: >-
+          Minimum 5-fold CV Pearson r on training cell lines to mark a drug
+          model reliable (default 0.25).
+      response_polarity:
+        type: string
+        enum: [lower_is_sensitive, higher_is_sensitive]
+        required: false
+        description: >-
+          Drug response polarity (lower_is_sensitive for IC50/AUC;
+          higher_is_sensitive for AAC; default lower_is_sensitive).

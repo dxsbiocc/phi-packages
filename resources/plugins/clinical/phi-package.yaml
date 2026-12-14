@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: clinical
 type: plugin
-version: 0.2.1
+version: 1.0.0
 title: Clinical Biostatistics
 summary: >-
   Unified clinical biostatistics plugin (clin_): survival QC, Table 1, KM, Cox
@@ -13,8 +13,10 @@ components:
   agents:
     - agents/Clinical.md
   skills:
-    - skills/prediction-causal-workflow
-    - skills/survival-workflow
+    - skills/clinical-workflow
+    - skills/clinical-cohort-survival
+    - skills/clinical-prediction-validation
+    - skills/clinical-causal-evidence
 environments:
   clinical:
     pyproject: environments/pyproject.toml

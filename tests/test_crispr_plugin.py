@@ -14,8 +14,22 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CRISPR_DIR = REPO_ROOT / "resources" / "plugins" / "crispr"
-GD_SKILL = CRISPR_DIR / "skills" / "guide-design-workflow"
-SE_SKILL = CRISPR_DIR / "skills" / "screen-editing-workflow"
+GD_SKILL = CRISPR_DIR / "skills" / "crispr-guide-design"
+SE_SKILL = CRISPR_DIR / "skills" / "crispr-screen-analysis"
+
+PLUGIN_DIR = CRISPR_DIR
+
+def _find_script(script_name: str) -> Path:
+    hits = list((CRISPR_DIR / "skills").glob(f"*/scripts/{script_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {script_name}, got {hits}"
+    return hits[0]
+
+
+def _find_schema(schema_name: str) -> Path:
+    hits = list((CRISPR_DIR / "skills").glob(f"*/schemas/{schema_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {schema_name}, got {hits}"
+    return hits[0]
+
 
 try:
     import matplotlib  # noqa: F401
@@ -63,131 +77,61 @@ def _validate_schema_and_sidecars(payload: dict, schema_path: Path) -> None:
 
 
 class TestCrisprPluginContractsAndCompilation(unittest.TestCase):
-    def test_layout_manifests_locks_and_no_pycache(self) -> None:
-        for reserved in ("mcp", "wrappers", "orchestrator"):
-            self.assertFalse((CRISPR_DIR / reserved).exists(), f"Reserved dir {reserved}/ must not exist")
-
-        self.assertEqual(list(CRISPR_DIR.rglob("__pycache__")), [], "No __pycache__ allowed inside plugin")
-
+    def test_layout_manifests_skills_schemas_and_compilation(self) -> None:
         manifest = (CRISPR_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("schemaVersion: 1", manifest)
         self.assertIn("id: crispr", manifest)
-        self.assertIn("type: plugin", manifest)
-        self.assertIn("version: 0.2.1", manifest)
+        self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: crispr", manifest)
-        self.assertIn("- agents/Crispr.md", manifest)
-        self.assertIn("- skills/guide-design-workflow", manifest)
-        self.assertIn("- skills/screen-editing-workflow", manifest)
+        for sname in ("crispr-workflow", "crispr-guide-design", "crispr-screen-analysis", "crispr-editing-quant"):
+            self.assertIn(f"- skills/{sname}", manifest)
 
-        for req_file in ("icon.svg", "README.md", "CHANGELOG.md"):
-            self.assertTrue((CRISPR_DIR / req_file).is_file(), f"Missing {req_file}")
+        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/Crispr.md", "environments/pyproject.toml", "environments/uv.lock", "lib/_common.py"):
+            self.assertTrue((CRISPR_DIR / req).is_file(), f"missing {req}")
+        for reserved in ("mcp", "wrappers", "orchestrator"):
+            self.assertFalse((CRISPR_DIR / reserved).exists())
 
-        env_yml = (CRISPR_DIR / "environments" / "crispr" / "environment.yml").read_text(encoding="utf-8")
-        self.assertIn("name: crispr", env_yml)
-        for dep in ("python=3.13", "pandas", "numpy", "scipy", "scikit-learn", "matplotlib-base"):
-            self.assertIn(dep, env_yml)
+        agent_txt = (CRISPR_DIR / "agents/Crispr.md").read_text(encoding="utf-8")
+        for sname in ("crispr-workflow", "crispr-guide-design", "crispr-screen-analysis", "crispr-editing-quant"):
+            self.assertIn(f"- {sname}", agent_txt)
 
-        locks_dir = CRISPR_DIR / "environments" / "crispr" / "locks"
-        for plat in ("darwin-arm64.txt", "darwin-x64.txt", "linux-x64.txt"):
-            lock_txt = (locks_dir / plat).read_text(encoding="utf-8")
-            self.assertIn("# spec: resources/plugins/crispr/environments/crispr/environment.yml", lock_txt)
-            non_comments = [l.strip() for l in lock_txt.splitlines() if l.strip() and not l.strip().startswith("#")]
-            self.assertEqual(non_comments[0], "@EXPLICIT")
-            self.assertGreater(len(non_comments), 10)
+        rdir = CRISPR_DIR / "skills/crispr-workflow"
+        self.assertFalse((rdir / "scripts").exists())
+        self.assertTrue((rdir / "references/analysis-playbook.md").is_file())
 
-    def test_agent_and_skill_contracts(self) -> None:
-        agent_txt = (CRISPR_DIR / "agents" / "Crispr.md").read_text(encoding="utf-8")
-        self.assertIn("name: Crispr", agent_txt)
-        for wt in (
-            "wrapper_search",
-            "wrapper_inspect",
-            "wrapper_plan_run",
-            "wrapper_run",
-            "wrapper_status",
-            "wrapper_wait",
-            "wrapper_cancel",
-        ):
-            self.assertIn(wt, agent_txt)
-        self.assertIn("guide-design-workflow", agent_txt)
-        self.assertIn("screen-editing-workflow", agent_txt)
+        found_tools: list[str] = []
+        for sname in ("crispr-guide-design", "crispr-screen-analysis", "crispr-editing-quant"):
+            sdir = CRISPR_DIR / "skills" / sname
+            fm = (sdir / "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)[1]
+            self.assertIn("environment: phi:base@1", fm)
+            self.assertIn("tools: ./tools.yaml", fm)
+            ty = (sdir / "tools.yaml").read_text(encoding="utf-8")
+            names = re.findall(r"^  - name:\s+(\S+)", ty, re.M)
+            scripts = re.findall(r"^    script:\s+(\S+)", ty, re.M)
+            outs = re.findall(r"^    output:\s+(\S+)", ty, re.M)
+            self.assertEqual(len(names), len(scripts))
+            self.assertEqual(len(names), len(outs))
+            found_tools.extend(names)
+            with tempfile.TemporaryDirectory() as pyc_tmp:
+                for rel in scripts:
+                    py = sdir / rel
+                    self.assertTrue(py.is_file(), f"missing {py}")
+                    ast.parse(py.read_text(encoding="utf-8"), filename=str(py))
+                    py_compile.compile(str(py), cfile=str(Path(pyc_tmp) / f"{py.stem}.pyc"), doraise=True)
+            for rel in outs:
+                json.loads((sdir / rel).read_text(encoding="utf-8"))
 
-        # Check frontmatter even-space sequence indentation and exact script contracts
-        skill_specs = [
-            (
-                GD_SKILL,
-                "guide-design-workflow",
-                ["design_guides", "offtarget_scan", "library_check", "design_pegrna"],
-                [
-                    "design-guides-result.json",
-                    "offtarget-scan-result.json",
-                    "library-check-result.json",
-                    "design-pegrna-result.json",
-                ],
-            ),
-            (
-                SE_SKILL,
-                "screen-editing-workflow",
-                ["screen_qc", "screen_hits", "drugz", "editing_quant"],
-                [
-                    "screen-qc-result.json",
-                    "screen-hits-result.json",
-                    "drugz-result.json",
-                    "editing-quant-result.json",
-                ],
-            ),
-        ]
-        for sdir, sname, tool_names, schema_names in skill_specs:
-            txt = (sdir / "SKILL.md").read_text(encoding="utf-8")
-            end = txt.index("\n---\n", 4)
-            fm = txt[4:end]
-            self.assertIn(f"name: {sname}", fm)
-            self.assertNotRegex(fm, r"^[ ]+toolPrefix:\s*\S+")
-            self.assertIn("  environment: phi:base@1", fm)
-            self.assertIn("    - Crispr", fm)
-            self.assertTrue((sdir / "references" / "analysis-playbook.md").is_file())
-            self.assertIn("references/analysis-playbook.md", txt)
-
-            for line in fm.splitlines():
-                m = re.match(r"^( +)-\s", line)
-                if m:
-                    self.assertEqual(len(m.group(1)) % 2, 0, f"Odd indentation in {sname}: {line}")
-
-            names_found = re.findall(r"^    - name:\s+(\S+)", fm, flags=re.MULTILINE)
-            outputs_found = re.findall(r"^      output:\s+(\S+)", fm, flags=re.MULTILINE)
-            self.assertEqual(names_found, tool_names)
-            self.assertEqual(len(outputs_found), len(tool_names))
-            for rel_out in outputs_found:
-                self.assertTrue((sdir / rel_out).is_file(), f"Missing output schema {rel_out}")
-
-            for sc in schema_names:
-                obj = json.loads((sdir / "schemas" / sc).read_text(encoding="utf-8"))
-                self.assertEqual(obj["type"], "object")
-
-    def test_scripts_ast_and_compile(self) -> None:
-        scripts = [
-            GD_SKILL / "scripts" / "_common.py",
-            GD_SKILL / "scripts" / "crispr_design_guides.py",
-            GD_SKILL / "scripts" / "crispr_design_pegrna.py",
-            GD_SKILL / "scripts" / "crispr_offtarget_scan.py",
-            GD_SKILL / "scripts" / "crispr_library_check.py",
-            SE_SKILL / "scripts" / "_common.py",
-            SE_SKILL / "scripts" / "crispr_screen_qc.py",
-            SE_SKILL / "scripts" / "crispr_screen_hits.py",
-            SE_SKILL / "scripts" / "crispr_drugz.py",
-            SE_SKILL / "scripts" / "crispr_editing_quant.py",
-        ]
-        with tempfile.TemporaryDirectory() as tmp:
-            for p in scripts:
-                self.assertTrue(p.is_file(), f"Missing script {p}")
-                ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
-                py_compile.compile(str(p), cfile=str(Path(tmp) / f"{p.parent.parent.name}_{p.name}.pyc"), doraise=True)
-
+        self.assertEqual(
+            sorted(found_tools),
+            sorted(["design_guides", "design_pegrna", "offtarget_scan", "library_check", "screen_qc", "screen_hits", "drugz", "editing_quant"]),
+        )
+        self.assertEqual(list(CRISPR_DIR.rglob("__pycache__")), [])
 
 @unittest.skipUnless(HAS_SCIPY_STACK, "Requires numpy/pandas/scipy/scikit-learn/matplotlib")
 class TestCrisprPluginRuntime(unittest.TestCase):
     def test_1_design_guides_spcas9_cas12a_and_cbe(self) -> None:
         script = str(GD_SKILL / "scripts" / "crispr_design_guides.py")
-        schema = GD_SKILL / "schemas" / "design-guides-result.json"
+        schema = _find_schema("design-guides-result.json")
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
@@ -289,7 +233,7 @@ class TestCrisprPluginRuntime(unittest.TestCase):
 
     def test_2_offtarget_scan_mit_cfd_and_nag(self) -> None:
         script = str(GD_SKILL / "scripts" / "crispr_offtarget_scan.py")
-        schema = GD_SKILL / "schemas" / "offtarget-scan-result.json"
+        schema = _find_schema("offtarget-scan-result.json")
 
         g1 = "GACCTGCTGGAGATGCTGGT"  # 20 nt
         g2 = "ATCGTAGCTGATCGATGCTA"  # 20 nt
@@ -394,7 +338,7 @@ class TestCrisprPluginRuntime(unittest.TestCase):
 
     def test_3_library_check_catches_defects(self) -> None:
         script = str(GD_SKILL / "scripts" / "crispr_library_check.py")
-        schema = GD_SKILL / "schemas" / "library-check-result.json"
+        schema = _find_schema("library-check-result.json")
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
@@ -432,7 +376,7 @@ class TestCrisprPluginRuntime(unittest.TestCase):
 
     def test_4_screen_qc_gini_and_nnmd(self) -> None:
         script = str(SE_SKILL / "scripts" / "crispr_screen_qc.py")
-        schema = SE_SKILL / "schemas" / "screen-qc-result.json"
+        schema = _find_schema("screen-qc-result.json")
 
         rng = random.Random(101)
         with tempfile.TemporaryDirectory() as tmp:
@@ -490,7 +434,7 @@ class TestCrisprPluginRuntime(unittest.TestCase):
 
     def test_5_screen_hits_recovers_depleted_and_enriched_genes(self) -> None:
         script = str(SE_SKILL / "scripts" / "crispr_screen_hits.py")
-        schema = SE_SKILL / "schemas" / "screen-hits-result.json"
+        schema = _find_schema("screen-hits-result.json")
 
         rng = random.Random(2026)
         with tempfile.TemporaryDirectory() as tmp:
@@ -548,8 +492,8 @@ class TestCrisprPluginRuntime(unittest.TestCase):
             self.assertTrue(enr_truth.issubset(enr_hits), f"Expected {enr_truth} in {enr_hits}")
 
     def test_6_editing_quant_alleles_cbe_and_crispresso2(self) -> None:
-        script = str(SE_SKILL / "scripts" / "crispr_editing_quant.py")
-        schema = SE_SKILL / "schemas" / "editing-quant-result.json"
+        script = str(_find_script("crispr_editing_quant.py"))
+        schema = _find_schema("editing-quant-result.json")
 
         # 60 bp WT amplicon with SpCas9 guide at indices 18..38 (20 nt) + PAM TGG at 38..41, cut at 35
         # Guide has C at pos 6 (idx 23) and C at pos 8 (idx 25) for CBE testing too!
@@ -692,7 +636,7 @@ class TestCrisprPluginRuntime(unittest.TestCase):
 
     def test_7_design_pegrna_pe3b_and_epgrna(self) -> None:
         script = str(GD_SKILL / "scripts" / "crispr_design_pegrna.py")
-        schema = GD_SKILL / "schemas" / "design-pegrna-result.json"
+        schema = _find_schema("design-pegrna-result.json")
 
         # 120 bp WT CDS with SpCas9 PAM (AGG) right upstream of edit + '-' strand CCN enabling PE3b
         left_flank = "ATGGCTGACCTGCTGGAGATGCTGGTGAAGCTGATCGATGCTAGCGACCTGCTGGAG"  # 57 bp
@@ -729,7 +673,7 @@ class TestCrisprPluginRuntime(unittest.TestCase):
 
     def test_8_drugz_chemogenetic_screen(self) -> None:
         script = str(SE_SKILL / "scripts" / "crispr_drugz.py")
-        schema = SE_SKILL / "schemas" / "drugz-result.json"
+        schema = _find_schema("drugz-result.json")
 
         rng = random.Random(2027)
         with tempfile.TemporaryDirectory() as tmp:

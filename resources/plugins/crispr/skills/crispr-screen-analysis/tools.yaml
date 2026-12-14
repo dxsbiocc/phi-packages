@@ -1,0 +1,205 @@
+# Tool parameter specifications for crispr-screen-analysis
+skill: crispr-screen-analysis
+environment: phi:base@1
+
+tools:
+  - name: screen_qc
+    script: ./scripts/crispr_screen_qc.py
+    run: [python, ./scripts/crispr_screen_qc.py]
+    approval: write
+    output: ./schemas/screen-qc-result.json
+    timeoutSeconds: 300
+    description: >-
+      Evaluate pooled CRISPR screen raw count matrix quality (compatible with
+      mageck count .count.txt and generic TSV/CSV), reporting median reads per
+      sgRNA, zero-dropout %, Lorenz Gini index, DESeq median-of-ratios size
+      factors, sample Pearson correlation & PCA, and essential vs nonessential
+      NNMD & ROC-AUC when control gene lists are provided.
+    params:
+      counts:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          sgRNA count matrix TSV/CSV (e.g. mageck count .count.txt or
+          crisprcleanr normalized counts).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for screen_sample_qc.tsv and screen_qc_dashboard.png.
+      sgrna_col:
+        type: string
+        required: false
+        description: sgRNA ID column name (auto-detected if omitted).
+      gene_col:
+        type: string
+        required: false
+        description: Target gene column name (auto-detected if omitted).
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional sample sheet TSV/CSV with sample, condition, and timepoint
+          columns.
+      essential_genes:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional newline-delimited or TSV list of core essential genes
+          (Hart/DepMap).
+      nonessential_genes:
+        type: string
+        format: input-path
+        required: false
+        description: Optional newline-delimited or TSV list of non-essential / NTC genes.
+
+  - name: screen_hits
+    script: ./scripts/crispr_screen_hits.py
+    run: [python, ./scripts/crispr_screen_hits.py]
+    approval: write
+    output: ./schemas/screen-hits-result.json
+    timeoutSeconds: 600
+    description: >-
+      Call positive (enrichment) and negative (depletion) selection gene hits
+      from a pooled CRISPR sgRNA count matrix using count normalization,
+      moderated sgRNA variance z-scores, MAGeCK-inspired alpha-RRA scoring,
+      seeded sgRNA-multiplicity permutation p-values, and BH FDR.
+    params:
+      counts:
+        type: string
+        format: input-path
+        required: true
+        description: sgRNA raw or CNV-normalized count matrix TSV/CSV.
+      treatment_cols:
+        type: array
+        items:
+          type: string
+        required: true
+        description: Treatment/endpoint sample column names in counts.
+      control_cols:
+        type: array
+        items:
+          type: string
+        required: true
+        description: Control/baseline/T0 sample column names in counts.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for sgrna_summary.tsv, gene_hits_summary.tsv, and
+          screen_hits_volcano_rank.png.
+      sgrna_col:
+        type: string
+        required: false
+        description: sgRNA ID column name (auto-detected if omitted).
+      gene_col:
+        type: string
+        required: false
+        description: Target gene column name (auto-detected if omitted).
+      paired:
+        type: boolean
+        required: false
+        description: >-
+          Compute paired replicate log2FC when treatment_cols and control_cols
+          are matched 1:1 (default false).
+      norm_method:
+        type: string
+        enum: [median, control_sgrna, total]
+        required: false
+        description: Count normalization strategy (default median).
+      control_gene_prefix:
+        type: string
+        required: false
+        description: >-
+          Comma-separated prefixes for non-targeting control genes when
+          norm_method=control_sgrna (default NTC,NonTargeting).
+      alpha_cutoff:
+        type: number
+        required: false
+        description: Quantile cutoff alpha for alpha-RRA rank aggregation (default 0.10).
+      n_permutations:
+        type: integer
+        required: false
+        minimum: 200
+        description: >-
+          Number of seeded empirical permutations per gene size for RRA
+          p-value calibration (default 2000).
+
+  - name: drugz
+    script: ./scripts/crispr_drugz.py
+    run: [python, ./scripts/crispr_drugz.py]
+    approval: write
+    output: ./schemas/drugz-result.json
+    timeoutSeconds: 300
+    description: >-
+      Chemogenetic drug-vs-vehicle pooled CRISPR screen analysis implementing
+      the Collimore & Hart (2019) DrugZ algorithm: 10M RPM normalization,
+      abundance-ordered empirical-Bayes monotonic sliding-window variance
+      estimation, paired/unpaired replicate z-scores, gene-level sumZ/normZ,
+      and BH FDR for synthetic-lethal sensitizers and drug-resistance
+      suppressors.
+    params:
+      counts:
+        type: string
+        format: input-path
+        required: true
+        description: sgRNA count matrix TSV/CSV (e.g. mageck count .count.txt).
+      drug_cols:
+        type: array
+        items:
+          type: string
+        required: true
+        description: Drug-treated replicate column names in counts.
+      control_cols:
+        type: array
+        items:
+          type: string
+        required: true
+        description: Vehicle/DMSO-treated control replicate column names in counts.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for drugz_sgrna_zscores.tsv, drugz_gene_summary.tsv, and
+          drugz_normz_waterfall.png.
+      sgrna_col:
+        type: string
+        required: false
+        description: sgRNA ID column name (auto-detected if omitted).
+      gene_col:
+        type: string
+        required: false
+        description: Target gene column name (auto-detected if omitted).
+      unpaired:
+        type: boolean
+        required: false
+        description: >-
+          Force unpaired group-mean DrugZ comparison even when drug_cols and
+          control_cols have equal length (default false).
+      pseudocount:
+        type: number
+        required: false
+        description: >-
+          Stabilizing pseudocount added to 10M-normalized RPM reads before
+          log2 fold-change (default 5.0).
+      window_size:
+        type: integer
+        required: false
+        minimum: 25
+        description: >-
+          Abundance-ordered sliding window size for empirical-Bayes MAD
+          variance estimation (default 500).
+      remove_genes:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Optional core-essential genes to exclude before variance estimation
+          so extreme pan-essential dropout does not inflate background
+          variance.

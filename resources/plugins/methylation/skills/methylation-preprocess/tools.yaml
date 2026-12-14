@@ -1,0 +1,108 @@
+# Tool parameter specifications for methylation-preprocess
+skill: methylation-preprocess
+environment: phi:base@1
+
+tools:
+  - name: inspect
+    script: ./scripts/meth_inspect.py
+    run: [python, ./scripts/meth_inspect.py]
+    approval: read
+    output: ./schemas/inspect-result.json
+    timeoutSeconds: 180
+    description: >-
+      Inspect per-sample Bismark .cov(.gz) / MethylDackel .bedGraph(.gz) files
+      or a CpG/probe x sample methylation matrix (beta or M-value) and optional
+      sample metadata: report input format, CpG count, value range, coverage
+      summary, and metadata sample alignment. Call first on unfamiliar inputs.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: A methylation matrix TSV/CSV, a Bismark/bedGraph file, or a directory of per-sample coverage files.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        required: false
+        description: Optional condition column in metadata.
+
+  - name: merge
+    script: ./scripts/meth_merge.py
+    run: [python, ./scripts/meth_merge.py]
+    approval: write
+    output: ./schemas/merge-result.json
+    timeoutSeconds: 600
+    description: >-
+      Merge per-sample Bismark (.bismark.cov / .cov.gz) or MethylDackel
+      (.bedGraph / .bedGraph.gz) cytosine methylation reports into a unified
+      chr:pos x sample beta-value matrix and read-coverage matrix, filtering by
+      minimum per-sample read depth and minimum sample call rate.
+    params:
+      inputs:
+        type: array
+        items:
+          type: string
+        required: true
+        description: Per-sample coverage files (optionally sample=path) or a single directory path.
+      min_cov:
+        type: integer
+        default: 5
+        description: Minimum total reads (meth + unmeth) required to call a CpG in a sample (default 5).
+      min_samples_frac:
+        type: number
+        default: 0.7
+        description: Minimum fraction of samples with valid coverage >= min_cov to retain a CpG (default 0.7).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for beta_matrix.tsv and coverage_matrix.tsv.
+
+  - name: qc
+    script: ./scripts/meth_qc.py
+    run: [python, ./scripts/meth_qc.py]
+    approval: write
+    output: ./schemas/qc-result.json
+    timeoutSeconds: 300
+    description: >-
+      Run global DNA methylation QC on a beta or M-value matrix: summarize
+      per-sample mean/median beta, hypo- (<0.2), intermediate (0.2-0.8), and
+      hyper-methylated (>0.8) fractions, missingness, logit M-value PCA, and
+      outlier flags, writing sample_qc.tsv and meth-qc.png.
+    params:
+      matrix:
+        type: string
+        format: input-path
+        required: true
+        description: CpG/probe x sample beta-value (0..1) or M-value matrix TSV/CSV.
+      coverage_matrix:
+        type: string
+        format: input-path
+        required: false
+        description: Optional CpG x sample read-depth matrix TSV/CSV from meth_merge.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV for PCA group coloring.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        required: false
+        description: Optional group column in metadata.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for sample_qc.tsv and meth-qc.png.

@@ -1,0 +1,181 @@
+# Tool parameter specifications for genomics-signatures-cnv
+skill: genomics-signatures-cnv
+environment: phi:base@1
+
+tools:
+  - name: fetch_signatures
+    script: ./scripts/gen_fetch_signatures.py
+    run: [python, ./scripts/gen_fetch_signatures.py]
+    approval: write
+    output: ./schemas/fetch-signatures-result.json
+    timeoutSeconds: 300
+    description: >-
+      Download, validate all 96 canonical SBS channels, and SHA-256-cache
+      official Sanger COSMIC v3.4 or v3.3.1 SBS96 mutational signature
+      reference matrices (GRCh38, GRCh37, or mm10) into the project directory
+      for gen_signatures --ref_signatures.
+    params:
+      genome:
+        type: string
+        enum: [GRCh38, GRCh37, mm10]
+        default: GRCh38
+        description: Reference genome assembly.
+      cosmic_version:
+        type: string
+        enum: ["3.4", "3.3.1"]
+        default: "3.4"
+        description: COSMIC Mutational Signatures release.
+      exclude_artifacts:
+        type: boolean
+        default: false
+        description: Exclude known sequencing artifact signatures (SBS27, SBS43, SBS45-60, SBS95).
+      source_url:
+        type: string
+        required: false
+        description: Optional override download URL (supports file:// for offline use).
+      force:
+        type: boolean
+        default: false
+        description: Re-download even if a cached file already passes SHA-256 verification.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Project directory where the formatted SBS96 TSV and manifest are written.
+
+  - name: signatures
+    script: ./scripts/gen_signatures.py
+    run: [python, ./scripts/gen_signatures.py]
+    approval: write
+    output: ./schemas/signatures-result.json
+    timeoutSeconds: 600
+    description: >-
+      Extract the 96-channel SBS trinucleotide mutational catalog from a MAF
+      carrying a Context column and refit per-sample exposures against a
+      reference signature matrix (e.g. COSMIC v3.4 SBS TSV) using
+      scipy.optimize.nnls with cosine similarity reconstruction diagnostics.
+      When trinucleotide context is unavailable, reports the 6-class
+      substitution spectrum and states the gap explicitly.
+    params:
+      maf:
+        type: string
+        format: input-path
+        required: true
+        description: Somatic MAF file (.maf, .maf.gz, or .tsv).
+      context_col:
+        type: string
+        required: false
+        description: Optional MAF column containing trinucleotide context (e.g. Context, Triplet).
+      ref_signatures:
+        type: string
+        format: input-path
+        required: false
+        description: Optional reference SBS96 signature matrix TSV/CSV (Type + signature columns, e.g. COSMIC v3.4).
+      min_snvs:
+        type: integer
+        default: 20
+        description: Minimum SNVs per sample required for NNLS signature refitting.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for SBS96 catalog, exposure matrix, cosine similarity table, and plots.
+
+  - name: cnv
+    script: ./scripts/gen_cnv.py
+    run: [python, ./scripts/gen_cnv.py]
+    approval: write
+    output: ./schemas/cnv-result.json
+    timeoutSeconds: 600
+    description: >-
+      Analyze CBS or CNVkit copy-number segment files (.seg/.tsv): compute
+      per-sample Fraction Genome Altered (FGA), chromosome-level gain/loss
+      burden, recurrent altered chromosomes/segments, and optional clinical
+      group FGA comparisons.
+    params:
+      seg:
+        type: string
+        format: input-path
+        required: true
+        description: Copy-number segment file (.seg/.tsv with Sample, Chromosome, Start, End, Segment_Mean).
+      gain_threshold:
+        type: number
+        default: 0.2
+        description: Log2 ratio threshold for copy-number gain.
+      loss_threshold:
+        type: number
+        default: -0.2
+        description: Log2 ratio threshold for copy-number loss.
+      amp_threshold:
+        type: number
+        default: 0.8
+        description: Log2 ratio threshold for high-level amplification.
+      del_threshold:
+        type: number
+        default: -0.8
+        description: Log2 ratio threshold for deep deletion.
+      clinical:
+        type: string
+        format: input-path
+        required: false
+        description: Optional clinical metadata TSV/CSV for FGA group comparison.
+      sample_col:
+        type: string
+        required: false
+        description: Clinical sample ID column.
+      group_col:
+        type: string
+        required: false
+        description: Clinical grouping column for FGA comparison.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for per-sample FGA table, chromosome summary, and CNV figures.
+
+  - name: hrd_msi
+    script: ./scripts/gen_hrd_msi.py
+    run: [python, ./scripts/gen_hrd_msi.py]
+    approval: write
+    output: ./schemas/hrd-msi-result.json
+    timeoutSeconds: 600
+    description: >-
+      Compute scarHRD/Marquard genomic scar Homologous Recombination Deficiency
+      scores (HRD-LOH, TAI, LST, and hrd_sum on hg38/hg19 autosomes) from
+      allele-specific CNV segments (ASCAT/Sequenza/FACETS/PURPLE) and integrate
+      MSIsensor-pro/Mantis MSI tables or somatic MAF indel/frameshift surrogates
+      to classify combined HRD/MSI biomarker strata.
+    params:
+      segments:
+        type: string
+        format: input-path
+        required: false
+        description: Optional allele-specific CNV segment TSV/CSV (sample, chrom, start, end, nMajor/nMinor or total_cn/minor_cn).
+      msi_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional MSIsensor-pro or Mantis MSI summary TSV/CSV.
+      maf:
+        type: string
+        format: input-path
+        required: false
+        description: Optional somatic MAF/TSV for frameshift indel rate and indel-to-SNV MSI surrogate.
+      genome:
+        type: string
+        enum: [hg38, hg19]
+        default: hg38
+        description: Reference genome assembly for chromosome lengths and centromeres.
+      hrd_cutoff:
+        type: integer
+        default: 42
+        description: HRD sum threshold for HRD-positive status.
+      msi_pct_cutoff:
+        type: number
+        default: 3.5
+        description: Unstable microsatellite percentage threshold for MSI-H.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory for hrd_msi_summary.tsv and hrd_msi_landscape.png.

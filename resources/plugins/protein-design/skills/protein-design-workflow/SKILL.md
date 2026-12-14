@@ -43,3 +43,4 @@ biomolecular binder design campaigns in Phi using the local Nextflow wrappers.
 - Never scale straight to 100+ designs without a passing smoke test (`n_chunks=1`, `n_batches=1`, `diffusion_batch_size=2`, `num_seq_per_pdb=2`).
 - Keep `mpnn_output_mode: sequences` for campaigns so intermediate per-sequence PDB files do not flood disk.
 - Confirm model weights and license constraints (`af3_model_dir` is non-commercial and user-supplied) before launching any GPU wrapper.
+- After pilot or production `DESIGN_FILTER` runs, evaluate pass rates and backbone diversity with `pd_funnel_report` and screen final candidates for solubility, UV280, unpaired cysteines, and chemical liabilities with `pd_developability_audit` (from `design-evaluation`) before ordering DNA synthesis.

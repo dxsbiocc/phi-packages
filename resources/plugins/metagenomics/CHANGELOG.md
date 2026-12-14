@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 (2026-12-14)
+
+- Refactor `metagenomics` into the strict 4-skill architecture matching the other omics plugins:
+  - Added unified orchestrator skill `metagenomics-workflow` (`SKILL.md` only, no scripts or `tools.yaml`).
+  - Renamed executable skills to `metagenomics-profiling` (10 tools), `metagenomics-mag` (8 tools), and `metagenomics-amplicon` (1 tool), each declaring `phi.environment: phi:base@1`, `phi.tools: ./tools.yaml`, and `phi.attachTo: [Metagenomics]`.
+  - Consolidated duplicate `_common.py` helpers into a single `lib/_common.py` shared across all 19 scripts, updated artifact provenance skill names and `project_inspect.py` route hints, and enforced explicit UTF-8 file I/O.
+  - Updated `agents/Metagenomics.md` (`environment: phi:base@1`, all 4 skills) and `phi-package.yaml` (`version: 1.0.0`).
+
 ## 0.3.3 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

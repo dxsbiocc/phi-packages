@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: genomics
 type: plugin
-version: 0.4.1
+version: 1.0.0
 title: Genomics
 summary: >-
   Downstream somatic cancer genomics (gen_): VCF-to-MAF, MAF/CNV QC, Ti/Tv &
@@ -13,6 +13,9 @@ components:
     - agents/Genomics.md
   skills:
     - skills/genomics-workflow
+    - skills/genomics-preprocess
+    - skills/genomics-signatures-cnv
+    - skills/genomics-evolution-pathways
 environments:
   genomics:
     pyproject: environments/pyproject.toml

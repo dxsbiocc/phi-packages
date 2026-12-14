@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: crispr
 type: plugin
-version: 0.2.1
+version: 1.0.0
 title: CRISPR
 summary: >-
   CRISPR gene-editing & functional genomics plugin (crispr_): multi-nuclease
@@ -13,8 +13,10 @@ components:
   agents:
     - agents/Crispr.md
   skills:
-    - skills/guide-design-workflow
-    - skills/screen-editing-workflow
+    - skills/crispr-workflow
+    - skills/crispr-guide-design
+    - skills/crispr-screen-analysis
+    - skills/crispr-editing-quant
 environments:
   crispr:
     pyproject: environments/pyproject.toml

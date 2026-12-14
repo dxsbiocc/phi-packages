@@ -1,5 +1,11 @@
 # Changelog — statistical-genetics
 
+## [1.0.0] - 2026-12-14
+
+### Changed
+- Refactored `statistical-genetics` to the modular 4-skill architecture (`gwas-workflow` orchestrator + `gwas-preprocess-meta`, `gwas-heritability-finemap`, `gwas-prs`).
+- Extracted shared utilities to `lib/` and moved tool parameter specifications into declarative `tools.yaml` manifests.
+
 ## 0.2.0 (2026-12-09)
 
 - Rename the private environment to the plugin's full name (`gwas` → `statistical-genetics`); skills and agents now reference `plugin:statistical-genetics`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.

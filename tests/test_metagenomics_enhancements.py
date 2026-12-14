@@ -22,9 +22,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MG_PLUGIN = REPO_ROOT / "resources" / "plugins" / "metagenomics"
-MAG_SCRIPTS = MG_PLUGIN / "skills" / "mag-workflow" / "scripts"
-PROF_SCRIPTS = MG_PLUGIN / "skills" / "profiling-workflow" / "scripts"
-AMP_SCRIPTS = MG_PLUGIN / "skills" / "amplicon-workflow" / "scripts"
+MAG_SCRIPTS = MG_PLUGIN / "skills" / "metagenomics-mag" / "scripts"
+PROF_SCRIPTS = MG_PLUGIN / "skills" / "metagenomics-profiling" / "scripts"
+AMP_SCRIPTS = MG_PLUGIN / "skills" / "metagenomics-amplicon" / "scripts"
 
 ALLOWED_THIRD_PARTY = {"numpy", "pandas", "scipy", "matplotlib", "_common"}
 HAS_SCIPY_STACK = all(
@@ -71,17 +71,23 @@ class TestMetagenomicsStaticAndContracts(unittest.TestCase):
 
     def test_schemas_and_plugin_manifest_wiring(self) -> None:
         manifest = (MG_PLUGIN / "phi-package.yaml").read_text(encoding="utf-8")
-        self.assertIn("version: 0.3.3", manifest)
-        self.assertIn("skills/amplicon-workflow", manifest)
+        self.assertIn("version: 1.0.0", manifest)
+        self.assertIn("skills/metagenomics-workflow", manifest)
+        self.assertIn("skills/metagenomics-profiling", manifest)
+        self.assertIn("skills/metagenomics-mag", manifest)
+        self.assertIn("skills/metagenomics-amplicon", manifest)
+        self.assertTrue((MG_PLUGIN / "lib" / "_common.py").is_file())
+        for skill in ("metagenomics-profiling", "metagenomics-mag", "metagenomics-amplicon"):
+            self.assertTrue((MG_PLUGIN / "skills" / skill / "tools.yaml").is_file())
 
         schemas = [
-            MG_PLUGIN / "skills" / "mag-workflow" / "schemas" / "mag-traits-result.json",
-            MG_PLUGIN / "skills" / "mag-workflow" / "schemas" / "mag-metabolism-result.json",
-            MG_PLUGIN / "skills" / "profiling-workflow" / "schemas" / "diversity-result.json",
-            MG_PLUGIN / "skills" / "profiling-workflow" / "schemas" / "network-result.json",
-            MG_PLUGIN / "skills" / "profiling-workflow" / "schemas" / "classify-result.json",
-            MG_PLUGIN / "skills" / "profiling-workflow" / "schemas" / "multivariable-result.json",
-            MG_PLUGIN / "skills" / "amplicon-workflow" / "schemas" / "amplicon-unifrac-result.json",
+            MG_PLUGIN / "skills" / "metagenomics-mag" / "schemas" / "mag-traits-result.json",
+            MG_PLUGIN / "skills" / "metagenomics-mag" / "schemas" / "mag-metabolism-result.json",
+            MG_PLUGIN / "skills" / "metagenomics-profiling" / "schemas" / "diversity-result.json",
+            MG_PLUGIN / "skills" / "metagenomics-profiling" / "schemas" / "network-result.json",
+            MG_PLUGIN / "skills" / "metagenomics-profiling" / "schemas" / "classify-result.json",
+            MG_PLUGIN / "skills" / "metagenomics-profiling" / "schemas" / "multivariable-result.json",
+            MG_PLUGIN / "skills" / "metagenomics-amplicon" / "schemas" / "amplicon-unifrac-result.json",
         ]
         for sp in schemas:
             self.assertTrue(sp.is_file(), f"missing schema: {sp}")
@@ -461,6 +467,411 @@ class TestMetagenomicsRuntimeExecution(unittest.TestCase):
             self.assertTrue((out_dir / "mag-metabolism-summary.tsv").is_file())
             self.assertTrue((out_dir / "mag-module-completeness.tsv").is_file())
             self.assertTrue((out_dir / "mag-metabolism-heatmap.png").is_file())
+
+
+@unittest.skipUnless(
+    HAS_SCIPY_STACK,
+    "adversarial regression tests require numpy/pandas/scipy/matplotlib",
+)
+class TestMetagenomicsAdversarialRegressions(unittest.TestCase):
+    def _import_module(self, path: Path, name: str):
+        lib_dir = str(MG_PLUGIN / "lib")
+        sys.modules.pop("_common", None)
+        if lib_dir in sys.path:
+            sys.path.remove(lib_dir)
+        sys.path.insert(0, lib_dir)
+        spec = importlib.util.spec_from_file_location(name, str(path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_common_bh_fdr_nan_and_json_sanitize(self) -> None:
+        import math
+        import numpy as np
+
+        common = self._import_module(MG_PLUGIN / "lib" / "_common.py", "_mg_common_adv")
+        q = common.bh_fdr([0.01, float("nan"), 0.04, float("inf")])
+        self.assertAlmostEqual(q[0], 0.02, places=9)
+        self.assertTrue(math.isnan(q[1]))
+        self.assertAlmostEqual(q[2], 0.04, places=9)
+        self.assertTrue(math.isnan(q[3]))
+
+        sanitized = common._json_sanitize(
+            {"a": float("nan"), "b": float("inf"), "c": np.bool_(True), "d": np.int64(7)}
+        )
+        dumped = json.dumps(sanitized, allow_nan=False)
+        parsed = json.loads(dumped)
+        self.assertEqual(parsed, {"a": None, "b": None, "c": True, "d": 7})
+
+    def test_diversity_all_zero_samples_and_chao1(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            mat_path = tmp_dir / "zeros.tsv"
+            mat_path.write_text(
+                "taxon\tS1\tS2\tS3\tS4\n"
+                "T1\t0\t0\t1\t10\n"
+                "T2\t0\t0\t1\t5\n"
+                "T3\t0\t0\t1\t0\n",
+                encoding="utf-8",
+            )
+            out_dir = tmp_dir / "out_div_zero"
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(PROF_SCRIPTS / "diversity.py"),
+                    "--input",
+                    str(mat_path),
+                    "--values",
+                    "counts",
+                    "--output_dir",
+                    str(out_dir),
+                ]
+            )
+            # All-zero samples S1 and S2 must not crash Bray-Curtis/PCoA
+            self.assertIsNone(res["alpha"]["S1"]["shannon"])
+            # S3 has S_obs=3, f1=3, f2=0 -> bias-corrected Chao1 = 3 + 3*2/2 = 6.0
+            self.assertAlmostEqual(res["alpha"]["S3"]["chao1"], 6.0, places=9)
+
+    def test_amplicon_unifrac_malformed_tree_and_comments(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            asv_path = tmp_dir / "asv.tsv"
+            asv_path.write_text(
+                "ASV\tS1\tS2\nASV1\t10\t0\nASV2\t0\t10\n",
+                encoding="utf-8",
+            )
+            # Unclosed '(' must fail cleanly
+            bad_tree = tmp_dir / "bad.nwk"
+            bad_tree.write_text("((ASV1:0.2,ASV2:0.2);", encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(AMP_SCRIPTS / "amplicon_unifrac.py"),
+                    "--asv_table",
+                    str(asv_path),
+                    "--tree",
+                    str(bad_tree),
+                    "--output_dir",
+                    str(tmp_dir / "out_bad"),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+
+            # Newick comments [...] and polytomy should succeed with exact distance 1.0
+            good_tree = tmp_dir / "good.nwk"
+            good_tree.write_text("([comment]ASV1:0.3,ASV2:0.3,ASV3:0.4);", encoding="utf-8")
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(AMP_SCRIPTS / "amplicon_unifrac.py"),
+                    "--asv_table",
+                    str(asv_path),
+                    "--tree",
+                    str(good_tree),
+                    "--output_dir",
+                    str(tmp_dir / "out_good"),
+                ]
+            )
+            self.assertEqual(res["n_asvs_matched"], 2)
+
+    def test_differential_kruskal_constant_taxon_and_same_case_control(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            mat_path = tmp_dir / "mat.tsv"
+            mat_path.write_text(
+                "taxon\tS1\tS2\tS3\tS4\tS5\tS6\n"
+                "ConstTaxon\t5\t5\t5\t5\t5\t5\n"
+                "VarTaxon\t100\t110\t10\t12\t50\t55\n",
+                encoding="utf-8",
+            )
+            meta_path = tmp_dir / "meta.tsv"
+            meta_path.write_text(
+                "sample\tgroup\nS1\tA\nS2\tA\nS3\tB\nS4\tB\nS5\tC\nS6\tC\n",
+                encoding="utf-8",
+            )
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(PROF_SCRIPTS / "differential.py"),
+                    "--input",
+                    str(mat_path),
+                    "--metadata",
+                    str(meta_path),
+                    "--output_dir",
+                    str(tmp_dir / "out_kw"),
+                ]
+            )
+            self.assertEqual(res["test"], "kruskal")
+            self.assertEqual(res["n_taxa"], 2)
+
+            # case == control must fail
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(PROF_SCRIPTS / "differential.py"),
+                    "--input",
+                    str(mat_path),
+                    "--metadata",
+                    str(meta_path),
+                    "--case",
+                    "A",
+                    "--control",
+                    "A",
+                    "--output_dir",
+                    str(tmp_dir / "out_same"),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+
+    def test_multivariable_rejects_collinear_design_matrix(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            mat_path = tmp_dir / "mat.tsv"
+            mat_path.write_text(
+                "taxon\tS1\tS2\tS3\tS4\tS5\tS6\tS7\tS8\n"
+                "T1\t10\t12\t11\t9\t50\t52\t48\t51\n"
+                "T2\t20\t21\t19\t20\t20\t22\t18\t21\n",
+                encoding="utf-8",
+            )
+            # batch is 100% collinear with group
+            meta_path = tmp_dir / "meta.tsv"
+            meta_path.write_text(
+                "sample\tgroup\tbatch\n"
+                "S1\tctrl\tB1\nS2\tctrl\tB1\nS3\tctrl\tB1\nS4\tctrl\tB1\n"
+                "S5\tcase\tB2\nS6\tcase\tB2\nS7\tcase\tB2\nS8\tcase\tB2\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(PROF_SCRIPTS / "multivariable.py"),
+                    "--input",
+                    str(mat_path),
+                    "--metadata",
+                    str(meta_path),
+                    "--exposure",
+                    "group",
+                    "--covariates",
+                    "batch",
+                    "--output_dir",
+                    str(tmp_dir / "out_collinear"),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("rank-deficient", proc.stdout)
+
+    def test_classify_roc_auc_tied_scores_exact_half(self) -> None:
+        cls_mod = self._import_module(PROF_SCRIPTS / "classify.py", "_mg_classify_adv")
+        res1 = cls_mod.roc_auc_and_youden([1, 1, 1, 0, 0, 0], [0.5, 0.5, 0.5, 0.5, 0.5, 0.5])
+        res2 = cls_mod.roc_auc_and_youden([0, 0, 0, 1, 1, 1], [0.5, 0.5, 0.5, 0.5, 0.5, 0.5])
+        self.assertAlmostEqual(res1["auroc"], 0.5, places=9)
+        self.assertAlmostEqual(res2["auroc"], 0.5, places=9)
+
+    def test_network_deduplicates_features_and_upper_triangle_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            mat_path = tmp_dir / "mat.tsv"
+            mat_path.write_text(
+                "feature\tS1\tS2\tS3\tS4\tS5\tS6\n"
+                "F1\t1\t2\t3\t4\t5\t6\n"
+                "F2\t2\t4\t6\t8\t10\t12\n"
+                "F3\t6\t5\t4\t3\t2\t1\n",
+                encoding="utf-8",
+            )
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(PROF_SCRIPTS / "network.py"),
+                    "--input",
+                    str(mat_path),
+                    "--features",
+                    "F1",
+                    "F1",
+                    "F2",
+                    "F3",
+                    "--output_dir",
+                    str(tmp_dir / "out_net_dup"),
+                ]
+            )
+            self.assertEqual(res["n_features_tested"], 3)
+            self.assertEqual(res["n_pairs_tested"], 3)
+
+    def test_merge_kraken2_uses_clade_reads(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            k2 = tmp_dir / "s1.k2report"
+            # Clade reads = 5000, direct reads = 0 at Genus rank
+            k2.write_text(
+                "100.00\t5000\t0\tG\t561\t  Escherichia\n"
+                "100.00\t5000\t5000\tS\t562\t    Escherichia coli\n",
+                encoding="utf-8",
+            )
+            out_tsv = tmp_dir / "nested" / "genus.tsv"
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(PROF_SCRIPTS / "merge_profiles.py"),
+                    "--inputs",
+                    str(k2),
+                    "--kind",
+                    "kraken2",
+                    "--rank",
+                    "G",
+                    "--output",
+                    str(out_tsv),
+                ]
+            )
+            self.assertEqual(res["taxa_after"], 1)
+            self.assertIn("5000.0", out_tsv.read_text(encoding="utf-8"))
+
+    def test_rarefaction_subsample_depth_bounds(self) -> None:
+        import numpy as np
+
+        rare_mod = self._import_module(PROF_SCRIPTS / "rarefaction.py", "_mg_rare_adv")
+        rng = np.random.default_rng(42)
+        counts = np.array([3, 0, 7, 2], dtype=np.int64)
+        self.assertEqual(rare_mod.subsample_richness(counts, 0, rng), 0)
+        self.assertEqual(rare_mod.subsample_richness(counts, 999, rng), 3)
+
+    def test_bin_qc_strict_mimag_boundaries(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            q_path = tmp_dir / "quality.tsv"
+            q_path.write_text(
+                "Name\tCompleteness\tContamination\n"
+                "b_hq\t90.1\t4.9\n"
+                "b_edge_90\t90.0\t4.9\n"
+                "b_edge_5\t95.0\t5.0\n"
+                "b_mq_50\t50.0\t9.9\n"
+                "b_edge_10\t80.0\t10.0\n",
+                encoding="utf-8",
+            )
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(MAG_SCRIPTS / "bin_qc.py"),
+                    "--input",
+                    str(q_path),
+                    "--output_dir",
+                    str(tmp_dir / "out_qc"),
+                ]
+            )
+            # Only b_hq (>90 and <5) is HQ; b_edge_90, b_edge_5, b_mq_50 are MQ; b_edge_10 is LQ
+            self.assertEqual(res["tier_counts"], {"HQ": 1, "MQ": 3, "LQ": 1})
+
+    def test_mag_table_coverm_space_covered_fraction(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            q_path = tmp_dir / "q.tsv"
+            q_path.write_text("bin\tcompleteness\tcontamination\nbin1\t95\t1\nbin2\t92\t2\n", encoding="utf-8")
+            c_path = tmp_dir / "coverm.tsv"
+            c_path.write_text(
+                "Genome\ts1 Mean\ts1 Covered Fraction\n"
+                "bin1\t20.0\t0.8\n"
+                "bin2\t15.0\t0.1\n",
+                encoding="utf-8",
+            )
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(MAG_SCRIPTS / "mag_table.py"),
+                    "--quality",
+                    str(q_path),
+                    "--coverm",
+                    str(c_path),
+                    "--output_dir",
+                    str(tmp_dir / "out_mt"),
+                ]
+            )
+            self.assertEqual(res["n_masked_mean"], 1)
+            self.assertEqual(res["unmasked_samples"], [])
+
+    def test_mag_function_eggnog_v2_comment_headers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            egg = tmp_dir / "bin1.emapper.annotations"
+            egg.write_text(
+                "## Thu Jan 1 00:00:00 2024\n"
+                "## emapper-2.1.12\n"
+                "#query\tCOG_category\tPreferred_name\tKEGG_ko\n"
+                "q1\tK\tgyrA\tko:K00001\n",
+                encoding="utf-8",
+            )
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(MAG_SCRIPTS / "mag_function.py"),
+                    "--eggnog",
+                    str(egg),
+                    "--output_dir",
+                    str(tmp_dir / "out_egg"),
+                ]
+            )
+            self.assertEqual(res["n_bins"], 1)
+            self.assertEqual(res["n_kos"], 1)
+
+    def test_mag_traits_amrfinder_no_phantom_bin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            amr = tmp_dir / "combined_amrfinder.tsv"
+            amr.write_text(
+                "Name\tGene symbol\tElement type\tClass\n"
+                "bin_A\tblaTEM-1\tAMR\tBETA-LACTAM\n"
+                "bin_B\ttetA\tAMR\tTETRACYCLINE\n",
+                encoding="utf-8",
+            )
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(MAG_SCRIPTS / "mag_traits.py"),
+                    "--amrfinder",
+                    str(amr),
+                    "--output_dir",
+                    str(tmp_dir / "out_amr"),
+                ]
+            )
+            self.assertEqual(res["n_bins"], 2)
+
+    def test_mag_tree_unbalanced_comma_and_negative_length(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            bad = tmp_dir / "bad.nwk"
+            bad.write_text("A:0.1,B:0.2;", encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(MAG_SCRIPTS / "mag_tree.py"),
+                    "--tree",
+                    str(bad),
+                    "--output_dir",
+                    str(tmp_dir / "out_bad_tree"),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+
+            neg = tmp_dir / "neg.nwk"
+            neg.write_text("(bin_1:-0.2,bin_2:0.5);", encoding="utf-8")
+            res = _run_json(
+                [
+                    sys.executable,
+                    str(MAG_SCRIPTS / "mag_tree.py"),
+                    "--tree",
+                    str(neg),
+                    "--output_dir",
+                    str(tmp_dir / "out_neg_tree"),
+                ]
+            )
+            self.assertEqual(res["n_user_tips"], 2)
+            dm_text = Path(res["outputs"]["distance_matrix"]).read_text(encoding="utf-8")
+            self.assertIn("0.5", dm_text)
 
 
 if __name__ == "__main__":

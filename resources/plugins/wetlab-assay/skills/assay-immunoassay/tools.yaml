@@ -1,0 +1,52 @@
+# Tool parameter specifications for assay-immunoassay
+skill: assay-immunoassay
+environment: phi:base@1
+
+tools:
+  - name: immunoassay_curve
+    script: ./scripts/wa_immunoassay_curve.py
+    run: [python, ./scripts/wa_immunoassay_curve.py]
+    approval: write
+    output: ./schemas/immunoassay-curve-result.json
+    timeoutSeconds: 600
+    description: >-
+      Weighted 4PL/5PL immunoassay standard-curve calibration (ELISA, Luminex,
+      MSD, BCA/Bradford) with AICc model selection, blank LOD, FDA/EMA
+      LLOQ/ULOQ validation (80-120% recovery, <=20% CV), and range-censored
+      unknown sample interpolation.
+    params:
+      standards:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Standard curve TSV/CSV with concentration (0 allowed for blanks) and
+          signal columns.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Directory for standard recovery table, interpolated unknowns table,
+          and calibration figure.
+      unknowns:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional unknown samples TSV/CSV with sample, signal, and optional
+          dilution_factor (default 1.0) and group columns.
+      model:
+        type: string
+        enum: [auto, 4PL, 5PL]
+        required: false
+        description: >-
+          Calibration curve family (default auto selects between 4PL and 5PL
+          via AICc).
+      weighting:
+        type: string
+        enum: [1_y2, 1_y, none]
+        required: false
+        description: >-
+          Nonlinear least-squares residual weighting scheme (default 1_y2 for
+          heteroscedastic immunoassays).

@@ -1,0 +1,56 @@
+# Tool parameter specifications for methylation-annotation
+skill: methylation-annotation
+environment: phi:base@1
+
+tools:
+  - name: annotate
+    script: ./scripts/meth_annotate.py
+    run: [python, ./scripts/meth_annotate.py]
+    approval: write
+    output: ./schemas/annotate-result.json
+    timeoutSeconds: 600
+    description: >-
+      Annotate DMRs or DMCs against a reference GTF/GFF3 (Promoter, GeneBody,
+      Downstream, Distal_Intergenic + nearest gene symbol & signed TSS
+      distance) and optional CpG Island BED (Island, Shore +-2kb, Shelf 2-4kb,
+      OpenSea), with optional GMT hypergeometric ORA against the assayed gene
+      universe.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: DMR table (dmr_regions.tsv) or coordinate-bearing DMC table (dmc_results.tsv).
+      gtf:
+        type: string
+        format: input-path
+        required: true
+        description: Reference GTF/GFF3 (.gtf/.gtf.gz/.gff3) supplying gene TSS and body coordinates.
+      cpg_islands:
+        type: string
+        format: input-path
+        required: false
+        description: Optional CpG Island BED file (chrom, start, end) for Island/Shore/Shelf classification.
+      gmt:
+        type: string
+        format: input-path
+        required: false
+        description: Optional GMT gene-set file for ORA on hyper/hypomethylated target genes.
+      all_tested_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional full dmc_results.tsv to define the exact assayed CpG gene universe for ORA.
+      promoter_upstream:
+        type: integer
+        default: 2000
+        description: Upstream promoter window in bp from TSS (default 2000).
+      promoter_downstream:
+        type: integer
+        default: 500
+        description: Downstream promoter window in bp from TSS (default 500).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for annotated table, optional ORA table, and genomic context plot.

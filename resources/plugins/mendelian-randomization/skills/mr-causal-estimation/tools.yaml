@@ -1,0 +1,55 @@
+# Tool parameter specifications for mr-causal-estimation
+skill: mr-causal-estimation
+environment: phi:base@1
+
+tools:
+  - name: estimate
+    script: ./scripts/mr_estimate.py
+    run: [python, ./scripts/mr_estimate.py]
+    approval: write
+    output: ./schemas/estimate-result.json
+    timeoutSeconds: 300
+    description: >-
+      Run Two-Sample Mendelian Randomization on harmonized_instruments.tsv:
+      multiplicative random-effects IVW, fixed-effects IVW (or Wald ratio for
+      1 SNP), MR-Egger + intercept pleiotropy test, Weighted Median, Simple &
+      Weighted Mode, Cochran's Q & I^2 heterogeneity, residual outlier flags,
+      Leave-One-Out sensitivity, global Steiger test, and 4-panel MR plots.
+    params:
+      harmonized:
+        type: string
+        format: input-path
+        required: true
+        description: Harmonized exposure-outcome table from mr_harmonize.
+      exposure_name:
+        type: string
+        required: false
+        description: Exposure label for tables and plots (default Exposure).
+      outcome_name:
+        type: string
+        required: false
+        description: Outcome label for tables and plots (default Outcome).
+      outcome_binary:
+        type: boolean
+        required: false
+        description: >-
+          Report exponentiated Odds Ratios (OR, 95% CI) alongside log-odds
+          beta for binary disease outcomes.
+      n_boot:
+        type: integer
+        required: false
+        minimum: 200
+        description: >-
+          Parametric bootstrap draws for Weighted Median and Mode SEs (default
+          1000).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for bootstrap reproducibility (default 42).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for mr_results.tsv, mr_singlesnp_loo.tsv, and
+          mr-diagnostics.png.

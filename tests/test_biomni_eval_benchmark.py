@@ -21,6 +21,13 @@ HAS_SCIPY_STACK = all(
 )
 
 
+
+def _plugin_script(plugin: str, script_name: str) -> Path:
+    hits = list((PLUGINS_DIR / plugin / "skills").glob(f"*/scripts/{script_name}"))
+    assert len(hits) == 1, f"Expected 1 match for {plugin}/{script_name}, got {hits}"
+    return hits[0]
+
+
 def _run_json(script_path: Path, args: list[str], cwd: Path) -> dict:
     proc = subprocess.run(
         [sys.executable, "-B", str(script_path), *args],
@@ -46,8 +53,6 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
         from scipy import stats as sp_stats
 
         rng = random.Random(2026)
-        gwas_scripts = PLUGINS_DIR / "statistical-genetics" / "skills" / "gwas-workflow" / "scripts"
-        mr_scripts = PLUGINS_DIR / "mendelian-randomization" / "skills" / "mr-workflow" / "scripts"
 
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
@@ -102,7 +107,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             pd.DataFrame(out_rows).to_csv(out_raw, sep="\t", index=False)
 
             harm_gwas = _run_json(
-                gwas_scripts / "gwas_sumstats_harmonize.py",
+                _plugin_script("statistical-genetics", "gwas_sumstats_harmonize.py"),
                 [
                     "--sumstats", str(exp_raw),
                     "--min_maf", "0.01",
@@ -138,7 +143,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             np.savetxt(ld_path, r_mat, fmt="%.6f")
 
             fm_res = _run_json(
-                gwas_scripts / "gwas_finemap.py",
+                _plugin_script("statistical-genetics", "gwas_finemap.py"),
                 [
                     "--locus_sumstats", str(locus_path),
                     "--ld_matrix", str(ld_path),
@@ -153,7 +158,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
 
             # Step 3 & 4: Feed statistical-genetics harmonized summary stats directly into MR
             mr_harm = _run_json(
-                mr_scripts / "mr_harmonize.py",
+                _plugin_script("mendelian-randomization", "mr_harmonize.py"),
                 [
                     "--exposure", str(harm_exp_tsv),
                     "--outcome", str(out_raw),
@@ -166,7 +171,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             self.assertGreaterEqual(mr_harm["n_palindromic_dropped"], 1)
 
             mr_est = _run_json(
-                mr_scripts / "mr_estimate.py",
+                _plugin_script("mendelian-randomization", "mr_estimate.py"),
                 [
                     "--harmonized", mr_harm["outputs"]["harmonized_table"],
                     "--output_dir", str(tdir / "step4_mr_est"),
@@ -181,8 +186,6 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
     def test_chain_2_clinical_germline_trio_to_pheno_and_cnv_compound(self) -> None:
         """Biomni-Eval Chain 2: clinical-germline end-to-end diagnostic cascade (vcf_filter -> acmg_prioritize -> phenotype_rank -> cnv_sv_integrate)."""
         import pandas as pd
-
-        germ_scripts = PLUGINS_DIR / "clinical-germline" / "skills" / "germline-workflow" / "scripts"
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
             vcf_path = tdir / "proband_trio.vcf"
@@ -202,7 +205,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             vcf_path.write_text("\n".join(vcf_lines) + "\n", encoding="utf-8")
 
             step1 = _run_json(
-                germ_scripts / "germ_vcf_filter.py",
+                _plugin_script("clinical-germline", "germ_vcf_filter.py"),
                 [
                     "--variants", str(vcf_path),
                     "--proband_id", "PROBAND",
@@ -215,7 +218,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             self.assertTrue(step1["trio_mode"])
 
             step2 = _run_json(
-                germ_scripts / "germ_acmg_prioritize.py",
+                _plugin_script("clinical-germline", "germ_acmg_prioritize.py"),
                 [
                     "--variants", step1["outputs"]["filtered_germline_candidates"],
                     "--output_dir", str(tdir / "step2_acmg"),
@@ -226,7 +229,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             self.assertEqual(step2["n_acmg_sf_reportable"], 1)
 
             step3 = _run_json(
-                germ_scripts / "germ_phenotype_rank.py",
+                _plugin_script("clinical-germline", "germ_phenotype_rank.py"),
                 [
                     "--variants", step2["outputs"]["acmg_classified_variants"],
                     "--hpo_terms", "HP:0001250", "HP:0002373", "HP:0001263",
@@ -247,7 +250,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             ).to_csv(sv_path, sep="\t", index=False)
 
             step4 = _run_json(
-                germ_scripts / "germ_cnv_sv_integrate.py",
+                _plugin_script("clinical-germline", "germ_cnv_sv_integrate.py"),
                 [
                     "--sv_calls", str(sv_path),
                     "--snv_candidates", step2["outputs"]["acmg_classified_variants"],
@@ -263,8 +266,8 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
         """Biomni-Eval Chain 3: genomics (gen_hrd_msi + gen_clonality) -> immunoinformatics (imm_hla_summary + imm_neoantigen_prioritize)."""
         import pandas as pd
 
-        gen_scripts = PLUGINS_DIR / "genomics" / "skills" / "genomics-workflow" / "scripts"
-        imm_scripts = PLUGINS_DIR / "immunoinformatics" / "skills" / "immuno-workflow" / "scripts"
+        gen_sig_scripts = PLUGINS_DIR / "genomics" / "skills" / "genomics-signatures-cnv" / "scripts"
+        gen_evo_scripts = PLUGINS_DIR / "genomics" / "skills" / "genomics-evolution-pathways" / "scripts"
 
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
@@ -290,7 +293,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             ).to_csv(msi_path, sep="\t", index=False)
 
             hrd_res = _run_json(
-                gen_scripts / "gen_hrd_msi.py",
+                gen_sig_scripts / "gen_hrd_msi.py",
                 [
                     "--segments", str(seg_path),
                     "--msi_table", str(msi_path),
@@ -318,7 +321,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             ).to_csv(maf_path, sep="\t", index=False)
 
             clon_res = _run_json(
-                gen_scripts / "gen_clonality.py",
+                gen_evo_scripts / "gen_clonality.py",
                 [
                     "--maf", str(maf_path),
                     "--purity_table", str(pur_path),
@@ -338,7 +341,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
                 encoding="utf-8",
             )
             hla_res = _run_json(
-                imm_scripts / "imm_hla_summary.py",
+                _plugin_script("immunoinformatics", "imm_hla_summary.py"),
                 ["--hla_inputs", str(opt_path), "--output_dir", str(tdir / "step3_hla")],
                 cwd=tdir,
             )
@@ -373,7 +376,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             ).to_csv(neo_cand, sep="\t", index=False)
 
             neo_res = _run_json(
-                imm_scripts / "imm_neoantigen_prioritize.py",
+                _plugin_script("immunoinformatics", "imm_neoantigen_prioritize.py"),
                 [
                     "--candidates", str(neo_cand),
                     "--ic50_cutoff_nm", "500",
@@ -393,8 +396,6 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
         import pandas as pd
 
         pd_scripts = PLUGINS_DIR / "protein-design" / "skills" / "design-evaluation" / "scripts"
-        mc_scripts = PLUGINS_DIR / "molecular-cloning" / "skills" / "cloning-workflow" / "scripts"
-        wa_scripts = PLUGINS_DIR / "wetlab-assay" / "skills" / "assay-workflow" / "scripts"
 
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
@@ -422,7 +423,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             winner_fa = tdir / "winner.fasta"
             winner_fa.write_text(f">{winner_id}\n{seq_by_id[winner_id]}\n", encoding="utf-8")
             opt_res = _run_json(
-                mc_scripts / "mc_codon_optimize.py",
+                _plugin_script("molecular-cloning", "mc_codon_optimize.py"),
                 [
                     "--sequence_input", str(winner_fa),
                     "--host", "E_coli_K12",
@@ -437,7 +438,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
 
             # Step 3: Design GoldenGate cloning primers directly from GenBank template
             primer_res = _run_json(
-                mc_scripts / "mc_design_primers.py",
+                _plugin_script("molecular-cloning", "mc_design_primers.py"),
                 [
                     "--template", gb_path,
                     "--mode", "GoldenGate",
@@ -470,7 +471,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             pd.DataFrame(spr_rows).to_csv(spr_path, sep="\t", index=False)
 
             spr_res = _run_json(
-                wa_scripts / "wa_binding_kinetics.py",
+                _plugin_script("wetlab-assay", "wa_binding_kinetics.py"),
                 [
                     "--sensorgrams", str(spr_path),
                     "--dissociation_start", "900",

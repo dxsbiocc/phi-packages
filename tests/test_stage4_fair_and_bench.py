@@ -57,7 +57,7 @@ class TestStage4FairAndBench(unittest.TestCase):
                         "provenance": {
                             "createdAt": "2026-12-05T00:00:00Z",
                             "tool": "clin_cox",
-                            "skill": "survival-workflow",
+                            "skill": "clinical-workflow",
                             "parameters": {"mode": "multivariable"},
                         },
                     }

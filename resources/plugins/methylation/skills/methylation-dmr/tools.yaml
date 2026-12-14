@@ -1,0 +1,76 @@
+# Tool parameter specifications for methylation-dmr
+skill: methylation-dmr
+environment: phi:base@1
+
+tools:
+  - name: dmr
+    script: ./scripts/meth_dmr.py
+    run: [python, ./scripts/meth_dmr.py]
+    approval: write
+    output: ./schemas/dmr-result.json
+    timeoutSeconds: 600
+    description: >-
+      Call Differentially Methylated Cytosines (DMCs) via empirical-Bayes
+      moderated linear regression on logit M-values (supporting confounder
+      covariates) paired with exact biological delta-beta thresholds, and
+      merge spatially adjacent directional CpGs into Differentially Methylated
+      Regions (DMRs) with Stouffer's Z combined p-values and BH FDR.
+    params:
+      matrix:
+        type: string
+        format: input-path
+        required: true
+        description: CpG/probe x sample beta-value (0..1) or M-value matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        required: true
+        description: Grouping column in metadata.
+      case:
+        type: string
+        required: true
+        description: Case group value (delta_beta = mean_case - mean_control).
+      control:
+        type: string
+        required: true
+        description: Control/reference group value.
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional confounder columns in metadata (e.g. age, sex, batch, purity).
+      probe_coords:
+        type: string
+        format: input-path
+        required: false
+        description: Optional probe coordinate TSV/BED (probe_id, chrom, pos) when matrix IDs are cg* probes rather than chr:pos.
+      delta_beta:
+        type: number
+        default: 0.10
+        description: Minimum absolute delta-beta threshold for biological significance (default 0.10).
+      fdr_cutoff:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff for DMCs and DMRs (default 0.05).
+      max_dist:
+        type: integer
+        default: 500
+        description: Maximum base-pair gap to merge adjacent directional CpGs into one DMR (default 500).
+      min_cpgs:
+        type: integer
+        default: 3
+        description: Minimum CpGs required per called DMR (default 3).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for dmc_results.tsv, dmr_regions.tsv, and meth-dmr.png.

@@ -1,0 +1,174 @@
+# Tool parameter specifications for proteomics-preprocess
+skill: proteomics-preprocess
+environment: phi:base@1
+
+tools:
+  - name: inspect
+    script: ./scripts/prot_inspect.py
+    run: [python, ./scripts/prot_inspect.py]
+    approval: read
+    output: ./schemas/inspect-result.json
+    timeoutSeconds: 300
+    description: >-
+      Inspect a protein-group or PTM/phosphosite intensity matrix (MaxQuant
+      proteinGroups, DIA-NN pg_matrix, FragPipe combined_protein, or generic
+      TSV/CSV) and optional sample metadata: auto-detect format, contaminant/
+      reverse counts, raw vs log2 scale, per-sample missingness, sample
+      alignment, replicate counts, and batch-condition collinearity.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Protein-group or PTM intensity matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV.
+      id_col:
+        type: string
+        required: false
+        description: Optional protein/site identifier column (auto-detected if omitted).
+      sample_col:
+        type: string
+        required: false
+        description: Metadata column holding sample IDs (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Primary condition column in metadata.
+      batch_col:
+        type: string
+        required: false
+        description: Optional batch column to test for collinearity with group_col.
+
+  - name: rollup
+    script: ./scripts/prot_rollup.py
+    run: [python, ./scripts/prot_rollup.py]
+    approval: write
+    output: ./schemas/rollup-result.json
+    timeoutSeconds: 600
+    description: >-
+      Aggregate peptide or precursor intensity tables (DIA-NN pr_matrix,
+      MaxQuant peptides.txt, FragPipe combined_peptide, or generic peptide
+      tables) to log2 protein-level abundances using rrollup, top3 (Hi3),
+      median, or linear sum, with unique_only or razor shared-peptide
+      assignment and contaminant removal.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Peptide or precursor intensity matrix TSV/CSV.
+      peptide_col:
+        type: string
+        required: false
+        description: Optional peptide/precursor identifier column (auto-detected if omitted).
+      protein_col:
+        type: string
+        required: false
+        description: Optional protein/gene identifier column (auto-detected if omitted).
+      shared_peptides:
+        type: string
+        enum: [unique_only, razor]
+        default: unique_only
+        description: Shared-peptide assignment policy (unique_only drops shared; razor assigns to most-supported protein).
+      method:
+        type: string
+        enum: [rrollup, top3, median, sum]
+        default: rrollup
+        description: Protein rollup strategy (rrollup reference-scaled log2 rollup, top3, median, or sum).
+      min_peptides:
+        type: integer
+        default: 2
+        description: Minimum peptides required to quantify a protein.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for rolled-up log2 protein matrix, peptide counts, and histogram.
+
+  - name: qc_impute
+    script: ./scripts/prot_qc_impute.py
+    run: [python, ./scripts/prot_qc_impute.py]
+    approval: write
+    output: ./schemas/qc-impute-result.json
+    timeoutSeconds: 600
+    description: >-
+      Remove contaminants/decoys, log2-transform raw intensities if needed,
+      filter proteins by valid-value completeness, apply median or quantile
+      normalization, impute missing values (MinProb MNAR, kNN MAR, or none),
+      optionally run ComBat or per-batch centering, and generate QC/PCA plots.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Protein or PTM intensity matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV (for group-aware filtering, ComBat, and PCA coloring).
+      id_col:
+        type: string
+        required: false
+        description: Optional protein/site identifier column (auto-detected if omitted).
+      sample_col:
+        type: string
+        required: false
+        description: Metadata sample ID column (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Metadata condition column.
+      min_valid_frac:
+        type: number
+        default: 0.5
+        description: Minimum fraction of non-missing values required overall or in >=1 group.
+      filter_mode:
+        type: string
+        enum: [in_at_least_one_group, overall]
+        default: in_at_least_one_group
+        description: Apply min_valid_frac per group (when metadata present) or globally.
+      normalization:
+        type: string
+        enum: [median, quantile, none]
+        default: median
+        description: Sample normalization method on log2 scale.
+      imputation:
+        type: string
+        enum: [minprob, knn, none]
+        default: minprob
+        description: Missing-value imputation method (minprob for MNAR, knn for MAR, none to skip).
+      downshift:
+        type: number
+        default: 1.8
+        description: MinProb mean downshift in SD units.
+      width:
+        type: number
+        default: 0.3
+        description: MinProb SD width scaling factor.
+      knn_k:
+        type: integer
+        default: 5
+        description: Number of neighbors for kNN imputation.
+      batch_col:
+        type: string
+        required: false
+        description: Optional metadata batch column for ComBat or per-batch centering after imputation.
+      batch_method:
+        type: string
+        enum: [auto, combat, center, none]
+        default: auto
+        description: Batch correction strategy (auto uses combat when batch_col is supplied, else none).
+      seed:
+        type: integer
+        default: 42
+        description: Random seed for reproducible MinProb imputation and PCA.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for processed_matrix.tsv, sample_qc.tsv, and QC figures.

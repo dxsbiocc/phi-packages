@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: statistical-genetics
 type: plugin
-version: 0.2.0
+version: 1.0.0
 title: Statistical Genetics
 summary: >-
   Statistical genetics & GWAS workflow (gwas_): summary-stat harmonization &
@@ -14,6 +14,9 @@ components:
     - agents/StatisticalGenetics.md
   skills:
     - skills/gwas-workflow
+    - skills/gwas-preprocess-meta
+    - skills/gwas-heritability-finemap
+    - skills/gwas-prs
 environments:
   statistical-genetics:
     pyproject: environments/pyproject.toml
