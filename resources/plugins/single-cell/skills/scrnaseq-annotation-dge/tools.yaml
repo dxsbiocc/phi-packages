@@ -1,0 +1,210 @@
+# Tool parameter specifications for scrnaseq-annotation-dge
+skill: scrnaseq-annotation-dge
+environment: plugin:single-cell
+
+tools:
+  - name: dge
+    script: ./scripts/sc_dge.py
+    run: [python, ./scripts/sc_dge.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      NBIS Lab 05 DGE: identify cluster marker genes (one-vs-rest) or run
+      pairwise condition differential expression on unscaled lognorm expression
+      via Wilcoxon/t-test/logreg, exporting tables, dotplot, and volcano plot.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered .h5ad path.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad path storing rank_genes_groups.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for dge_all.tsv, dge_significant.tsv, and plots.
+      group_by:
+        type: string
+        default: leiden
+        description: obs column defining clusters or conditions.
+      method:
+        type: string
+        enum: [wilcoxon, t-test, t-test_overestim_var, logreg]
+        default: wilcoxon
+        description: Statistical test for rank_genes_groups.
+      group1:
+        type: string
+        required: false
+        description: Optional target group for pairwise condition comparison.
+      group2:
+        type: string
+        required: false
+        description: Optional reference group for pairwise comparison (default rest).
+      subset_col:
+        type: string
+        required: false
+        description: Optional obs column to subset before condition DGE.
+      subset_value:
+        type: string
+        required: false
+        description: Value in subset_col to restrict condition DGE to.
+      min_logfc:
+        type: number
+        default: 0.25
+        description: Minimum log2 fold change for significant genes.
+      max_padj:
+        type: number
+        default: 0.05
+        description: Maximum BH adjusted p-value.
+      min_pct:
+        type: number
+        default: 0.1
+        description: Minimum fraction of expressing cells in target group.
+      top_n:
+        type: integer
+        default: 5
+        description: Top markers per group for dotplot and JSON summary.
+
+  - name: celltype
+    script: ./scripts/sc_celltype.py
+    run: [python, ./scripts/sc_celltype.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      NBIS Lab 06 Cell Typing: annotate clusters via canonical marker-panel
+      scoring (built-in PBMC or custom JSON/TSV), reference label transfer
+      (sc.tl.ingest), or explicit cluster-to-celltype mapping.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered .h5ad path.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output annotated .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for annotation tables, score heatmap, and UMAP.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster column in adata.obs to annotate.
+      label_col:
+        type: string
+        default: cell_type
+        description: Target obs column for cell type labels.
+      method:
+        type: string
+        enum: [panel, ingest, mapping]
+        default: panel
+        description: Annotation strategy.
+      marker_panel:
+        type: string
+        format: input-path
+        required: false
+        description: Optional custom marker panel JSON/TSV/CSV for panel mode.
+      min_score:
+        type: number
+        default: 0.1
+        description: Minimum panel score to assign a cell type (else Unassigned).
+      reference:
+        type: string
+        format: input-path
+        required: false
+        description: Reference .h5ad path for ingest mode.
+      ref_label_col:
+        type: string
+        default: cell_type
+        description: Label column in reference adata.obs.
+      mapping:
+        type: string
+        required: false
+        description: Explicit cluster->cell_type JSON path or '0=T_cell,1=B_cell' string.
+
+  - name: geneset
+    script: ./scripts/sc_geneset.py
+    run: [python, ./scripts/sc_geneset.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Score GMT or JSON gene sets per cell via sc.tl.score_genes on unscaled
+      lognorm expression, compute per-group Mann-Whitney U FDR statistics, and
+      optionally run hypergeometric ORA on cluster markers.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input .h5ad path.
+      genesets:
+        type: string
+        format: input-path
+        required: true
+        description: GMT or JSON gene sets file.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad with gene-set scores in obs.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for score tables, ORA results, and heatmap.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster or cell_type column in adata.obs.
+      min_genes:
+        type: integer
+        default: 3
+        description: Minimum genes matched to score a gene set.
+      max_sets:
+        type: integer
+        default: 50
+        description: Maximum gene sets to score.
+      markers_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional DGE/markers TSV for hypergeometric ORA.
+
+  - name: fetch_genesets
+    script: ./scripts/sc_fetch_genesets.py
+    run: [python, ./scripts/sc_fetch_genesets.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Download and SHA-256 cache MSigDB gene sets (hallmark, reactome, go_bp,
+      celltype) and OmniPath networks (collectri TF regulons, ligrecextra L-R
+      pairs) for human or mouse.
+    params:
+      resource:
+        type: string
+        enum: [hallmark, reactome, go_bp, celltype, collectri, ligrecextra]
+        required: true
+        description: Resource to download and cache.
+      species:
+        type: string
+        enum: [human, mouse]
+        default: human
+        description: Organism.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Local cache directory for downloaded GMT/TSV files.
+      force:
+        type: boolean
+        default: false
+        description: Re-download even if cached locally.

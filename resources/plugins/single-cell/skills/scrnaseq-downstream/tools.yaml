@@ -1,0 +1,235 @@
+# Tool parameter specifications for scrnaseq-downstream
+skill: scrnaseq-downstream
+environment: plugin:single-cell
+
+tools:
+  - name: trajectory
+    script: ./scripts/sc_trajectory.py
+    run: [python, ./scripts/sc_trajectory.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      NBIS Lab 07 Trajectory: infer coarse lineage topology (PAGA), Diffusion
+      Map, Diffusion Pseudotime (DPT) from a biologically chosen root cluster
+      or marker gene, and pseudotime-correlated genes (Spearman + BH FDR).
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered .h5ad with neighbor graph.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output .h5ad path with PAGA/diffmap/dpt_pseudotime.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for PAGA plot, pseudotime UMAP, and pseudotime_genes.tsv.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster or cell_type column in adata.obs.
+      root_cluster:
+        type: string
+        required: false
+        description: Biologically chosen starting cluster/cell_type.
+      root_gene:
+        type: string
+        required: false
+        description: Optional stem/progenitor marker gene to pick highest-expressing root cell.
+      n_dcs:
+        type: integer
+        default: 10
+        description: Number of diffusion components for DPT.
+      top_genes:
+        type: integer
+        default: 30
+        description: Top pseudotime-correlated genes to include in JSON summary.
+
+  - name: pseudobulk
+    script: ./scripts/sc_pseudobulk.py
+    run: [python, ./scripts/sc_pseudobulk.py]
+    approval: write
+    timeoutSeconds: 900
+    description: >-
+      Aggregate single-cell raw counts into replicate-level pseudobulk count
+      matrices (pseudobulk_counts.tsv + pseudobulk_samplesheet.tsv) ready for
+      bulk RNA-seq DESeq2/edgeR/limma differential expression.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input .h5ad with raw counts layer.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for pseudobulk_counts.tsv and samplesheet.
+      sample_col:
+        type: string
+        required: true
+        description: obs column identifying biological replicates/samples.
+      condition_col:
+        type: string
+        required: false
+        description: Optional obs column for experimental condition.
+      group_by:
+        type: string
+        required: false
+        description: Optional cell_type/cluster column to aggregate per sample x group.
+      subset_value:
+        type: string
+        required: false
+        description: Optional single group_by value to extract.
+      min_cells:
+        type: integer
+        default: 10
+        description: Minimum cells per pseudobulk profile.
+      min_counts:
+        type: integer
+        default: 10
+        description: Minimum total counts across profiles to retain a gene.
+
+  - name: composition
+    script: ./scripts/sc_composition.py
+    run: [python, ./scripts/sc_composition.py]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Replicate-level differential cell-type abundance (propeller-style logit
+      or arcsin-sqrt transformation + Welch t-test/ANOVA + BH FDR) with stacked
+      barplots and proportion tables.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input annotated/clustered .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for proportion tables, DA results, and stacked barplot.
+      group_by:
+        type: string
+        default: cell_type
+        description: Cell type or cluster column in adata.obs.
+      sample_col:
+        type: string
+        required: true
+        description: Biological replicate / sample column in adata.obs.
+      condition_col:
+        type: string
+        required: true
+        description: Experimental condition column in adata.obs.
+      reference:
+        type: string
+        required: false
+        description: Optional reference condition level for 2-group log2 ratio.
+      transform:
+        type: string
+        enum: [logit, arcsin]
+        default: logit
+        description: Variance-stabilizing proportion transformation.
+      min_cells_per_sample:
+        type: integer
+        default: 20
+        description: Drop samples with fewer total cells.
+
+  - name: communication
+    script: ./scripts/sc_communication.py
+    run: [python, ./scripts/sc_communication.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      CellPhoneDB-style heteromeric ligand-receptor permutation screening on
+      unscaled lognorm expression across cell types, with BH FDR, interaction
+      tables, and sender-receiver hub heatmap.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input annotated/clustered .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for lr_interactions.tsv and hub heatmap.
+      group_by:
+        type: string
+        default: cell_type
+        description: Cell type or cluster column in adata.obs.
+      interactions:
+        type: string
+        format: input-path
+        required: false
+        description: Optional custom L-R pairs TSV/CSV (ligand, receptor).
+      min_pct:
+        type: number
+        default: 0.1
+        description: Minimum expressing cell fraction per subunit.
+      n_perms:
+        type: integer
+        default: 200
+        description: Label permutations for empirical p-value.
+      max_fdr:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff for significant interactions.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed for permutations.
+
+  - name: regulon
+    script: ./scripts/sc_regulon.py
+    run: [python, ./scripts/sc_regulon.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Infer per-cell transcription factor regulon activity via weighted ULM or
+      rank-based AUCell on unscaled lognorm expression using a TF-target network
+      (e.g. CollecTRI/DoRothEA), with per-group FDR summary and heatmap.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input clustered/annotated .h5ad path.
+      network:
+        type: string
+        format: input-path
+        required: true
+        description: TF-target network TSV/CSV (source, target, optional weight).
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad storing obsm['X_regulon'].
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for regulon_activity_by_group.tsv and heatmap.
+      group_by:
+        type: string
+        default: leiden
+        description: Cluster or cell_type column in adata.obs.
+      method:
+        type: string
+        enum: [ulm, aucell]
+        default: ulm
+        description: Scoring method (weighted ULM or rank-based AUCell).
+      min_targets:
+        type: integer
+        default: 5
+        description: Minimum matched targets per TF.
+      top_n:
+        type: integer
+        default: 20
+        description: Top variable TFs shown in heatmap.

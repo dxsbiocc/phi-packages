@@ -1,22 +1,22 @@
 schemaVersion: 1
 id: single-cell
 type: plugin
-version: 1.1.0
+version: 2.0.0
 title: Single-cell
 summary: >-
-  Full-parity R/Seurat 6 (sc_) and Python/scanpy (sc_py_) scRNA-seq toolchains:
-  QC, IntegrateLayers/Harmony batch integration, clustering, markers, panel
-  annotation, pseudobulk, propeller composition DA, gene-set scoring, Diffusion/PAGA
-  trajectories, L-R communication, and AUCell/ULM TF regulons.
+  End-to-end pure-Python Scanpy scRNA-seq plugin (sc_): upstream wrappers,
+  QC with Scrublet & cell-cycle scoring, PCA/UMAP, Harmony/ComBat integration,
+  Leiden clustering, marker & condition DGE, cell typing, gene-set ORA,
+  PAGA/DPT trajectories, pseudobulk, composition DA, L-R, and TF regulons.
 toolPrefix: sc
 components:
   agents:
     - agents/SingleCell.md
   skills:
-    - skills/seurat-workflow
-    - skills/scanpy-workflow
+    - skills/scrnaseq-workflow
+    - skills/scrnaseq-preprocess
+    - skills/scrnaseq-annotation-dge
+    - skills/scrnaseq-downstream
 environments:
-  single-cell-seurat:
-    spec: environments/single-cell-seurat/environment.yml
-  single-cell-scanpy:
-    spec: environments/single-cell-scanpy/environment.yml
+  single-cell:
+    pyproject: environments/pyproject.toml

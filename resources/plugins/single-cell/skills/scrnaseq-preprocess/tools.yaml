@@ -1,0 +1,288 @@
+# Tool parameter specifications for scrnaseq-preprocess
+skill: scrnaseq-preprocess
+environment: plugin:single-cell
+
+tools:
+  - name: inspect
+    script: ./scripts/sc_inspect.py
+    run: [python, ./scripts/sc_inspect.py]
+    approval: read
+    timeoutSeconds: 600
+    description: >-
+      Inspect an AnnData (.h5ad), 10x Cell Ranger directory/.h5, .loom, or
+      .csv/.tsv count matrix: report shape, value scale, layers, embeddings,
+      obs columns, inferred species (MT-/mt-), and ready downstream steps.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input .h5ad, 10x directory/.h5, .loom, or .csv/.tsv count matrix.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad path to save standardized AnnData with counts layer.
+      min_cells:
+        type: integer
+        default: 0
+        description: Drop genes detected in fewer than N cells.
+      min_genes:
+        type: integer
+        default: 0
+        description: Drop cells expressing fewer than N genes.
+      var_names:
+        type: string
+        enum: [gene_symbols, gene_ids]
+        default: gene_symbols
+        description: Feature column used as var_names when loading 10x MTX.
+
+  - name: qc
+    script: ./scripts/sc_qc.py
+    run: [python, ./scripts/sc_qc.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      NBIS Lab 01 QC: compute MT/Ribo/HB fractions, optional Scrublet doublet
+      detection and Tirosh cell-cycle scoring, filter cells/genes via explicit
+      thresholds and/or MAD outliers, and export before/after QC plots and metrics.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input .h5ad or 10x count matrix.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output filtered .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for QC plots and qc_cell_metrics.tsv.
+      min_genes:
+        type: integer
+        default: 200
+        description: Minimum detected genes per cell.
+      max_genes:
+        type: integer
+        required: false
+        description: Optional maximum detected genes per cell.
+      min_counts:
+        type: integer
+        required: false
+        description: Optional minimum UMI counts per cell.
+      max_counts:
+        type: integer
+        required: false
+        description: Optional maximum UMI counts per cell.
+      mt_max:
+        type: number
+        default: 20.0
+        description: Maximum mitochondrial percentage per cell.
+      hb_max:
+        type: number
+        required: false
+        description: Optional maximum hemoglobin percentage per cell.
+      min_cells:
+        type: integer
+        default: 3
+        description: Minimum cells expressing a gene.
+      mt_pattern:
+        type: string
+        default: "^MT-"
+        description: Regex for mitochondrial genes (^MT- human, ^mt- mouse).
+      ribo_pattern:
+        type: string
+        default: "^RP[SL]"
+        description: Regex for ribosomal genes.
+      hb_pattern:
+        type: string
+        default: "^HB[^(P)]"
+        description: Regex for hemoglobin genes.
+      mad_outliers:
+        type: boolean
+        default: false
+        description: Remove cells outside 5 MADs on log counts/genes and 3 MADs on MT%.
+      detect_doublets:
+        type: boolean
+        default: false
+        description: Run Scrublet doublet detection and remove predicted doublets.
+      doublet_expected_rate:
+        type: number
+        required: false
+        description: Optional expected doublet rate for Scrublet.
+      score_cell_cycle:
+        type: boolean
+        default: false
+        description: Score S and G2M cell cycle phases (Tirosh 2015).
+      sample_col:
+        type: string
+        required: false
+        description: Optional obs sample/batch column for grouped violins and Scrublet.
+      quantiles:
+        type: array[number]
+        required: false
+        description: Quantiles to report per QC metric.
+
+  - name: dimred
+    script: ./scripts/sc_dimred.py
+    run: [python, ./scripts/sc_dimred.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      NBIS Lab 02 DimRed: normalize and log1p counts (preserving layers['lognorm']
+      and raw), select HVGs (seurat_v3/seurat/cell_ranger), optionally regress
+      covariates, scale, run PCA, neighbor graph, UMAP, and optional t-SNE.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input QC-filtered .h5ad path.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output .h5ad path with PCA, neighbor graph, and UMAP.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for PCA elbow plot, UMAP overview, and HVG table.
+      scale_factor:
+        type: number
+        default: 10000.0
+        description: Library-size target sum.
+      n_top_genes:
+        type: integer
+        default: 2000
+        description: Number of highly variable genes.
+      hvg_flavor:
+        type: string
+        enum: [seurat_v3, seurat, cell_ranger]
+        default: seurat_v3
+        description: HVG selection flavor.
+      batch_key:
+        type: string
+        required: false
+        description: Optional batch column for batch-aware HVG selection and UMAP coloring.
+      regress_vars:
+        type: array[string]
+        required: false
+        description: Optional obs covariates to regress out before scaling.
+      n_pcs:
+        type: integer
+        default: 30
+        description: Number of principal components.
+      n_neighbors:
+        type: integer
+        default: 15
+        description: Number of neighbors for k-NN graph.
+      run_tsne:
+        type: boolean
+        default: false
+        description: Also compute t-SNE embedding.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: integrate
+    script: ./scripts/sc_integrate.py
+    run: [python, ./scripts/sc_integrate.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      NBIS Lab 03 Integration: integrate multi-sample batches with Harmony,
+      ComBat, or BBKNN; quantify k-NN batch mixing entropy before vs after
+      integration; and export before/after UMAP comparison plots.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input .h5ad with X_pca from sc_dimred.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output integrated .h5ad path.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for before/after UMAP plot and batch summary table.
+      batch_key:
+        type: string
+        required: true
+        description: Column in adata.obs identifying technical batches/samples.
+      method:
+        type: string
+        enum: [harmony, combat, bbknn]
+        default: harmony
+        description: Batch integration algorithm.
+      n_pcs:
+        type: integer
+        default: 30
+        description: Number of PCs to use.
+      n_neighbors:
+        type: integer
+        default: 15
+        description: Number of k-NN neighbors after integration.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: cluster
+    script: ./scripts/sc_cluster.py
+    run: [python, ./scripts/sc_cluster.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      NBIS Lab 04 Clustering: run multi-resolution Leiden clustering on
+      X_pca_integrated (or X_pca), evaluate silhouette scores per resolution,
+      build cluster dendrogram, and export multi-resolution UMAP plots.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input .h5ad with PCA or integrated embedding.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Output .h5ad path with Leiden cluster columns.
+      output_dir:
+        type: string
+        format: project-path
+        required: false
+        description: Directory for multi-resolution UMAP grid and cluster_summary.tsv.
+      resolutions:
+        type: array[number]
+        required: false
+        description: One or more Leiden resolutions (default 0.4, 0.8).
+      primary_resolution:
+        type: number
+        required: false
+        description: Resolution copied to obs['leiden'] (default first resolution).
+      use_rep:
+        type: string
+        required: false
+        description: Embedding in obsm (default X_pca_integrated if present else X_pca).
+      n_neighbors:
+        type: integer
+        default: 15
+        description: k-NN neighbors if neighbor graph needs recomputing.
+      recompute_neighbors:
+        type: boolean
+        default: false
+        description: Force recomputing neighbor graph and UMAP.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.

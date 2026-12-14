@@ -109,22 +109,22 @@ test('README plugin skill counts match plugin skill directories', () => {
   assert.match(readFileSync(join(root, 'README.en.md'), 'utf8'), new RegExp(`\\| Skills within plugins \\| ${count} \\|`))
 })
 
-test('single-cell keeps one byte-identical notebook renderer for both languages', () => {
-  const base = join(root, 'resources/plugins/single-cell/skills')
-  const seurat = readFileSync(join(base, 'seurat-workflow/scripts/build_notebook.py'))
-  const scanpy = readFileSync(join(base, 'scanpy-workflow/scripts/build_notebook.py'))
-  assert.deepEqual(seurat, scanpy)
-})
-
-test('single-cell skills keep code, presets and step notes in functional homes', () => {
-  const base = join(root, 'resources/plugins/single-cell/skills')
-  for (const [skill, ext] of [['seurat-workflow', 'R'], ['scanpy-workflow', 'py']]) {
-    const dir = join(base, skill)
-    const registry = JSON.parse(readFileSync(join(dir, 'assets/steps.json'), 'utf8'))
-    assert.equal(existsSync(join(dir, 'assets/fragments/steps.json')), false)
-    for (const step of registry.steps) {
-      assert.ok(existsSync(join(dir, 'assets/fragments', `${step.id}.${ext}`)), `${skill}: missing fragment ${step.id}`)
-      assert.ok(existsSync(join(dir, 'references/step-notes', `${step.id}.md`)), `${skill}: missing step note ${step.id}`)
+test('single-cell is pure Python (4 focused skills with click scripts and lib/_common.py, no seurat-workflow)', () => {
+  const pluginDir = join(root, 'resources/plugins/single-cell')
+  const base = join(pluginDir, 'skills')
+  assert.equal(existsSync(join(base, 'seurat-workflow')), false)
+  assert.equal(existsSync(join(pluginDir, 'lib/_common.py')), true)
+  const expected = {
+    'scrnaseq-preprocess': ['sc_inspect.py', 'sc_qc.py', 'sc_dimred.py', 'sc_integrate.py', 'sc_cluster.py'],
+    'scrnaseq-annotation-dge': ['sc_dge.py', 'sc_celltype.py', 'sc_geneset.py', 'sc_fetch_genesets.py'],
+    'scrnaseq-downstream': ['sc_trajectory.py', 'sc_pseudobulk.py', 'sc_composition.py', 'sc_communication.py', 'sc_regulon.py'],
+  }
+  assert.equal(existsSync(join(base, 'scrnaseq-workflow/SKILL.md')), true)
+  for (const [skill, scripts] of Object.entries(expected)) {
+    assert.equal(existsSync(join(base, skill, 'tools.yaml')), true, `${skill} missing tools.yaml`)
+    for (const name of scripts) {
+      const src = readFileSync(join(base, skill, 'scripts', name), 'utf8')
+      assert.match(src, /import click/, `${skill}/${name} must use click for CLI parsing`)
     }
   }
 })
