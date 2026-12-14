@@ -180,3 +180,50 @@ tools:
         description: >-
           Deterministic random seed for optimization tie-breaking (default
           42).
+
+  - name: crispr_design
+    script: ./scripts/mc_crispr_design.py
+    run: [python, ./scripts/mc_crispr_design.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Design CRISPR sgRNAs on both strands for SpCas9 (NGG), SpCas9-NG (NG),
+      or Cas12a (TTTV) using published Doench et al. (2014) Rule Set 1
+      on-target efficiency scoring and Hsu et al. (2013) MIT off-target
+      mismatch scoring, flagging Pol III TTTT terminators, extreme GC, and
+      Golden Gate sites, and outputting annealed cloning oligos.
+    params:
+      target:
+        type: string
+        format: input-path
+        required: true
+        description: Target gene or amplicon sequence in FASTA or GenBank format.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for crispr_guides.tsv, crispr_cloning_oligos.tsv,
+          and crispr_guide_map.png.
+      nuclease:
+        type: string
+        enum: [SpCas9, SpCas9-NG, Cas12a]
+        required: false
+        description: CRISPR nuclease and PAM motif (default SpCas9).
+      vector:
+        type: string
+        enum: [pX330_BbsI, lentiCRISPRv2_BsmBI, Cas12a_BsmBI]
+        required: false
+        description: Cloning vector overhang format for annealed oligos (default pX330_BbsI).
+      offtarget_fasta:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional reference or background FASTA for Hsu (2013) MIT off-target
+          scoring.
+      top_n:
+        type: integer
+        required: false
+        minimum: 1
+        description: Number of top-ranked sgRNAs highlighted in summary and map (default 20).

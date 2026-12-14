@@ -70,7 +70,7 @@ Load only the skill(s) matching the active stage of the study:
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
 | Harmonize GWAS summary statistics (effect/other alleles, build, Z-scores, SE/P consistency, MAF filters) and perform multi-cohort GWAS meta-analysis QC with genomic inflation (lambda_GC), Cochran's Q, and I^2 heterogeneity | `gwas-preprocess-meta` | `sumstats_harmonize`, `meta_qc` |
-| Interpret LDSC SNP-heritability (`h2`), attenuation ratio, and cross-trait genetic correlation (`rg`) tables, and compute Bayesian locus fine-mapping PIPs and 95% credible sets | `gwas-heritability-finemap` | `ldsc_interpret`, `finemap` |
+| Interpret LDSC SNP-heritability (`h2`), attenuation ratio, and cross-trait genetic correlation (`rg`) tables, compute Bayesian locus fine-mapping PIPs and 95% credible sets, and run Two-Sample MR & Bayesian `coloc.abf` | `gwas-heritability-finemap` | `ldsc_interpret`, `finemap`, `mr_coloc` |
 | Evaluate polygenic risk scores (PRS) against binary or quantitative phenotypes (incremental R^2/Nagelkerke R^2, AUC, decile odds ratios, calibration, and ancestry-stratified portability) | `gwas-prs` | `prs_eval` |
 
 ## Division of Work: Wrappers vs. `gwas_*` vs. `mr_*`

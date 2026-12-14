@@ -23,6 +23,11 @@ Integrate germline CNV/SV calls with SNV/indel candidates (including compound he
 | --- | --- | --- |
 | `germ_cnv_sv_integrate.py` | Score germline CNV/SV calls under ClinGen/ACMG 2020 dosage criteria and detect compound-heterozygous SNV+DEL pairs | [Usage](#germ_cnv_sv_integratepy) |
 | `germ_pgx_star_allele.py` | Resolve CPIC star-allele diplotypes, Activity Scores, metabolizer phenotypes, and CPIC Level A prescribing alerts | [Usage](#germ_pgx_star_allelepy) |
+| `germ_roh_upd.py` | Detect autosomal Runs of Homozygosity (ROH, F_ROH) and audit trio VCFs per chromosome for maternal/paternal Uniparental Disomy (UPD) | [Usage](#germ_roh_updpy) |
+| `germ_roh_upd.py` | Detect autosomal Runs of Homozygosity (ROH, F_ROH) and audit trio VCFs per chromosome for maternal/paternal Uniparental Disomy (UPD) | [Usage](#germ_roh_updpy) |
+| `germ_roh_upd.py` | Detect autosomal Runs of Homozygosity (ROH, F_ROH) and audit trio VCFs per chromosome for maternal/paternal Uniparental Disomy (UPD) | [Usage](#germ_roh_updpy) |
+| `germ_roh_upd.py` | Detect autosomal Runs of Homozygosity (ROH, F_ROH) and audit trio VCFs per chromosome for maternal/paternal Uniparental Disomy (UPD) | [Usage](#germ_roh_updpy) |
+| `germ_roh_upd.py` | Detect autosomal Runs of Homozygosity (ROH, F_ROH) and audit trio VCFs per chromosome for maternal/paternal Uniparental Disomy (UPD) | [Usage](#germ_roh_updpy) |
 
 ---
 

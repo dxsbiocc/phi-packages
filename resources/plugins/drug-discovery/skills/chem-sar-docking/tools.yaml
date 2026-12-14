@@ -96,3 +96,48 @@ tools:
       type: integer
       required: false
       description: Maximum number of cluster-diverse hits to select (default 25).
+- name: scaffold_mmp
+  script: ./scripts/chem_scaffold_mmp.py
+  run:
+  - python
+  - ./scripts/chem_scaffold_mmp.py
+  approval: write
+  timeoutSeconds: 600
+  description: 'RDKit Bemis-Murcko scaffold decomposition (exact and generic frameworks),
+    Taylor-Butina ECFP4 Tanimoto chemical-series clustering, and Hussain-Rea Matched
+    Molecular Pair Analysis (rdMMPA) quantifying median delta-pIC50, delta-cLogP,
+    and delta-TPSA across R1 >> R2 transformations.'
+  params:
+    compounds:
+      type: string
+      format: input-path
+      required: true
+      description: Compound table (.tsv/.csv/.smi/.sdf) with SMILES and optional potency.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for scaffold_clusters.tsv, mmp_pairs.tsv,
+        mmp_transformations.tsv, and scaffold_mmp_overview.png.
+    potency_col:
+      type: string
+      required: false
+      description: Optional potency column (e.g. pIC50, ic50_nm) for MMP delta-potency
+        analysis.
+    potency_scale:
+      type: string
+      enum:
+      - pIC50
+      - nM
+      - uM
+      required: false
+      description: Scale of potency_col values (default pIC50).
+    cluster_cutoff:
+      type: number
+      required: false
+      description: Taylor-Butina Tanimoto distance cutoff (default 0.35, i.e. similarity
+        >= 0.65).
+    max_mmp_rgroup_atoms:
+      type: integer
+      required: false
+      description: Maximum heavy atoms in a variable R-group for MMPA (default 13).

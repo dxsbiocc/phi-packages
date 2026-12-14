@@ -48,3 +48,56 @@ tools:
         description: >-
           Number of top clonotypes highlighted in plots and summary (default
           20).
+
+  - name: bcr_shm_lineage
+    script: ./scripts/imm_bcr_shm_lineage.py
+    run: [python, ./scripts/imm_bcr_shm_lineage.py]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Analyze AIRR-seq B-cell receptor (BCR) Somatic Hypermutation (SHM)
+      frequency and Replacement/Silent (R/S) ratios from sequence vs germline
+      alignments (or 1 - v_identity), profile isotype class-switch
+      recombination (IgM/IgD vs IgG/IgA/IgE) with Kruskal-Wallis testing, and
+      reconstruct germline-rooted clonal lineage Minimum Spanning Trees (MST).
+    params:
+      rearrangements:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          AIRR-seq BCR rearrangements TSV/CSV (Change-O, IgBLAST, MiXCR, or
+          10x VDJ).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for bcr_shm_per_sequence.tsv,
+          bcr_isotype_summary.tsv, bcr_clone_lineage_summary.tsv,
+          bcr_lineage_edges.tsv, and bcr_shm_lineage_overview.png.
+      locus:
+        type: string
+        required: false
+        description: >-
+          Target BCR locus to analyze (default IGH; pass ALL to keep
+          IGH/IGK/IGL).
+      min_clone_size:
+        type: integer
+        required: false
+        minimum: 2
+        description: >-
+          Minimum sequences per clone for MST lineage reconstruction (default
+          3).
+      clone_threshold:
+        type: number
+        required: false
+        description: >-
+          Normalized junction Hamming distance threshold when clone_id is
+          absent (default 0.15).
+      include_nonproductive:
+        type: boolean
+        required: false
+        description: >-
+          Include non-productive rearrangements (default false, productive
+          only).

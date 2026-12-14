@@ -67,3 +67,62 @@ tools:
         description: >-
           Output directory for CPIC diplotype phenotypes TSV, drug
           recommendations TSV, and actionability overview figure.
+
+  - name: roh_upd
+    script: ./scripts/germ_roh_upd.py
+    run: [python, ./scripts/germ_roh_upd.py]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Detect autosomal Runs of Homozygosity (ROH) with heterozygous error
+      tolerance, calculate genome-wide autozygosity (F_ROH) and consanguinity
+      tier, and audit trio VCFs per chromosome for maternal or paternal
+      Uniparental Disomy (UPD) via obligate-heterozygote Mendelian violations.
+    params:
+      vcf:
+        type: string
+        format: input-path
+        required: true
+        description: Single-sample or trio germline VCF/VCF.gz file.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for roh_segments.tsv, upd_chromosome_summary.tsv,
+          and roh_upd_ideogram.png.
+      proband_id:
+        type: string
+        required: false
+        description: Proband sample ID in VCF (defaults to first sample).
+      mother_id:
+        type: string
+        required: false
+        description: Optional mother sample ID in VCF for trio UPD detection.
+      father_id:
+        type: string
+        required: false
+        description: Optional father sample ID in VCF for trio UPD detection.
+      min_roh_kb:
+        type: number
+        required: false
+        description: Minimum ROH segment length in kb (default 500).
+      min_roh_snps:
+        type: integer
+        required: false
+        minimum: 5
+        description: Minimum SNVs per ROH segment (default 15).
+      max_het_rate:
+        type: number
+        required: false
+        description: Max heterozygous genotyping-error rate inside ROH (default 0.05).
+      min_dp:
+        type: integer
+        required: false
+        minimum: 0
+        description: Minimum genotype read depth DP filter (default 10).
+      min_gq:
+        type: integer
+        required: false
+        minimum: 0
+        description: Minimum genotype quality GQ filter (default 20).

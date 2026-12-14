@@ -23,6 +23,11 @@ Design PCR and cloning primers with SantaLucia nearest-neighbor Tm, GC%, 3' clam
 | --- | --- | --- |
 | `mc_design_primers.py` | Design PCR, qPCR, Gibson, GoldenGate, or SDM primers with nearest-neighbor Tm, hairpin/dimer checks, and specificity audit | [Usage](#mc_design_primerspy) |
 | `mc_codon_optimize.py` | Optimize CDS for E. coli, HEK293, CHO, or yeast expression while removing forbidden restriction sites and homopolymers | [Usage](#mc_codon_optimizepy) |
+| `mc_crispr_design.py` | Design SpCas9/SpCas9-NG/Cas12a sgRNAs with Doench (2014) on-target scoring, Hsu (2013) MIT off-target scoring, and annealed cloning oligos | [Usage](#mc_crispr_designpy) |
+| `mc_crispr_design.py` | Design SpCas9/SpCas9-NG/Cas12a sgRNAs with Doench (2014) on-target scoring, Hsu (2013) MIT off-target scoring, and annealed cloning oligos | [Usage](#mc_crispr_designpy) |
+| `mc_crispr_design.py` | Design SpCas9/SpCas9-NG/Cas12a sgRNAs with Doench (2014) on-target scoring, Hsu (2013) MIT off-target scoring, and annealed cloning oligos | [Usage](#mc_crispr_designpy) |
+| `mc_crispr_design.py` | Design SpCas9/SpCas9-NG/Cas12a sgRNAs with Doench (2014) on-target scoring, Hsu (2013) MIT off-target scoring, and annealed cloning oligos | [Usage](#mc_crispr_designpy) |
+| `mc_crispr_design.py` | Design SpCas9/SpCas9-NG/Cas12a sgRNAs with Doench (2014) on-target scoring, Hsu (2013) MIT off-target scoring, and annealed cloning oligos | [Usage](#mc_crispr_designpy) |
 
 ---
 

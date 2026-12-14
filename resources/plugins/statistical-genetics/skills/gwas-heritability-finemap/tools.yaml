@@ -108,3 +108,68 @@ tools:
         description: >-
           Minimum pairwise |r| purity filter for SuSiE credible sets (default
           0.50).
+
+  - name: mr_coloc
+    script: ./scripts/gwas_mr_coloc.py
+    run: [python, ./scripts/gwas_mr_coloc.py]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Run Two-Sample Mendelian Randomization (TwoSampleMR equations: IVW
+      MRE/FE, MR-Egger with intercept pleiotropy test, Weighted Median with
+      bootstrap SE, Cochran Q/I2, F-statistic filter, and Leave-One-Out) plus
+      optional Wakefield (2009) / Giambartolomei (2014) Bayesian
+      colocalization (coloc.abf PP.H0-PP.H4).
+    params:
+      exposure:
+        type: string
+        format: input-path
+        required: true
+        description: Exposure GWAS summary statistics TSV/CSV with SNP, BETA, SE, and P.
+      outcome:
+        type: string
+        format: input-path
+        required: true
+        description: Outcome GWAS summary statistics TSV/CSV with SNP, BETA, SE, and P.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for mr_results.tsv, mr_instruments.tsv, mr_loo.tsv,
+          coloc_summary.tsv, and mr_coloc_overview.png.
+      p_instrument:
+        type: number
+        required: false
+        description: P-value threshold for MR instrumental variables (default 5e-8).
+      clump_kb:
+        type: integer
+        required: false
+        minimum: 1
+        description: >-
+          Physical clumping window in kb for independent MR instruments
+          (default 10000).
+      min_f_stat:
+        type: number
+        required: false
+        description: Minimum instrument F-statistic filter (default 10.0).
+      coloc_region:
+        type: string
+        required: false
+        description: >-
+          Optional locus for Bayesian coloc.abf (format chr:start-end, e.g.
+          1:100000-600000; or 'all' for full overlap).
+      trait1_type:
+        type: string
+        enum: [quant, cc]
+        required: false
+        description: >-
+          Trait 1 type for coloc prior variance W (quant=0.0225, cc=0.04;
+          default quant).
+      trait2_type:
+        type: string
+        enum: [quant, cc]
+        required: false
+        description: >-
+          Trait 2 type for coloc prior variance W (quant=0.0225, cc=0.04;
+          default quant).

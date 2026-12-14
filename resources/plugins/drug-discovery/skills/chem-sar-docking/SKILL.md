@@ -23,6 +23,7 @@ Detect SAR activity cliffs via Tanimoto similarity and Matched Molecular Pair (M
 | --- | --- | --- |
 | `chem_sar_cliff.py` | Analyze Structure-Activity Relationships (pIC50, LE, LLE) and detect matched-pair activity cliffs via SALI | [Usage](#chem_sar_cliffpy) |
 | `chem_docking_eval.py` | Evaluate virtual-screening docking scores with PAINS/Brenk filtering, ligand efficiency (LE/SILE), and multi-engine consensus ranking | [Usage](#chem_docking_evalpy) |
+| `chem_scaffold_mmp.py` | Decompose Bemis-Murcko scaffolds, cluster series via Taylor-Butina ECFP4 Tanimoto, and run RDKit Hussain-Rea Matched Molecular Pair Analysis (MMPA) | [Usage](#chem_scaffold_mmppy) |
 
 ---
 
@@ -62,9 +63,19 @@ Verify the structured JSON output on stdout and inspect generated tables, figure
 
 - Convert IC50/Ki/EC50 to consistent pActivity (`-log10(M)`) before computing activity-cliff potency deltas.
 - Docking scores are relative enrichment metrics within a binding pocket, not absolute experimental binding free energies.
+- For 3D docking pose generation, use upstream `autodock_vina` or `gnina` wrappers before evaluating scores with `chem_docking_eval.py`.
 
-### Added Tool: `chem_dock_and_score`
+---
 
-| Tool | Script | Purpose |
-|---|---|---|
-| `chem_dock_and_score` | `./scripts/chem_dock_and_score.py` | 3D ligand-pocket docking & AutoDock Vina (2010) empirical scoring (`rdkit_vina_score` built-in or external `vina`/`smina`/`gnina`), emitting docked PDB poses and `docking_scores.tsv` directly consumable by `chem_docking_eval` |
+## `chem_scaffold_mmp.py`
+
+### When to Use
+- Decompose compound series into exact and generic Bemis-Murcko frameworks, cluster chemical series via Taylor-Butina ECFP4 Tanimoto distance, and extract Hussain-Rea Matched Molecular Pairs (`rdMMPA`) with median $\Delta\text{pIC50}$, $\Delta\text{cLogP}$, and $\Delta\text{TPSA}$ across `R1 >> R2` transformations.
+
+### How to Use
+```bash
+python ./scripts/chem_scaffold_mmp.py \
+  --compounds <compounds> \
+  --potency_col <potency_col> \
+  --output_dir <output_dir>
+```
