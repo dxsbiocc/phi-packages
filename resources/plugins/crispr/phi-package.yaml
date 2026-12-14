@@ -17,4 +17,4 @@ components:
     - skills/screen-editing-workflow
 environments:
   crispr:
-    spec: environments/crispr/environment.yml
+    pyproject: environments/pyproject.toml

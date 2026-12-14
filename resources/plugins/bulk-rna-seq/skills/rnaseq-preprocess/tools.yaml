@@ -1,0 +1,354 @@
+# Tool parameter specifications for rnaseq-preprocess
+skill: rnaseq-preprocess
+environment: plugin:bulk-rna-seq
+
+tools:
+  - name: tximport
+    script: ./scripts/rna_tximport.R
+    run: [Rscript, ./scripts/rna_tximport.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Aggregate transcript-level Salmon (quant.sf) or kallisto (abundance.tsv)
+      quantifications into gene-level counts, TPM, and effective lengths via
+      tximport::tximport().
+    params:
+      quant_files:
+        type: array[string]
+        required: false
+        description: Paths to Salmon quant.sf or kallisto abundance.tsv files (repeatable; or use quant_dir).
+      quant_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Directory scanned recursively for */quant.sf or */abundance.tsv.
+      sample_names:
+        type: string
+        required: false
+        description: Optional comma-separated sample names aligned with quant_files.
+      tx2gene:
+        type: string
+        format: input-path
+        required: true
+        description: Two-column transcript_id -> gene_id TSV/CSV or GTF/GFF3 file.
+      gene_key:
+        type: string
+        enum: [gene_id, gene_name]
+        default: gene_id
+        description: GTF attribute used as gene identifier.
+      counts_from_abundance:
+        type: string
+        enum: [lengthScaledTPM, scaledTPM, no]
+        default: lengthScaledTPM
+        description: Count-scaling strategy (lengthScaledTPM recommended for DESeq2/edgeR).
+      keep_version:
+        type: boolean
+        default: false
+        description: Retain Ensembl/RefSeq .version suffixes before lookup.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for gene_counts.tsv, gene_tpm.tsv, and effective lengths.
+
+  - name: geo_import
+    script: ./scripts/rna_geo_import.R
+    run: [Rscript, ./scripts/rna_geo_import.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Import NCBI GEO Series Matrix or raw Affymetrix .CEL files (affy/oligo
+      RMA or MAS5), apply GEO2R auto-log2 and optional quantile normalization,
+      and map probes to gene symbols (1-to-many dropped; many-to-1 averaged via
+      limma::avereps).
+    params:
+      series_matrix:
+        type: string
+        format: input-path
+        required: false
+        description: GEO GSE*_series_matrix.txt(.gz) file (required unless cel_dir is set).
+      cel_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Directory containing raw Affymetrix .CEL(.gz) files.
+      cel_method:
+        type: string
+        enum: [rma, mas5]
+        default: rma
+        description: Affymetrix raw probe normalization method.
+      annotation_pkg:
+        type: string
+        required: false
+        description: Optional Bioconductor chip annotation package (e.g. hgu133plus2.db).
+      platform_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional GPL platform annotation TSV/CSV for probe-to-gene mapping.
+      probe_col:
+        type: string
+        required: false
+        description: Probe ID column in platform_table (default ID or first column).
+      gene_col:
+        type: string
+        required: false
+        description: Gene symbol column in platform_table.
+      multi_gene_probes:
+        type: string
+        enum: [drop, first]
+        default: drop
+        description: Policy for 1-to-many probes mapping to multiple genes (drop recommended).
+      probe_collapse:
+        type: string
+        enum: [mean, median, max_mean]
+        default: mean
+        description: Policy for many-to-1 probes mapping to one gene (mean uses limma::avereps).
+      auto_log2:
+        type: boolean
+        default: true
+        description: Auto-apply GEO2R log2(x+1) transform on linear intensities.
+      quantile_norm:
+        type: boolean
+        default: false
+        description: Apply limma::normalizeBetweenArrays(method = "quantile").
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for sample_metadata.tsv and expression_matrix.tsv.
+
+  - name: id_map
+    script: ./scripts/rna_id_map.R
+    run: [Rscript, ./scripts/rna_id_map.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Strip Ensembl/RefSeq version suffixes, optionally filter gene biotypes,
+      and map gene IDs via online Ensembl biomaRt (zero local annotation
+      download), GTF/GFF3 (rtracklayer), custom table, or AnnotationDbi
+      (org.*.eg.db), with collision-aware aggregation.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input expression matrix or DE result table TSV/CSV.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output mapped TSV path.
+      source:
+        type: string
+        enum: [auto, gtf, table, biomart, orgdb]
+        default: auto
+        description: Mapping backend (use biomart for online Ensembl query without local files).
+      gtf:
+        type: string
+        format: input-path
+        required: false
+        description: Reference GTF/GFF3 annotation file.
+      mapping_table:
+        type: string
+        format: input-path
+        required: false
+        description: Custom 2-column TSV/CSV mapping file.
+      species:
+        type: string
+        default: auto
+        description: Species for biomaRt/orgdb (auto, human, mouse, rat, zebrafish, fly, worm, yeast, or Ensembl dataset).
+      from_type:
+        type: string
+        default: auto
+        description: Source ID type (auto, ensembl, symbol, entrez, refseq, uniprot, or BioMart filter).
+      to_type:
+        type: string
+        default: symbol
+        description: Target ID type (symbol, ensembl, entrez, refseq, uniprot, or BioMart attribute).
+      biomart_mirror:
+        type: string
+        enum: [www, useast, asia]
+        required: false
+        description: Optional Ensembl mirror (auto-fallback across www/useast/asia if omitted).
+      biomart_host:
+        type: string
+        required: false
+        description: Optional archived Ensembl host URL (e.g. https://dec2021.archive.ensembl.org).
+      from_col:
+        type: string
+        default: gene_id
+        description: Source column/attribute in GTF or mapping_table.
+      to_col:
+        type: string
+        default: gene_name
+        description: Target column/attribute in GTF or mapping_table.
+      id_col:
+        type: string
+        required: false
+        description: Gene ID column in input (default first column).
+      keep_version:
+        type: boolean
+        default: false
+        description: Retain .version suffixes on IDs before lookup.
+      table_kind:
+        type: string
+        enum: [auto, counts, normalized, matrix, de]
+        default: auto
+        description: Input table type.
+      agg_method:
+        type: string
+        enum: [auto, sum, mean, max_mean, min_pvalue, first]
+        default: auto
+        description: Many-to-one symbol collision aggregation strategy.
+      unmapped:
+        type: string
+        enum: [keep, drop]
+        default: keep
+        description: Whether to retain cleaned unmapped IDs or drop them.
+      biotype:
+        type: string
+        required: false
+        description: Optional comma-separated gene biotypes to retain (e.g. protein_coding; works with GTF or biomaRt).
+
+  - name: inspect
+    script: ./scripts/rna_inspect.R
+    run: [Rscript, ./scripts/rna_inspect.R]
+    approval: read
+    timeoutSeconds: 120
+    description: >-
+      Inspect an expression matrix and sample metadata: dimensions, value-scale
+      observations, missing/negative checks, sample alignment, and additive
+      design matrix rank / batch-condition collinearity check.
+    params:
+      matrix:
+        type: string
+        format: input-path
+        required: false
+        description: Expression matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Biological condition column in metadata.
+      batch_col:
+        type: string
+        required: false
+        description: Technical batch column in metadata for rank/confounding check.
+      de_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional DE table TSV/CSV to inspect.
+      gmt:
+        type: string
+        format: input-path
+        required: false
+        description: Optional GMT gene-set file to inspect.
+
+  - name: qc
+    script: ./scripts/rna_qc.R
+    run: [Rscript, ./scripts/rna_qc.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Sample-level QC (DESeq2 VST or edgeR TMM): library sizes, detected genes,
+      two-factor PCA (--group_col color + --shape_col shape) with PC1-10 scree
+      plot, sample overview boxplot, and Pearson correlation heatmap.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Expression matrix TSV/CSV (raw counts, TPM/FPKM, or log).
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        required: false
+        description: Primary biological factor mapped to PCA color.
+      shape_col:
+        type: string
+        required: false
+        description: Secondary factor (e.g. batch or timepoint) mapped to PCA point shape.
+      top_var:
+        type: integer
+        default: 500
+        description: Top variable genes used for PCA.
+      min_corr_outlier:
+        type: number
+        default: 0.80
+        description: Median Pearson correlation threshold below which samples are flagged as outliers.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for QC metrics and figures.
+
+  - name: batch_correct
+    script: ./scripts/rna_batch_correct.R
+    run: [Rscript, ./scripts/rna_batch_correct.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Empirical Bayes batch correction via sva::ComBat, sva::ComBat_seq, or
+      limma::removeBatchEffect with before/after PC1-5 batch vs group variance
+      metrics and PCA plot. ComBat log output is for visualization/WGCNA/GSVA/
+      TME only -- never feed to DESeq2/edgeR.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Expression matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV containing batch_col.
+      batch_col:
+        type: string
+        required: true
+        description: Metadata column defining technical batches.
+      group_col:
+        type: string
+        required: false
+        description: Biological condition column protected during fitting.
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated additional covariates to protect.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      method:
+        type: string
+        enum: [combat, combat_seq, limma]
+        default: combat
+        description: Batch correction engine.
+      input_scale:
+        type: string
+        enum: [auto, counts, log]
+        default: auto
+        description: Input scale hint.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for corrected matrix, metrics, and PCA plot.

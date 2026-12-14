@@ -16,4 +16,4 @@ components:
     - skills/multiomics-workflow
 environments:
   multi-omics:
-    spec: environments/multi-omics/environment.yml
+    pyproject: environments/pyproject.toml

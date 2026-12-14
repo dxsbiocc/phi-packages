@@ -1,0 +1,56 @@
+name: bulk-rna-seq
+description: >-
+  Private R/Bioconductor bulk RNA-seq environment: R 4.5 + DESeq2, edgeR,
+  limma, tximport, sva (ComBat/ComBat-seq), clusterProfiler, fgsea, GSVA,
+  msigdbr, decoupleR, WGCNA, GEOquery, rtracklayer, quantiseqr, and ggplot2.
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-dplyr
+  - r-tidyr
+  - r-tibble
+  - r-readr
+  - r-stringr
+  - r-openssl
+  - r-nnls
+  - r-ashr
+  - r-msigdbr
+  - bioconductor-impute
+  - bioconductor-preprocesscore
+  - r-wgcna
+  - r-dynamictreecut
+  - r-ggplot2
+  - r-ggprism
+  - r-ggrepel
+  - r-pheatmap
+  - r-patchwork
+  - r-rcolorbrewer
+  - r-scales
+  - r-ragg
+  - bioconductor-tximport
+  - bioconductor-deseq2
+  - bioconductor-edger
+  - bioconductor-limma
+  - bioconductor-apeglm
+  - bioconductor-sva
+  - bioconductor-summarizedexperiment
+  - r-gelnet
+  - r-tidyestimate
+  - bioconductor-affy
+  - bioconductor-oligo
+  - bioconductor-geoquery
+  - bioconductor-rtracklayer
+  - bioconductor-biomart
+  - bioconductor-annotationdbi
+  - bioconductor-org.hs.eg.db
+  - bioconductor-clusterprofiler
+  - bioconductor-fgsea
+  - bioconductor-gsva
+  - bioconductor-decoupler
+  - bioconductor-complexheatmap
+  - bioconductor-quantiseqr

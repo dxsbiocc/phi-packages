@@ -1,0 +1,287 @@
+# Tool parameter specifications for rnaseq-downstream
+skill: rnaseq-downstream
+environment: plugin:bulk-rna-seq
+
+tools:
+  - name: coexpression
+    script: ./scripts/rna_coexpression.R
+    run: [Rscript, ./scripts/rna_coexpression.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Build WGCNA co-expression modules (pickSoftThreshold, blockwiseModules),
+      module eigengenes (MEs), kME hub genes, and module-trait correlations.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Normalized/VST/ComBat expression matrix TSV/CSV (>=15 samples recommended).
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV with numeric/binary traits.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      trait_cols:
+        type: string
+        required: false
+        description: Optional comma-separated trait columns in metadata.
+      top_genes:
+        type: integer
+        default: 3000
+        description: Top variable genes by MAD retained for network construction.
+      network_type:
+        type: string
+        enum: [signed, unsigned, signed hybrid]
+        default: signed
+        description: WGCNA adjacency network type.
+      power:
+        type: integer
+        required: false
+        description: Optional manual soft-thresholding power beta.
+      sft_r2_cutoff:
+        type: number
+        default: 0.80
+        description: Scale-free topology R^2 cutoff for automatic power selection.
+      min_module_size:
+        type: integer
+        default: 20
+        description: Minimum genes per module.
+      merge_cut_height:
+        type: number
+        default: 0.25
+        description: Eigengene dissimilarity merge cut height.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for modules, MEs, kME hubs, and trait heatmap.
+
+  - name: regulon
+    script: ./scripts/rna_regulon.R
+    run: [Rscript, ./scripts/rna_regulon.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Infer TF or pathway regulon activity via decoupleR (ULM / MLM / WMEAN)
+      using signed prior networks (CollecTRI / PROGENy / custom TSV).
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: DE table (gene + stat/log2fc) or expression matrix TSV/CSV.
+      network:
+        type: string
+        format: input-path
+        required: false
+        description: Signed prior network TSV/CSV with source, target, and mor/weight columns.
+      method:
+        type: string
+        enum: [ulm, mlm, wmean]
+        default: ulm
+        description: Activity inference method.
+      min_targets:
+        type: integer
+        default: 5
+        description: Minimum matched targets per regulator.
+      stat_col:
+        type: string
+        default: stat
+        description: Statistic column used when input is a DE table.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for regulon scores, p-values, and plot.
+
+  - name: tme_deconv
+    script: ./scripts/rna_tme_deconv.R
+    run: [Rscript, ./scripts/rna_tme_deconv.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Estimate TME immune cell fractions via immunedeconv (quantiseq / epic /
+      mcp_counter / xcell) or custom NNLS, plus Yoshihara et al. (2013)
+      ESTIMATE StromalScore, ImmuneScore, ESTIMATEScore, and TumorPurity.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Gene-symbol expression matrix TSV/CSV (linear TPM preferred for quanTIseq/EPIC).
+      method:
+        type: string
+        enum: [quantiseq, epic, mcp_counter, xcell]
+        default: quantiseq
+        description: Immune deconvolution backend (ESTIMATE purity is computed alongside automatically).
+      signature_matrix:
+        type: string
+        format: input-path
+        required: false
+        description: Optional custom signature matrix TSV/CSV for NNLS deconvolution.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata for group comparisons.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Grouping column in metadata for Wilcoxon/Kruskal comparisons.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for immune fractions, ESTIMATE purity table, and plots.
+
+  - name: stemness
+    script: ./scripts/rna_stemness.R
+    run: [Rscript, ./scripts/rna_stemness.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Compute cancer stemness index (mRNAsi, 0-1) via Malta et al. (Cell 2018)
+      pre-trained OCLR weights, gelnet OCLR training, or pluripotency GSVA,
+      with group comparison tests and distribution plots.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Gene-symbol expression matrix TSV/CSV (log2 TPM/FPKM or VST).
+      weights:
+        type: string
+        format: input-path
+        required: false
+        description: Optional 2-column (gene, weight) Malta et al. OCLR weight table (triggers OCLR weights mode).
+      train_expr:
+        type: string
+        format: input-path
+        required: false
+        description: Optional stem-cell reference matrix to train OCLR via gelnet (otherwise defaults to pluripotency GSVA).
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV for group statistical tests.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Grouping column in metadata (Wilcoxon/Kruskal test).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for stemness-scores.tsv, stemness-index.png, and optional trained weights.
+
+  - name: splicing
+    script: ./scripts/rna_splicing.R
+    run: [Rscript, ./scripts/rna_splicing.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Harmonize rMATS or SUPPA2 splicing tables, classify frameshift vs
+      in-frame exon impact, identify multi-hit genes, and plot delta-PSI volcano.
+    params:
+      splicing_inputs:
+        type: array[string]
+        required: true
+        description: One or more rMATS (*.MATS.JC.txt) or SUPPA2 (*.dpsi) files (format auto-detected).
+      dpsi_cutoff:
+        type: number
+        default: 0.10
+        description: Minimum absolute delta-PSI cutoff.
+      fdr_cutoff:
+        type: number
+        default: 0.05
+        description: Maximum FDR significance cutoff.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for harmonized splicing events, summary, and volcano plot.
+
+  - name: nine_quadrant
+    script: ./scripts/rna_nine_quadrant.R
+    run: [Rscript, ./scripts/rna_nine_quadrant.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Cross-modal 9-quadrant integration comparing bulk RNA-seq DEGs against
+      ATAC-seq, ChIP-seq/CUT&Tag, proteomics, or DNA methylation fold-changes,
+      with many-to-one aggregation, Pearson/Spearman correlations, 2x2 Fisher
+      concordance test, and a 3x3 scatter plot.
+    params:
+      rna_de:
+        type: string
+        format: input-path
+        required: true
+        description: Bulk RNA-seq DE table TSV/CSV.
+      other_de:
+        type: string
+        format: input-path
+        required: true
+        description: Second-omics DE/DA/proteomics/methylation TSV/CSV table.
+      other_label:
+        type: string
+        default: Protein
+        description: Display label for the second modality.
+      other_gene_col:
+        type: string
+        required: false
+        description: Gene symbol column name in other_de.
+      other_lfc_col:
+        type: string
+        required: false
+        description: log2FC / effect-size column name in other_de.
+      other_padj_col:
+        type: string
+        required: false
+        description: Adjusted p-value / FDR column name in other_de.
+      other_dist_col:
+        type: string
+        required: false
+        description: TSS distance column name for nearest_tss aggregation.
+      rna_lfc:
+        type: number
+        default: 1.0
+        description: Abs log2FC threshold for RNA DEGs.
+      rna_padj:
+        type: number
+        default: 0.05
+        description: Adjusted p-value threshold for RNA DEGs.
+      other_lfc:
+        type: number
+        default: 0.5
+        description: Abs log2FC threshold for second modality.
+      other_padj:
+        type: number
+        default: 0.05
+        description: Adjusted p-value threshold for second modality.
+      peak_agg:
+        type: string
+        enum: [max_abs_lfc, min_padj, nearest_tss, mean]
+        default: max_abs_lfc
+        description: Aggregation when multiple peaks/sites map to one gene.
+      top_labels:
+        type: integer
+        default: 12
+        description: Number of top concordant/discordant genes annotated on the plot.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for 9-quadrant tables and scatter plot.

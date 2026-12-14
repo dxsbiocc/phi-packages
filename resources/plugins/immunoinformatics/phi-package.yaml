@@ -16,4 +16,4 @@ components:
     - skills/immuno-workflow
 environments:
   immunoinformatics:
-    spec: environments/immunoinformatics/environment.yml
+    pyproject: environments/pyproject.toml

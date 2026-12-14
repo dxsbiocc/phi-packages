@@ -17,4 +17,4 @@ components:
     - skills/survival-workflow
 environments:
   clinical:
-    spec: environments/clinical/environment.yml
+    pyproject: environments/pyproject.toml

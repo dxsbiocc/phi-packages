@@ -16,4 +16,4 @@ components:
     - skills/assay-workflow
 environments:
   wetlab-assay:
-    spec: environments/wetlab-assay/environment.yml
+    pyproject: environments/pyproject.toml

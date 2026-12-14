@@ -16,4 +16,4 @@ components:
     - skills/gwas-workflow
 environments:
   statistical-genetics:
-    spec: environments/statistical-genetics/environment.yml
+    pyproject: environments/pyproject.toml

@@ -1,0 +1,79 @@
+# phi-r environment spec for bulk-rna-seq (Windows & macOS).
+# Linux uses environment.yml (conda/bioconda).
+backend: phi-r
+id: bulk-rna-seq
+r: "4.5.3"
+bioconductor: "3.22"
+platforms: [darwin-arm64, win-x64]
+repos:
+  cran:
+    url: https://packagemanager.posit.co/cran/2026-12-01
+    mirrors: []
+  bioc:
+    url: https://bioconductor.org/packages/3.22/bioc
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc]
+  bioc_ann:
+    url: https://bioconductor.org/packages/3.22/data/annotation
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/data/annotation]
+  gapfill:
+    url: https://dl.omicsagent.cn/r-gapfill
+    mirrors: []
+  dl:
+    url: https://dl.omicsagent.cn
+    mirrors: []
+packages:
+  # CLI, JSON, I/O, tidyverse
+  - optparse
+  - jsonlite
+  - data.table
+  - dplyr
+  - tidyr
+  - tibble
+  - readr
+  - stringr
+  - openssl
+  # Core Bulk RNA-seq Bioconductor stack
+  - tximport
+  - DESeq2
+  - edgeR
+  - limma
+  - apeglm
+  - ashr
+  - sva
+  - SummarizedExperiment
+  - GEOquery
+  - affy
+  - oligo
+  - rtracklayer
+  - biomaRt
+  - AnnotationDbi
+  - org.Hs.eg.db
+  # Enrichment, GSEA, GSVA, Regulon, Stemness
+  - clusterProfiler
+  - fgsea
+  - GSVA
+  - msigdbr
+  - decoupleR
+  - gelnet
+  # Co-expression & TME Deconvolution / Purity
+  - impute
+  - preprocessCore
+  - WGCNA
+  - dynamicTreeCut
+  - quantiseqr
+  - tidyestimate
+  - nnls
+  # Plotting (aligned with visualization plugin)
+  - ggplot2
+  - ggprism
+  - ggrepel
+  - pheatmap
+  - ComplexHeatmap
+  - patchwork
+  - RColorBrewer
+  - scales
+  - ragg
+github:
+  - { name: GenomeInfoDbData, repo: Bioconductor/GenomeInfoDbData, ref: b5339e03cc0c9c188e773a7ec2b80a146601595a, sha256: 1eccebf119d4de560b4f601eddb863436889630fdee3d0185f89e32ca4e14125 }
+  - { name: immunedeconv, repo: omnideconv/immunedeconv, ref: b3fce49bb27b5ae14127e98d94ec95b75b57f94b }
+  - { name: EPIC, repo: GfellerLab/EPIC, ref: master }

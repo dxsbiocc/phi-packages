@@ -18,4 +18,4 @@ components:
     - skills/amplicon-workflow
 environments:
   metagenomics:
-    spec: environments/metagenomics/environment.yml
+    pyproject: environments/pyproject.toml

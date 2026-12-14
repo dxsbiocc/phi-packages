@@ -225,6 +225,9 @@ resolve <- function(pname) {
     if (!is.null(repos$gapfill)) {
         parts[[length(parts) + 1]] <- read_index("gapfill", p$contrib, "binary", optional = TRUE)
     }
+    if (!is.null(repos$bioc_ann)) {
+        parts[[length(parts) + 1]] <- read_index("bioc_ann", "src/contrib", "source", optional = TRUE)
+    }
     parts[[length(parts) + 1]] <- read_index("bioc", "src/contrib", "source")
     parts[[length(parts) + 1]] <- read_index("cran", "src/contrib", "source")
     idx <- do.call(rbind, parts)

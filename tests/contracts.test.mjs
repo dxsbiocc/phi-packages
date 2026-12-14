@@ -144,33 +144,47 @@ test('all plugins, agents, and private environments satisfy docs/contracts/*', (
     assert.deepEqual(listedAgents, actualAgents, `${plugin}: components.agents mismatch with agents/ directory`)
     assert.deepEqual(listedSkills, actualSkills, `${plugin}: components.skills mismatch with skills/ directory`)
 
-    // Environments & locks
+    // Environments & locks (supports flat single-env environments/environment.yml or legacy environments/<envName>/)
     const declaredEnvs = new Set()
     const envDirRoot = join(pdir, 'environments')
     if (existsSync(envDirRoot)) {
-      const envNames = listDirs(envDirRoot)
-      for (const envName of envNames) {
+      const isFlatEnv =
+        existsSync(join(envDirRoot, 'environment.yml')) ||
+        existsSync(join(envDirRoot, 'r.yaml')) ||
+        existsSync(join(envDirRoot, 'pyproject.toml'))
+      const envEntries = isFlatEnv
+        ? [{ envName: plugin, envPath: envDirRoot }]
+        : listDirs(envDirRoot).map(envName => ({ envName, envPath: join(envDirRoot, envName) }))
+      for (const { envName, envPath } of envEntries) {
         declaredEnvs.add(envName)
         assert.match(envName, /^[a-z][a-z0-9-]{0,62}$/, `${plugin}: invalid env name '${envName}'`)
-        // Plugin contract §2: named after the plugin, never abbreviated.
-        if (envNames.length === 1) {
-          assert.equal(envName, plugin, `${plugin}: its only environment must be named '${plugin}', not '${envName}'`)
-        } else {
-          assert.ok(envName.startsWith(`${plugin}-`), `${plugin}: environment '${envName}' must be named '${plugin}-<purpose>'`)
+        if (!isFlatEnv) {
+          if (envEntries.length === 1) {
+            assert.equal(envName, plugin, `${plugin}: its only environment must be named '${plugin}', not '${envName}'`)
+          } else {
+            assert.ok(envName.startsWith(`${plugin}-`), `${plugin}: environment '${envName}' must be named '${plugin}-<purpose>'`)
+          }
         }
         assert.match(pkgText, new RegExp(`^\\s{2}${envName}:\\s*$`, 'm'), `${plugin}: env '${envName}' missing in phi-package.yaml`)
-        const specText = readFileSync(join(envDirRoot, envName, 'environment.yml'), 'utf8')
-        assert.equal(yamlScalar(specText, 'name'), envName, `${plugin}/${envName}: environment.yml name mismatch`)
-        for (const plat of PLATFORMS) {
-          const lockPath = join(envDirRoot, envName, 'locks', `${plat}.txt`)
-          assert.equal(existsSync(lockPath), true, `${plugin}/${envName}: missing lock ${plat}.txt`)
-          const lines = readFileSync(lockPath, 'utf8')
-            .split(/\r?\n/)
-            .map(l => l.trim())
-            .filter(l => l && !l.startsWith('#'))
-          assert.equal(lines[0], '@EXPLICIT', `${plugin}/${envName}/${plat}: first non-comment line must be @EXPLICIT`)
-          for (const urlLine of lines.slice(1)) {
-            assert.match(urlLine, /^https:\/\/.+#[0-9a-f]{32}$/, `${plugin}/${envName}/${plat}: invalid lock URL '${urlLine}'`)
+        const hasCondaSpec = existsSync(join(envPath, 'environment.yml'))
+        const hasModernSpec = existsSync(join(envPath, 'r.yaml')) || existsSync(join(envPath, 'pyproject.toml'))
+        if (hasCondaSpec) {
+          const specText = readFileSync(join(envPath, 'environment.yml'), 'utf8')
+          assert.equal(yamlScalar(specText, 'name'), envName, `${plugin}/${envName}: environment.yml name mismatch`)
+        }
+        const locksDir = join(envPath, 'locks')
+        if (!hasModernSpec || existsSync(locksDir)) {
+          for (const plat of PLATFORMS) {
+            const lockPath = join(locksDir, `${plat}.txt`)
+            assert.equal(existsSync(lockPath), true, `${plugin}/${envName}: missing lock ${plat}.txt`)
+            const lines = readFileSync(lockPath, 'utf8')
+              .split(/\r?\n/)
+              .map(l => l.trim())
+              .filter(l => l && !l.startsWith('#'))
+            assert.equal(lines[0], '@EXPLICIT', `${plugin}/${envName}/${plat}: first non-comment line must be @EXPLICIT`)
+            for (const urlLine of lines.slice(1)) {
+              assert.match(urlLine, /^https:\/\/.+#[0-9a-f]{32}$/, `${plugin}/${envName}/${plat}: invalid lock URL '${urlLine}'`)
+            }
           }
         }
       }

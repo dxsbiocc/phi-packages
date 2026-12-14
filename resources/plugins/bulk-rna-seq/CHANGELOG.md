@@ -1,5 +1,11 @@
 # Changelog — bulk-rna-seq
 
+## 0.9.0 (2026-12-14)
+
+- Rewrite `bulk-rna-seq` to pure R (`optparse` CLI, `visualization`-aligned `ggprism` plots, 300 DPI) with the 4-layer Plugin Contract v1.2 architecture (`agents/BulkRnaSeq.md` + 4 focused skills: `rnaseq-workflow`, `rnaseq-preprocess`, `rnaseq-de-enrichment`, `rnaseq-downstream` + sibling `tools.yaml` + shared `lib/_common.R`).
+- Expand scientific coverage: dual-factor PCA in QC, Affymetrix/oligo microarray normalization & probe collapse, `biomaRt` ID mapping, ESTIMATE tumor purity, cancer stemness (`mRNAsi` OCLR / GSVA), WGCNA, `decoupleR`, `immunedeconv`, splicing, and 9-quadrant integration.
+- Flatten environment layout to `environments/r.yaml` (`phi-r` with `bioc_ann`) + `environments/environment.yml` (Linux conda fallback), removing legacy nested folders and conda `locks/`.
+
 ## 0.8.0 (2026-12-09)
 
 - Rename the private environment to the plugin's full name (`rnaseq` → `bulk-rna-seq`); skills and agents now reference `plugin:bulk-rna-seq`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.

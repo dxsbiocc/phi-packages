@@ -1,18 +1,23 @@
 schemaVersion: 1
 id: bulk-rna-seq
 type: plugin
-version: 0.8.0
+version: 0.9.0
 title: Bulk RNA-seq
 summary: >-
-  Downstream bulk RNA-seq (rna_): tximport, GEO/ID mapping, ComBat batch
-  adjustment, QC & PCA, DEGs, ORA/GSEA, regulons, splicing, WGCNA, TME
-  deconv, and 9-quadrant multi-omics integration.
+  End-to-end bulk RNA-seq & microarray R/Bioconductor plugin: upstream
+  wrappers, tximport, GEO/Affy CEL, biomaRt ID mapping, two-factor PCA QC,
+  ComBat, scale-aware DE (counts/FPKM/TPM/microarray), ORA/GSEA/GSVA, WGCNA,
+  regulons, ESTIMATE/TME, mRNAsi stemness, splicing, and 9-quadrant integration.
 toolPrefix: rna
 components:
   agents:
     - agents/BulkRnaSeq.md
   skills:
     - skills/rnaseq-workflow
+    - skills/rnaseq-preprocess
+    - skills/rnaseq-de-enrichment
+    - skills/rnaseq-downstream
 environments:
   bulk-rna-seq:
-    spec: environments/bulk-rna-seq/environment.yml
+    spec: environments/environment.yml
+    r: environments/r.yaml

@@ -1,0 +1,309 @@
+# Tool parameter specifications for rnaseq-de-enrichment
+skill: rnaseq-de-enrichment
+environment: plugin:bulk-rna-seq
+
+tools:
+  - name: de
+    script: ./scripts/rna_de.R
+    run: [Rscript, ./scripts/rna_de.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Scale-aware differential expression: DESeq2 (+ ashr/apeglm), edgeR QLF,
+      or limma-voom for raw counts; limma-trend (auto-log2, blocking count
+      models) for FPKM/TPM; limma (+ optional quantile norm) for microarray/log.
+    params:
+      counts:
+        type: string
+        format: input-path
+        required: false
+        description: Expression/count matrix TSV/CSV (alias of --input).
+      input:
+        type: string
+        format: input-path
+        required: false
+        description: Expression matrix TSV/CSV (raw counts, FPKM, TPM, or microarray/log).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV containing group_col and optional covariates.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Biological condition column in metadata.
+      case:
+        type: string
+        required: true
+        description: Numerator (case / treated) level in group_col.
+      control:
+        type: string
+        required: true
+        description: Denominator (reference / control) level in group_col.
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated covariates (e.g. batch,sex) included in design.
+      input_type:
+        type: string
+        enum: [auto, counts, fpkm, tpm, cpm, log_expr, microarray]
+        default: auto
+        description: Input scale type (hard-blocks DESeq2/edgeR/voom on non-counts).
+      method:
+        type: string
+        enum: [auto, deseq2, edger, limma_voom, limma_trend, limma]
+        default: auto
+        description: Statistical DE engine (auto-selected by input_type).
+      normalize:
+        type: string
+        enum: [none, quantile]
+        default: none
+        description: Between-array normalization for microarray/continuous inputs.
+      lfc_shrink:
+        type: string
+        enum: [ashr, apeglm, normal, none]
+        default: ashr
+        description: DESeq2 log2FC shrinkage estimator.
+      min_count:
+        type: integer
+        default: 10
+        description: Minimum total count across samples (counts mode only).
+      padj:
+        type: number
+        default: 0.05
+        description: BH FDR adjusted p-value threshold for DEG calls.
+      log2fc:
+        type: number
+        default: 1.0
+        description: Absolute log2FC threshold for DEG calls.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for de-results.tsv, de-significant.tsv, normalized-counts.tsv, volcano.png, and ma-plot.png.
+
+  - name: compare
+    script: ./scripts/rna_compare.R
+    run: [Rscript, ./scripts/rna_compare.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Compare two or more DE result tables: shared up/down DEGs, discordant
+      direction genes, contrast-specific DEGs, and pairwise log2FC correlations.
+    params:
+      inputs:
+        type: array[string]
+        required: true
+        description: Two or more label=path or path DE table arguments (repeatable).
+      padj:
+        type: number
+        default: 0.05
+        description: Adjusted p-value threshold.
+      log2fc:
+        type: number
+        default: 1.0
+        description: Absolute log2FC threshold.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for overlap tables and comparison summary.
+
+  - name: fetch_genesets
+    script: ./scripts/rna_fetch_genesets.R
+    run: [Rscript, ./scripts/rna_fetch_genesets.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Export MSigDB GMTs via msigdbr or download WikiPathways / OmniPath
+      CollecTRI regulons with SHA-256 caching.
+    params:
+      collection:
+        type: string
+        enum: [hallmark, reactome, kegg, kegg_medicus, wikipathways, go_bp, go_mf, go_cc, celltype, c6, c7, c8, collectri]
+        default: hallmark
+        description: Knowledge collection to export or download.
+      species:
+        type: string
+        enum: [human, mouse, rat, zebrafish, fly, worm, yeast]
+        default: human
+        description: Target organism.
+      source_url:
+        type: string
+        required: false
+        description: Optional override download URL (supports file:// for offline use).
+      force:
+        type: boolean
+        default: false
+        description: Re-export/re-download even if a cached file exists.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Directory where GMT/TSV and manifest JSON are stored.
+
+  - name: ora
+    script: ./scripts/rna_ora.R
+    run: [Rscript, ./scripts/rna_ora.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Hypergeometric over-representation analysis (clusterProfiler::enricher)
+      against GMT gene sets using an explicit background universe.
+    params:
+      de_table:
+        type: string
+        format: input-path
+        required: false
+        description: Full unfiltered DE table TSV/CSV (defines both DEGs and background universe).
+      genes:
+        type: string
+        format: input-path
+        required: false
+        description: Foreground gene list file (requires --background).
+      background:
+        type: string
+        format: input-path
+        required: false
+        description: Explicit background universe gene list file.
+      gmt:
+        type: string
+        format: input-path
+        required: true
+        description: Pathway gene-set GMT file.
+      direction:
+        type: string
+        enum: [all, up, down]
+        default: all
+        description: DEG direction to test from de_table.
+      log2fc:
+        type: number
+        default: 1.0
+        description: Absolute log2FC cutoff when selecting DEGs from de_table.
+      padj:
+        type: number
+        default: 0.05
+        description: Adjusted p-value cutoff when selecting DEGs from de_table.
+      min_set_size:
+        type: integer
+        default: 5
+        description: Minimum gene-set size in universe.
+      max_set_size:
+        type: integer
+        default: 500
+        description: Maximum gene-set size in universe.
+      fdr:
+        type: number
+        default: 0.05
+        description: ORA BH FDR significance threshold.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for ora-results.tsv and ora-dotplot.png.
+
+  - name: gsea
+    script: ./scripts/rna_gsea.R
+    run: [Rscript, ./scripts/rna_gsea.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Threshold-free pre-ranked GSEA via fgsea::fgseaMultilevel() on a full
+      unfiltered DE table with leading-edge genes, NES plot, and enrichment
+      curves.
+    params:
+      de_table:
+        type: string
+        format: input-path
+        required: true
+        description: Full unfiltered DE table TSV/CSV.
+      gmt:
+        type: string
+        format: input-path
+        required: true
+        description: Pathway gene-set GMT file.
+      rank_by:
+        type: string
+        enum: [stat, log2fc]
+        default: stat
+        description: Gene ranking metric.
+      weight:
+        type: number
+        default: 1.0
+        description: GSEA weighting exponent (gseaParam).
+      min_set_size:
+        type: integer
+        default: 5
+        description: Minimum gene-set size.
+      max_set_size:
+        type: integer
+        default: 500
+        description: Maximum gene-set size.
+      permutations:
+        type: integer
+        default: 1000
+        description: Sample size for fgseaMultilevel (nPermSimple).
+      fdr:
+        type: number
+        default: 0.05
+        description: GSEA BH FDR significance threshold.
+      seed:
+        type: integer
+        default: 12345
+        description: Random seed for reproducibility.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for gsea-results.tsv and gsea-curves.png.
+
+  - name: pathway_score
+    script: ./scripts/rna_pathway_score.R
+    run: [Rscript, ./scripts/rna_pathway_score.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Sample-level pathway activity via GSVA 2.0 (gsva / ssgsea / zscore /
+      plage), optional limma differential pathway test, and clustered heatmap.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Expression matrix TSV/CSV (raw counts auto-converted to log2 CPM).
+      gmt:
+        type: string
+        format: input-path
+        required: true
+        description: Pathway gene-set GMT file.
+      method:
+        type: string
+        enum: [gsva, ssgsea, zscore, plage]
+        default: gsva
+        description: Sample-level scoring method.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV for limma group testing.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        required: false
+        description: Grouping column in metadata for differential pathway activity.
+      min_set_size:
+        type: integer
+        default: 5
+        description: Minimum overlapping genes per pathway.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for pathway-scores.tsv, pathway-group-tests.tsv, and pathway-heatmap.png.

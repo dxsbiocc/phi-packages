@@ -16,4 +16,4 @@ components:
     - skills/germline-workflow
 environments:
   clinical-germline:
-    spec: environments/clinical-germline/environment.yml
+    pyproject: environments/pyproject.toml

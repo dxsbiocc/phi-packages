@@ -15,4 +15,4 @@ components:
     - skills/proteomics-workflow
 environments:
   proteomics:
-    spec: environments/proteomics/environment.yml
+    pyproject: environments/pyproject.toml

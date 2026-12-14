@@ -16,4 +16,4 @@ components:
     - skills/chem-workflow
 environments:
   drug-discovery:
-    spec: environments/drug-discovery/environment.yml
+    pyproject: environments/pyproject.toml

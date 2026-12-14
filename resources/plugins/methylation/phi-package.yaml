@@ -16,4 +16,4 @@ components:
     - skills/methylation-workflow
 environments:
   methylation:
-    spec: environments/methylation/environment.yml
+    pyproject: environments/pyproject.toml

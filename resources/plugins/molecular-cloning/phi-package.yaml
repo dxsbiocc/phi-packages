@@ -16,4 +16,4 @@ components:
     - skills/cloning-workflow
 environments:
   molecular-cloning:
-    spec: environments/molecular-cloning/environment.yml
+    pyproject: environments/pyproject.toml

@@ -15,4 +15,4 @@ components:
     - skills/genomics-workflow
 environments:
   genomics:
-    spec: environments/genomics/environment.yml
+    pyproject: environments/pyproject.toml
