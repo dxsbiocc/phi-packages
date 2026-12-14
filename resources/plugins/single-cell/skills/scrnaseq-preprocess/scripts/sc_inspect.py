@@ -8,6 +8,7 @@ import sys
 
 import click
 import numpy as np
+import pandas as pd
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _LIB_DIR = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", "..", "lib"))
@@ -28,10 +29,10 @@ def _summarize_obs_columns(adata) -> list[dict]:
             "n_unique": n_unique,
             "n_missing": n_missing,
         }
-        if n_unique <= 20 and not np.issubdtype(ser.dtype, np.floating):
+        if n_unique <= 20 and not pd.api.types.is_float_dtype(ser.dtype):
             vc = ser.astype(str).value_counts().head(10)
             entry["top_values"] = {str(k): int(v) for k, v in vc.items()}
-        elif np.issubdtype(ser.dtype, np.number):
+        elif pd.api.types.is_numeric_dtype(ser.dtype):
             vals = ser.dropna().to_numpy(dtype=np.float64)
             if vals.size:
                 entry["range"] = [round(float(np.min(vals)), 4), round(float(np.max(vals)), 4)]

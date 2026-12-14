@@ -77,14 +77,14 @@ jobs:
 
           # Expand and relocate R.framework using the verified prototype relocator
           PKG="${PKG}" R_VERSION="${R_VERSION}" WORK="${WORK}" node --experimental-strip-types --input-type=module -e '
-            import { ensureRuntime } from "./prototypes/phi-r/runtime.ts";
+            import { provisionR } from "./prototypes/phi-r/runtime.ts";
             import { createHash } from "node:crypto";
             import { readFileSync } from "node:fs";
             const pkg = process.env.PKG;
             const ver = process.env.R_VERSION;
             const minor = ver.split(".").slice(0, 2).join(".");
             const sha = createHash("sha256").update(readFileSync(pkg)).digest("hex");
-            const rHome = await ensureRuntime(
+            const provisioned = await provisionR(
               {
                 version: ver,
                 kind: "macos-pkg",
@@ -94,9 +94,9 @@ jobs:
                 rHome: `R.framework/Versions/${minor}-arm64/Resources`
               },
               pkg,
-              `${process.env.WORK}/staged`
+              `${process.env.WORK}/staged/r-${ver}`
             );
-            console.log("Relocated R_HOME:", rHome);
+            console.log("Relocated R_HOME:", provisioned.rHome, "patched:", provisioned.patched);
           '
 
           R_DIR=$(find "${WORK}/staged" -maxdepth 1 -mindepth 1 -type d | head -n 1)
