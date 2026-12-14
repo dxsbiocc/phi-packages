@@ -1,0 +1,149 @@
+name: Lock R Environments (r.lock.json)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target to lock: 'all', 'phi-base', or a plugin id (e.g. 'bulk-rna-seq')"
+        required: true
+        default: "all"
+      commit_changes:
+        description: "Commit and push generated r.lock.json files back to the branch"
+        required: true
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "resources/environments/**/r.yaml"
+      - "resources/plugins/**/environments/r.yaml"
+      - "scripts/phi-r/r-lock.R"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lock-r-envs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lock-r-environments:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check portable R 4.5.3 runtimes on dl.omicsagent.cn
+        run: |
+          set -euo pipefail
+          for url in \
+            "https://dl.omicsagent.cn/runtimes/r/4.5.3/r-4.5.3-darwin-arm64.tar.gz" \
+            "https://dl.omicsagent.cn/runtimes/r/4.5.3/r-4.5.3-win-x64.zip"; do
+            if ! curl -fsI "$url" > /dev/null; then
+              echo "::error::Missing portable R runtime at $url. Run 'Build Env Artifacts (R Runtime & Gapfill)' first and upload artifacts to dl.omicsagent.cn/runtimes/r/4.5.3/."
+              exit 1
+            fi
+          done
+          echo "Portable R 4.5.3 runtimes are reachable."
+
+      - name: Setup R 4.5.3
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.5.3"
+          use-public-rspm: true
+
+      - name: Install r-lock.R resolver dependencies
+        run: |
+          Rscript -e 'install.packages(c("yaml", "jsonlite", "digest"), repos = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-01")'
+
+      - name: Cache phi-r artifact store
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/phi-r-artifacts
+          key: phi-r-artifacts-4.5.3-${{ hashFiles('resources/**/r.yaml', 'scripts/phi-r/r-lock.R') }}
+          restore-keys: |
+            phi-r-artifacts-4.5.3-
+
+      - name: Resolve r.yaml -> r.lock.json
+        id: resolve
+        env:
+          TARGET: ${{ github.event.inputs.target || 'all' }}
+          ARTIFACT_DIR: ${{ runner.temp }}/phi-r-artifacts
+        run: |
+          set -u
+          mkdir -p "$ARTIFACT_DIR"
+
+          if [ "$TARGET" = "all" ]; then
+            SPECS=$(find resources/environments resources/plugins -maxdepth 3 -name "r.yaml" | sort)
+          elif [ "$TARGET" = "phi-base" ]; then
+            SPECS="resources/environments/phi-base/r.yaml"
+          else
+            SPECS="resources/plugins/${TARGET}/environments/r.yaml"
+          fi
+
+          if [ -z "$SPECS" ]; then
+            echo "::error::No r.yaml specs matched target=${TARGET}"
+            exit 1
+          fi
+
+          PASSED=()
+          FAILED=()
+          for spec in $SPECS; do
+            if [ ! -f "$spec" ]; then
+              echo "::error::Spec not found: $spec"
+              FAILED+=("$spec (missing)")
+              continue
+            fi
+            lock_out="$(dirname "$spec")/r.lock.json"
+            echo "=== Resolving $spec -> $lock_out ==="
+            if Rscript scripts/phi-r/r-lock.R "$spec" "$lock_out" "$ARTIFACT_DIR"; then
+              PASSED+=("$spec")
+            else
+              echo "::error::Failed to resolve $spec"
+              FAILED+=("$spec")
+            fi
+          done
+
+          {
+            echo "## R Lock Resolution Summary"
+            echo ""
+            echo "- Passed: ${#PASSED[@]}"
+            echo "- Failed: ${#FAILED[@]}"
+            if [ "${#FAILED[@]}" -gt 0 ]; then
+              echo ""
+              echo "### Failed specs"
+              for f in "${FAILED[@]}"; do
+                echo "- \`$f\`"
+              done
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "${#FAILED[@]}" -gt 0 ]; then
+            exit 1
+          fi
+
+      - name: Upload generated r.lock.json manifests
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r-lock-manifests
+          path: |
+            resources/environments/*/r.lock.json
+            resources/plugins/*/environments/r.lock.json
+          if-no-files-found: ignore
+
+      - name: Commit and push updated r.lock.json files
+        if: ${{ github.event_name == 'push' || inputs.commit_changes == true }}
+        run: |
+          set -euo pipefail
+          git add resources/environments/*/r.lock.json resources/plugins/*/environments/r.lock.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No r.lock.json changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(phi-r): update r.lock.json manifests [skip ci]"
+          git push
