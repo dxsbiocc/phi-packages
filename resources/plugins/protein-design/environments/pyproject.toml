@@ -1,0 +1,16 @@
+[project]
+name = "phi-protein-design"
+version = "2.0.0"
+description = "Lightweight local CPU structural biology & evaluation environment for Phi Protein Design (aligned with RosettaCommons/chaperone)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "biotite>=1.0.0",
+    "click>=8.1.0",
+    "numpy>=1.26.0",
+    "pandas>=2.1.0",
+    "scipy>=1.11.0",
+]
+
+[tool.uv]
+package = false
+no-build = true

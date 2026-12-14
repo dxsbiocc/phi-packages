@@ -1,77 +1,125 @@
-# Tool parameter specifications for germline-preprocess
 skill: germline-preprocess
 environment: phi:base@1
-
 tools:
-  - name: vcf_filter
-    script: ./scripts/germ_vcf_filter.py
-    run: [python, ./scripts/germ_vcf_filter.py]
-    approval: write
-    output: ./schemas/vcf-filter-result.json
-    timeoutSeconds: 600
-    description: >-
-      Filter single-sample or trio annotated VCF/VCF.gz (INFO/CSQ or INFO/ANN)
-      or variant TSV/CSV by read depth, genotype quality, coding/splice
-      consequence, and population AF, evaluating Mendelian inheritance fit (de
-      novo, AR homozygous, phased in-trans vs unphased compound het, AD, and
-      X-linked).
-    params:
-      variants:
-        type: string
-        format: input-path
-        required: true
-        description: >-
-          Multi-sample or single-sample annotated VCF (.vcf/.vcf.gz) or
-          VEP/SnpEff TSV/CSV variant table.
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for filtered germline candidates TSV, inheritance
-          gene summary TSV, and filtering funnel figure.
-      proband_id:
-        type: string
-        required: false
-        description: >-
-          Proband sample ID (auto-picked if the input contains a single
-          sample).
-      mother_id:
-        type: string
-        required: false
-        description: >-
-          Mother sample ID for trio de novo and trans compound-heterozygous
-          phasing.
-      father_id:
-        type: string
-        required: false
-        description: >-
-          Father sample ID for trio de novo and trans compound-heterozygous
-          phasing.
-      proband_sex:
-        type: string
-        enum: [unknown, male, female]
-        required: false
-        description: >-
-          Proband biological sex for X-linked hemizygous vs heterozygous
-          evaluation (default unknown).
-      max_af_dominant:
-        type: number
-        required: false
-        description: >-
-          Maximum population allele frequency for dominant/de novo candidates
-          (default 0.0001).
-      max_af_recessive:
-        type: number
-        required: false
-        description: >-
-          Maximum population allele frequency for recessive/X-linked
-          candidates (default 0.01).
-      min_dp:
-        type: integer
-        required: false
-        description: Minimum genotype read depth DP (default 10).
-      min_gq:
-        type: integer
-        required: false
-        description: Minimum genotype quality GQ (default 20).
+- name: vcf_filter
+  script: ./scripts/germ_vcf_filter.py
+  run:
+  - python
+  - ./scripts/germ_vcf_filter.py
+  approval: write
+  timeoutSeconds: 600
+  description: Filter single-sample or trio annotated VCF/VCF.gz (INFO/CSQ or INFO/ANN)
+    or variant TSV/CSV by read depth, genotype quality, coding/splice consequence,
+    and population AF, evaluating Mendelian inheritance fit (de novo, AR homozygous,
+    phased in-trans vs unphased compound het, AD, and X-linked).
+  params:
+    variants:
+      type: string
+      format: input-path
+      required: true
+      description: Multi-sample or single-sample annotated VCF (.vcf/.vcf.gz) or VEP/SnpEff
+        TSV/CSV variant table.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for filtered germline candidates TSV, inheritance
+        gene summary TSV, and filtering funnel figure.
+    proband_id:
+      type: string
+      required: false
+      description: Proband sample ID (auto-picked if the input contains a single sample).
+    mother_id:
+      type: string
+      required: false
+      description: Mother sample ID for trio de novo and trans compound-heterozygous
+        phasing.
+    father_id:
+      type: string
+      required: false
+      description: Father sample ID for trio de novo and trans compound-heterozygous
+        phasing.
+    proband_sex:
+      type: string
+      enum:
+      - unknown
+      - male
+      - female
+      required: false
+      description: Proband biological sex for X-linked hemizygous vs heterozygous
+        evaluation (default unknown).
+    max_af_dominant:
+      type: number
+      required: false
+      description: Maximum population allele frequency for dominant/de novo candidates
+        (default 0.0001).
+    max_af_recessive:
+      type: number
+      required: false
+      description: Maximum population allele frequency for recessive/X-linked candidates
+        (default 0.01).
+    min_dp:
+      type: integer
+      required: false
+      description: Minimum genotype read depth DP (default 10).
+    min_gq:
+      type: integer
+      required: false
+      description: Minimum genotype quality GQ (default 20).
+- name: trio_qc
+  script: ./scripts/germ_trio_qc.py
+  run:
+  - python
+  - ./scripts/germ_trio_qc.py
+  approval: write
+  timeoutSeconds: 600
+  description: Pre-filtering clinical WES/WGS pedigree, genetic sex-check (chrX heterozygosity),
+    KING-robust kinship verification (sample swap, non-paternity, parental consanguinity),
+    and Mendelian inheritance error (MIE) + de novo allele-balance audit on multi-sample
+    VCF/VCF.gz.
+  params:
+    vcf:
+      type: string
+      format: input-path
+      required: true
+      description: Multi-sample or trio VCF/VCF.gz file.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for trio_sample_qc.tsv, trio_relatedness.tsv,
+        mendelian_errors.tsv, and trio_qc_summary.png.
+    proband_id:
+      type: string
+      required: false
+      description: Proband sample ID (defaults to first sample if omitted).
+    mother_id:
+      type: string
+      required: false
+      description: Mother sample ID for trio pedigree verification.
+    father_id:
+      type: string
+      required: false
+      description: Father sample ID for trio pedigree verification.
+    proband_sex:
+      type: string
+      enum:
+      - unknown
+      - male
+      - female
+      required: false
+      description: Reported proband biological sex for chrX sex-mismatch detection
+        (default unknown).
+    min_dp:
+      type: integer
+      required: false
+      description: Minimum genotype read depth DP (default 10).
+    min_gq:
+      type: integer
+      required: false
+      description: Minimum genotype quality GQ (default 20).
+    include_filtered:
+      type: boolean
+      required: false
+      description: Include non-PASS FILTER variants in QC (default false, evaluates
+        PASS/. only).

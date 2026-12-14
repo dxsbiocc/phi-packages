@@ -1,13 +1,11 @@
 # Tool parameter specifications for proteomics-de-ptm
 skill: proteomics-de-ptm
-environment: phi:base@1
-
+environment: plugin:proteomics
 tools:
   - name: de
-    script: ./scripts/prot_de.py
-    run: [python, ./scripts/prot_de.py]
+    script: ./scripts/prot_de.R
+    run: [Rscript, ./scripts/prot_de.R]
     approval: write
-    output: ./schemas/de-result.json
     timeoutSeconds: 600
     description: >-
       Differential protein abundance between two conditions using Smyth
@@ -73,10 +71,9 @@ tools:
         description: Output directory for de_results.tsv, de-volcano.png, and de-ma.png.
 
   - name: ptm
-    script: ./scripts/prot_ptm.py
-    run: [python, ./scripts/prot_ptm.py]
+    script: ./scripts/prot_ptm.R
+    run: [Rscript, ./scripts/prot_ptm.R]
     approval: write
-    output: ./schemas/ptm-result.json
     timeoutSeconds: 600
     description: >-
       PTM / phosphoproteomics site-level differential analysis with optional

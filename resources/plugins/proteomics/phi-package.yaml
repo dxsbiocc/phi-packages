@@ -1,13 +1,13 @@
 schemaVersion: 1
 id: proteomics
 type: plugin
-version: 1.0.0
+version: 2.0.0
 title: Proteomics
 summary: >-
-  Downstream quantitative MS proteomics and PTM/phosphoproteomics plugin
-  (prot_): peptide rollup, MaxQuant/DIA-NN/FragPipe QC, MinProb/kNN imputation,
-  ComBat batch correction, moderated linear models (covariates/paired), PTM +
-  KSEA, detected-proteome ORA/GSEA, and co-abundance hubs.
+  R/Bioconductor MS proteomics & PTM plugin (prot_): upstream quantms workflow,
+  MaxQuant/DIA-NN/FragPipe QC & peptide rollup, MinProb/kNN imputation & ComBat,
+  limma/DEqMS differential abundance, total-protein-normalized PTM & KSEA,
+  detected-proteome ORA/fgsea, and igraph co-abundance networks.
 toolPrefix: prot
 components:
   agents:
@@ -19,4 +19,5 @@ components:
     - skills/proteomics-enrichment-network
 environments:
   proteomics:
-    pyproject: environments/pyproject.toml
+    spec: environments/environment.yml
+    r: environments/r.yaml

@@ -7,7 +7,6 @@ tools:
     script: ./scripts/chem_standardize.py
     run: [python, ./scripts/chem_standardize.py]
     approval: write
-    output: ./schemas/standardize-result.json
     timeoutSeconds: 600
     description: >-
       Standardize small-molecule structures (TSV/CSV/SMI/SDF): strip salts and

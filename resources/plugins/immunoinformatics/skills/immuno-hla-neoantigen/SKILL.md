@@ -62,3 +62,9 @@ Verify the structured JSON output on stdout and inspect generated tables, figure
 - **2-field (4-digit) HLA resolution requirement**: Peptide-MHC binding depends on the peptide-binding groove (2-field resolution, e.g. `HLA-A*02:01`); flag 1-field calls as insufficient for reliable affinity prediction.
 - **Agretopicity & self-tolerance**: Strong mutant MHC binding alone is insufficient—check the mutant-to-wildtype affinity ratio (agretopicity), clonal VAF/CCF, and RNA expression to prioritize truly immunogenic neoantigens.
 - **Surrogate PSSM vs NetMHCpan/MHCflurry**: When upstream NetMHCpan/MHCflurry predictions are absent and built-in PSSM scoring is used, explicitly report scores as first-pass triage requiring orthogonal predictor validation.
+
+### Added Tool: `imm_mhc_bind_predict`
+
+| Tool | Script | Purpose |
+|---|---|---|
+| `imm_mhc_bind_predict` | `./scripts/imm_mhc_bind_predict.py` | HLA Class I peptide-MHC binding prediction (`mhcflurry`/`netMHCpan` or built-in 12-supertype SMM/PSSM calibrated on a 10,000-peptide human proteome background) + agretopicity (`wt_ic50_nm / ic50_nm`), directly feeding `imm_neoantigen_prioritize` |

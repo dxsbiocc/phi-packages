@@ -1,65 +1,68 @@
 # Tool parameter specifications for multiomics-subtyping
 skill: multiomics-subtyping
-environment: phi:base@1
-
+environment: plugin:multi-omics
 tools:
   - name: subtype
-    script: ./scripts/mo_subtype.py
-    run: [python, ./scripts/mo_subtype.py]
+    script: ./scripts/mo_subtype.R
+    run: [Rscript, ./scripts/mo_subtype.R]
     approval: write
-    output: ./schemas/subtype-result.json
     timeoutSeconds: 600
     description: >-
-      Discover multi-omics molecular subtypes via Wang et al. (2014) Similarity
-      Network Fusion (SNF): constructs scaled exponential affinity networks across
-      2+ matched modalities, performs iterative K-NN message-passing network fusion,
-      auto-selects optimal K via normalized Laplacian eigengap + silhouette (or
-      uses fixed k_clusters), reports per-modality NMI concordance, and exports
-      cluster assignments, fused similarity matrix, and heatmap + spectral plots.
+      Wang et al. (2014) Similarity Network Fusion (SNFtool) multi-omics
+      subtyping with eigengap/silhouette K selection, per-modality NMI,
+      external ARI/NMI, and optional Kaplan-Meier survival validation.
     params:
       matrices:
-        type: array
-        items:
-          type: string
-        required: true
-        description: Two or more feature x sample TSV/CSV paths, optionally formatted 'modality=path'.
-      output_dir:
         type: string
-        format: project-path
         required: true
-        description: Output directory for snf_cluster_assignments.tsv, snf_fused_similarity.tsv, and snf_fused_heatmap_embedding.png.
+        description: Comma-separated named matrices (name=path,name2=path2).
       transforms:
-        type: array
-        items:
-          type: string
+        type: string
         required: false
-        description: Optional per-block transforms ('auto', 'none', 'log1p', 'clr', 'zscore') matching matrices order.
+        description: Optional per-modality transforms (e.g. rna=zscore,microbiome=clr).
       metadata:
         type: string
         format: input-path
         required: false
-        description: Optional sample metadata TSV/CSV for external label concordance checks.
+        description: Optional sample metadata TSV/CSV.
       sample_col:
         type: string
-        required: false
-        description: Sample ID column in metadata (default first column).
+        default: sample
+        description: Sample ID column in metadata.
       group_col:
         type: string
         required: false
-        description: Optional reference label column in metadata to evaluate ARI, NMI, and chi-square association.
+        description: Optional external clinical/subtype column for ARI/NMI/chi-square validation.
+      time_col:
+        type: string
+        required: false
+        description: Optional survival time column for Kaplan-Meier subtype stratification.
+      event_col:
+        type: string
+        required: false
+        description: Optional survival event column (0/1) for Kaplan-Meier validation.
       k_clusters:
         type: integer
         required: false
-        description: Optional fixed number of molecular subtypes (if omitted, selected via eigengap + silhouette).
+        description: Number of subtypes K (omit to auto-select via eigengap + silhouette).
       n_neighbors:
         type: integer
         default: 15
-        description: Local K-nearest neighbors bandwidth for SNF affinity & sparse kernel construction (default 15).
+        description: K-NN neighborhood size for SNF affinityMatrix.
+      sigma:
+        type: number
+        default: 0.5
+        description: SNF affinity variance hyperparameter alpha/sigma.
       n_iters:
         type: integer
-        default: 15
-        description: Iterative SNF cross-modality network fusion steps (default 15).
-      seed:
+        default: 20
+        description: Number of SNF diffusion iterations.
+      max_features:
         type: integer
-        default: 42
-        description: Deterministic random seed for spectral K-means clustering (default 42).
+        default: 2000
+        description: Top variable features per modality.
+      output_dir:
+        type: string
+        format: output-dir
+        default: results/snf
+        description: Output directory.

@@ -17,7 +17,6 @@ tools:
   - edit
   - skill_run
 skills:
-  - cloning-workflow
   - cloning-primer-design
   - cloning-assembly
   - cloning-verification
@@ -64,7 +63,6 @@ Load only the skill(s) matching the active stage of the study:
 
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
-| Workflow triage, methodological gates & boundaries | `cloning-workflow` | Orchestrator + `references/analysis-playbook.md` |
 | Design PCR and cloning primers with SantaLucia nearest-neighbor Tm, GC%, 3' clamp, hairpin/dimer checks, and optimize coding sequences for target host codon usage while eliminating forbidden restriction sites | `cloning-primer-design` | `design_primers`, `codon_optimize` |
 | Simulate and validate Golden Gate (BsaI/BsmBI overhang fidelity), Gibson/HiFi homology overlap, and restriction-ligation plasmid assemblies with frame and junction checks | `cloning-assembly` | `assemble_construct` |
 | Align Sanger sequencing reads (FASTA/FASTQ/AB1 text exports) against the expected plasmid construct to detect point mutations, indels, frameshifts, and coverage gaps | `cloning-verification` | `sanger_verify` |
@@ -86,3 +84,5 @@ You are Phi's molecular cloning, construct engineering, and Sanger verification 
 2. **Never trust codon optimization without verifying 100% amino-acid identity and cloning-site clearance**: Always confirm zero unintended mutations in the translated protein sequence and zero retained `BsaI`/`BsmBI`/`BbsI` or cloning MCS sites before gene synthesis.
 3. **Audit Golden Gate overhang fidelity before ordering parts**: Flag palindromic overhangs (`ATAT`, `GCGC`, `ACGT`, `TGCA`), duplicate or reverse-complement-colliding overhangs, 1-bp mismatch crosstalk pairs, and any internal retained Type IIS sites inside the assembled plasmid.
 4. **Verify circular plasmid junctions and secondary chromatogram peaks**: In `mc_sanger_verify`, never call a colony clean solely from basecalls without inspecting secondary peak ratios ($I_2 / (I_1 + I_2) \ge 0.15$) in `.ab1` traces — mixed colonies and heterozygous edits frequently hide behind high-amplitude primary peaks.
+
+- Use `mc_digest_gel` (in `cloning-verification`) for analytical restriction digest verification, virtual gel simulation, and diagnostic enzyme selection before sequencing.

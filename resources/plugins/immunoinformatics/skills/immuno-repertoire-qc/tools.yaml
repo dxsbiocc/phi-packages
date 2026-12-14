@@ -7,7 +7,6 @@ tools:
     script: ./scripts/imm_repertoire_inspect.py
     run: [python, ./scripts/imm_repertoire_inspect.py]
     approval: write
-    output: ./schemas/repertoire-inspect-result.json
     timeoutSeconds: 600
     description: >-
       Harmonize AIRR, 10x Cell Ranger V(D)J, TRUST4, and MiXCR repertoire
@@ -54,7 +53,6 @@ tools:
     script: ./scripts/imm_diversity.py
     run: [python, ./scripts/imm_diversity.py]
     approval: write
-    output: ./schemas/diversity-result.json
     timeoutSeconds: 600
     description: >-
       Compute per-sample repertoire diversity (Shannon entropy in bits and

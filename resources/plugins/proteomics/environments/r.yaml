@@ -1,0 +1,51 @@
+# phi-r environment spec for proteomics (Windows & macOS).
+# Linux uses environment.yml (conda/bioconda).
+backend: phi-r
+id: proteomics
+r: "4.5.3"
+bioconductor: "3.22"
+platforms: [darwin-arm64, win-x64]
+repos:
+  cran:
+    url: https://packagemanager.posit.co/cran/2026-12-01
+    mirrors: []
+  bioc:
+    url: https://bioconductor.org/packages/3.22/bioc
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc]
+  bioc_ann:
+    url: https://bioconductor.org/packages/3.22/data/annotation
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/data/annotation]
+  gapfill:
+    url: https://dl.omicsagent.cn/r-gapfill
+    mirrors: []
+  dl:
+    url: https://dl.omicsagent.cn
+    mirrors: []
+packages:
+  # CLI, JSON, I/O, tidyverse
+  - optparse
+  - jsonlite
+  - data.table
+  - dplyr
+  - tidyr
+  - tibble
+  - stringr
+  - openssl
+  # Core Proteomics Bioconductor stack
+  - limma
+  - DEqMS
+  - impute
+  - sva
+  - clusterProfiler
+  - fgsea
+  - msigdbr
+  - igraph
+  # Publication-grade plotting
+  - ggplot2
+  - ggprism
+  - ggrepel
+  - pheatmap
+  - patchwork
+  - RColorBrewer
+  - scales
+  - ragg

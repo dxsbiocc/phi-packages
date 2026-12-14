@@ -25,7 +25,6 @@ tools:
   - wrapper_wait
   - wrapper_cancel
 skills:
-  - gwas-workflow
   - gwas-preprocess-meta
   - gwas-heritability-finemap
   - gwas-prs
@@ -70,7 +69,6 @@ Load only the skill(s) matching the active stage of the study:
 
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
-| Workflow triage, methodological gates & boundaries | `gwas-workflow` | Orchestrator + `references/analysis-playbook.md` |
 | Harmonize GWAS summary statistics (effect/other alleles, build, Z-scores, SE/P consistency, MAF filters) and perform multi-cohort GWAS meta-analysis QC with genomic inflation (lambda_GC), Cochran's Q, and I^2 heterogeneity | `gwas-preprocess-meta` | `sumstats_harmonize`, `meta_qc` |
 | Interpret LDSC SNP-heritability (`h2`), attenuation ratio, and cross-trait genetic correlation (`rg`) tables, and compute Bayesian locus fine-mapping PIPs and 95% credible sets | `gwas-heritability-finemap` | `ldsc_interpret`, `finemap` |
 | Evaluate polygenic risk scores (PRS) against binary or quantitative phenotypes (incremental R^2/Nagelkerke R^2, AUC, decile odds ratios, calibration, and ancestry-stratified portability) | `gwas-prs` | `prs_eval` |
@@ -87,6 +85,7 @@ Load only the skill(s) matching the active stage of the study:
 | LDSC $h^2$, intercept, attenuation & $r_g$ | — | `gwas_ldsc_interpret` | — |
 | SuSiE-RSS / ABF fine-mapping & 95% CS | — | `gwas_finemap` | — |
 | Multi-cohort allele QC, FE/RE meta-analysis | — | `gwas_meta_qc` | — |
+| Individual-level C+T PRS computation (VCF/dosage) | — | `gwas_prs_score` | — |
 | PRS $\Delta R^2$/AUC/C-index & risk quantiles | — | `gwas_prs_eval` | — |
 | Two-sample MR & cis-colocalization | — | — | `mr_harmonize`, `mr_estimate`, `mr_coloc` |
 

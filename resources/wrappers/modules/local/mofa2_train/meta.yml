@@ -1,0 +1,74 @@
+name: mofa2_train
+description: Train a Bayesian Multi-Omics Factor Analysis v2 (MOFA+) model via containerized mofapy2 with partial/missing-view support, multi-group modeling, and optional GPU acceleration, outputting an HDF5 model for downstream R MOFA2 analysis.
+keywords:
+  - multi-omics
+  - mofa2
+  - mofapy2
+  - latent-factors
+  - variational-inference
+tools:
+  - mofapy2:
+      description: Multi-Omics Factor Analysis v2 (MOFA+) Python variational Bayes backend.
+      homepage: https://biofam.github.io/MOFA2/
+      licence:
+        - LGPL-3.0
+input:
+  - meta:
+      type: map
+      description: Study or run metadata map
+  - views_sheet:
+      type: file
+      description: CSV/TSV manifest with columns view,path[,likelihood]
+  - view_files:
+      type: file
+      description: Staged omics view matrix files referenced by views_sheet
+  - metadata:
+      type: file
+      description: Optional sample metadata TSV/CSV for multi-group MOFA+
+  - sample_col:
+      type: string
+      description: Sample ID column name in metadata
+  - group_col:
+      type: string
+      description: Optional group column name in metadata for multi-group modeling
+  - num_factors:
+      type: integer
+      description: Number of latent factors to train
+  - convergence_mode:
+      type: string
+      description: ELBO convergence precision (fast, medium, slow)
+  - maxiter:
+      type: integer
+      description: Maximum variational EM iterations
+  - scale_views:
+      type: boolean
+      description: Scale each view to unit variance before training
+  - scale_groups:
+      type: boolean
+      description: Scale each group to unit variance before training
+  - gpu_mode:
+      type: boolean
+      description: Enable CuPy/CUDA GPU acceleration
+  - seed:
+      type: integer
+      description: Random seed for reproducible training
+output:
+  - model_hdf5:
+      type: file
+      description: Trained MOFA2 HDF5 model for downstream R MOFA2::load_model()
+  - factors_tsv:
+      type: file
+      description: Posterior factor expectation matrix (samples x factors)
+  - variance_tsv:
+      type: file
+      description: Variance explained (R2 %) per group, view, and factor
+  - summary_json:
+      type: file
+      description: JSON run summary and input view audit
+  - versions:
+      type: file
+      description: Software versions YAML
+authors:
+  - '@dengxsh'
+maintainers:
+  - '@dengxsh'

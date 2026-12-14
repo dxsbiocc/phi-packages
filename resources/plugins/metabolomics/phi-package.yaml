@@ -13,7 +13,6 @@ components:
   agents:
     - agents/Metabolomics.md
   skills:
-    - skills/metabolomics-workflow
     - skills/metabolomics-preprocess
     - skills/metabolomics-stats
     - skills/metabolomics-annotation-pathway

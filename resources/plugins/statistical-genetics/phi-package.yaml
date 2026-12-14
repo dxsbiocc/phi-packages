@@ -13,7 +13,6 @@ components:
   agents:
     - agents/StatisticalGenetics.md
   skills:
-    - skills/gwas-workflow
     - skills/gwas-preprocess-meta
     - skills/gwas-heritability-finemap
     - skills/gwas-prs

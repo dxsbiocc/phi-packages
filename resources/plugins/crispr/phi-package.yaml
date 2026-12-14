@@ -13,7 +13,6 @@ components:
   agents:
     - agents/Crispr.md
   skills:
-    - skills/crispr-workflow
     - skills/crispr-guide-design
     - skills/crispr-screen-analysis
     - skills/crispr-editing-quant

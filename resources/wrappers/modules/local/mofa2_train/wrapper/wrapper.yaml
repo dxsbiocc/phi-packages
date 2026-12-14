@@ -1,0 +1,84 @@
+# Agent-facing wrapper adapter for the local mofa2_train module at ../main.nf.
+# Follows docs/contracts/wrapper.md.
+id: local/modules/mofa2-train
+name: MOFA+ (mofapy2) Model Training
+summary: Heavy-compute containerized MOFA+ (mofapy2) Bayesian factor model training across 2+ omics views with missing-view support, multi-group modeling, and optional GPU acceleration. Outputs an HDF5 model for downstream R MOFA2 analysis.
+params:
+  views_sheet:
+    kind: input
+    type: file
+    required: true
+    description: CSV or TSV manifest with columns view, path, and optional likelihood (gaussian|poisson|bernoulli).
+  metadata:
+    kind: input
+    type: file
+    required: false
+    description: Optional sample metadata TSV/CSV (required only when using group_col for multi-group MOFA+).
+  sample_col:
+    kind: option
+    type: string
+    required: false
+    description: Sample ID column in metadata (default sample).
+  group_col:
+    kind: option
+    type: string
+    required: false
+    description: Optional metadata column defining sample groups for multi-group MOFA+.
+  num_factors:
+    kind: option
+    type: integer
+    required: false
+    minimum: 2
+    maximum: 50
+    description: Number of latent factors to infer (default 10).
+  convergence_mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - fast
+      - medium
+      - slow
+    description: Variational EM convergence precision (fast, medium, slow).
+  maxiter:
+    kind: option
+    type: integer
+    required: false
+    minimum: 50
+    maximum: 10000
+    description: Maximum number of variational EM iterations (default 1000).
+  scale_views:
+    kind: option
+    type: boolean
+    required: false
+    description: Scale each view to unit variance prior to training (recommended when views have different dynamic ranges).
+  scale_groups:
+    kind: option
+    type: boolean
+    required: false
+    description: Scale each group to unit variance prior to training.
+  gpu_mode:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable GPU-accelerated training via CuPy/CUDA (requires GPU container runtime).
+  seed:
+    kind: option
+    type: integer
+    required: false
+    description: Random seed for reproducible MOFA+ variational inference (default 42).
+  args:
+    kind: option
+    type: string
+    required: false
+    description: Extra command-line arguments passed to run_mofa2_train.py.
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for trained MOFA2 HDF5 model, factor table, and variance explained table.
+outputs:
+  mofa2:
+    type: directory
+    path: ${outdir}/mofa2
+    primary: true

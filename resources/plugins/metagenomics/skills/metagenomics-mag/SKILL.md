@@ -1,14 +1,13 @@
 ---
 name: metagenomics-mag
 description: >-
-  Downstream analysis of metagenome assembly and MAGs: QUAST assembly
-  statistics (N50/L50), CheckM/CheckM2 MIMAG quality tiering, bin filtering,
-  joined MAG table (GTDB-Tk + CoverM abundance + dRep clusters), Prokka /
-  Prodigal / eggNOG gene, KO/COG and rRNA/tRNA summaries, AMR/virulence/BGC
-  trait aggregation, KEGG/gapseq/SBML metabolic completeness, and GTDB-tree
-  patristic distances.
+  Downstream MAG (Metagenome-Assembled Genome) analysis in R/Bioconductor:
+  QUAST assembly & CheckM2 MIMAG quality tiering + bin filtering, unified
+  CheckM2/GTDB-Tk/CoverM/dRep master table, eggNOG KO matrix & Prokka MIMAG
+  rRNA/tRNA structural verification, AMR/virulence & KEGG metabolic module
+  completeness heatmaps, and GTDB-Tk patristic distances + ggtree visualization.
 phi:
-  environment: phi:base@1
+  environment: plugin:metagenomics
   tools: ./tools.yaml
   attachTo:
     - Metagenomics
@@ -16,44 +15,101 @@ phi:
 
 # Role & Scope
 
-Own the deterministic downstream chain of metagenome assembly and MAG recovery: QUAST stats → MIMAG quality grading → bin filtering → joined MAG table → gene/KO/COG annotation summaries → AMR/virulence/BGC traits → metabolic completeness & GEM stats → GTDB patristic tree distances. Heavy upstream computation (`nf-core/mag` or stepwise `megahit`/`spades` → `metabat2`/`maxbin2`/`concoct` → `dastool` → `checkm2` → `drep` / `gtdbtk` / `coverm` / `prokka` / `eggnogmapper` / `amrfinderplus` / `abricate` / `rgi` / `antismash`) runs through wrappers, not here. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
+Execute **downstream** MAG quality grading, master table integration, functional/metabolic trait summarization, and GTDB phylogenetic tree analysis (`ape` + `ggtree`) in R/Bioconductor (`plugin:metagenomics`). Full CLI flags live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard steps directly from the plugin. When custom logic is needed, copy the script and `../../lib/_common.py` into `<project>/scripts/`, adapt the copy, and never edit plugin files.
+> **Heavy Upstream Boundary (Use Wrappers)**: Metagenome assembly (`MEGAHIT`/`SPAdes`), binning (`MetaBAT2`/`MaxBin2`/`CONCOCT`/`DAS Tool`), `CheckM2`, `dRep`, `GTDB-Tk`, `CoverM`, `Prokka`, `eggNOG-mapper`, `AMRFinderPlus`/`ABRicate`, and `antiSMASH` are heavy compute tasks that run via **`nf-core/workflows/mag`**, **`nf-core/modules/checkm2`**, and **`nf-core/modules/drep`** (documented in `metagenomics-workflow`), never inside this plugin.
 
-Before acting on unfamiliar inputs, read [references/analysis-playbook.md](references/analysis-playbook.md) (per-tool notes live in [references/step-notes/](references/step-notes/) and provenance in [references/maintainers/source-map.md](references/maintainers/source-map.md)).
+**Workspace rule**: Run scripts directly from the plugin for standard MAG downstream reporting. For custom KEGG module sets or custom `ggtree` ring annotations, copy the script + `../../lib/_common.R` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit plugin files.
 
 # Tools
 
-| Tool | Purpose |
-| --- | --- |
-| `assembly_stats.py` (`mg_assembly_stats`) | QUAST `report.tsv` → contigs, total length, N50/N75, L50/L75, GC% per assembly (`>=0 bp` rows) |
-| `bin_qc.py` (`mg_bin_qc`) | CheckM2/CheckM quality table → MIMAG tiers (HQ >90/<5, MQ ≥50/<10) + scatter plot |
-| `bin_filter.py` (`mg_bin_filter`) | Copy passing bin FASTAs into a clean output set + `manifest.tsv` (default MQ floor 50/10) |
-| `mag_table.py` (`mg_mag_table`) | Left-join quality + GTDB-Tk taxonomy + CoverM abundance (low-fraction masking + optional normalization) + dRep clusters |
-| `mag_function.py` (`mg_mag_function`) | Prokka/Prodigal/eggNOG → gene counts, prediction-level MIMAG rRNA/tRNA evidence, `bin × KO` and `bin × COG` matrices |
-| `mag_traits.py` (`mg_mag_traits`) | Aggregate AMRFinderPlus, ABRicate (AMR/VFDB), RGI/CARD, and antiSMASH JSON → traits summary + AMR/BGC matrices |
-| `mag_metabolism.py` (`mg_mag_metabolism`) | Core KEGG module / custom `--module_map` / `gapseq` completeness + CarveMe/gapseq SBML GEM complexity + heatmap |
-| `mag_tree.py` (`mg_mag_tree`) | Pure-Python Newick parsing of GTDB `classify.tree` → pairwise patristic distance matrix + nearest GTDB reference |
+| Tool | Purpose | Jump |
+| --- | --- | --- |
+| `mg_mag_qc.R` | QUAST + CheckM2 MIMAG quality tiering (`HQ_candidate`/`MQ`/`LQ`) + bin FASTA filter | [Usage](#mg_mag_qcr) |
+| `mg_mag_table.R` | Join CheckM2 + GTDB-Tk taxonomy + CoverM abundance + dRep clusters + phylum plot | [Usage](#mg_mag_tabler) |
+| `mg_mag_function.R` | eggNOG `bin × KO` matrix + Prokka GFF3 MIMAG 5S/16S/23S rRNA & ≥18 tRNA check | [Usage](#mg_mag_functionr) |
+| `mg_mag_traits.R` | AMRFinderPlus/ABRicate gene matrix + core KEGG metabolic module completeness heatmap | [Usage](#mg_mag_traitsr) |
+| `mg_mag_tree.R` | GTDB-Tk `classify.tree` patristic distances (`ape`), nearest refs & `ggtree` circular tree | [Usage](#mg_mag_treer) |
 
-# Execution Chain
+---
 
+## `mg_mag_qc.R`
+
+### When to Use
+- Grade CheckM2/CheckM quality tables into MIMAG tiers (`HQ_candidate` >90/<5, `MQ` ≥50/<10, `LQ`), summarize QUAST reports, and optionally filter passing bin FASTAs for downstream `dRep`/`GTDB-Tk`.
+
+### How to Use
+```bash
+Rscript ./scripts/mg_mag_qc.R \
+  --checkm results/checkm2/quality_report.tsv \
+  --quast results/quast/report.tsv \
+  --bins_dir results/bins --min_completeness 50 --max_contamination 10 \
+  --output_dir results/mag_qc
 ```
-QUAST report ──mg_assembly_stats──▶ decide: bin this assembly?
-bin quality  ──mg_bin_qc──────────▶ tiers + scatter ──▶ choose thresholds
-bin FASTAs + quality ──mg_bin_filter──▶ clean set + manifest
-   clean set ──(dRep / GTDB-Tk / CoverM wrappers)──▶ summaries
-quality + gtdb + coverm + drep ──mg_mag_table──▶ mag-table.tsv + phylum plot
-   clean set ──(prokka / prodigal / eggnogmapper wrappers)──▶ annotations
-prokka + prodigal + eggnog ──mg_mag_function──▶ gene counts + KO/COG matrices
-ko_matrix / gapseq / sbml   ──mg_mag_metabolism──▶ KEGG module completeness + GEM stats + heatmap
-amrfinder / abricate / rgi / antismash ──mg_mag_traits──▶ MAG AMR/virulence/BGC matrix + overview plot
-GTDB classify.tree (+ summary) ──mg_mag_tree──▶ patristic distances + nearest refs
+
+---
+
+## `mg_mag_table.R`
+
+### When to Use
+- Merge MAG QC, GTDB-Tk taxonomy, CoverM abundance, and dRep cluster IDs into a unified publication table and phylum barplot.
+
+### How to Use
+```bash
+Rscript ./scripts/mg_mag_table.R \
+  --qc_table results/mag_qc/mag_mimag_qc.tsv \
+  --gtdb results/gtdbtk/gtdbtk.bac120.summary.tsv \
+  --coverm results/coverm/abundances.tsv \
+  --drep results/drep/data_tables/Cdb.csv \
+  --output_dir results/mag_table
 ```
+
+---
+
+## `mg_mag_function.R`
+
+### When to Use
+- Build a `KO × MAG` matrix from eggNOG-mapper outputs and verify strict MIMAG HQ structural criteria (5S/16S/23S rRNA + ≥18 tRNAs) from Prokka `.gff` files.
+
+### How to Use
+```bash
+Rscript ./scripts/mg_mag_function.R \
+  --eggnog_dir results/eggnog --gff_dir results/prokka \
+  --output_dir results/mag_function
+```
+
+---
+
+## `mg_mag_traits.R`
+
+### When to Use
+- Summarize AMR/virulence gene presence (`AMRFinderPlus`/`ABRicate`) and compute core microbial KEGG metabolic module completeness (glycolysis, TCA, butyrate/propionate, nitrogen/sulfur cycling, B12).
+
+### How to Use
+```bash
+Rscript ./scripts/mg_mag_traits.R \
+  --ko_matrix results/mag_function/mag_ko_matrix.tsv \
+  --amr_table results/amrfinder/combined_amr.tsv \
+  --output_dir results/mag_traits
+```
+
+---
+
+## `mg_mag_tree.R`
+
+### When to Use
+- Compute pairwise patristic distances, find nearest GTDB references (`ape`), and render a circular phylogenetic tree (`ggtree`) from GTDB-Tk `classify.tree`.
+
+### How to Use
+```bash
+Rscript ./scripts/mg_mag_tree.R \
+  --tree results/gtdbtk/gtdbtk.bac120.classify.tree \
+  --output_dir results/mag_tree
+```
+
+---
 
 # Pitfalls & Troubleshooting
 
-- **Strict MIMAG HQ caveat**: Completeness >90% and contamination <5% alone are not full MIMAG HQ without 5S/16S/23S rRNA and ≥18 tRNAs. Disclose this caveat in every report; `mag_function.py` checks Prokka's prediction-level rRNA/tRNA (`mimag_structural_pass`).
-- **dRep & CoverM after `nf-core/mag`**: `dRep` and `CoverM` are separate wrappers after `nf-core/mag` 5.5.0; run them on the `bin_filter.py` clean bin set.
-- **Database disk & consent gate**: GTDB-Tk (~80+ GB) and CheckM2 require large local databases; confirm disk space and user consent before launching wrappers that download them.
-- **Homology vs phenotype**: `mag_traits.py` and `mag_metabolism.py` report sequence-based predictions from upstream wrappers, not phenotypic resistance or active metabolite secretion.
-- **Tree rendering out of scope**: `mag_tree.py` computes exact patristic distances and nearest GTDB references; visual tree rendering is external.
+- **Strict MIMAG HQ caveat**: Completeness >90% and contamination <5% alone is `HQ_candidate`; strict MIMAG HQ requires 5S/16S/23S rRNA and ≥18 tRNAs verified via `mg_mag_function.R`.
+- **Homology vs phenotype**: `mg_mag_traits.R` summarizes sequence-homology predictions, not phenotypic antimicrobial resistance or active metabolite secretion.

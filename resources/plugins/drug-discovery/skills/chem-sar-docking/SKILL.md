@@ -62,3 +62,9 @@ Verify the structured JSON output on stdout and inspect generated tables, figure
 
 - Convert IC50/Ki/EC50 to consistent pActivity (`-log10(M)`) before computing activity-cliff potency deltas.
 - Docking scores are relative enrichment metrics within a binding pocket, not absolute experimental binding free energies.
+
+### Added Tool: `chem_dock_and_score`
+
+| Tool | Script | Purpose |
+|---|---|---|
+| `chem_dock_and_score` | `./scripts/chem_dock_and_score.py` | 3D ligand-pocket docking & AutoDock Vina (2010) empirical scoring (`rdkit_vina_score` built-in or external `vina`/`smina`/`gnina`), emitting docked PDB poses and `docking_scores.tsv` directly consumable by `chem_docking_eval` |

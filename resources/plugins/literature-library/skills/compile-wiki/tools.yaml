@@ -8,7 +8,6 @@ tools:
   - python
   - ./scripts/wiki_pending.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 120
   description: List saved papers that have no wiki page yet and write one compile batch for the agent
     to fill (see skill compile-wiki). Also lists concept pages that still need a Definition.
@@ -41,7 +40,6 @@ tools:
   - python
   - ./scripts/wiki_apply.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 120
   description: Validate the agent's batch results and write source pages, concept pages, index links and
     tags. Each result is checked on its own.
@@ -64,7 +62,6 @@ tools:
   - python
   - ./scripts/wiki_lint.py
   approval: read
-  output: ./schemas/tool-result.json
   timeoutSeconds: 60
   description: 'Check the wiki vault: papers missing from the index, broken links, orphan pages, stale
     review banners, concepts without a Definition.'

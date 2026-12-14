@@ -7,7 +7,6 @@ tools:
     script: ./scripts/gwas_ldsc_interpret.py
     run: [python, ./scripts/gwas_ldsc_interpret.py]
     approval: write
-    output: ./schemas/ldsc-interpret-result.json
     timeoutSeconds: 600
     description: >-
       Run Bulik-Sullivan (2015) heteroscedasticity-weighted LD Score
@@ -63,7 +62,6 @@ tools:
     script: ./scripts/gwas_finemap.py
     run: [python, ./scripts/gwas_finemap.py]
     approval: write
-    output: ./schemas/finemap-result.json
     timeoutSeconds: 600
     description: >-
       Run SuSiE-RSS multi-causal statistical fine-mapping on single-locus

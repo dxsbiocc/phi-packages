@@ -1,0 +1,15 @@
+{
+  "views_sheet": null,
+  "metadata": null,
+  "sample_col": "sample",
+  "group_col": "",
+  "num_factors": 10,
+  "convergence_mode": "medium",
+  "maxiter": 1000,
+  "scale_views": true,
+  "scale_groups": false,
+  "gpu_mode": false,
+  "seed": 42,
+  "args": "",
+  "outdir": "results"
+}

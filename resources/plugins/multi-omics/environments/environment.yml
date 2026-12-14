@@ -1,0 +1,40 @@
+name: multi-omics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-dplyr
+  - r-tidyr
+  - r-tibble
+  - r-stringr
+  - r-openssl
+  - r-matrixstats
+  - bioconductor-mofa2
+  - bioconductor-mixomics
+  - r-vegan
+  - r-factominer
+  - r-snftool
+  - r-ppcor
+  - r-cluster
+  - r-aricode
+  - r-igraph
+  - r-survival
+  - r-survminer
+  - bioconductor-fgsea
+  - r-msigdbr
+  - bioconductor-clusterprofiler
+  - bioconductor-limma
+  - r-ggplot2
+  - r-ggprism
+  - r-ggrepel
+  - r-pheatmap
+  - bioconductor-complexheatmap
+  - r-circlize
+  - r-patchwork
+  - r-rcolorbrewer
+  - r-scales
+  - r-ragg

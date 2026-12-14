@@ -7,7 +7,6 @@ tools:
     script: ./scripts/gwas_sumstats_harmonize.py
     run: [python, ./scripts/gwas_sumstats_harmonize.py]
     approval: write
-    output: ./schemas/sumstats-harmonize-result.json
     timeoutSeconds: 600
     description: >-
       Standardize GWAS summary statistics (PLINK2, REGENIE, SAIGE, BOLT-LMM,
@@ -73,7 +72,6 @@ tools:
     script: ./scripts/gwas_meta_qc.py
     run: [python, ./scripts/gwas_meta_qc.py]
     approval: write
-    output: ./schemas/meta-qc-result.json
     timeoutSeconds: 600
     description: >-
       Align alleles across >=2 GWAS cohorts, flag cross-cohort EAF outliers,

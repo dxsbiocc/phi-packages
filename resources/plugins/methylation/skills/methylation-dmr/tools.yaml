@@ -1,13 +1,11 @@
 # Tool parameter specifications for methylation-dmr
 skill: methylation-dmr
-environment: phi:base@1
-
+environment: plugin:methylation
 tools:
   - name: dmr
-    script: ./scripts/meth_dmr.py
-    run: [python, ./scripts/meth_dmr.py]
+    script: ./scripts/meth_dmr.R
+    run: [Rscript, ./scripts/meth_dmr.R]
     approval: write
-    output: ./schemas/dmr-result.json
     timeoutSeconds: 600
     description: >-
       Call Differentially Methylated Cytosines (DMCs) via empirical-Bayes

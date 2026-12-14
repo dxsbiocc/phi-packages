@@ -13,7 +13,6 @@ components:
   agents:
     - agents/WetlabAssay.md
   skills:
-    - skills/assay-workflow
     - skills/assay-qpcr
     - skills/assay-immunoassay
     - skills/assay-kinetics

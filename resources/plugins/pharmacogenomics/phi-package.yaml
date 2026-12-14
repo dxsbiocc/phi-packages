@@ -13,7 +13,6 @@ components:
   agents:
     - agents/Pharmacogenomics.md
   skills:
-    - skills/pgx-workflow
     - skills/pgx-preprocess-curves
     - skills/pgx-synergy
     - skills/pgx-biomarker-cohort

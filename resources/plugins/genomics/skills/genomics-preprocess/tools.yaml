@@ -1,13 +1,11 @@
 # Tool parameter specifications for genomics-preprocess
 skill: genomics-preprocess
-environment: phi:base@1
-
+environment: plugin:genomics
 tools:
   - name: vcf2maf
-    script: ./scripts/gen_vcf2maf.py
-    run: [python, ./scripts/gen_vcf2maf.py]
+    script: ./scripts/gen_vcf2maf.R
+    run: [Rscript, ./scripts/gen_vcf2maf.R]
     approval: write
-    output: ./schemas/vcf2maf-result.json
     timeoutSeconds: 600
     description: >-
       Convert an annotated somatic VCF (.vcf or .vcf.gz from nf-core/sarek,
@@ -53,10 +51,9 @@ tools:
         description: Genome build identifier written to NCBI_Build.
 
   - name: inspect
-    script: ./scripts/gen_inspect.py
-    run: [python, ./scripts/gen_inspect.py]
+    script: ./scripts/gen_inspect.R
+    run: [Rscript, ./scripts/gen_inspect.R]
     approval: read
-    output: ./schemas/inspect-result.json
     timeoutSeconds: 300
     description: >-
       Inspect a MAF (.maf/.maf.gz/.tsv) somatic mutation table, optional
@@ -90,10 +87,9 @@ tools:
         description: Optional CBS/CNVkit copy-number segment file (.seg/.tsv).
 
   - name: summary
-    script: ./scripts/gen_summary.py
-    run: [python, ./scripts/gen_summary.py]
+    script: ./scripts/gen_summary.R
+    run: [Rscript, ./scripts/gen_summary.R]
     approval: write
-    output: ./schemas/summary-result.json
     timeoutSeconds: 600
     description: >-
       Summarize cohort somatic mutations (non-synonymous variant

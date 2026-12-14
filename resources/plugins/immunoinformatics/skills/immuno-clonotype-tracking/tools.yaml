@@ -7,7 +7,6 @@ tools:
     script: ./scripts/imm_clonotype_tracking.py
     run: [python, ./scripts/imm_clonotype_tracking.py]
     approval: write
-    output: ./schemas/clonotype-tracking-result.json
     timeoutSeconds: 600
     description: >-
       Compute pairwise Morisita-Horn and Jaccard CDR3AA+V overlap matrices,

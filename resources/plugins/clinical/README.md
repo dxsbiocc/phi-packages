@@ -7,7 +7,6 @@ Unified clinical biostatistics, survival modeling, prediction validation, causal
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
-- **`clinical-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
 - **`clinical-cohort-survival`** — De-identify HIPAA Safe Harbor clinical tables, audit cohort and survival inputs, generate baseline Table 1 with SMD balance, fit Kaplan-Meier curves, multivariable Cox PH models, Fine-Gray/Aalen-Johansen competing-risk models, and time-dependent ROC (`tools.yaml`: `deidentify`, `inspect`, `table1`, `km`, `cox`, `competing_risk`, `time_roc`).
 - **`clinical-prediction-validation`** — Evaluate diagnostic ROC/PR curves with DeLong comparison and Youden cutoffs, calibration curves with Brier score and decision curve analysis (DCA), clinical nomograms, and restricted cubic spline (RCS) non-linearity tests (`tools.yaml`: `diagnostic_roc`, `calibration_dca`, `nomogram`, `rcs`).
 - **`clinical-causal-evidence`** — Perform propensity-score matching and IPTW with Love-plot SMD balance checks, prespecified subgroup interaction forest plots, fixed/random-effects meta-analysis with I^2/Egger tests, and clinical study sample-size/power calculations (`tools.yaml`: `psm_iptw`, `subgroup_interaction`, `meta`, `sample_size`).

@@ -17,7 +17,6 @@ tools:
   - edit
   - skill_run
 skills:
-  - mr-workflow
   - mr-preprocess
   - mr-causal-estimation
   - mr-colocalization
@@ -58,7 +57,6 @@ Load only the skill(s) matching the active stage of the study:
 
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
-| Workflow triage, methodological gates & boundaries | `mr-workflow` | Orchestrator + `references/analysis-playbook.md` |
 | Audit GWAS summary statistics, select genome-wide significant instruments with F-statistic weak-instrument checks and distance clumping, and harmonize exposure/outcome effect alleles, strands, and palindromic EAFs | `mr-preprocess` | `gwas_qc`, `harmonize` |
 | Estimate two-sample MR causal effects via IVW (random/fixed), MR-Egger (with pleiotropy intercept test), weighted median, weighted mode, Cochran's Q heterogeneity, leave-one-out diagnostics, and Steiger directionality | `mr-causal-estimation` | `estimate` |
 | Run Giambartolomei Bayesian colocalization (Wakefield ABF: PP.H0–PP.H4) to test shared causal variants | `mr-colocalization` | `coloc` |

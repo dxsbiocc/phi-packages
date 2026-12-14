@@ -7,7 +7,6 @@ tools:
     script: ./scripts/germ_cnv_sv_integrate.py
     run: [python, ./scripts/germ_cnv_sv_integrate.py]
     approval: write
-    output: ./schemas/cnv-sv-integrate-result.json
     timeoutSeconds: 600
     description: >-
       Score germline CNV/SV calls (DEL, DUP, INV, BND) using ClinGen/ACMG 2020
@@ -47,7 +46,6 @@ tools:
     script: ./scripts/germ_pgx_star_allele.py
     run: [python, ./scripts/germ_pgx_star_allele.py]
     approval: write
-    output: ./schemas/pgx-star-allele-result.json
     timeoutSeconds: 600
     description: >-
       Resolve CPIC star-allele diplotypes, Activity Scores, metabolizer and

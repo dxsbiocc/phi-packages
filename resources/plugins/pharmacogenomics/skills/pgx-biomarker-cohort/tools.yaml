@@ -7,7 +7,6 @@ tools:
     script: ./scripts/pgx_biomarker.py
     run: [python, ./scripts/pgx_biomarker.py]
     approval: write
-    output: ./schemas/biomarker-result.json
     timeoutSeconds: 600
     description: >-
       Screen somatic alterations (MAF file or binary gene x sample matrix via
@@ -79,7 +78,6 @@ tools:
     script: ./scripts/pgx_predict_cohort.py
     run: [python, ./scripts/pgx_predict_cohort.py]
     approval: write
-    output: ./schemas/predict-cohort-result.json
     timeoutSeconds: 900
     description: >-
       Translate reference cell-line drug sensitivity models to clinical tumor

@@ -7,7 +7,6 @@ Small-molecule cheminformatics, medicinal chemistry triage, SAR activity-cliff a
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
-- **`chem-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
 - **`chem-preprocess`** — Standardize, salt-strip, neutralize, tautomer-canonicalize, and deduplicate small-molecule SMILES/SDF compound tables with RDKit before downstream triage or SAR (`tools.yaml`: `standardize`).
 - **`chem-admet-triage`** — Compute physicochemical descriptors, QED, synthetic accessibility (SA), Lipinski/Veber drug-likeness, PAINS/Brenk/NIH structural alerts, and rule-based ADMET/BBB/hERG/CYP liability profiles (`tools.yaml`: `medchem_triage`, `admet_profile`).
 - **`chem-sar-docking`** — Detect SAR activity cliffs via Tanimoto similarity and Matched Molecular Pair (MMP) potency jumps, and evaluate structure-based docking poses (affinity, ligand efficiency, LE/LLE, and consensus ranking) (`tools.yaml`: `sar_cliff`, `docking_eval`).

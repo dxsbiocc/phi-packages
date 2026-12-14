@@ -13,7 +13,6 @@ components:
   agents:
     - agents/DrugDiscovery.md
   skills:
-    - skills/chem-workflow
     - skills/chem-preprocess
     - skills/chem-admet-triage
     - skills/chem-sar-docking

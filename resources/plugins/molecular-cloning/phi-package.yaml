@@ -13,7 +13,6 @@ components:
   agents:
     - agents/MolecularCloning.md
   skills:
-    - skills/cloning-workflow
     - skills/cloning-primer-design
     - skills/cloning-assembly
     - skills/cloning-verification

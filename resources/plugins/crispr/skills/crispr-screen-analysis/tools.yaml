@@ -7,7 +7,6 @@ tools:
     script: ./scripts/crispr_screen_qc.py
     run: [python, ./scripts/crispr_screen_qc.py]
     approval: write
-    output: ./schemas/screen-qc-result.json
     timeoutSeconds: 300
     description: >-
       Evaluate pooled CRISPR screen raw count matrix quality (compatible with
@@ -60,7 +59,6 @@ tools:
     script: ./scripts/crispr_screen_hits.py
     run: [python, ./scripts/crispr_screen_hits.py]
     approval: write
-    output: ./schemas/screen-hits-result.json
     timeoutSeconds: 600
     description: >-
       Call positive (enrichment) and negative (depletion) selection gene hits
@@ -133,7 +131,6 @@ tools:
     script: ./scripts/crispr_drugz.py
     run: [python, ./scripts/crispr_drugz.py]
     approval: write
-    output: ./schemas/drugz-result.json
     timeoutSeconds: 300
     description: >-
       Chemogenetic drug-vs-vehicle pooled CRISPR screen analysis implementing

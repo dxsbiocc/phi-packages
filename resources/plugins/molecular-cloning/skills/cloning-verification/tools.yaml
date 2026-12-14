@@ -1,51 +1,82 @@
 # Tool parameter specifications for cloning-verification
 skill: cloning-verification
 environment: phi:base@1
-
 tools:
-  - name: sanger_verify
-    script: ./scripts/mc_sanger_verify.py
-    run: [python, ./scripts/mc_sanger_verify.py]
-    approval: write
-    output: ./schemas/sanger-verify-result.json
-    timeoutSeconds: 300
-    description: >-
-      Verify assembled constructs or amplicons from binary ABIF .ab1
-      chromatograms, FASTQ, or FASTA Sanger reads using Mott Q-score trimming,
-      strand auto-orientation with circular origin wrap-around alignment,
-      SNV/indel/frameshift calling, and secondary fluorescence peak ratio
-      deconvolution.
-    params:
-      reference:
+- name: sanger_verify
+  script: ./scripts/mc_sanger_verify.py
+  run:
+  - python
+  - ./scripts/mc_sanger_verify.py
+  approval: write
+  timeoutSeconds: 300
+  description: Verify assembled constructs or amplicons from binary ABIF .ab1 chromatograms, FASTQ, or
+    FASTA Sanger reads using Mott Q-score trimming, strand auto-orientation with circular origin wrap-around
+    alignment, SNV/indel/frameshift calling, and secondary fluorescence peak ratio deconvolution.
+  params:
+    reference:
+      type: string
+      format: input-path
+      required: true
+      description: Expected construct/amplicon sequence in FASTA or GenBank (.gb/.gbk) format.
+    traces:
+      type: array
+      items:
         type: string
         format: input-path
-        required: true
-        description: >-
-          Expected construct/amplicon sequence in FASTA or GenBank (.gb/.gbk)
-          format.
-      traces:
-        type: array
-        items:
-          type: string
-          format: input-path
-        required: true
-        description: Paths to Sanger sequencing traces (.ab1, .fastq, or .fasta).
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for sanger_verification_summary.tsv,
-          sanger_variants.tsv, and sanger_alignment_chromatogram.png.
-      trim_error_prob:
-        type: number
-        required: false
-        description: >-
-          Mott algorithm error probability cutoff for quality trimming
-          (default 0.05).
-      min_secondary_peak_ratio:
-        type: number
-        required: false
-        description: >-
-          Minimum I2/(I1+I2) secondary channel ratio in .ab1 traces to call
-          mixed/heterozygous peaks (default 0.15).
+      required: true
+      description: Paths to Sanger sequencing traces (.ab1, .fastq, or .fasta).
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for sanger_verification_summary.tsv, sanger_variants.tsv, and sanger_alignment_chromatogram.png.
+    trim_error_prob:
+      type: number
+      required: false
+      description: Mott algorithm error probability cutoff for quality trimming (default 0.05).
+    min_secondary_peak_ratio:
+      type: number
+      required: false
+      description: Minimum I2/(I1+I2) secondary channel ratio in .ab1 traces to call mixed/heterozygous
+        peaks (default 0.15).
+- name: digest_gel
+  script: ./scripts/mc_digest_gel.py
+  run:
+  - python
+  - ./scripts/mc_digest_gel.py
+  approval: write
+  timeoutSeconds: 180
+  description: Analytical restriction digest and virtual agarose gel electrophoresis simulation (pydna-inspired)
+    with Dam/Dcm methylation warnings, Ferguson log-linear migration, co-migrating doublet detection,
+    and diagnostic enzyme comparison between two constructs.
+  params:
+    constructs:
+      type: array[string]
+      required: true
+      description: One or more FASTA/GenBank construct files
+    enzymes:
+      type: string
+      required: true
+      description: Comma-separated restriction enzymes (e.g. EcoRI,BamHI)
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for digest_fragments.tsv and virtual_gel.png
+    topology:
+      type: string
+      required: false
+      description: circular (default) or linear
+    ladder:
+      type: string
+      required: false
+      description: 1kb_plus (default), 1kb, or 100bp
+    gel_percent:
+      type: number
+      required: false
+      description: Agarose gel percentage 0.7-2.5 (default 1.0)
+    compare_construct:
+      type: string
+      format: input-path
+      required: false
+      description: Optional second construct to rank best diagnostic enzymes

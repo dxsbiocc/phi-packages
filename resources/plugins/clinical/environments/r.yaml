@@ -1,0 +1,65 @@
+# phi-r environment spec for clinical (Windows & macOS).
+# Linux uses environment.yml (conda/bioconda).
+backend: phi-r
+id: clinical
+r: "4.5.3"
+bioconductor: "3.22"
+platforms: [darwin-arm64, win-x64]
+repos:
+  cran:
+    url: https://packagemanager.posit.co/cran/2026-12-01
+    mirrors: []
+  bioc:
+    url: https://bioconductor.org/packages/3.22/bioc
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc]
+  bioc_ann:
+    url: https://bioconductor.org/packages/3.22/data/annotation
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/data/annotation]
+  gapfill:
+    url: https://dl.omicsagent.cn/r-gapfill
+    mirrors: []
+  dl:
+    url: https://dl.omicsagent.cn
+    mirrors: []
+packages:
+  # CLI, JSON, I/O, tidyverse
+  - optparse
+  - jsonlite
+  - data.table
+  - dplyr
+  - tidyr
+  - tibble
+  - readr
+  - stringr
+  - openssl
+  # Survival, Competing Risks, Time-dependent ROC
+  - survival
+  - survminer
+  - cmprsk
+  - timeROC
+  # Clinical Prediction, Nomogram, RCS, Calibration, ROC/PR, DCA
+  - rms
+  - Hmisc
+  - pROC
+  - PRROC
+  - ResourceSelection
+  - dcurves
+  # Baseline Table 1, Propensity Score (PSM/IPTW), Balance, Meta-Analysis, Power
+  - tableone
+  - smd
+  - MatchIt
+  - WeightIt
+  - cobalt
+  - sandwich
+  - lmtest
+  - metafor
+  - pwr
+  - powerSurvEpi
+  # Publication-grade plotting (aligned with visualization plugin)
+  - ggplot2
+  - ggprism
+  - ggrepel
+  - patchwork
+  - RColorBrewer
+  - scales
+  - ragg

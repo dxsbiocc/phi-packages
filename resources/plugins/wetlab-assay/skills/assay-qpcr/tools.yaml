@@ -7,7 +7,6 @@ tools:
     script: ./scripts/wa_qpcr_quant.py
     run: [python, ./scripts/wa_qpcr_quant.py]
     approval: write
-    output: ./schemas/qpcr-quant-result.json
     timeoutSeconds: 600
     description: >-
       MIQE-compliant RT-qPCR relative quantification (2^-ddCq and Pfaffl

@@ -13,7 +13,6 @@ All code in `plugin:statistical-genetics` is 100% original MIT-licensed Python.
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
-- **`gwas-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
 - **`gwas-preprocess-meta`** — Harmonize GWAS summary statistics (effect/other alleles, build, Z-scores, SE/P consistency, MAF filters) and perform multi-cohort GWAS meta-analysis QC with genomic inflation (lambda_GC), Cochran's Q, and I^2 heterogeneity (`tools.yaml`: `sumstats_harmonize`, `meta_qc`).
 - **`gwas-heritability-finemap`** — Interpret LDSC SNP-heritability (`h2`), attenuation ratio, and cross-trait genetic correlation (`rg`) tables, and compute Bayesian locus fine-mapping PIPs and 95% credible sets (`tools.yaml`: `ldsc_interpret`, `finemap`).
 - **`gwas-prs`** — Evaluate polygenic risk scores (PRS) against binary or quantitative phenotypes (incremental R^2/Nagelkerke R^2, AUC, decile odds ratios, calibration, and ancestry-stratified portability) (`tools.yaml`: `prs_eval`).

@@ -1,147 +1,279 @@
 # Tool parameter specifications for multiomics-integration
 skill: multiomics-integration
-environment: phi:base@1
-
+environment: plugin:multi-omics
 tools:
   - name: pair_assoc
-    script: ./scripts/mo_pair_assoc.py
-    run: [python, ./scripts/mo_pair_assoc.py]
+    script: ./scripts/mo_pair_assoc.R
+    run: [Rscript, ./scripts/mo_pair_assoc.R]
     approval: write
-    output: ./schemas/pair-assoc-result.json
     timeoutSeconds: 600
     description: >-
-      Test global coupling and feature-pair associations between two matched
-      omics matrices (e.g. microbiome x metabolome or RNA x metabolome): runs
-      Symmetric Procrustes analysis (M^2, correlation r, permutation p, arrow
-      plot), Mantel distance-matrix permutation test, and all-pairs Spearman
-      or covariate-adjusted Partial Spearman network with BH FDR.
+      Two-block global coupling via vegan::protest (Symmetric Procrustes) and
+      vegan::mantel plus covariate-adjusted Partial Spearman network and igraph hubs.
     params:
       matrix_x:
         type: string
         format: input-path
         required: true
-        description: First omics feature x sample matrix TSV/CSV (e.g. microbiome or RNA).
+        description: Omics block X matrix (features x samples).
       matrix_y:
         type: string
         format: input-path
         required: true
-        description: Second omics feature x sample matrix TSV/CSV (e.g. metabolome or proteome).
+        description: Omics block Y matrix (features x samples).
       name_x:
         type: string
-        default: block_X
-        description: Display label for matrix_x (default block_X).
+        default: BlockX
+        description: Display name for block X.
       name_y:
         type: string
-        default: block_Y
-        description: Display label for matrix_y (default block_Y).
+        default: BlockY
+        description: Display name for block Y.
       transform_x:
         type: string
-        enum: [auto, none, log1p, clr, zscore]
-        default: auto
-        description: Pre-transformation for matrix_x (use clr for compositional relative abundances; default auto).
+        default: none
+        description: Transform for X (none|log2p1|clr|zscore).
       transform_y:
         type: string
-        enum: [auto, none, log1p, clr, zscore]
-        default: auto
-        description: Pre-transformation for matrix_y (default auto).
+        default: none
+        description: Transform for Y (none|log2p1|clr|zscore).
       metadata:
         type: string
         format: input-path
         required: false
-        description: Optional sample metadata TSV/CSV for covariate adjustment or Procrustes group coloring.
+        description: Optional sample metadata TSV/CSV.
       sample_col:
         type: string
-        required: false
-        description: Sample ID column in metadata (default first column).
+        default: sample
+        description: Sample ID column in metadata.
       group_col:
         type: string
         required: false
-        description: Optional group column for coloring Procrustes plots.
+        description: Optional grouping column for plotting.
       covariates:
-        type: array
-        items:
-          type: string
+        type: string
         required: false
-        description: Optional metadata columns to partial out via OLS before computing Partial Spearman correlations.
-      top_x:
+        description: Comma-separated covariates for Partial Spearman adjustment.
+      max_features_x:
         type: integer
-        default: 100
-        description: Top variable features retained from matrix_x for pairwise network screening (default 100).
-      top_y:
+        default: 200
+        description: Top variable features from X for pairwise network.
+      max_features_y:
         type: integer
-        default: 100
-        description: Top variable features retained from matrix_y for pairwise network screening (default 100).
-      fdr_cutoff:
-        type: number
-        default: 0.05
-        description: BH FDR cutoff for significant cross-block edges (default 0.05).
+        default: 200
+        description: Top variable features from Y for pairwise network.
       permutations:
         type: integer
         default: 999
-        description: Permutations for Procrustes and Mantel p-values (default 999).
-      seed:
-        type: integer
-        default: 42
-        description: Random seed (default 42).
+        description: Permutations for vegan::protest and vegan::mantel.
+      fdr_cutoff:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff for significant network edges.
+      min_abs_r:
+        type: number
+        default: 0.3
+        description: Minimum |rho| for significant network edges.
       output_dir:
         type: string
-        format: project-path
-        required: true
-        description: Output directory for Procrustes/Mantel results, edge table, and figures.
-
+        format: output-dir
+        default: results/pair_assoc
+        description: Output directory.
   - name: factor_integration
-    script: ./scripts/mo_factor_integration.py
-    run: [python, ./scripts/mo_factor_integration.py]
+    script: ./scripts/mo_factor_integration.R
+    run: [Rscript, ./scripts/mo_factor_integration.R]
     approval: write
-    output: ./schemas/factor-integration-result.json
     timeoutSeconds: 600
     description: >-
-      Fit a block-balanced multi-omics joint latent factor decomposition
-      (MFA / Consensus SVD) across 2 or more matched-sample omics matrices:
-      weights each standardized block by 1/sigma_1(X_k) so high-dimensional
-      modalities do not dominate, outputs shared sample factor scores,
-      per-block R^2 variance explained, top signed feature loadings per block,
-      optional group association tests, and multi-panel diagnostic figures.
+      Unsupervised block-balanced Multiple Factor Analysis (FactoMineR::MFA)
+      across 2+ matched modalities with per-modality R2 and top signed loadings.
     params:
       matrices:
-        type: array
-        items:
-          type: string
+        type: string
         required: true
-        description: Two or more feature x sample TSV/CSV paths, optionally formatted 'modality=path'.
+        description: Comma-separated named matrices (name=path,name2=path2).
       transforms:
-        type: array
-        items:
-          type: string
+        type: string
         required: false
-        description: Optional per-block transforms ('auto', 'none', 'log1p', 'clr', 'zscore') matching matrices order.
+        description: Optional per-modality transforms (e.g. rna=zscore,microbiome=clr).
       metadata:
         type: string
         format: input-path
         required: false
-        description: Optional sample metadata TSV/CSV for factor-phenotype testing and plot coloring.
+        description: Optional sample metadata TSV/CSV.
       sample_col:
         type: string
-        required: false
-        description: Sample ID column in metadata (default first column).
+        default: sample
+        description: Sample ID column in metadata.
       group_col:
         type: string
         required: false
-        description: Optional grouping column to test against each latent factor (Kruskal-Wallis + BH FDR).
+        description: Optional grouping column for Kruskal-Wallis association and scatter.
       n_factors:
         type: integer
         default: 5
-        description: Number of joint latent factors to extract (default 5).
-      max_features_per_block:
+        description: Number of latent factors to extract.
+      max_features:
         type: integer
-        default: 2000
-        description: Retain up to N highest-variance features per block before SVD (default 2000).
+        default: 1000
+        description: Top variable features per modality.
       top_loadings:
         type: integer
-        default: 25
-        description: Top absolute-loading features exported per block and factor (default 25).
+        default: 20
+        description: Top signed feature loadings per modality per factor.
       output_dir:
         type: string
-        format: project-path
+        format: output-dir
+        default: results/mfa
+        description: Output directory.
+  - name: diablo
+    script: ./scripts/mo_diablo.R
+    run: [Rscript, ./scripts/mo_diablo.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Supervised sparse multi-omics biomarker integration via
+      mixOmics::block.splsda (DIABLO) with M-fold CV (perf) and Circos plot.
+    params:
+      matrices:
+        type: string
         required: true
-        description: Output directory for factor scores, variance explained, loadings, and plots.
+        description: Comma-separated named matrices (name=path,name2=path2).
+      transforms:
+        type: string
+        required: false
+        description: Optional per-modality transforms (e.g. rna=zscore,microbiome=clr).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV containing outcome column.
+      sample_col:
+        type: string
+        default: sample
+        description: Sample ID column in metadata.
+      group_col:
+        type: string
+        required: true
+        description: Supervised class/outcome column in metadata (>=2 classes).
+      ncomp:
+        type: integer
+        default: 2
+        description: Number of DIABLO components.
+      keep_x:
+        type: integer
+        default: 25
+        description: Selected features per modality per component.
+      design_weight:
+        type: number
+        default: 0.1
+        description: Off-diagonal block coupling weight (0.1 predictive, 0.5-1.0 correlation).
+      folds:
+        type: integer
+        default: 5
+        description: Number of CV folds for mixOmics::perf.
+      nrepeat:
+        type: integer
+        default: 5
+        description: Number of CV repeats.
+      circos_cutoff:
+        type: number
+        default: 0.7
+        description: Correlation cutoff for Circos plot.
+      max_features:
+        type: integer
+        default: 1000
+        description: Pre-filter top variable features per modality.
+      output_dir:
+        type: string
+        format: output-dir
+        default: results/diablo
+        description: Output directory.
+  - name: mofa_downstream
+    script: ./scripts/mo_mofa_downstream.R
+    run: [Rscript, ./scripts/mo_mofa_downstream.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Downstream MOFA2 interpretation on a pre-trained HDF5 model from the
+      local/modules/mofa2-train wrapper (variance explained, covariates,
+      top weights, and factor Hallmark GSEA).
+    params:
+      model_hdf5:
+        type: string
+        format: input-path
+        required: true
+        description: Path to pre-trained MOFA2 HDF5 model from local/modules/mofa2-train.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV to attach.
+      sample_col:
+        type: string
+        default: sample
+        description: Sample ID column in metadata.
+      covariates:
+        type: string
+        required: false
+        description: Comma-separated covariates to correlate against MOFA factors.
+      top_weights:
+        type: integer
+        default: 20
+        description: Top signed feature weights per view per factor.
+      gsea_view:
+        type: string
+        required: false
+        description: Optional gene-symbol view name for Hallmark fgsea enrichment on factor weights.
+      species:
+        type: string
+        default: Homo sapiens
+        description: Species for msigdbr Hallmark GSEA.
+      output_dir:
+        type: string
+        format: output-dir
+        default: results/mofa2_downstream
+        description: Output directory.
+  - name: pathway_integration
+    script: ./scripts/mo_pathway_integration.R
+    run: [Rscript, ./scripts/mo_pathway_integration.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Cross-omics joint pathway enrichment via per-modality fgseaMultilevel and
+      directional Stouffer or omnibus Fisher meta-analysis.
+    params:
+      de_tables:
+        type: string
+        required: true
+        description: Comma-separated named DE tables (rna=rna_de.tsv,protein=prot_de.tsv).
+      species:
+        type: string
+        default: Homo sapiens
+        description: Species for msigdbr.
+      category:
+        type: string
+        default: H
+        description: MSigDB category (H, C2, C5).
+      subcategory:
+        type: string
+        required: false
+        description: Optional MSigDB subcategory (e.g. CP:REACTOME, GO:BP).
+      gmt:
+        type: string
+        format: input-path
+        required: false
+        description: Optional custom GMT file (overrides msigdbr).
+      meta_method:
+        type: string
+        default: stouffer
+        description: P-value combination method (stouffer|fisher).
+      top_pathways:
+        type: integer
+        default: 25
+        description: Top meta-enriched pathways to plot.
+      output_dir:
+        type: string
+        format: output-dir
+        default: results/pathway_integration
+        description: Output directory.

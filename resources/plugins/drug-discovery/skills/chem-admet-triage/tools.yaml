@@ -7,7 +7,6 @@ tools:
     script: ./scripts/chem_medchem_triage.py
     run: [python, ./scripts/chem_medchem_triage.py]
     approval: write
-    output: ./schemas/medchem-triage-result.json
     timeoutSeconds: 600
     description: >-
       Medicinal chemistry library triage: compute MW, cLogP, TPSA, HBD, HBA,
@@ -46,7 +45,6 @@ tools:
     script: ./scripts/chem_admet_profile.py
     run: [python, ./scripts/chem_admet_profile.py]
     approval: write
-    output: ./schemas/admet-profile-result.json
     timeoutSeconds: 600
     description: >-
       Physicochemical ADMET and safety liability profiling: BOILED-Egg HIA and

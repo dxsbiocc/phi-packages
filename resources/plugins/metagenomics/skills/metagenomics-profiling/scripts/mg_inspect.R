@@ -1,0 +1,58 @@
+#!/usr/bin/env Rscript
+# mg_inspect.R — Inspect a directory of metagenomic/microbiome files (Kraken2, Bracken,
+# MetaPhlAn, HUMAnN, ASV tables, Newick trees, QUAST, CheckM2, GTDB-Tk) and suggest route.
+
+source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[startsWith(commandArgs(FALSE), "--file=")][1])),
+                 "..", "..", "..", "lib", "_common.R"))
+
+opts <- parse_cli(list(
+  list(flag = "--input_dir", dest = "input_dir", type = "character", default = ".",
+       help = "Directory to scan recursively for microbiome/metagenomics inputs"),
+  list(flag = "--max_depth", dest = "max_depth", type = "integer", default = 3L,
+       help = "Maximum directory scan depth (default 3)")
+), description = "Inspect metagenomics project directory and triage profiling vs amplicon vs MAG routes.")
+
+if (!dir.exists(opts$input_dir)) fail(paste0("Directory not found: ", opts$input_dir))
+
+all_files <- list.files(opts$input_dir, recursive = TRUE, full.names = TRUE)
+# Filter by depth
+base_norm <- normalizePath(opts$input_dir, winslash = "/", mustWork = FALSE)
+rel_paths <- sub(paste0("^", base_norm, "/?"), "", normalizePath(all_files, winslash = "/", mustWork = FALSE))
+depths <- lengths(regmatches(rel_paths, gregexpr("/", rel_paths))) + 1L
+files <- all_files[depths <= opts$max_depth]
+bn <- basename(files)
+
+detected <- list(
+  fastq = files[grepl("\\.(fastq|fq)(\\.gz)?$", bn, ignore.case = TRUE)],
+  kraken_bracken = files[grepl("(kraken|bracken|kreport).*\\.(txt|tsv|report)$", bn, ignore.case = TRUE)],
+  metaphlan = files[grepl("(metaphlan|mpa|profile).*\\.(txt|tsv)$", bn, ignore.case = TRUE)],
+  humann = files[grepl("(pathabundance|genefamilies|pathcoverage|humann).*\\.(tsv|txt)$", bn, ignore.case = TRUE)],
+  asv_or_matrix = files[grepl("(asv|otu|feature|abundance|counts|taxa).*\\.(tsv|csv)$", bn, ignore.case = TRUE)],
+  trees = files[grepl("\\.(nwk|newick|tre|tree)$", bn, ignore.case = TRUE)],
+  quast = files[grepl("report\\.tsv$", bn, ignore.case = TRUE) & grepl("quast", files, ignore.case = TRUE)],
+  checkm = files[grepl("(quality_report|checkm).*\\.(tsv|txt)$", bn, ignore.case = TRUE)],
+  gtdbtk = files[grepl("gtdbtk\\..*summary\\.tsv$", bn, ignore.case = TRUE)],
+  mag_fastas = files[grepl("\\.(fa|fna|fasta)(\\.gz)?$", bn, ignore.case = TRUE) & grepl("(bin|mag|genome)", files, ignore.case = TRUE)]
+)
+
+routes <- character(0)
+if (length(detected$fastq) > 0L) routes <- c(routes, "upstream_wrappers (nf-core/ampliseq, nf-core/mag, kneaddata, kraken2/metaphlan)")
+if (length(detected$kraken_bracken) + length(detected$metaphlan) + length(detected$humann) + length(detected$asv_or_matrix) > 0L) {
+  routes <- c(routes, "metagenomics-profiling")
+}
+if (length(detected$trees) > 0L && length(detected$asv_or_matrix) > 0L) routes <- c(routes, "metagenomics-amplicon")
+if (length(detected$checkm) + length(detected$gtdbtk) + length(detected$quast) + length(detected$mag_fastas) > 0L) {
+  routes <- c(routes, "metagenomics-mag")
+}
+
+counts <- lapply(detected, length)
+previews <- lapply(detected, function(x) head(x, 10L))
+
+emit(list(
+  tool = "mg_inspect.R",
+  input_dir = opts$input_dir,
+  n_files_scanned = length(files),
+  detected_counts = counts,
+  detected_previews = previews,
+  recommended_routes = as.list(routes)
+))

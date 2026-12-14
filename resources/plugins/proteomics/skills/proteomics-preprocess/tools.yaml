@@ -1,13 +1,11 @@
 # Tool parameter specifications for proteomics-preprocess
 skill: proteomics-preprocess
-environment: phi:base@1
-
+environment: plugin:proteomics
 tools:
   - name: inspect
-    script: ./scripts/prot_inspect.py
-    run: [python, ./scripts/prot_inspect.py]
+    script: ./scripts/prot_inspect.R
+    run: [Rscript, ./scripts/prot_inspect.R]
     approval: read
-    output: ./schemas/inspect-result.json
     timeoutSeconds: 300
     description: >-
       Inspect a protein-group or PTM/phosphosite intensity matrix (MaxQuant
@@ -44,10 +42,9 @@ tools:
         description: Optional batch column to test for collinearity with group_col.
 
   - name: rollup
-    script: ./scripts/prot_rollup.py
-    run: [python, ./scripts/prot_rollup.py]
+    script: ./scripts/prot_rollup.R
+    run: [Rscript, ./scripts/prot_rollup.R]
     approval: write
-    output: ./schemas/rollup-result.json
     timeoutSeconds: 600
     description: >-
       Aggregate peptide or precursor intensity tables (DIA-NN pr_matrix,
@@ -90,10 +87,9 @@ tools:
         description: Output directory for rolled-up log2 protein matrix, peptide counts, and histogram.
 
   - name: qc_impute
-    script: ./scripts/prot_qc_impute.py
-    run: [python, ./scripts/prot_qc_impute.py]
+    script: ./scripts/prot_qc_impute.R
+    run: [Rscript, ./scripts/prot_qc_impute.R]
     approval: write
-    output: ./schemas/qc-impute-result.json
     timeoutSeconds: 600
     description: >-
       Remove contaminants/decoys, log2-transform raw intensities if needed,

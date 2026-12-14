@@ -1,13 +1,11 @@
 # Tool parameter specifications for clinical-prediction-validation
 skill: clinical-prediction-validation
-environment: phi:base@1
-
+environment: plugin:clinical
 tools:
   - name: diagnostic_roc
-    script: ./scripts/clin_diagnostic_roc.py
-    run: [python, ./scripts/clin_diagnostic_roc.py]
+    script: ./scripts/clin_diagnostic_roc.R
+    run: [Rscript, ./scripts/clin_diagnostic_roc.R]
     approval: write
-    output: ./schemas/diagnostic-roc-result.json
     timeoutSeconds: 300
     description: >-
       Evaluate 1 or more continuous diagnostic biomarkers / risk scores
@@ -66,10 +64,9 @@ tools:
           and diagnostic_roc_pr.png.
 
   - name: calibration_dca
-    script: ./scripts/clin_calibration_dca.py
-    run: [python, ./scripts/clin_calibration_dca.py]
+    script: ./scripts/clin_calibration_dca.R
+    run: [Rscript, ./scripts/clin_calibration_dca.R]
     approval: write
-    output: ./schemas/calibration-dca-result.json
     timeoutSeconds: 300
     description: >-
       TRIPOD calibration diagnostics and Vickers Decision Curve Analysis (DCA)
@@ -131,10 +128,9 @@ tools:
           calibration_dca.png.
 
   - name: nomogram
-    script: ./scripts/clin_nomogram.py
-    run: [python, ./scripts/clin_nomogram.py]
+    script: ./scripts/clin_nomogram.R
+    run: [Rscript, ./scripts/clin_nomogram.R]
     approval: write
-    output: ./schemas/nomogram-result.json
     timeoutSeconds: 300
     description: >-
       Build a multivariable Cox PH (with Breslow baseline survival at landmark
@@ -196,10 +192,9 @@ tools:
           nomogram_total_points_lookup.tsv, and clinical_nomogram.png.
 
   - name: rcs
-    script: ./scripts/clin_rcs.py
-    run: [python, ./scripts/clin_rcs.py]
+    script: ./scripts/clin_rcs.R
+    run: [Rscript, ./scripts/clin_rcs.R]
     approval: write
-    output: ./schemas/rcs-result.json
     timeoutSeconds: 300
     description: >-
       Fit Harrell's Restricted Cubic Spline (RCS) regression (3, 4, or 5

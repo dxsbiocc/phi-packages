@@ -1,6 +1,5 @@
 # Profiling workflow references
 
-Decision loop: [analysis-playbook.md](analysis-playbook.md) — read it before
 chaining tools. Per-tool depth:
 
 - [step-notes/inspect.md](step-notes/inspect.md) — file-kind detection

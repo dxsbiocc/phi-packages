@@ -1,13 +1,11 @@
 # Tool parameter specifications for proteomics-enrichment-network
 skill: proteomics-enrichment-network
-environment: phi:base@1
-
+environment: plugin:proteomics
 tools:
   - name: fetch_db
-    script: ./scripts/prot_fetch_db.py
-    run: [python, ./scripts/prot_fetch_db.py]
+    script: ./scripts/prot_fetch_db.R
+    run: [Rscript, ./scripts/prot_fetch_db.R]
     approval: write
-    output: ./schemas/fetch-db-result.json
     timeoutSeconds: 300
     description: >-
       Download and SHA-256-cache OmniPath enzyme-substrate site tables (for
@@ -49,10 +47,9 @@ tools:
         description: Project directory where the formatted TSV/GMT and manifest are written.
 
   - name: enrichment
-    script: ./scripts/prot_enrichment.py
-    run: [python, ./scripts/prot_enrichment.py]
+    script: ./scripts/prot_enrichment.R
+    run: [Rscript, ./scripts/prot_enrichment.R]
     approval: write
-    output: ./schemas/enrichment-result.json
     timeoutSeconds: 1200
     description: >-
       Offline pathway enrichment from a full proteomics DE table against a GMT
@@ -111,10 +108,9 @@ tools:
         description: Output directory for ora_results.tsv, gsea_results.tsv, and enrichment-dotplot.png.
 
   - name: network
-    script: ./scripts/prot_network.py
-    run: [python, ./scripts/prot_network.py]
+    script: ./scripts/prot_network.R
+    run: [Rscript, ./scripts/prot_network.R]
     approval: write
-    output: ./schemas/network-result.json
     timeoutSeconds: 600
     description: >-
       Build a protein co-abundance correlation network across top variable or

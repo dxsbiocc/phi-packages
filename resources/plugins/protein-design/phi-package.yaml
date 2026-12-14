@@ -1,14 +1,18 @@
 schemaVersion: 1
 id: protein-design
 type: plugin
-version: 1.0.0
+version: 2.0.0
 title: Protein Design
 summary: >-
-  End-to-end protein and small-molecule binder design specialist with usage
-  tutorials, input-prep validators, and funnel diagnostics. Heavy GPU
-  generation, inverse folding, and structure prediction run through local
-  Nextflow wrappers (rfd3, ligandmpnn, boltz2, alphafold3).
+  Chaperone-aligned protein and small-molecule binder design plugin powered by
+  Biotite: structure inspection & multi-ligand splitting, RFD3 spec validation,
+  ipSAE PAE scoring, backbone clash/SSE/RMSD, interface & ligand-pocket RASA,
+  BLOSUM62 diversity selection, and developability auditing.
 toolPrefix: pd
+environments:
+  protein-design:
+    spec: environments/environment.yml
+    pyproject: environments/pyproject.toml
 components:
   agents:
     - agents/ProteinDesign.md

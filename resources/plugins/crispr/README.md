@@ -7,7 +7,6 @@ CRISPR gene-editing design (knockout, CRISPRi/a, base editing, Prime Editing), o
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
-- **`crispr-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
 - **`crispr-guide-design`** — Design and score SpCas9/Cas12a sgRNAs (Doench Rule Set 2/GC/homopolymer/restriction checks), design prime-editing pegRNAs (PBS + RTT + nicking sgRNA), scan off-target sites (CFD/MIT scores), and audit sgRNA libraries for balance and cloning collisions (`tools.yaml`: `design_guides`, `design_pegrna`, `offtarget_scan`, `library_check`).
 - **`crispr-screen-analysis`** — Audit pooled CRISPR screen count matrices (Gini index, zero-count fraction, replicate correlation, DESeq size factors), call depleted/enriched genes via MAGeCK-style alpha-RRA, and detect synthetic-lethal/chemogenetic drug interactions via DrugZ (`tools.yaml`: `screen_qc`, `screen_hits`, `drugz`).
 - **`crispr-editing-quant`** — Quantify CRISPR amplicon editing outcomes (NHEJ indels, frameshift fraction, HDR efficiency, and base-editing C>T/A>G bystander windows) from CRISPResso2 allele frequency tables or aligned read summaries (`tools.yaml`: `editing_quant`).

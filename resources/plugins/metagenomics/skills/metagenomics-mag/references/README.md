@@ -1,6 +1,4 @@
-# MAG workflow references
-
-Decision loop: [analysis-playbook.md](analysis-playbook.md). Per-tool depth:
+# MAG workflow referencesPer-tool depth:
 
 - [step-notes/assembly-stats.md](step-notes/assembly-stats.md) — reading QUAST for metagenomes
 - [step-notes/bin-qc.md](step-notes/bin-qc.md) — CheckM vs CheckM2, MIMAG tiers

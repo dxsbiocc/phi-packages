@@ -7,7 +7,6 @@ tools:
     script: ./scripts/wa_enzyme_kinetics.py
     run: [python, ./scripts/wa_enzyme_kinetics.py]
     approval: write
-    output: ./schemas/enzyme-kinetics-result.json
     timeoutSeconds: 600
     description: >-
       Steady-state Michaelis-Menten and Hill enzyme kinetics, optional
@@ -59,7 +58,6 @@ tools:
     script: ./scripts/wa_binding_kinetics.py
     run: [python, ./scripts/wa_binding_kinetics.py]
     approval: write
-    output: ./schemas/binding-kinetics-result.json
     timeoutSeconds: 600
     description: >-
       Global 1:1 Langmuir SPR/BLI binding kinetics (kon, koff, KD, t1/2, Rmax)

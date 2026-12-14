@@ -5,7 +5,6 @@ Cross-modality multi-omics joint integration plugin (`toolPrefix: mo`, agent
 
 ## Architecture (4 Skills + Shared `lib/_common.py`)
 
-- `skills/multiomics-workflow` — orchestrator skill (triage, scope boundaries, and stage routing; no executable scripts).
 - `skills/multiomics-preprocess` — `mo_inspect.py`, `mo_rna_protein.py` (`tools.yaml` + JSON output schemas).
 - `skills/multiomics-integration` — `mo_pair_assoc.py`, `mo_factor_integration.py` (`tools.yaml` + JSON output schemas).
 - `skills/multiomics-subtyping` — `mo_subtype.py` (`tools.yaml` + JSON output schema).

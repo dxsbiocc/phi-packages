@@ -13,7 +13,6 @@ components:
   agents:
     - agents/SpatialTranscriptomics.md
   skills:
-    - skills/spatial-workflow
     - skills/spatial-preprocess
     - skills/spatial-domains-annotation
     - skills/spatial-downstream

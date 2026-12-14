@@ -1,13 +1,11 @@
 # Tool parameter specifications for genomics-evolution-pathways
 skill: genomics-evolution-pathways
-environment: phi:base@1
-
+environment: plugin:genomics
 tools:
   - name: tmb_ith
-    script: ./scripts/gen_tmb_ith.py
-    run: [python, ./scripts/gen_tmb_ith.py]
+    script: ./scripts/gen_tmb_ith.R
+    run: [Rscript, ./scripts/gen_tmb_ith.R]
     approval: write
-    output: ./schemas/tmb-ith-result.json
     timeoutSeconds: 600
     description: >-
       Compute FoCR-compliant Tumor Mutational Burden (TMB = coding
@@ -63,10 +61,9 @@ tools:
         description: Directory for per-sample TMB/MATH table and distribution figures.
 
   - name: interactions
-    script: ./scripts/gen_interactions.py
-    run: [python, ./scripts/gen_interactions.py]
+    script: ./scripts/gen_interactions.R
+    run: [Rscript, ./scripts/gen_interactions.R]
     approval: write
-    output: ./schemas/interactions-result.json
     timeoutSeconds: 600
     description: >-
       Run pairwise Fisher's exact tests for somatic co-occurrence and mutual
@@ -125,10 +122,9 @@ tools:
         description: Directory for interactions, pathways, cohort comparison tables, and plots.
 
   - name: clonality
-    script: ./scripts/gen_clonality.py
-    run: [python, ./scripts/gen_clonality.py]
+    script: ./scripts/gen_clonality.R
+    run: [Rscript, ./scripts/gen_clonality.R]
     approval: write
-    output: ./schemas/clonality-result.json
     timeoutSeconds: 600
     description: >-
       Estimate McGranahan/PyClone-inspired Cancer Cell Fraction (CCF) with

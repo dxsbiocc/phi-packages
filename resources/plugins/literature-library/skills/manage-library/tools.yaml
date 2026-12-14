@@ -8,7 +8,6 @@ tools:
   - python
   - ./scripts/status.py
   approval: read
-  output: ./schemas/tool-result.json
   timeoutSeconds: 60
   description: 'Overview of the project''s library and what to do next: paper counts, papers needing review
     or an abstract, missing files, wiki pages still to write, recent searches. Call this first in a new
@@ -28,7 +27,6 @@ tools:
   - python
   - ./scripts/collection.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 60
   description: Create a collection (a topic container with its own wiki vault) or list collections with
     paper counts. The project gets its library.sqlite on the first create.
@@ -58,7 +56,6 @@ tools:
   - python
   - ./scripts/search.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 180
   description: Search EXTERNAL literature sources and save the hits into the library with deduplication.
     One call records the search, fetches hits per source and ingests them. To search what is already saved
@@ -102,7 +99,6 @@ tools:
   - python
   - ./scripts/ingest.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 300
   description: 'Save papers from files you already have: .bib, .ris, a DOI/PMID list, a .jsonl of hits,
     a PDF, or a folder of them. Deduplicates, records the file path and content hash, and fills missing
@@ -143,7 +139,6 @@ tools:
   - python
   - ./scripts/expand.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 180
   description: 'Find papers related to one saved paper: similar, citing it, or cited by it. One round
     per call, and the hits are only previewed unless confirm_write is set. Follow citations further by
@@ -178,7 +173,6 @@ tools:
   - python
   - ./scripts/query.py
   approval: read
-  output: ./schemas/tool-result.json
   timeoutSeconds: 60
   description: Search papers ALREADY SAVED in the library (title, abstract, tags) and their wiki pages.
     Several words must all match. Never calls an external source; use lit_search for that.
@@ -212,7 +206,6 @@ tools:
   - python
   - ./scripts/get.py
   approval: read
-  output: ./schemas/tool-result.json
   timeoutSeconds: 120
   description: 'Everything saved about one paper: full record and abstract, tags, review reasons, saved
     files, preprint/journal links and wiki page. Optionally includes text read from its saved PDF.'
@@ -240,7 +233,6 @@ tools:
   - python
   - ./scripts/export.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 60
   description: Write the collection as bibtex, ris, csl-json or csv (with stable cite keys), or as a search_log.jsonl
     record of what was found. Papers with unresolved identity are left out unless include_needs_review
@@ -275,7 +267,6 @@ tools:
   - python
   - ./scripts/curate.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 300
   description: Maintain what is saved. action=queue lists papers needing a human decision; enrich fills
     title, abstract, year and authors from the DOI, PMID, arXiv id or, failing those, an exact title match;
@@ -343,7 +334,6 @@ tools:
   - python
   - ./scripts/verify_citations.py
   approval: write
-  output: ./schemas/tool-result.json
   timeoutSeconds: 180
   description: Cross-verify citations from a .bib, Markdown manuscript, or reference list against local
     SQLite cache, library.sqlite, and PubMed, Crossref, OpenAlex, and arXiv. Classifies each reference

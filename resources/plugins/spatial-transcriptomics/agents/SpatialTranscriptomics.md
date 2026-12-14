@@ -26,7 +26,6 @@ tools:
   - wrapper_wait
   - wrapper_cancel
 skills:
-  - spatial-workflow
   - spatial-preprocess
   - spatial-domains-annotation
   - spatial-downstream
@@ -68,7 +67,6 @@ Load only the skill(s) matching the active stage:
 
 | Research Stage | Skill | When to Invoke |
 | --- | --- | --- |
-| Upstream raw reads & segmentation | `spatial-workflow` | Starting from raw `FASTQ` / histology images requiring Space Ranger / SAW / upstream cell segmentation |
 | Multi-Platform Import, QC & Clustering | `spatial-preprocess` | Platform sniffing (`st_inspect`), spatial QC & filtering (`st_qc`), normalization/HVG/PCA/UMAP/Leiden & Squidpy spatial adjacency graph (`st_preprocess`) |
 | Domain Markers, Annotation & Deconvolution | `spatial-domains-annotation` | Domain/cluster markers (`st_markers`), marker-panel or curated annotation (`st_annotate`), scRNA-referenced NNLS spot deconvolution (`st_deconvolve`) |
 | Spatial Statistics, Niches, Trajectory & L-R | `spatial-downstream` | Moran's I SVGs & neighborhood enrichment (`st_spatial`), spatial niche clustering & replicate DA (`st_niche`), spatial PAGA/DPT trajectory (`st_trajectory`), global or niche-stratified L-R communication (`st_communication`) |

@@ -1,315 +1,137 @@
 # Tool parameter specifications for metagenomics-mag
 skill: metagenomics-mag
-environment: phi:base@1
-
+environment: plugin:metagenomics
 tools:
-  - name: assembly_stats
-    script: ./scripts/assembly_stats.py
-    run: [python, ./scripts/assembly_stats.py]
-    approval: read
-    output: ./schemas/assembly-stats-result.json
-    timeoutSeconds: 120
-    description: >-
-      Parse a QUAST report.tsv into per-assembly statistics: contig count,
-      total length, largest contig, N50/N75, L50/L75, GC%. Uses the >=0 bp
-      (all-contig) rows when present.
-    params:
-      input:
-        type: string
-        format: input-path
-        required: true
-        description: QUAST report.tsv file.
-
-  - name: bin_qc
-    script: ./scripts/bin_qc.py
-    run: [python, ./scripts/bin_qc.py]
+  - name: mag_qc
+    script: ./scripts/mg_mag_qc.R
+    run: [Rscript, ./scripts/mg_mag_qc.R]
     approval: write
-    output: ./schemas/bin-qc-result.json
-    timeoutSeconds: 600
-    description: >-
-      Grade bins from a CheckM2 quality_report.tsv or CheckM qa --tab_table
-      output into MIMAG-style tiers (HQ completeness>90/contamination<5,
-      MQ >=50/<10, else LQ; thresholds adjustable). Writes a per-bin quality
-      table with tier column and a completeness-vs-contamination scatter.
+    timeoutSeconds: 300
+    description: CheckM2/CheckM MIMAG quality tiering (HQ/MQ/LQ), optional QUAST summary, and bin FASTA filtering.
     params:
-      input:
-        type: string
-        format: input-path
-        required: true
-        description: CheckM2 quality_report.tsv or CheckM qa tab_table TSV.
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: Directory for the quality table and scatter figure.
-      hq_completeness:
-        type: number
-        default: 90.0
-        description: HQ completeness threshold.
-      hq_contamination:
-        type: number
-        default: 5.0
-        description: HQ contamination threshold.
-      mq_completeness:
-        type: number
-        default: 50.0
-        description: MQ completeness threshold.
-      mq_contamination:
-        type: number
-        default: 10.0
-        description: MQ contamination threshold.
-
-  - name: bin_filter
-    script: ./scripts/bin_filter.py
-    run: [python, ./scripts/bin_filter.py]
-    approval: write
-    output: ./schemas/bin-filter-result.json
-    timeoutSeconds: 1800
-    description: >-
-      Copy bins passing completeness/contamination thresholds from a bins
-      directory into a clean output set with a manifest (default >=50%
-      complete, <=10% contamination — the MIMAG medium-quality floor).
-    params:
-      bins_dir:
-        type: string
-        format: input-path
-        required: true
-        description: Directory of bin FASTAs (.fa/.fasta/.fna).
-      quality:
-        type: string
-        format: input-path
-        required: true
-        description: Quality table (mg_bin_qc output, CheckM2 or CheckM qa).
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: Directory receiving passing bins and manifest.tsv.
-      min_completeness:
-        type: number
-        default: 50.0
-        description: Minimum completeness percent.
-      max_contamination:
-        type: number
-        default: 10.0
-        description: Maximum contamination percent.
-
-  - name: mag_table
-    script: ./scripts/mag_table.py
-    run: [python, ./scripts/mag_table.py]
-    approval: write
-    output: ./schemas/mag-table-result.json
-    timeoutSeconds: 600
-    description: >-
-      Left-join a bin quality table with optional GTDB-Tk summary (split into
-      d__/p__/.../s__ columns), CoverM genome abundance table (low
-      Covered_fraction masking + optional genome-size-weighted relative
-      abundance), and dRep Cdb.csv clusters into one mag-table.tsv and phylum
-      barplot.
-    params:
-      quality:
-        type: string
-        format: input-path
-        required: true
-        description: Quality table (mg_bin_qc output, CheckM2 or CheckM qa).
-      gtdb_summary:
+      checkm:
         type: string
         format: input-path
         required: false
-        description: GTDB-Tk gtdbtk.*.summary.tsv.
+        description: CheckM2 quality_report.tsv or CheckM qa TSV.
+      quast:
+        type: string
+        format: input-path
+        required: false
+        description: Optional QUAST report.tsv.
+      bins_dir:
+        type: string
+        required: false
+        description: Optional directory of bin FASTAs to filter.
+      min_completeness:
+        type: number
+        default: 50.0
+        description: Minimum completeness (%) to pass filter.
+      max_contamination:
+        type: number
+        default: 10.0
+        description: Maximum contamination (%) to pass filter.
+      output_dir:
+        type: string
+        format: output-dir
+        default: results/mag_qc
+        description: Output directory.
+  - name: mag_table
+    script: ./scripts/mg_mag_table.R
+    run: [Rscript, ./scripts/mg_mag_table.R]
+    approval: write
+    timeoutSeconds: 300
+    description: Left-join CheckM2 quality, GTDB-Tk taxonomy, CoverM abundance, and dRep clusters into a unified MAG master table.
+    params:
+      qc_table:
+        type: string
+        format: input-path
+        required: true
+        description: MAG QC table (from mg_mag_qc.R or CheckM2).
+      gtdb:
+        type: string
+        format: input-path
+        required: false
+        description: Optional GTDB-Tk summary TSV.
       coverm:
         type: string
         format: input-path
         required: false
-        description: CoverM genome output TSV (Genome column + metrics).
-      drep_clusters:
+        description: Optional CoverM abundance TSV.
+      drep:
         type: string
         format: input-path
         required: false
-        description: dRep Cdb.csv (genome + secondary_cluster).
-      coverm_min_fraction:
-        type: number
-        default: 0.3
-        description: Mask Mean when Covered_fraction is below this.
-      coverm_sample:
-        type: string
-        default: sample
-        description: Sample name for bare Mean/Covered_fraction columns.
-      normalize:
-        type: boolean
-        default: false
-        description: Add per-sample relative-abundance columns from CoverM Means.
+        description: Optional dRep Cdb.csv cluster table.
       output_dir:
         type: string
-        format: project-path
-        required: true
-        description: Directory for mag-table.tsv and the phylum figure.
-
+        format: output-dir
+        default: results/mag_table
+        description: Output directory.
   - name: mag_function
-    script: ./scripts/mag_function.py
-    run: [python, ./scripts/mag_function.py]
+    script: ./scripts/mg_mag_function.R
+    run: [Rscript, ./scripts/mg_mag_function.R]
     approval: write
-    output: ./schemas/mag-function-result.json
-    timeoutSeconds: 1200
-    description: >-
-      Summarize MAG gene prediction and functional annotation from prokka
-      per-bin directories (.txt counts + .tsv features including 5S/16S/23S
-      rRNA and tRNA>=18 MIMAG structural evidence), prodigal .faa/.gff
-      (optionally .gz) gene counts, and eggNOG-mapper .emapper.annotations
-      (bin x KO and bin x COG matrices + COG stacked barplot).
+    timeoutSeconds: 300
+    description: Summarize eggNOG-mapper KO matrix and Prokka GFF3 prediction-level MIMAG 5S/16S/23S rRNA and tRNA structural pass.
     params:
-      prokka_dir:
+      eggnog_dir:
         type: string
-        format: input-path
         required: false
-        description: Directory of per-bin prokka outputs (subdirs with .txt/.tsv).
-      prodigal:
-        type: array
-        items:
-          type: string
-        required: false
-        description: Prodigal .faa/.gff files (optionally .gz), one per bin.
-      eggnog:
-        type: array
-        items:
-          type: string
-        required: false
-        description: eggNOG-mapper .emapper.annotations TSV files.
-      bin_map:
+        description: Directory of per-MAG eggNOG-mapper annotations TSV files.
+      gff_dir:
         type: string
-        format: input-path
         required: false
-        description: Optional TSV/CSV with file,bin columns overriding attribution.
+        description: Optional directory of per-MAG Prokka .gff files.
       output_dir:
         type: string
-        format: project-path
-        required: true
-        description: Directory for gene counts, KO/COG matrices and COG figure.
-
-  - name: mag_tree
-    script: ./scripts/mag_tree.py
-    run: [python, ./scripts/mag_tree.py]
-    approval: write
-    output: ./schemas/mag-tree-result.json
-    timeoutSeconds: 1200
-    description: >-
-      Parse a GTDB-Tk classify.tree (Newick) without phylogenetic libraries:
-      patristic distance matrix between the user MAG tips and each MAG's
-      nearest GTDB reference tip with distance.
-    params:
-      tree:
-        type: string
-        format: input-path
-        required: true
-        description: GTDB-Tk gtdbtk.*.classify.tree Newick file.
-      summary:
-        type: string
-        format: input-path
-        required: false
-        description: GTDB-Tk summary TSV identifying user genomes (recommended).
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: Directory for the distance matrix and nearest-reference table.
-
+        format: output-dir
+        default: results/mag_function
+        description: Output directory.
   - name: mag_traits
-    script: ./scripts/mag_traits.py
-    run: [python, ./scripts/mag_traits.py]
+    script: ./scripts/mg_mag_traits.R
+    run: [Rscript, ./scripts/mg_mag_traits.R]
     approval: write
-    output: ./schemas/mag-traits-result.json
-    timeoutSeconds: 1200
-    description: >-
-      Summarize specialized MAG functional traits from upstream wrapper
-      outputs: AMRFinderPlus TSV (AMR/virulence/stress), ABRicate TSV
-      (AMR/VFDB), RGI/CARD TSV (drug classes), and antiSMASH JSON (biosynthetic
-      gene cluster regions). Writes mag-traits-summary.tsv, bin x AMR class and
-      bin x BGC type matrices, and an overview stacked barplot.
-    params:
-      amrfinder:
-        type: array
-        items:
-          type: string
-        required: false
-        description: AMRFinderPlus TSV output file(s).
-      abricate:
-        type: array
-        items:
-          type: string
-        required: false
-        description: ABRicate TSV output file(s) (AMR or VFDB databases).
-      rgi:
-        type: array
-        items:
-          type: string
-        required: false
-        description: RGI/CARD TSV output file(s).
-      antismash:
-        type: array
-        items:
-          type: string
-        required: false
-        description: antiSMASH JSON file(s) or directory of per-bin antiSMASH outputs.
-      bin_map:
-        type: string
-        format: input-path
-        required: false
-        description: Optional TSV/CSV with file,bin columns overriding bin attribution.
-      min_identity:
-        type: number
-        default: 0.0
-        description: Minimum percent identity filter for AMR/virulence hits.
-      min_coverage:
-        type: number
-        default: 0.0
-        description: Minimum percent coverage filter for AMR/virulence hits.
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: Directory for traits summary, AMR/BGC matrices, and figure.
-
-  - name: mag_metabolism
-    script: ./scripts/mag_metabolism.py
-    run: [python, ./scripts/mag_metabolism.py]
-    approval: write
-    output: ./schemas/mag-metabolism-result.json
-    timeoutSeconds: 1200
-    description: >-
-      Summarize MAG metabolic pathway completeness from a bin x KO matrix
-      (mg_mag_function output, scored against 10 curated microbial KEGG modules
-      or a custom --module_map) and/or gapseq *-Pathways.tbl tables, plus
-      genome-scale metabolic model (GEM) metabolite/reaction/exchange/gene
-      counts from CarveMe or gapseq SBML (.xml/.xml.gz) files.
+    timeoutSeconds: 300
+    description: Aggregate MAG AMR/virulence gene tables and compute core KEGG metabolic module completeness heatmap.
     params:
       ko_matrix:
         type: string
         format: input-path
         required: false
-        description: MAG x KO count matrix TSV (e.g. mag-ko-matrix.tsv from mg_mag_function).
-      module_map:
+        description: MAG KO x bin matrix TSV (from mg_mag_function.R).
+      amr_table:
         type: string
         format: input-path
         required: false
-        description: Optional custom TSV/CSV with module_id, module_name, ko_list columns.
-      gapseq_pathways:
-        type: array
-        items:
-          type: string
-        required: false
-        description: gapseq *-Pathways.tbl files (one per MAG).
-      sbml:
-        type: array
-        items:
-          type: string
-        required: false
-        description: CarveMe or gapseq SBML .xml or .xml.gz GEM files (one per MAG).
-      completeness_cutoff:
-        type: number
-        default: 0.75
-        description: Completeness threshold (0-1) to count a module as complete.
+        description: Optional combined AMRFinderPlus/ABRicate TSV.
       output_dir:
         type: string
-        format: project-path
+        format: output-dir
+        default: results/mag_traits
+        description: Output directory.
+  - name: mag_tree
+    script: ./scripts/mg_mag_tree.R
+    run: [Rscript, ./scripts/mg_mag_tree.R]
+    approval: write
+    timeoutSeconds: 300
+    description: GTDB-Tk classify.tree pairwise patristic distances, nearest references (ape), and ggtree phylogenetic visualization.
+    params:
+      tree:
+        type: string
+        format: input-path
         required: true
-        description: Directory for summary, completeness matrix, and heatmap.
+        description: GTDB-Tk classify.tree or rooted Newick tree.
+      mag_ids:
+        type: string
+        required: false
+        description: Optional comma-separated MAG tip IDs.
+      max_plot_tips:
+        type: integer
+        default: 120
+        description: Maximum tips rendered in ggtree circular plot.
+      output_dir:
+        type: string
+        format: output-dir
+        default: results/mag_tree
+        description: Output directory.

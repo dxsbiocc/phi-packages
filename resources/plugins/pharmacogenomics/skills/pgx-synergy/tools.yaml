@@ -7,7 +7,6 @@ tools:
     script: ./scripts/pgx_synergy.py
     run: [python, ./scripts/pgx_synergy.py]
     approval: write
-    output: ./schemas/synergy-result.json
     timeoutSeconds: 600
     description: >-
       Analyze 2D drug-combination dose-response matrices using HSA, Bliss

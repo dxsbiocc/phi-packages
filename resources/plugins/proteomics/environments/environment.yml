@@ -1,0 +1,30 @@
+name: proteomics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-dplyr
+  - r-tidyr
+  - r-tibble
+  - r-stringr
+  - r-openssl
+  - bioconductor-limma
+  - bioconductor-deqms
+  - bioconductor-impute
+  - bioconductor-sva
+  - bioconductor-clusterprofiler
+  - bioconductor-fgsea
+  - r-msigdbr
+  - r-igraph
+  - r-ggplot2
+  - r-ggprism
+  - r-ggrepel
+  - r-pheatmap
+  - r-patchwork
+  - r-rcolorbrewer
+  - r-scales
+  - r-ragg

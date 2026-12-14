@@ -1,0 +1,42 @@
+name: clinical
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-dplyr
+  - r-tidyr
+  - r-tibble
+  - r-readr
+  - r-stringr
+  - r-openssl
+  - r-survival
+  - r-survminer
+  - r-cmprsk
+  - r-timeroc
+  - r-rms
+  - r-hmisc
+  - r-proc
+  - r-prroc
+  - r-resourceselection
+  - r-dcurves
+  - r-tableone
+  - r-smd
+  - r-matchit
+  - r-weightit
+  - r-cobalt
+  - r-sandwich
+  - r-lmtest
+  - r-metafor
+  - r-pwr
+  - r-powersurvepi
+  - r-ggplot2
+  - r-ggprism
+  - r-ggrepel
+  - r-patchwork
+  - r-rcolorbrewer
+  - r-scales
+  - r-ragg

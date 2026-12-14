@@ -1,13 +1,13 @@
 schemaVersion: 1
 id: methylation
 type: plugin
-version: 1.0.0
+version: 2.0.0
 title: DNA Methylation
 summary: >-
-  Downstream DNA methylation analysis (meth_): Bismark/MethylDackel coverage &
-  array beta inspection/merging, bimodal beta & M-value PCA QC, moderated M-value
-  DMC & sliding-window DMR calling with delta-beta thresholds, and GTF/CpG-island
-  genomic annotation.
+  R/Bioconductor DNA methylation plugin (meth_): upstream methylseq workflow,
+  Illumina IDAT normalization (minfi Noob/Funnorm/Quantile) & Bismark/bedGraph
+  merging, global QC & M-value PCA (EpiDISH), limma empirical-Bayes DMC/DMR
+  calling, and GenomicRanges/rtracklayer + clusterProfiler annotation.
 toolPrefix: meth
 components:
   agents:
@@ -19,4 +19,5 @@ components:
     - skills/methylation-annotation
 environments:
   methylation:
-    pyproject: environments/pyproject.toml
+    spec: environments/environment.yml
+    r: environments/r.yaml

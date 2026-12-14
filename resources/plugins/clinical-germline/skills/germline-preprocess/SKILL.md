@@ -22,7 +22,24 @@ Filter germline VCF/variant tables by quality, genotype depth/VAF, population al
 
 | Tool | Purpose | Jump |
 | --- | --- | --- |
+| `germ_trio_qc.py` | Verify trio pedigree (KING kinship), chrX genetic sex, Ti/Tv, and autosomal Mendelian inheritance error rate before variant filtering | [Usage](#germ_trio_qcpy) |
 | `germ_vcf_filter.py` | Parse germline VCF/MAF tables, apply gnomAD AF and GQ/DP/VAF QC filters, and infer trio inheritance modes | [Usage](#germ_vcf_filterpy) |
+
+---
+
+## `germ_trio_qc.py`
+
+### When to Use
+- Run pre-filtering trio QC on multi-sample VCF/VCF.gz to verify biological sex concordance (chrX heterozygosity), KING-robust kinship (sample swaps, non-paternity, parental consanguinity), and Mendelian inheritance error (MIE) + de novo allele balance.
+
+### How to Use
+```bash
+python ./scripts/germ_trio_qc.py \
+  --vcf <trio.vcf.gz> \
+  --proband_id <proband> --mother_id <mother> --father_id <father> \
+  --output_dir <output_dir>
+```
+Resolve any `SEX_MISMATCH` or `PEDIGREE_MISMATCH` flags before running `germ_vcf_filter.py`.
 
 ---
 

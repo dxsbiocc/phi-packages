@@ -25,7 +25,6 @@ tools:
   - wrapper_wait
   - wrapper_cancel
 skills:
-  - immuno-workflow
   - immuno-repertoire-qc
   - immuno-clonotype-tracking
   - immuno-hla-neoantigen
@@ -74,7 +73,6 @@ Load only the skill(s) matching the active stage of the study:
 
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
-| Workflow triage, methodological gates & boundaries | `immuno-workflow` | Orchestrator + `references/analysis-playbook.md` |
 | Inspect and validate AIRR/MiXCR/10x VDJ immune repertoire tables (productive fraction, chain composition, CDR3 length, V/J gene usage) and compute Shannon/Simpson/Chao1/D50 clonality and Hill diversity spectra | `immuno-repertoire-qc` | `repertoire_inspect`, `diversity` |
 | Track shared, expanded, and contracted TCR/BCR clonotypes across longitudinal timepoints or tissues with Morisita-Horn/Jaccard overlap and Fisher exact expansion tests | `immuno-clonotype-tracking` | `clonotype_tracking` |
 | Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygosity, HED/supertype metrics) and prioritize somatic neoantigen peptides by MHC presentation, agretopicity, expression, clonality, and self-similarity | `immuno-hla-neoantigen` | `hla_summary`, `neoantigen_prioritize` |
@@ -105,3 +103,5 @@ Always delegate raw BAM/FASTQ TCR/BCR reconstruction (`trust4`) and raw BAM/FAST
 3. **Use abundance-normalized overlap and two-sided exact tests for clone tracking**: evaluate repertoire similarity with Morisita-Horn alongside Jaccard, and test baseline-vs-followup expansion/contraction with two-sided Fisher's exact tests + Benjamini-Hochberg FDR rather than raw fold-change cutoffs on low-count singletons.
 4. **Standardize HLA calls to 2-field resolution and report Class I homozygosity & approximate HED transparently**: normalize alleles to `HLA-X*XX:XX`, flag Class I (`HLA-A`/`B`/`C`) homozygosity as an immune-escape/narrow-presentation risk factor, and clearly report `hed_approx_*` as a curated pocket-Grantham approximation when full-length IMGT groove sequences are absent.
 5. **Gate neoantigens on binding, expression, clonality, and agretopicity/foreignness**: never rank unexpressed (`TPM < min_tpm`) or subclonal noise above expressed clonal strong/weak binders (`<= ic50_cutoff_nm`), distinguish anchor mutations (high DAI) from TCR-contact mutations (high foreignness), and explicitly disclose when `ic50_mt_nm` comes from the built-in anchor-motif PSSM estimator rather than NetMHCpan/MHCflurry.
+
+- When upstream NetMHCpan/MHCflurry predictions are not yet available, run `imm_mhc_bind_predict` (in `immuno-hla-neoantigen`) to generate calibrated binding scores and feed them into `imm_neoantigen_prioritize`; clearly state when the built-in `pssm_smm` screening proxy was used.

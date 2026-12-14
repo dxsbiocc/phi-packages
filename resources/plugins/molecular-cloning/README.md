@@ -7,12 +7,11 @@ Molecular cloning, primer design, codon optimization, virtual construct assembly
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
-- **`cloning-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
 - **`cloning-primer-design`** — Design PCR and cloning primers with SantaLucia nearest-neighbor Tm, GC%, 3' clamp, hairpin/dimer checks, and optimize coding sequences for target host codon usage while eliminating forbidden restriction sites (`tools.yaml`: `design_primers`, `codon_optimize`).
 - **`cloning-assembly`** — Simulate and validate Golden Gate (BsaI/BsmBI overhang fidelity), Gibson/HiFi homology overlap, and restriction-ligation plasmid assemblies with frame and junction checks (`tools.yaml`: `assemble_construct`).
 - **`cloning-verification`** — Align Sanger sequencing reads (FASTA/FASTQ/AB1 text exports) against the expected plasmid construct to detect point mutations, indels, frameshifts, and coverage gaps (`tools.yaml`: `sanger_verify`).
 
-## Tools (`mc_*`, 4 tools in `cloning-workflow`)
+## Tools (`mc_*`, 4 tools )
 
 - **`mc_design_primers`**: Design primer pairs for `PCR`, `qPCR`, `Gibson`, `GoldenGate`, and `SiteDirectedMutagenesis` (Q5 back-to-back & QuikChange overlapping) using exact **SantaLucia (1998)** unified nearest-neighbor $\Delta H^\circ / \Delta S^\circ$ and **Owczarzy et al. (2008)** $\text{Mg}^{2+}$ / dNTP / $\text{Na}^+$ salt-corrected $T_m$, scoring GC%, 3' GC clamp, homopolymers, hairpins, self- & cross-dimer $\Delta G_{37}$, and optional background 3'-12mer mispriming.
 - **`mc_codon_optimize`**: Optimize protein or DNA CDS sequences for `E_coli_K12`, `HEK293_Human`, `CHO_Cricetulus`, or `S_cerevisiae` maximizing CAI while preserving 100% identical translation, smoothing 30-bp sliding-window GC, relaxing 5' codons 2–8 GC, and removing forbidden restriction sites (`BsaI`, `BsmBI`, `BbsI`, `EcoRI`, `BamHI`, `HindIII`, `NdeI`, `XhoI`), homopolymers, and cryptic Shine-Dalgarno motifs (`AGGAGG` in *E. coli*). Exports FASTA, annotated GenBank `.gb`, TSV audit, and GC/CAI profile plot.

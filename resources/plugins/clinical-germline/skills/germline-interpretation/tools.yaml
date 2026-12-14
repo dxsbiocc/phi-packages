@@ -7,7 +7,6 @@ tools:
     script: ./scripts/germ_acmg_prioritize.py
     run: [python, ./scripts/germ_acmg_prioritize.py]
     approval: write
-    output: ./schemas/acmg-prioritize-result.json
     timeoutSeconds: 600
     description: >-
       Classify rare germline variants under ACMG/AMP 2015 + ClinGen Pejaver
@@ -41,7 +40,6 @@ tools:
     script: ./scripts/germ_phenotype_rank.py
     run: [python, ./scripts/germ_phenotype_rank.py]
     approval: write
-    output: ./schemas/phenotype-rank-result.json
     timeoutSeconds: 600
     description: >-
       Compute Information-Content-weighted HPO phenotypic similarity between

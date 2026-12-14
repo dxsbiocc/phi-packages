@@ -1,94 +1,243 @@
 # Tool parameter specifications for design-evaluation
 skill: design-evaluation
-environment: phi:python@1
+environment: plugin:protein-design
 
 tools:
-  - name: funnel_report
-    script: ./scripts/funnel_report.py
-    run: [python, ./scripts/funnel_report.py]
-    approval: read
-    output: ./schemas/funnel-report-result.json
-    timeoutSeconds: 60
+  - name: structure_metrics
+    script: ./scripts/structure_metrics.py
+    run: [python, ./scripts/structure_metrics.py]
+    approval: write
+    timeoutSeconds: 180
     description: >-
-      Summarize a protein design campaign from DESIGN_FILTER outputs
-      (`merged.tsv`, optional `filtered.tsv` and `summary.json`): reports
-      total/passing/selected counts, pass rate, numeric quantiles (min,
-      median, p90, max) for key metrics, unique parent backbone counts, and
-      top ranked candidates.
+      Compute Chaperone-aligned Biotite structure metrics on a PDB/mmCIF file or
+      directory: non-bonded backbone heavy-atom clashes (cKDTree), P-SEA
+      secondary structure composition, auto-scaled pLDDT disorder fraction, and
+      optional Kabsch CA RMSD against a reference backbone.
     params:
-      merged_tsv:
+      structure:
         type: string
         format: input-path
         required: true
-        description: Path to merged.tsv produced by local/modules/design-filter.
-      filtered_tsv:
+        description: Single PDB/mmCIF file or directory of structures (capped at 2000 locally).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for structure_metrics.tsv and .phi-artifact.json.
+      reference:
         type: string
         format: input-path
         required: false
-        description: >-
-          Optional path to filtered.tsv produced by
-          local/modules/design-filter.
-      summary_json:
+        description: Optional reference PDB/mmCIF backbone for Kabsch CA RMSD.
+      chains:
+        type: string
+        required: false
+        description: Optional comma-separated chain IDs to restrict evaluation.
+      clash_cutoff:
+        type: number
+        required: false
+        description: Non-bonded backbone clash distance cutoff in A (default 1.5).
+      plddt_threshold:
+        type: number
+        required: false
+        description: Per-residue pLDDT threshold for low-confidence disorder fraction (default 70.0).
+
+  - name: ipsae_score
+    script: ./scripts/ipsae_score.py
+    run: [python, ./scripts/ipsae_score.py]
+    approval: write
+    timeoutSeconds: 120
+    description: >-
+      Compute Chaperone/Dunbrack ipSAE (interaction prediction Score from
+      Aligned Errors) from AF3/RF3 *_confidences.json PAE matrices for
+      binder-target chain pairs.
+    params:
+      input:
         type: string
         format: input-path
+        required: true
+        description: Single *_confidences.json file or directory of confidence JSONs.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for ipsae_scores.tsv and .phi-artifact.json.
+      binder_chain:
+        type: string
         required: false
-        description: >-
-          Optional path to summary.json produced by
-          local/modules/design-filter.
-      top_k:
+        description: Binder chain ID (auto-selects shortest chain if omitted).
+      target_chains:
+        type: string
+        required: false
+        description: Optional comma-separated target chain IDs (defaults to remaining chains).
+      pae_cutoff:
+        type: number
+        required: false
+        description: PAE cutoff in A for valid interface residue pairs (default 10.0).
+
+  - name: interface_audit
+    script: ./scripts/interface_audit.py
+    run: [python, ./scripts/interface_audit.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Biotite and Chaperone-aligned 3D complex audit: computes PPI dSASA
+      (mixed protor/element VdW radii), hydrophobic burial, H-bonds, salt
+      bridges, clashes, buried unsatisfied polars, hotspot recovery, and pLDDT,
+      or small-molecule ligand RASA and pocket enclosure when ligand_resnames is set.
+    params:
+      structure:
+        type: string
+        format: input-path
+        required: true
+        description: Single PDB/mmCIF complex file or directory of complexes.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for interface_audit.tsv and interface_contacts.tsv.
+      binder_chains:
+        type: string
+        required: false
+        description: Comma-separated binder chain IDs (auto-selects shortest chain in PPI mode).
+      target_chains:
+        type: string
+        required: false
+        description: Comma-separated target chain IDs (defaults to remaining chains in PPI mode).
+      ligand_resnames:
+        type: string
+        required: false
+        description: Optional comma-separated ligand residue code(s) to run Chaperone ligand-pocket RASA audit.
+      hotspots:
+        type: string
+        required: false
+        description: Optional comma-separated target hotspot residues (e.g. A45,A48,A52).
+      contact_cutoff:
+        type: number
+        required: false
+        description: Heavy-atom interface contact cutoff in A (default 4.5).
+      hbond_cutoff:
+        type: number
+        required: false
+        description: Polar N/O contact / H-bond distance cutoff in A (default 3.5).
+      clash_cutoff:
+        type: number
+        required: false
+        description: Inter-chain / protein-ligand heavy-atom clash cutoff in A (default 2.2).
+
+  - name: select_diverse
+    script: ./scripts/select_diverse.py
+    run: [python, ./scripts/select_diverse.py]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Select a maximally diverse subset of protein designs using Chaperone's
+      BLOSUM62 Needleman-Wunsch pairwise identity matrix (Biotite) and
+      deterministic greedy maximum independent set, with unique-sequence deduplication.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Candidate TSV/CSV table or protein FASTA file.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for diverse_selected.tsv and diverse_selected.fasta.
+      max_identity:
+        type: number
+        required: false
+        description: Maximum allowed pairwise BLOSUM62 sequence identity between selected designs (default 0.5).
+      target_count:
         type: integer
         required: false
-        description: >-
-          Number of top candidates to include in the JSON preview (default
-          10).
+        description: Target number of diverse designs to select (0 keeps full maximum independent set).
+      rank_by:
+        type: string
+        required: false
+        description: Optional numeric metric column used to rank candidates before MIS selection.
+      rank_direction:
+        type: string
+        required: false
+        description: Ranking direction for rank_by, either max or min (default max).
+      seq_col:
+        type: string
+        required: false
+        description: Sequence column name when input is TSV/CSV (auto-detected if omitted).
+      id_col:
+        type: string
+        required: false
+        description: Design ID column name when input is TSV/CSV (auto-detected if omitted).
+      max_pool:
+        type: integer
+        required: false
+        description: Local-host cap on top ranked unique sequences before O(N^2) alignment (default 600).
 
   - name: developability_audit
     script: ./scripts/developability_audit.py
     run: [python, ./scripts/developability_audit.py]
     approval: write
-    output: ./schemas/developability-audit-result.json
     timeoutSeconds: 120
     description: >-
-      Run a pure-stdlib pre-wetlab biophysical and chemical-liability audit on
-      candidate protein sequences from a FASTA file or a DESIGN_FILTER table
-      (`filtered.tsv` / `merged.tsv`), writing `developability_audit.tsv` and
-      its `.phi-artifact.json` sidecar into `output_dir`.
+      Run a pre-wetlab biophysical and chemical-liability audit on candidate
+      protein sequences (FASTA or TSV/CSV) checking pI buffer proximity,
+      9-mer hydrophobic patches, UV280 extinction, unpaired cysteines,
+      instability index, and NG/DG/N-X-S/T sequence liabilities.
     params:
       sequences_input:
         type: string
         format: input-path
         required: true
-        description: >-
-          Protein FASTA (.fa/.fasta) or TSV/CSV table containing designed
-          sequences.
+        description: Protein FASTA (.fa/.fasta) or TSV/CSV table containing designed sequences.
       output_dir:
         type: string
         format: project-path
         required: true
-        description: >-
-          Directory for developability_audit.tsv and its .phi-artifact.json
-          sidecar.
+        description: Directory for developability_audit.tsv and its .phi-artifact.json sidecar.
       seq_col:
         type: string
         required: false
-        description: >-
-          Sequence column name when sequences_input is a TSV/CSV
-          (auto-detected if omitted).
+        description: Sequence column name when sequences_input is TSV/CSV (auto-detected if omitted).
       id_col:
         type: string
         required: false
-        description: >-
-          Candidate ID column name when sequences_input is a TSV/CSV
-          (auto-detected if omitted).
+        description: Candidate ID column name when sequences_input is TSV/CSV (auto-detected if omitted).
       buffer_ph:
         type: number
         required: false
-        description: >-
-          Assay/purification buffer pH for net charge and pI-proximity warning
-          (default 7.4).
+        description: Assay/purification buffer pH for net charge and pI-proximity warning (default 7.4).
       max_hydrophobic_patch:
         type: number
         required: false
-        description: >-
-          Maximum acceptable 9-aa sliding-window Kyte-Doolittle average before
-          flagging (default 2.2).
+        description: Maximum acceptable 9-aa Kyte-Doolittle average before flagging (default 2.2).
+
+  - name: funnel_report
+    script: ./scripts/funnel_report.py
+    run: [python, ./scripts/funnel_report.py]
+    approval: read
+    timeoutSeconds: 60
+    description: >-
+      Summarize a protein design campaign from merged/filtered metric tables
+      and summary.json: total/passing/selected counts, pass rate, missing-value
+      counts, metric quantiles, unique parent backbones, and top candidates.
+    params:
+      merged_tsv:
+        type: string
+        format: input-path
+        required: true
+        description: Path to merged.tsv produced by design-filter or merged evaluation tables.
+      filtered_tsv:
+        type: string
+        format: input-path
+        required: false
+        description: Optional path to filtered.tsv.
+      summary_json:
+        type: string
+        format: input-path
+        required: false
+        description: Optional path to summary.json.
+      top_k:
+        type: integer
+        required: false
+        description: Number of top candidates to include in the JSON preview (default 10).

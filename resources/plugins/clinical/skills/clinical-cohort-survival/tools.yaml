@@ -1,13 +1,11 @@
 # Tool parameter specifications for clinical-cohort-survival
 skill: clinical-cohort-survival
-environment: phi:base@1
-
+environment: plugin:clinical
 tools:
   - name: deidentify
-    script: ./scripts/clin_deidentify.py
-    run: [python, ./scripts/clin_deidentify.py]
+    script: ./scripts/clin_deidentify.R
+    run: [Rscript, ./scripts/clin_deidentify.R]
     approval: write
-    output: ./schemas/deidentify-result.json
     timeoutSeconds: 180
     description: >-
       Offline zero-network PHI scanner and deterministic de-identification
@@ -49,10 +47,9 @@ tools:
         description: Maximum per-patient date shift in days (default 90).
 
   - name: inspect
-    script: ./scripts/clin_inspect.py
-    run: [python, ./scripts/clin_inspect.py]
+    script: ./scripts/clin_inspect.R
+    run: [Rscript, ./scripts/clin_inspect.R]
     approval: read
-    output: ./schemas/inspect-result.json
     timeoutSeconds: 180
     description: >-
       Inspect a clinical cohort table (TSV/CSV) and optional molecular matrix:
@@ -91,10 +88,9 @@ tools:
           overlap.
 
   - name: table1
-    script: ./scripts/clin_table1.py
-    run: [python, ./scripts/clin_table1.py]
+    script: ./scripts/clin_table1.R
+    run: [Rscript, ./scripts/clin_table1.R]
     approval: write
-    output: ./schemas/table1-result.json
     timeoutSeconds: 300
     description: >-
       Build a publication-ready Baseline Characteristics Table (Table 1),
@@ -139,10 +135,9 @@ tools:
         description: Output directory for table1.tsv and overview figure.
 
   - name: km
-    script: ./scripts/clin_km.py
-    run: [python, ./scripts/clin_km.py]
+    script: ./scripts/clin_km.R
+    run: [Rscript, ./scripts/clin_km.R]
     approval: write
-    output: ./schemas/km-result.json
     timeoutSeconds: 300
     description: >-
       Compute exact Kaplan-Meier survival curves with log-log Greenwood 95%
@@ -213,10 +208,9 @@ tools:
           km-curve.png.
 
   - name: cox
-    script: ./scripts/clin_cox.py
-    run: [python, ./scripts/clin_cox.py]
+    script: ./scripts/clin_cox.R
+    run: [Rscript, ./scripts/clin_cox.R]
     approval: write
-    output: ./schemas/cox-result.json
     timeoutSeconds: 300
     description: >-
       Fit Breslow partial-likelihood univariable and/or multivariable Cox
@@ -273,10 +267,9 @@ tools:
         description: Output directory for Cox tables and cox-forest.png.
 
   - name: competing_risk
-    script: ./scripts/clin_competing_risk.py
-    run: [python, ./scripts/clin_competing_risk.py]
+    script: ./scripts/clin_competing_risk.R
+    run: [Rscript, ./scripts/clin_competing_risk.R]
     approval: write
-    output: ./schemas/competing-risk-result.json
     timeoutSeconds: 600
     description: >-
       Competing risks survival analysis: compute overall and group-stratified
@@ -355,10 +348,9 @@ tools:
           competing_risk_cif.png.
 
   - name: time_roc
-    script: ./scripts/clin_time_roc.py
-    run: [python, ./scripts/clin_time_roc.py]
+    script: ./scripts/clin_time_roc.R
+    run: [Rscript, ./scripts/clin_time_roc.R]
     approval: write
-    output: ./schemas/time-roc-result.json
     timeoutSeconds: 600
     description: >-
       Evaluate a pre-computed continuous risk score (score_col) OR fit a

@@ -1,59 +1,104 @@
-# Tool parameter specifications for gwas-prs
 skill: gwas-prs
 environment: phi:base@1
-
 tools:
-  - name: prs_eval
-    script: ./scripts/gwas_prs_eval.py
-    run: [python, ./scripts/gwas_prs_eval.py]
-    approval: write
-    output: ./schemas/prs-eval-result.json
-    timeoutSeconds: 600
-    description: >-
-      Standardize a polygenic risk score (prs_z), compare Clinical Covariates
-      Only vs Covariates + PRS models (delta-R2 / Nagelkerke / liability R2,
-      LRT P, delta-AUC or Cox PH delta-C-index), and compute OR/HR risk
-      stratification across PRS quantiles vs Middle 40-60%.
-    params:
-      cohort:
+- name: prs_eval
+  script: ./scripts/gwas_prs_eval.py
+  run:
+  - python
+  - ./scripts/gwas_prs_eval.py
+  approval: write
+  timeoutSeconds: 600
+  description: Standardize a polygenic risk score (prs_z), compare Clinical Covariates
+    Only vs Covariates + PRS models (delta-R2 / Nagelkerke / liability R2, LRT P,
+    delta-AUC or Cox PH delta-C-index), and compute OR/HR risk stratification across
+    PRS quantiles vs Middle 40-60%.
+  params:
+    cohort:
+      type: string
+      format: input-path
+      required: true
+      description: Individual-level TSV/CSV containing PRS, outcome, covariates, and
+        optional survival time.
+    prs_col:
+      type: string
+      required: true
+      description: Column name for the raw polygenic risk score.
+    outcome_col:
+      type: string
+      required: true
+      description: Column name for the phenotype (continuous, binary 0/1, or event
+        indicator).
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for prs_quantile_risk.tsv, prs_model_comparison.tsv,
+        and prs_stratification_plot.png.
+    covariates:
+      type: array
+      items:
         type: string
-        format: input-path
-        required: true
-        description: >-
-          Individual-level TSV/CSV containing PRS, outcome, covariates, and
-          optional survival time.
-      prs_col:
-        type: string
-        required: true
-        description: Column name for the raw polygenic risk score.
-      outcome_col:
-        type: string
-        required: true
-        description: >-
-          Column name for the phenotype (continuous, binary 0/1, or event
-          indicator).
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for prs_quantile_risk.tsv,
-          prs_model_comparison.tsv, and prs_stratification_plot.png.
-      covariates:
-        type: array
-        items:
-          type: string
-        required: false
-        description: Optional covariate column names (e.g. age, sex, PC1, PC2).
-      time_col:
-        type: string
-        required: false
-        description: >-
-          Optional follow-up time column for Cox proportional hazards HR and
-          C-index evaluation.
-      pop_prev:
-        type: number
-        required: false
-        description: >-
-          Optional population prevalence (0..1) for Lee et al. (2012)
-          liability-scale R2.
+      required: false
+      description: Optional covariate column names (e.g. age, sex, PC1, PC2).
+    time_col:
+      type: string
+      required: false
+      description: Optional follow-up time column for Cox proportional hazards HR
+        and C-index evaluation.
+    pop_prev:
+      type: number
+      required: false
+      description: Optional population prevalence (0..1) for Lee et al. (2012) liability-scale
+        R2.
+- name: prs_score
+  script: ./scripts/gwas_prs_score.py
+  run:
+  - python
+  - ./scripts/gwas_prs_score.py
+  approval: write
+  timeoutSeconds: 600
+  description: 'Clumping + Thresholding (C+T) individual-level Polygenic Risk Score
+    computation from GWAS summary statistics and individual genotypes (multi-sample
+    VCF/VCF.gz or dosage TSV/CSV): performs PLINK 2.0 `--clump` or exact cohort-dosage
+    LD r^2 clumping, allele/strand and palindromic-SNP harmonization, mean imputation,
+    multi-threshold P+T scoring, optional phenotype merge, and outputs prs_scores.tsv
+    directly consumable by gwas_prs_eval.'
+  params:
+    sumstats:
+      type: string
+      format: input-path
+      required: true
+      description: GWAS summary-statistics TSV/CSV.
+    genotypes:
+      type: string
+      format: input-path
+      required: true
+      description: 'Individual genotypes: multi-sample VCF/VCF.gz or dosage matrix
+        TSV/CSV.'
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for prs_scores.tsv, prs_snp_weights.tsv, and prs_distribution.png.
+    p_thresholds:
+      type: string
+      required: false
+      description: Comma-separated P-value thresholds for C+T grid (default 5e-8,1e-5,1e-3,0.01,0.05,1.0).
+    clump_kb:
+      type: integer
+      required: false
+      description: LD clumping window in kb (default 250).
+    palindromic_eaf_tol:
+      type: number
+      required: false
+      description: Drop palindromic SNPs with |EAF-0.5| <= tol (default 0.08).
+    phenotype:
+      type: string
+      format: input-path
+      required: false
+      description: Optional individual phenotype/covariate TSV/CSV (with sample_id/IID)
+        to merge for gwas_prs_eval.
+    clump_r2:
+      type: number
+      required: false
+      description: LD clumping r^2 threshold (default 0.1, PLINK standard).

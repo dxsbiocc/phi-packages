@@ -21,7 +21,24 @@ Evaluate polygenic risk scores (PRS) against binary or quantitative phenotypes (
 
 | Tool | Purpose | Jump |
 | --- | --- | --- |
+| `gwas_prs_score.py` | Compute individual-level C+T Polygenic Risk Scores from GWAS summary statistics and VCF/dosage genotypes (`prs_scores.tsv` consumable by `gwas_prs_eval.py`) | [Usage](#gwas_prs_scorepy) |
 | `gwas_prs_eval.py` | Evaluate Polygenic Risk Scores (incremental R²/AUC, decile ORs, Cox HR, and calibration) with ancestry-portability caveats | [Usage](#gwas_prs_evalpy) |
+
+---
+
+## `gwas_prs_score.py`
+
+### When to Use
+- Compute individual-level Clumping + Thresholding (C+T) Polygenic Risk Scores from GWAS summary statistics and individual genotypes (multi-sample VCF/VCF.gz or dosage TSV/CSV), with allele/strand & palindromic harmonization, mean imputation, multi-threshold scoring, and optional phenotype merge for direct input into `gwas_prs_eval.py`.
+
+### How to Use
+```bash
+python ./scripts/gwas_prs_score.py \
+  --sumstats <sumstats.tsv> \
+  --genotypes <cohort.vcf.gz> \
+  --output_dir <output_dir>
+```
+Verify the structured JSON output on stdout and pass `prs_scores.tsv` to `gwas_prs_eval.py`.
 
 ---
 

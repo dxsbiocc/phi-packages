@@ -1,0 +1,31 @@
+name: genomics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-dplyr
+  - r-tidyr
+  - r-tibble
+  - r-stringr
+  - r-openssl
+  - bioconductor-maftools
+  - bioconductor-mutationalpatterns
+  - bioconductor-variantannotation
+  - bioconductor-genomicranges
+  - bioconductor-iranges
+  - bioconductor-s4vectors
+  - bioconductor-biostrings
+  - bioconductor-rsamtools
+  - r-nnls
+  - r-nmf
+  - r-ggplot2
+  - r-ggprism
+  - r-ggrepel
+  - r-patchwork
+  - r-rcolorbrewer
+  - r-scales
+  - r-ragg

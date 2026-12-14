@@ -7,7 +7,7 @@ Accepts either a protein FASTA (.fa/.fasta) or a DESIGN_FILTER TSV/CSV table
 """
 from __future__ import annotations
 
-import argparse
+import click
 import csv
 import hashlib
 import json
@@ -370,30 +370,30 @@ def _write_sidecar(
     os.replace(tmp, target)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Pre-wetlab biophysical & liability audit for designed proteins")
-    ap.add_argument("--sequences_input", "--sequences-input", dest="sequences_input", required=True)
-    ap.add_argument("--output_dir", "--output-dir", dest="output_dir", required=True)
-    ap.add_argument("--seq_col", "--seq-col", dest="seq_col", default="")
-    ap.add_argument("--id_col", "--id-col", dest="id_col", default="")
-    ap.add_argument("--buffer_ph", "--buffer-ph", dest="buffer_ph", type=float, default=7.4)
-    ap.add_argument(
-        "--max_hydrophobic_patch",
-        "--max-hydrophobic-patch",
-        dest="max_hydrophobic_patch",
-        type=float,
-        default=2.2,
-    )
-    args = ap.parse_args()
+@click.command(context_settings={"help_option_names": ["-h", "--help"]})
+@click.option("--sequences_input", "--sequences-input", required=True, type=str, help="Protein FASTA (.fa/.fasta) or TSV/CSV table.")
+@click.option("--output_dir", "--output-dir", required=True, type=str, help="Output directory for developability_audit.tsv.")
+@click.option("--seq_col", "--seq-col", default="", type=str, help="Sequence column name (auto-detected if omitted).")
+@click.option("--id_col", "--id-col", default="", type=str, help="Candidate ID column name (auto-detected if omitted).")
+@click.option("--buffer_ph", "--buffer-ph", default=7.4, type=float, show_default=True, help="Assay/purification buffer pH.")
+@click.option("--max_hydrophobic_patch", "--max-hydrophobic-patch", default=2.2, type=float, show_default=True, help="Max 9-mer Kyte-Doolittle hydrophobic average.")
+def main(
+    sequences_input: str,
+    output_dir: str,
+    seq_col: str,
+    id_col: str,
+    buffer_ph: float,
+    max_hydrophobic_patch: float,
+) -> None:
+    """Pre-wetlab biophysical & chemical liability audit for designed proteins."""
+    if not (0.0 <= buffer_ph <= 14.0):
+        _fail(f"buffer_ph must be in [0, 14], got {buffer_ph}")
 
-    if not (0.0 <= args.buffer_ph <= 14.0):
-        _fail(f"buffer_ph must be in [0, 14], got {args.buffer_ph}")
-
-    in_path = Path(args.sequences_input)
-    input_fmt, entries = _parse_inputs(in_path, args.seq_col, args.id_col)
+    in_path = Path(sequences_input)
+    input_fmt, entries = _parse_inputs(in_path, seq_col, id_col)
 
     rows = [
-        _audit_sequence(cid, seq, args.buffer_ph, args.max_hydrophobic_patch)
+        _audit_sequence(cid, seq, buffer_ph, max_hydrophobic_patch)
         for cid, seq in entries
     ]
 
@@ -411,13 +411,13 @@ def main() -> None:
     if n_uv_blind:
         warnings.append(f"{n_uv_blind} candidate(s) are UV280-blind (0 Trp, 0 Tyr); NanoDrop A280 will fail.")
     if n_pi_clash:
-        warnings.append(f"{n_pi_clash} candidate(s) have |pI - {args.buffer_ph}| < 1.0 (precipitation risk).")
+        warnings.append(f"{n_pi_clash} candidate(s) have |pI - {buffer_ph}| < 1.0 (precipitation risk).")
     if n_unpaired_cys:
         warnings.append(f"{n_unpaired_cys} candidate(s) carry odd/unpaired cysteines (thiol scrambling risk).")
     if n_patch:
-        warnings.append(f"{n_patch} candidate(s) exceed 9-mer hydrophobic patch threshold ({args.max_hydrophobic_patch}).")
+        warnings.append(f"{n_patch} candidate(s) exceed 9-mer hydrophobic patch threshold ({max_hydrophobic_patch}).")
 
-    out_dir = Path(args.output_dir)
+    out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     tsv_path = out_dir / "developability_audit.tsv"
 
@@ -431,8 +431,8 @@ def main() -> None:
         tsv_path,
         in_path,
         {
-            "buffer_ph": args.buffer_ph,
-            "max_hydrophobic_patch": args.max_hydrophobic_patch,
+            "buffer_ph": buffer_ph,
+            "max_hydrophobic_patch": max_hydrophobic_patch,
         },
         len(rows),
         len(fieldnames),
@@ -445,8 +445,8 @@ def main() -> None:
         "status": "ok",
         "tool": "pd_developability_audit",
         "input_format": input_fmt,
-        "buffer_ph": args.buffer_ph,
-        "max_hydrophobic_patch": args.max_hydrophobic_patch,
+        "buffer_ph": buffer_ph,
+        "max_hydrophobic_patch": max_hydrophobic_patch,
         "n_sequences": len(rows),
         "tier_counts": tier_counts,
         "n_uv280_blind": n_uv_blind,

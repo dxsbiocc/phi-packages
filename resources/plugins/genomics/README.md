@@ -5,7 +5,6 @@ Downstream somatic cancer genomics plugin (`1.0.0`, `toolPrefix: gen`, lightweig
 ## Architecture
 
 - **`lib/_common.py`** — Shared MAF/CNV/clinical parsers, VAF normalization, SBS96 pyrimidine folding, Sanchez-Vega pathway & cancer driver catalogs, hg38/hg19 chromosome/centromere tables, BH FDR, and `.phi-artifact.json` provenance helpers.
-- **`skills/genomics-workflow/`** — Orchestrator skill for input triage (VCF vs MAF vs CNV segments vs sample metadata), stage routing, methodological guardrails, and `references/analysis-playbook.md`.
 - **`skills/genomics-preprocess/`** — VCF-to-MAF conversion, MAF/clinical/CNV inspection, and cohort summary/oncoplot tools (`gen_vcf2maf`, `gen_inspect`, `gen_summary`).
 - **`skills/genomics-signatures-cnv/`** — COSMIC SBS96 fetch & NNLS signature refitting, CNV FGA profiling, and scarHRD/MSI biomarker stratification (`gen_fetch_signatures`, `gen_signatures`, `gen_cnv`, `gen_hrd_msi`).
 - **`skills/genomics-evolution-pathways/`** — FoCR TMB & CNV-aware MATH heterogeneity, co-occurrence/exclusivity & Sanchez-Vega pathways, and CCF clonal architecture (`gen_tmb_ith`, `gen_interactions`, `gen_clonality`).

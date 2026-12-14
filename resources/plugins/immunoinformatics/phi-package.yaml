@@ -13,7 +13,6 @@ components:
   agents:
     - agents/Immunoinformatics.md
   skills:
-    - skills/immuno-workflow
     - skills/immuno-repertoire-qc
     - skills/immuno-clonotype-tracking
     - skills/immuno-hla-neoantigen

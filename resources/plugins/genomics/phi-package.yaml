@@ -1,12 +1,13 @@
 schemaVersion: 1
 id: genomics
 type: plugin
-version: 1.0.0
-title: Genomics
+version: 2.0.0
+title: Cancer Genomics
 summary: >-
-  Downstream somatic cancer genomics (gen_): VCF-to-MAF, MAF/CNV QC, Ti/Tv &
-  oncoplots, FoCR TMB & MATH, co-occurrence & Sanchez-Vega pathways, SBS96 NNLS
-  signatures, CNV FGA, scarHRD/MSI scoring, and CCF clonality.
+  R/Bioconductor cancer genomics plugin (gen_): sarek workflow, VCF-to-MAF with
+  FASTA 3-mer context (VariantAnnotation/Rsamtools), maftools summary & oncoplot,
+  COSMIC SBS96 refitting (MutationalPatterns), CNV FGA & scarHRD/MSI, TMB/MATH,
+  somatic interactions/pathways, and CCF clonality.
 toolPrefix: gen
 components:
   agents:
@@ -18,4 +19,5 @@ components:
     - skills/genomics-evolution-pathways
 environments:
   genomics:
-    pyproject: environments/pyproject.toml
+    spec: environments/environment.yml
+    r: environments/r.yaml

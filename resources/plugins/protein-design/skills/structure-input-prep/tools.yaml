@@ -1,19 +1,17 @@
 # Tool parameter specifications for structure-input-prep
 skill: structure-input-prep
-environment: phi:python@1
+environment: plugin:protein-design
 
 tools:
   - name: inspect_structure
     script: ./scripts/inspect_structure.py
     run: [python, ./scripts/inspect_structure.py]
     approval: read
-    output: ./schemas/inspect-structure-result.json
     timeoutSeconds: 60
     description: >-
-      Inspect a PDB or mmCIF structure file and report exact protein chain
-      IDs, residue numbering ranges, internal numbering gaps, polymer length,
-      and non-water HETATM ligands (name, chain, atom count). Run before
-      authoring any RFD3 contig or chain selection.
+      Inspect a PDB or mmCIF structure file using Biotite and report protein
+      chain IDs, residue numbering ranges, gaps, canonical sequence fingerprint,
+      non-water HETATM ligands, and multi-ligand same-chain conflicts.
     params:
       input:
         type: string
@@ -21,17 +19,48 @@ tools:
         required: true
         description: Path to a PDB (.pdb) or mmCIF (.cif/.mmcif) structure file.
 
+  - name: prepare_structure
+    script: ./scripts/prepare_structure.py
+    run: [python, ./scripts/prepare_structure.py]
+    approval: write
+    timeoutSeconds: 60
+    description: >-
+      Clean a PDB/mmCIF structure and apply the Chaperone debugging-inputs fix
+      splitting multi-ligand chains onto unique chain IDs (and optionally
+      stripping waters or filtering chains) for RFD3/AF3/Boltz2 compatibility.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input PDB or mmCIF structure file.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output repaired PDB or mmCIF file path.
+      split_ligands:
+        type: boolean
+        required: false
+        description: Split ligands sharing a chain onto unique chain IDs (default true).
+      remove_waters:
+        type: boolean
+        required: false
+        description: Strip water molecules HOH/WAT/DOD (default true).
+      keep_chains:
+        type: string
+        required: false
+        description: Optional comma-separated chain IDs to retain before splitting.
+
   - name: validate_rfd3_spec
     script: ./scripts/validate_rfd3_spec.py
     run: [python, ./scripts/validate_rfd3_spec.py]
     approval: read
-    output: ./schemas/validate-rfd3-spec-result.json
     timeoutSeconds: 60
     description: >-
       Validate an RFdiffusion3 input JSON file or a quick contig string
-      (optionally cross-checking referenced chains, residue ranges, and ligand
-      codes against an input PDB/mmCIF structure) before submitting a GPU
-      wrapper run.
+      (cross-checking referenced chains, residue ranges, and ligand codes
+      against an input PDB/mmCIF structure) before submitting a GPU wrapper.
     params:
       inputs_json:
         type: string
@@ -41,19 +70,13 @@ tools:
       contig:
         type: string
         required: false
-        description: >-
-          Optional RFD3 contig string to validate directly (e.g. "A1-100/0
-          60-90").
+        description: Optional RFD3 contig string to validate directly (e.g. A1-100/0 60-90).
       input_structure:
         type: string
         format: input-path
         required: false
-        description: >-
-          Optional target PDB/mmCIF structure to cross-check chain IDs,
-          residue ranges, and ligands.
+        description: Optional target PDB/mmCIF structure to cross-check chains and ligands.
       ligand:
         type: string
         required: false
-        description: >-
-          Optional comma-separated ligand residue code(s) to verify against
-          input_structure.
+        description: Optional comma-separated ligand residue code(s) to verify against input_structure.

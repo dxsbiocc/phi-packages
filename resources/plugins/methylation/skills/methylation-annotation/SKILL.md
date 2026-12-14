@@ -7,7 +7,7 @@ description: >-
   (Island, Shore, Shelf, OpenSea), with optional hypergeometric GMT ORA against
   the assayed CpG gene universe. Use after methylation-dmr.
 phi:
-  environment: phi:base@1
+  environment: plugin:methylation
   tools: ./tools.yaml
   attachTo:
     - Methylation
@@ -17,17 +17,17 @@ phi:
 
 Map called DMRs or coordinate-bearing DMCs onto genomic features (`Promoter`, `GeneBody`, `Downstream`, `Distal_Intergenic`), CpG island contexts (`Island`, `Shore`, `Shelf`, `OpenSea`), nearest gene symbols, and optional target-gene pathway over-representation analysis (ORA). Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run `meth_annotate.py` directly from the plugin for standard GTF + CpG Island + GMT annotation. If you need custom enhancer BED overlays or custom promoter definitions in standalone project scripts, copy `scripts/meth_annotate.py` + `../../lib/_common.py` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run `meth_annotate.R` directly from the plugin for standard GTF + CpG Island + GMT annotation. If you need custom enhancer BED overlays or custom promoter definitions in standalone project scripts, copy `scripts/meth_annotate.R` + `../../lib/_common.R` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 
 | Tool | Purpose | Jump |
 | --- | --- | --- |
-| `meth_annotate.py` | GTF/GFF3 genomic feature & TSS annotation, CpG Island context classification, and assayed-universe GMT ORA | [Usage](#meth_annotatepy) |
+| `meth_annotate.R` | GTF/GFF3 genomic feature & TSS annotation, CpG Island context classification, and assayed-universe GMT ORA | [Usage](#meth_annotater) |
 
 ---
 
-## `meth_annotate.py`
+## `meth_annotate.R`
 
 ### When to Use
 - Run on `dmr_regions.tsv` (preferred) or coordinate-bearing `dmc_results.tsv` from `methylation-dmr`.
@@ -35,7 +35,7 @@ Map called DMRs or coordinate-bearing DMCs onto genomic features (`Promoter`, `G
 
 ### How to Use
 ```bash
-python ./scripts/meth_annotate.py \
+Rscript ./scripts/meth_annotate.R \
   --input results/dmr/dmr_regions.tsv \
   --gtf ref/genes.gtf.gz \
   --cpg_islands ref/cpg_islands.bed \
@@ -51,4 +51,4 @@ Verify `genomic_feature_counts`, `cpg_island_context_counts`, `ora_summary`, `an
 
 - **CpG-density bias in methylation ORA**: Genes with dense CpG-island promoters have a higher prior probability of containing a DMC (Geeleher et al., 2013). Always supply `--all_tested_table` for the assayed gene universe and note Wallenius non-central hypergeometric (`missMethyl`/`gometh`) sensitivity when probe-count bias is severe.
 - **Promoter vs gene-body polarity**: Distinguish `Promoter` (`Island`/`Shore`) hypermethylation (classically repressive) from `GeneBody` hypermethylation (frequently positively correlated with active transcription) when interpreting target genes.
-- **Chromosome naming (`chr17` vs `17`)**: `meth_annotate.py` automatically reconciles `chr` prefix mismatches between input coordinates and GTF gene records.
+- **Chromosome naming (`chr17` vs `17`)**: `meth_annotate.R` automatically reconciles `chr` prefix mismatches between input coordinates and GTF gene records.

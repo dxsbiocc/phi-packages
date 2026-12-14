@@ -46,3 +46,9 @@ Verify the structured JSON output on stdout and inspect generated tables, figure
 - **Trim low-quality ends before calling variants**: Sanger reads typically have poor base calls in the first 30–50 bp and beyond ~800 bp; verify mismatches occur in high-confidence central regions rather than terminal noise.
 - **Full junction & ORF coverage**: Confirm bidirectional or overlapping Sanger coverage spans both cloning junctions and the entire coding sequence—uncovered gaps must be reported as unverified rather than assumed wild-type.
 - **Frameshift vs synonymous variants**: Flag any 1–2 bp indel inside the coding frame (often from oligo synthesis errors at primer junctions) as a hard clone rejection, even if overall sequence identity exceeds 99%.
+
+### Added Tool: `mc_digest_gel`
+
+| Tool | Script | Purpose |
+|---|---|---|
+| `mc_digest_gel` | `./scripts/mc_digest_gel.py` | Analytical restriction digest, Dam/Dcm methylation overlap warnings, virtual agarose gel electrophoresis (`virtual_gel.png`), and automated diagnostic enzyme selection (`--compare_construct`) |

@@ -1,13 +1,11 @@
 # Tool parameter specifications for methylation-annotation
 skill: methylation-annotation
-environment: phi:base@1
-
+environment: plugin:methylation
 tools:
   - name: annotate
-    script: ./scripts/meth_annotate.py
-    run: [python, ./scripts/meth_annotate.py]
+    script: ./scripts/meth_annotate.R
+    run: [Rscript, ./scripts/meth_annotate.R]
     approval: write
-    output: ./schemas/annotate-result.json
     timeoutSeconds: 600
     description: >-
       Annotate DMRs or DMCs against a reference GTF/GFF3 (Promoter, GeneBody,

@@ -7,7 +7,6 @@ tools:
     script: ./scripts/pgx_hts_qc.py
     run: [python, ./scripts/pgx_hts_qc.py]
     approval: write
-    output: ./schemas/hts-qc-result.json
     timeoutSeconds: 600
     description: >-
       Evaluate high-throughput drug screening plates (96/384-well) with
@@ -48,7 +47,6 @@ tools:
     script: ./scripts/pgx_dose_response.py
     run: [python, ./scripts/pgx_dose_response.py]
     approval: write
-    output: ./schemas/dose-response-result.json
     timeoutSeconds: 600
     description: >-
       Fit 4-parameter log-logistic Hill dose-response curves across compounds

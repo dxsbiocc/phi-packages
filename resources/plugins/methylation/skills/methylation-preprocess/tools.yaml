@@ -1,13 +1,11 @@
 # Tool parameter specifications for methylation-preprocess
 skill: methylation-preprocess
-environment: phi:base@1
-
+environment: plugin:methylation
 tools:
   - name: inspect
-    script: ./scripts/meth_inspect.py
-    run: [python, ./scripts/meth_inspect.py]
+    script: ./scripts/meth_inspect.R
+    run: [Rscript, ./scripts/meth_inspect.R]
     approval: read
-    output: ./schemas/inspect-result.json
     timeoutSeconds: 180
     description: >-
       Inspect per-sample Bismark .cov(.gz) / MethylDackel .bedGraph(.gz) files
@@ -35,10 +33,9 @@ tools:
         description: Optional condition column in metadata.
 
   - name: merge
-    script: ./scripts/meth_merge.py
-    run: [python, ./scripts/meth_merge.py]
+    script: ./scripts/meth_merge.R
+    run: [Rscript, ./scripts/meth_merge.R]
     approval: write
-    output: ./schemas/merge-result.json
     timeoutSeconds: 600
     description: >-
       Merge per-sample Bismark (.bismark.cov / .cov.gz) or MethylDackel
@@ -67,10 +64,9 @@ tools:
         description: Output directory for beta_matrix.tsv and coverage_matrix.tsv.
 
   - name: qc
-    script: ./scripts/meth_qc.py
-    run: [python, ./scripts/meth_qc.py]
+    script: ./scripts/meth_qc.R
+    run: [Rscript, ./scripts/meth_qc.R]
     approval: write
-    output: ./schemas/qc-result.json
     timeoutSeconds: 300
     description: >-
       Run global DNA methylation QC on a beta or M-value matrix: summarize

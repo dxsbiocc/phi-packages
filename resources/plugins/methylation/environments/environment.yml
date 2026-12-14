@@ -1,0 +1,33 @@
+name: methylation
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-dplyr
+  - r-tidyr
+  - r-tibble
+  - r-stringr
+  - r-openssl
+  - bioconductor-minfi
+  - bioconductor-limma
+  - bioconductor-dmrcate
+  - bioconductor-missmethyl
+  - bioconductor-epidish
+  - bioconductor-sva
+  - bioconductor-genomicranges
+  - bioconductor-iranges
+  - bioconductor-s4vectors
+  - bioconductor-rtracklayer
+  - bioconductor-summarizedexperiment
+  - bioconductor-clusterprofiler
+  - r-ggplot2
+  - r-ggprism
+  - r-ggrepel
+  - r-patchwork
+  - r-rcolorbrewer
+  - r-scales
+  - r-ragg

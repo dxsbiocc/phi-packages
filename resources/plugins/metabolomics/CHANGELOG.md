@@ -8,7 +8,6 @@
   - `metabolomics-preprocess`: adds `mb_xcms.R` (raw centroided `mzML`/`mzXML`/`CDF` peak picking, RT alignment, correspondence, gap-filling & MS2 MGF extraction via `MsExperiment` + `xcms`), plus `mb_inspect.R`, `mb_qc.R` (with blank fold-change filtering), `mb_drift_correct.R` (multi-batch QC-RLSC robust LOESS), and `mb_preprocess.R` (`half_min`/`min`/`knn`/`qrilc`/`zero`, `pqn`/`tic`/`median`/`is`, `log2`/`log10`/`glog`).
   - `metabolomics-stats`: `mb_multivariate.R` (PCA + `ropls` PLS-DA & binary OPLS-DA with VIP, $R^2Y$/$Q^2$, permutation $p$, S-plot), `mb_univariate.R` (scale-aware Welch/Wilcoxon, paired tests, ANOVA/Kruskal-Wallis, and `limma` empirical Bayes covariate-adjusted models + BH FDR + volcano), and `mb_plot.R` (`pheatmap` z-score clustered heatmap).
   - `metabolomics-annotation-pathway`: `mb_annotate.R` (MSI Level 3 `13C` isotope/ESI adduct/neutral-loss grouping & exact-mass DB matching), `mb_ms2_match.R` (MSI Level 2 MSP/MGF cosine matching + mirror plot), `mb_fetch_pathways.R` (CC0 Reactome ChEBI fetcher), and `mb_pathway.R` (ORA `ids`, mummichog permutation `masses`, and `lipid_class` enrichment + dotplot).
-- Removed legacy Python `lcms-workflow`, `environments/pyproject.toml`, `environments/uv.lock`, and redundant `references/analysis-playbook.md` / `schemas/`.
 
 ## 0.4.1 (2026-12-08)
 

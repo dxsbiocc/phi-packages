@@ -1,0 +1,37 @@
+name: metagenomics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-dplyr
+  - r-tidyr
+  - r-tibble
+  - r-stringr
+  - r-openssl
+  - r-matrix
+  - bioconductor-phyloseq
+  - bioconductor-ancombc
+  - bioconductor-aldex2
+  - bioconductor-maaslin2
+  - bioconductor-decontam
+  - bioconductor-microbiome
+  - r-vegan
+  - r-gunifrac
+  - r-ape
+  - bioconductor-ggtree
+  - bioconductor-treeio
+  - r-igraph
+  - r-ranger
+  - r-proc
+  - r-ggplot2
+  - r-ggprism
+  - r-ggrepel
+  - r-pheatmap
+  - r-patchwork
+  - r-rcolorbrewer
+  - r-scales
+  - r-ragg

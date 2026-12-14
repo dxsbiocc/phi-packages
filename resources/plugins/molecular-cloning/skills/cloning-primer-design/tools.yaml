@@ -7,7 +7,6 @@ tools:
     script: ./scripts/mc_design_primers.py
     run: [python, ./scripts/mc_design_primers.py]
     approval: write
-    output: ./schemas/design-primers-result.json
     timeoutSeconds: 300
     description: >-
       Design primer pairs for PCR, qPCR, Gibson, GoldenGate, or
@@ -122,7 +121,6 @@ tools:
     script: ./scripts/mc_codon_optimize.py
     run: [python, ./scripts/mc_codon_optimize.py]
     approval: write
-    output: ./schemas/codon-optimize-result.json
     timeoutSeconds: 300
     description: >-
       Optimize a protein or DNA CDS FASTA for host expression (E_coli_K12,

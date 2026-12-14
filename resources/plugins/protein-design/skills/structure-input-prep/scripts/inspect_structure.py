@@ -1,183 +1,142 @@
 #!/usr/bin/env python3
-"""Inspect a PDB or mmCIF structure file and emit a structured JSON summary of
-protein chains, residue ranges, numbering gaps, and non-water HETATM ligands.
+"""Inspect a PDB or mmCIF structure file using Biotite (Chaperone debugging-inputs aligned).
+
+Reports exact protein chain IDs, residue numbering ranges, insertion codes, internal
+numbering gaps, canonical protein sequence fingerprints, non-water HETATM ligands, and
+flags multi-ligand same-chain conflicts that break RFD3 -> AF3/Boltz2 RMSD pairing.
 """
 
 from __future__ import annotations
 
-import argparse
-import json
+import sys
 from pathlib import Path
 from typing import Any
 
-WATER_RESNAMES = {"HOH", "WAT", "DOD", "H2O"}
-AA3_TO_1 = {
-    "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C",
-    "GLN": "Q", "GLU": "E", "GLY": "G", "HIS": "H", "ILE": "I",
-    "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F", "PRO": "P",
-    "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V",
-    "MSE": "M",
-}
+import biotite.structure as struc
+import click
+import numpy as np
 
-
-def _tokenize_cif_line(line: str) -> list[str]:
-    tokens: list[str] = []
-    i = 0
-    n = len(line)
-    while i < n:
-        while i < n and line[i].isspace():
-            i += 1
-        if i >= n or line[i] == "#":
-            break
-        if line[i] in ("'", '"'):
-            quote = line[i]
-            i += 1
-            start = i
-            while i < n and not (line[i] == quote and (i + 1 == n or line[i + 1].isspace())):
-                i += 1
-            tokens.append(line[start:i])
-            i += 1
-        else:
-            start = i
-            while i < n and not line[i].isspace():
-                i += 1
-            tokens.append(line[start:i])
-    return tokens
-
-
-def _parse_atoms(path: Path) -> list[tuple[str, str, str, str]]:
-    """Return list of (record, chain, resseq_str, resname)."""
-    suffix = path.suffix.lower()
-    records: list[tuple[str, str, str, str]] = []
-    if suffix == ".pdb":
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            rec = line[:6].strip()
-            if rec not in ("ATOM", "HETATM") or len(line) < 27:
-                continue
-            alt = line[16].strip()
-            if alt not in ("", "A", "1"):
-                continue
-            resname = line[17:20].strip()
-            chain = line[21].strip() or "A"
-            resseq = line[22:26].strip()
-            records.append((rec, chain, resseq, resname))
-        return records
-    if suffix in (".cif", ".mmcif"):
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        i = 0
-        n = len(lines)
-        while i < n:
-            if lines[i].strip() == "loop_":
-                i += 1
-                cols: list[str] = []
-                while i < n and lines[i].strip().startswith("_"):
-                    cols.append(lines[i].strip())
-                    i += 1
-                if cols and cols[0].startswith("_atom_site."):
-                    idx = {c: k for k, c in enumerate(cols)}
-                    g_i = idx.get("_atom_site.group_PDB")
-                    c_i = idx.get("_atom_site.auth_asym_id", idx.get("_atom_site.label_asym_id"))
-                    s_i = idx.get("_atom_site.auth_seq_id", idx.get("_atom_site.label_seq_id"))
-                    r_i = idx.get("_atom_site.label_comp_id", idx.get("_atom_site.auth_comp_id"))
-                    a_i = idx.get("_atom_site.label_alt_id")
-                    m_i = idx.get("_atom_site.pdbx_PDB_model_num")
-                    first_model: str | None = None
-                    while i < n:
-                        s = lines[i].strip()
-                        if not s or s.startswith("#"):
-                            i += 1
-                            continue
-                        if s == "loop_" or s.startswith("_") or s.startswith("data_"):
-                            break
-                        toks = _tokenize_cif_line(s)
-                        i += 1
-                        if len(toks) < len(cols):
-                            continue
-                        if m_i is not None:
-                            if first_model is None:
-                                first_model = toks[m_i]
-                            elif toks[m_i] != first_model:
-                                continue
-                        if a_i is not None and toks[a_i] not in (".", "?", "A", "1"):
-                            continue
-                        rec = toks[g_i] if g_i is not None else "ATOM"
-                        if rec not in ("ATOM", "HETATM"):
-                            continue
-                        chain = toks[c_i] if c_i is not None else "A"
-                        resseq = toks[s_i] if s_i is not None else "0"
-                        resname = toks[r_i] if r_i is not None else "UNK"
-                        records.append((rec, chain, resseq, resname))
-                    break
-            else:
-                i += 1
-        return records
-    raise ValueError(f"Unsupported structure format: {path.suffix}")
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
+from _common import (  # noqa: E402
+    AA3_TO_1,
+    MODIFIED_POLYMER_AA,
+    STANDARD_AA,
+    VIRTUAL_RESNAMES,
+    WATER_RESNAMES,
+    emit,
+    fail,
+    is_protein_atom_mask,
+    load_structure,
+    protein_sequence_fingerprint,
+)
 
 
 def inspect_structure(path: Path) -> dict[str, Any]:
-    raw_records = _parse_atoms(path)
-    chain_residues: dict[str, dict[int, str]] = {}
-    ligands: dict[tuple[str, str, str], int] = {}
-
-    for rec, chain, resseq, resname in raw_records:
-        if rec == "ATOM":
-            try:
-                num = int(resseq)
-            except ValueError:
-                continue
-            chain_residues.setdefault(chain, {}).setdefault(num, resname)
-        elif rec == "HETATM":
-            if resname in WATER_RESNAMES:
-                continue
-            key = (chain, resname, resseq)
-            ligands[key] = ligands.get(key, 0) + 1
+    arr = load_structure(path, include_bonds=False)
+    prot_mask = is_protein_atom_mask(arr)
 
     chains_out: list[dict[str, Any]] = []
-    for cid in sorted(chain_residues.keys()):
-        res_map = chain_residues[cid]
-        nums = sorted(res_map.keys())
-        gaps: list[str] = []
-        for a, b in zip(nums, nums[1:]):
-            if b > a + 1:
-                gaps.append(f"{a + 1}-{b - 1}")
-        seq = "".join(AA3_TO_1.get(res_map[n], "X") for n in nums)
-        chains_out.append(
-            {
-                "chain_id": cid,
-                "num_residues": len(nums),
-                "min_resseq": nums[0],
-                "max_resseq": nums[-1],
-                "gaps": gaps,
-                "suggested_contig": f"{cid}{nums[0]}-{nums[-1]}",
-                "sequence": seq,
-            }
-        )
+    prot = arr[prot_mask]
+    for cid in sorted(set(str(c) for c in prot.chain_id)):
+        c_arr = prot[prot.chain_id == cid]
+        starts = struc.get_residue_starts(c_arr)
+        has_ins = "ins_code" in c_arr.get_annotation_categories()
 
-    ligands_out = [
-        {"chain_id": c, "resname": rn, "resseq": rs, "atom_count": cnt}
-        for (c, rn, rs), cnt in sorted(ligands.items())
-    ]
+        seen: dict[tuple[int, str], str] = {}
+        ordered_keys: list[tuple[int, str]] = []
+        for s in starts:
+            rid = int(c_arr.res_id[s])
+            ic = str(c_arr.ins_code[s]).strip() if has_ins else ""
+            if ic in (".", "?"):
+                ic = ""
+            key = (rid, ic)
+            if key not in seen:
+                seen[key] = str(c_arr.res_name[s]).upper()
+                ordered_keys.append(key)
+
+        unique_rids = sorted({k[0] for k in ordered_keys})
+        gaps: list[str] = []
+        for prev, curr in zip(unique_rids, unique_rids[1:]):
+            if curr - prev > 1:
+                gaps.append(f"{prev + 1}-{curr - 1}")
+        ins_codes = [f"{rid}{ic}" for rid, ic in ordered_keys if ic]
+        seq = "".join(AA3_TO_1.get(seen[k], "X") for k in ordered_keys)
+        chains_out.append({
+            "chain_id": cid,
+            "length": len(ordered_keys),
+            "min_resseq": unique_rids[0],
+            "max_resseq": unique_rids[-1],
+            "gaps": gaps,
+            "insertion_codes": ins_codes,
+            "sequence": seq,
+        })
+
+    # Inspect non-water ligands / hetero components per chain (excluding polymer MSE)
+    ligands_out: list[dict[str, Any]] = []
+    ligands_per_chain: dict[str, list[str]] = {}
+    for cid in sorted(set(str(c) for c in arr.chain_id)):
+        c_arr = arr[arr.chain_id == cid]
+        starts = struc.get_residue_starts(c_arr)
+        ends = np.append(starts[1:], len(c_arr))
+        for s, e in zip(starts, ends):
+            rn = str(c_arr.res_name[s]).upper()
+            rid = int(c_arr.res_id[s])
+            is_het = bool(c_arr.hetero[s]) if hasattr(c_arr, "hetero") else (rn not in STANDARD_AA)
+            if rn in MODIFIED_POLYMER_AA:
+                continue
+            if not is_het and rn in STANDARD_AA:
+                continue
+            if rn in WATER_RESNAMES:
+                continue
+            atom_count = int(e - s)
+            heavy_count = int(np.sum(c_arr.element[s:e] != "H"))
+            ligands_out.append({
+                "chain_id": cid,
+                "resname": rn,
+                "resseq": rid,
+                "atom_count": atom_count,
+                "heavy_atom_count": heavy_count,
+            })
+            if rn not in VIRTUAL_RESNAMES:
+                ligands_per_chain.setdefault(cid, []).append(f"{rn}:{rid}")
+
+    warnings_list: list[str] = []
+    for ch in chains_out:
+        if ch["insertion_codes"]:
+            warnings_list.append(
+                f"Chain {ch['chain_id']} has insertion codes ({', '.join(ch['insertion_codes'][:5])}). "
+                "Verify RFD3 contig indices carefully or renumber before motif scaffolding."
+            )
+    for cid, ligs in sorted(ligands_per_chain.items()):
+        if len(ligs) > 1:
+            warnings_list.append(
+                f"Chain {cid} contains multiple ligands ({', '.join(ligs)}). "
+                "Per Chaperone debugging-inputs, RFD3 preserves the single chain while AF3 splits "
+                "ligands onto separate chains (B, C, D...), causing RMSD pairing mismatches. "
+                "Run pd_prepare_structure --split_ligands true to separate them onto unique chains."
+            )
 
     return {
-        "path": str(path.resolve()),
+        "file": str(path),
         "format": path.suffix.lower().lstrip("."),
-        "num_chains": len(chains_out),
+        "n_atoms": int(len(arr)),
+        "n_protein_chains": len(chains_out),
+        "sequence_fingerprint": protein_sequence_fingerprint(arr),
         "chains": chains_out,
         "ligands": ligands_out,
+        "warnings": warnings_list,
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Inspect PDB/mmCIF structure chains, residue ranges, and ligands.")
-    parser.add_argument("--input", required=True, help="Input PDB or mmCIF structure file.")
-    args = parser.parse_args()
-
-    path = Path(args.input)
-    if not path.is_file():
-        raise SystemExit(f"Structure file not found: {path}")
-
-    result = inspect_structure(path)
-    print(json.dumps(result, indent=2))
+@click.command(context_settings={"help_option_names": ["-h", "--help"]})
+@click.option("--input", "input_path", required=True, type=click.Path(exists=True, path_type=Path), help="Path to PDB (.pdb) or mmCIF (.cif/.mmcif) structure file.")
+def main(input_path: Path) -> None:
+    """Inspect PDB/mmCIF chains, numbering gaps, sequence fingerprint, and HETATM ligands."""
+    try:
+        result = inspect_structure(input_path)
+    except Exception as exc:  # noqa: BLE001
+        fail(f"Failed to inspect structure {input_path}: {exc}")
+    emit(result)
 
 
 if __name__ == "__main__":

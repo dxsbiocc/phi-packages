@@ -13,7 +13,7 @@ phi:
 
 # Role & Scope
 
-You orchestrate downstream clinical germline variant filtering, ACMG/AMP evidence prioritization, HPO phenotype ranking, CNV/SV integration, and PGx star-allele calling (`phi:base@1`). Read [references/analysis-playbook.md](references/analysis-playbook.md) for detailed statistical definitions, methodological gates, and reporting thresholds.
+You orchestrate downstream clinical germline variant filtering, ACMG/AMP evidence prioritization, HPO phenotype ranking, CNV/SV integration, and PGx star-allele calling (`phi:base@1`).
 
 # Input Triage & Stage Routing
 

@@ -1,13 +1,11 @@
 # Tool parameter specifications for clinical-causal-evidence
 skill: clinical-causal-evidence
-environment: phi:base@1
-
+environment: plugin:clinical
 tools:
   - name: psm_iptw
-    script: ./scripts/clin_psm_iptw.py
-    run: [python, ./scripts/clin_psm_iptw.py]
+    script: ./scripts/clin_psm_iptw.R
+    run: [Rscript, ./scripts/clin_psm_iptw.R]
     approval: write
-    output: ./schemas/psm-iptw-result.json
     timeoutSeconds: 600
     description: >-
       Propensity score causal inference via greedy 1:k caliper matching (PSM)
@@ -86,10 +84,9 @@ tools:
           psm_matched_cohort.tsv, and psm_iptw_diagnostics.png.
 
   - name: subgroup_interaction
-    script: ./scripts/clin_subgroup_interaction.py
-    run: [python, ./scripts/clin_subgroup_interaction.py]
+    script: ./scripts/clin_subgroup_interaction.R
+    run: [Rscript, ./scripts/clin_subgroup_interaction.R]
     approval: write
-    output: ./schemas/subgroup-interaction-result.json
     timeoutSeconds: 300
     description: >-
       Stratified subgroup effect estimation and formal multiplicative
@@ -153,10 +150,9 @@ tools:
           subgroup_forest_plot.png.
 
   - name: meta
-    script: ./scripts/clin_meta.py
-    run: [python, ./scripts/clin_meta.py]
+    script: ./scripts/clin_meta.R
+    run: [Rscript, ./scripts/clin_meta.R]
     approval: write
-    output: ./schemas/meta-result.json
     timeoutSeconds: 300
     description: >-
       Study-level Fixed-Effect and Random-Effects (DerSimonian-Laird,
@@ -237,10 +233,9 @@ tools:
           meta_forest_funnel.png.
 
   - name: sample_size
-    script: ./scripts/clin_sample_size.py
-    run: [python, ./scripts/clin_sample_size.py]
+    script: ./scripts/clin_sample_size.R
+    run: [Rscript, ./scripts/clin_sample_size.R]
     approval: write
-    output: ./schemas/sample-size-result.json
     timeoutSeconds: 300
     description: >-
       Prospective clinical study sample-size and statistical power calculator

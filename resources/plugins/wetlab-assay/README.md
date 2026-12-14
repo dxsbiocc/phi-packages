@@ -7,7 +7,6 @@ Quantitative wet-lab assay analysis and biochemical kinetics plugin (`toolPrefix
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
-- **`assay-workflow`** — Workflow orchestrator, methodological gates, and analysis playbook (`references/`).
 - **`assay-qpcr`** — Analyze RT-qPCR Ct tables with technical-replicate QC, reference-gene normalization, Delta-Delta Ct or Pfaffl efficiency-corrected relative expression, and group statistics (`tools.yaml`: `qpcr_quant`).
 - **`assay-immunoassay`** — Fit 4PL/5PL ELISA and immunoassay standard curves with weighted nonlinear regression, back-calculate unknown sample concentrations, and report %CV, recovery, LOD, and LLOQ/ULOQ (`tools.yaml`: `immunoassay_curve`).
 - **`assay-kinetics`** — Fit Michaelis-Menten, Hill, and substrate-inhibition enzyme kinetics (`Vmax`, `Km`, `kcat`, `nH`) and saturation/competitive ligand-binding curves (`Kd`, `Bmax`, `Ki` via Cheng-Prusoff) (`tools.yaml`: `enzyme_kinetics`, `binding_kinetics`).

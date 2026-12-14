@@ -1,13 +1,11 @@
 # Tool parameter specifications for genomics-signatures-cnv
 skill: genomics-signatures-cnv
-environment: phi:base@1
-
+environment: plugin:genomics
 tools:
   - name: fetch_signatures
-    script: ./scripts/gen_fetch_signatures.py
-    run: [python, ./scripts/gen_fetch_signatures.py]
+    script: ./scripts/gen_fetch_signatures.R
+    run: [Rscript, ./scripts/gen_fetch_signatures.R]
     approval: write
-    output: ./schemas/fetch-signatures-result.json
     timeoutSeconds: 300
     description: >-
       Download, validate all 96 canonical SBS channels, and SHA-256-cache
@@ -44,10 +42,9 @@ tools:
         description: Project directory where the formatted SBS96 TSV and manifest are written.
 
   - name: signatures
-    script: ./scripts/gen_signatures.py
-    run: [python, ./scripts/gen_signatures.py]
+    script: ./scripts/gen_signatures.R
+    run: [Rscript, ./scripts/gen_signatures.R]
     approval: write
-    output: ./schemas/signatures-result.json
     timeoutSeconds: 600
     description: >-
       Extract the 96-channel SBS trinucleotide mutational catalog from a MAF
@@ -82,10 +79,9 @@ tools:
         description: Directory for SBS96 catalog, exposure matrix, cosine similarity table, and plots.
 
   - name: cnv
-    script: ./scripts/gen_cnv.py
-    run: [python, ./scripts/gen_cnv.py]
+    script: ./scripts/gen_cnv.R
+    run: [Rscript, ./scripts/gen_cnv.R]
     approval: write
-    output: ./schemas/cnv-result.json
     timeoutSeconds: 600
     description: >-
       Analyze CBS or CNVkit copy-number segment files (.seg/.tsv): compute
@@ -134,10 +130,9 @@ tools:
         description: Directory for per-sample FGA table, chromosome summary, and CNV figures.
 
   - name: hrd_msi
-    script: ./scripts/gen_hrd_msi.py
-    run: [python, ./scripts/gen_hrd_msi.py]
+    script: ./scripts/gen_hrd_msi.R
+    run: [Rscript, ./scripts/gen_hrd_msi.R]
     approval: write
-    output: ./schemas/hrd-msi-result.json
     timeoutSeconds: 600
     description: >-
       Compute scarHRD/Marquard genomic scar Homologous Recombination Deficiency

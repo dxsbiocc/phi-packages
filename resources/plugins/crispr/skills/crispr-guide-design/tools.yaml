@@ -7,7 +7,6 @@ tools:
     script: ./scripts/crispr_design_guides.py
     run: [python, ./scripts/crispr_design_guides.py]
     approval: write
-    output: ./schemas/design-guides-result.json
     timeoutSeconds: 300
     description: >-
       Design CRISPR guide RNAs from target FASTA sequences across SpCas9,
@@ -74,7 +73,6 @@ tools:
     script: ./scripts/crispr_design_pegrna.py
     run: [python, ./scripts/crispr_design_pegrna.py]
     approval: write
-    output: ./schemas/design-pegrna-result.json
     timeoutSeconds: 300
     description: >-
       Design Prime Editing (PE2, PE3, and PE3b) pegRNAs, optional 3'-tevopreQ1
@@ -151,7 +149,6 @@ tools:
     script: ./scripts/crispr_offtarget_scan.py
     run: [python, ./scripts/crispr_offtarget_scan.py]
     approval: write
-    output: ./schemas/offtarget-scan-result.json
     timeoutSeconds: 600
     description: >-
       Perform a PAM-anchored mismatch off-target search (0..4 mismatches,
@@ -204,7 +201,6 @@ tools:
     script: ./scripts/crispr_library_check.py
     run: [python, ./scripts/crispr_library_check.py]
     approval: write
-    output: ./schemas/library-check-result.json
     timeoutSeconds: 300
     description: >-
       Audit a pooled CRISPR sgRNA library (TSV, CSV, or FASTA) prior to oligo

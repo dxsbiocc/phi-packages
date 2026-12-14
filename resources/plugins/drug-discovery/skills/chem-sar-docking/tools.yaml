@@ -1,106 +1,98 @@
-# Tool parameter specifications for chem-sar-docking
 skill: chem-sar-docking
 environment: plugin:drug-discovery
-
 tools:
-  - name: sar_cliff
-    script: ./scripts/chem_sar_cliff.py
-    run: [python, ./scripts/chem_sar_cliff.py]
-    approval: write
-    output: ./schemas/sar-cliff-result.json
-    timeoutSeconds: 600
-    description: >-
-      Structure-Activity Relationship (SAR) and activity-cliff analysis:
-      normalize potency to pIC50, compute Ligand Efficiency (LE) and
-      Lipophilic Ligand Efficiency (LLE), build pairwise ECFP4 Tanimoto
-      similarity matrix, compute Guha-Van Drie SALI, and flag Activity Cliffs.
-    params:
-      compounds:
-        type: string
-        format: input-path
-        required: true
-        description: >-
-          Input TSV/CSV compound table with SMILES and measured potency
-          values.
-      potency_col:
-        type: string
-        required: true
-        description: >-
-          Column name containing potency measurements (e.g. ic50_nm, ki_nm, or
-          pic50).
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: >-
-          Output directory for sar_metrics.tsv, activity_cliffs.tsv, and
-          sar_lle_cliff_landscape.png.
-      potency_scale:
-        type: string
-        enum: [nM, uM, pIC50]
-        required: false
-        description: Scale of potency_col values (default nM).
-      smiles_col:
-        type: string
-        required: false
-        description: Optional SMILES column name (auto-detected if omitted).
-      id_col:
-        type: string
-        required: false
-        description: Optional compound ID column name (auto-detected if omitted).
-      similarity_threshold:
-        type: number
-        required: false
-        description: >-
-          Minimum ECFP4 Tanimoto similarity to flag an activity cliff pair
-          (default 0.55).
-
-  - name: docking_eval
-    script: ./scripts/chem_docking_eval.py
-    run: [python, ./scripts/chem_docking_eval.py]
-    approval: write
-    output: ./schemas/docking-eval-result.json
-    timeoutSeconds: 600
-    description: >-
-      Virtual-screening docking and co-folding score evaluation: join ligand
-      structures, filter PAINS/Brenk alerts, compute size-normalized LE_dock
-      and SILE, fuse optional auxiliary scores via consensus ranking, and
-      select cluster-diverse top hits.
-    params:
-      docking_scores:
-        type: string
-        format: input-path
-        required: true
-        description: >-
-          Docking/affinity score TSV/CSV (Vina, GNINA, Glide, or boltz2) with
-          compound ID, score, and optional SMILES.
-      score_col:
-        type: string
-        required: true
-        description: Primary docking or affinity score column name.
-      output_dir:
-        type: string
-        format: project-path
-        required: true
-        description: Output directory for docking_hit_list.tsv and docking_le_pareto.png.
-      compounds:
-        type: string
-        format: input-path
-        required: false
-        description: Optional TSV/CSV table mapping compound IDs to SMILES strings.
-      higher_is_better:
-        type: boolean
-        required: false
-        description: >-
-          Set true when larger primary scores are better (e.g. CNNscore or
-          pKd); default false for negative deltaG/Vina kcal/mol.
-      aux_score_col:
-        type: string
-        required: false
-        description: >-
-          Optional secondary score column (e.g. cnn_score) for consensus
-          Z-score and rank fusion.
-      top_n:
-        type: integer
-        required: false
-        description: Maximum number of cluster-diverse hits to select (default 25).
+- name: sar_cliff
+  script: ./scripts/chem_sar_cliff.py
+  run:
+  - python
+  - ./scripts/chem_sar_cliff.py
+  approval: write
+  timeoutSeconds: 600
+  description: 'Structure-Activity Relationship (SAR) and activity-cliff analysis:
+    normalize potency to pIC50, compute Ligand Efficiency (LE) and Lipophilic Ligand
+    Efficiency (LLE), build pairwise ECFP4 Tanimoto similarity matrix, compute Guha-Van
+    Drie SALI, and flag Activity Cliffs.'
+  params:
+    compounds:
+      type: string
+      format: input-path
+      required: true
+      description: Input TSV/CSV compound table with SMILES and measured potency values.
+    potency_col:
+      type: string
+      required: true
+      description: Column name containing potency measurements (e.g. ic50_nm, ki_nm,
+        or pic50).
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for sar_metrics.tsv, activity_cliffs.tsv, and
+        sar_lle_cliff_landscape.png.
+    potency_scale:
+      type: string
+      enum:
+      - nM
+      - uM
+      - pIC50
+      required: false
+      description: Scale of potency_col values (default nM).
+    smiles_col:
+      type: string
+      required: false
+      description: Optional SMILES column name (auto-detected if omitted).
+    id_col:
+      type: string
+      required: false
+      description: Optional compound ID column name (auto-detected if omitted).
+    similarity_threshold:
+      type: number
+      required: false
+      description: Minimum ECFP4 Tanimoto similarity to flag an activity cliff pair
+        (default 0.55).
+- name: docking_eval
+  script: ./scripts/chem_docking_eval.py
+  run:
+  - python
+  - ./scripts/chem_docking_eval.py
+  approval: write
+  timeoutSeconds: 600
+  description: 'Virtual-screening docking and co-folding score evaluation: join ligand
+    structures, filter PAINS/Brenk alerts, compute size-normalized LE_dock and SILE,
+    fuse optional auxiliary scores via consensus ranking, and select cluster-diverse
+    top hits.'
+  params:
+    docking_scores:
+      type: string
+      format: input-path
+      required: true
+      description: Docking/affinity score TSV/CSV (Vina, GNINA, Glide, or boltz2)
+        with compound ID, score, and optional SMILES.
+    score_col:
+      type: string
+      required: true
+      description: Primary docking or affinity score column name.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for docking_hit_list.tsv and docking_le_pareto.png.
+    compounds:
+      type: string
+      format: input-path
+      required: false
+      description: Optional TSV/CSV table mapping compound IDs to SMILES strings.
+    higher_is_better:
+      type: boolean
+      required: false
+      description: Set true when larger primary scores are better (e.g. CNNscore or
+        pKd); default false for negative deltaG/Vina kcal/mol.
+    aux_score_col:
+      type: string
+      required: false
+      description: Optional secondary score column (e.g. cnn_score) for consensus
+        Z-score and rank fusion.
+    top_n:
+      type: integer
+      required: false
+      description: Maximum number of cluster-diverse hits to select (default 25).

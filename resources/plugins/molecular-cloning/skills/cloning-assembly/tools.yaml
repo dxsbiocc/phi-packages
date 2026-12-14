@@ -7,7 +7,6 @@ tools:
     script: ./scripts/mc_assemble_construct.py
     run: [python, ./scripts/mc_assemble_construct.py]
     approval: write
-    output: ./schemas/assemble-construct-result.json
     timeoutSeconds: 300
     description: >-
       Virtually assemble DNA fragments and optional vector backbone using

@@ -1,22 +1,22 @@
 schemaVersion: 1
 id: clinical
 type: plugin
-version: 1.0.0
+version: 2.0.0
 title: Clinical Biostatistics
 summary: >-
-  Unified clinical biostatistics plugin (clin_): survival QC, Table 1, KM, Cox
-  PH, time-ROC, competing risks, DeLong ROC, TRIPOD calibration & DCA,
-  PSM/IPTW, Harrell RCS, meta-analysis, sample size/power, subgroup interaction,
-  and nomograms.
+  R clinical biostatistics plugin (clin_): PHI de-identification, reverse-KM
+  follow-up, Table 1 (tableone), KM/Cox PH (survival/survminer), competing risks
+  (cmprsk), timeROC, DeLong ROC/PR (pROC/PRROC), calibration & DCA (rms/dcurves),
+  RCS & nomograms, PSM/IPTW (MatchIt/WeightIt), metafor, and pwr.
 toolPrefix: clin
 components:
   agents:
     - agents/Clinical.md
   skills:
-    - skills/clinical-workflow
     - skills/clinical-cohort-survival
     - skills/clinical-prediction-validation
     - skills/clinical-causal-evidence
 environments:
   clinical:
-    pyproject: environments/pyproject.toml
+    spec: environments/environment.yml
+    r: environments/r.yaml

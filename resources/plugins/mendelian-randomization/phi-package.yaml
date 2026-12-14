@@ -13,7 +13,6 @@ components:
   agents:
     - agents/MendelianRandomization.md
   skills:
-    - skills/mr-workflow
     - skills/mr-preprocess
     - skills/mr-causal-estimation
     - skills/mr-colocalization

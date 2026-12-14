@@ -9,7 +9,6 @@ tools:
   - ./scripts/viz.py
   - catalog
   approval: read
-  output: ./schemas/viz-catalog.json
   timeoutSeconds: 120
   description: 'Look up bundled templates; it never ranks or guesses. No arguments: every family with
     its template ids and titles. family: that family''s templates with title, aliases, use_when, avoid_when,
@@ -38,7 +37,6 @@ tools:
   - ./scripts/viz.py
   - profile
   approval: read
-  output: ./schemas/viz-profile.json
   timeoutSeconds: 120
   description: 'Count facts about input tables: per column the type (number/text), missing ("" or NA),
     min/max, distinct values, uniqueness, examples; other files beside the data; and, for each join, identifier
@@ -65,7 +63,6 @@ tools:
   - ./scripts/viz.py
   - prepare
   approval: write
-  output: ./schemas/viz-prepare.json
   timeoutSeconds: 120
   description: For a newly chosen template, copy its plot.R into the project and return its inputs, editable
     CONFIG/DATA PREPARATION sections, and which of its R packages are missing. With inputs and columns,
@@ -103,7 +100,6 @@ tools:
   - ./scripts/viz.py
   - render
   approval: write
-  output: ./schemas/viz-render.json
   timeoutSeconds: 900
   description: 'Run a prepared plot.R on the input table(s) and write the figure, then check the file.
     The script, the inputs, and the output must be inside the project; copy external data in first. Returns
