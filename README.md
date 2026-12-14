@@ -11,7 +11,7 @@ Phi 的独立公开内容仓库，保存可安装领域能力的源码。
 | 独立 skills | 21 |
 | MCP connector 定义 | 31 |
 | Phi 复合插件 | 24 |
-| 插件内 skills | 44 |
+| 插件内 skills | 47 |
 | Wrapper 适配器 | 2209 |
 
 ### 六大领域能力总览

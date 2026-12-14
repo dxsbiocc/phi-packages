@@ -1,0 +1,331 @@
+# Tool parameter specifications for metabolomics-preprocess
+skill: metabolomics-preprocess
+environment: plugin:metabolomics
+
+tools:
+  - name: xcms
+    script: ./scripts/mb_xcms.R
+    run: [Rscript, ./scripts/mb_xcms.R]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Preprocess raw centroided LC-MS mzML/mzXML/CDF files via MsExperiment and
+      xcms (CentWave/MatchedFilter peak picking, Obiwarp/PeakGroups RT
+      alignment, PeakDensity correspondence, ChromPeakArea gap filling, and
+      optional MS2 MGF extraction).
+    params:
+      mzml_dir:
+        type: string
+        format: input-path
+        required: true
+        description: Directory containing centroided mzML, mzXML, or netCDF files.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV with sample and group columns.
+      sample_col:
+        type: string
+        required: false
+        description: Sample/filename column in metadata (default first column).
+      group_col:
+        type: string
+        default: group
+        description: Biological group column in metadata.
+      peak_method:
+        type: string
+        enum: [centwave, matchedfilter]
+        default: centwave
+        description: Chromatographic peak detection algorithm.
+      ppm:
+        type: number
+        default: 15.0
+        description: Maximal tolerated m/z deviation in consecutive scans (ppm).
+      peakwidth_min:
+        type: number
+        default: 5.0
+        description: Minimum chromatographic peak width in seconds.
+      peakwidth_max:
+        type: number
+        default: 30.0
+        description: Maximum chromatographic peak width in seconds.
+      snthresh:
+        type: number
+        default: 6.0
+        description: Signal-to-noise ratio cutoff.
+      noise:
+        type: number
+        default: 1000.0
+        description: Minimum intensity threshold for centroids.
+      rt_align:
+        type: string
+        enum: [obiwarp, peakgroups, none]
+        default: obiwarp
+        description: Retention time alignment algorithm.
+      bw:
+        type: number
+        default: 5.0
+        description: PeakDensity retention time bandwidth in seconds.
+      min_fraction:
+        type: number
+        default: 0.5
+        description: Minimum fraction of samples in a group for feature grouping.
+      bin_size:
+        type: number
+        default: 0.015
+        description: m/z bin size in Da for PeakDensity grouping.
+      fill_peaks:
+        type: boolean
+        default: true
+        description: Gap-fill missing feature intensities via ChromPeakAreaParam.
+      extract_ms2:
+        type: boolean
+        default: true
+        description: Export feature-linked MS2 spectra to ms2_spectra.mgf if present.
+      workers:
+        type: integer
+        default: 2
+        description: Number of BiocParallel workers.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for feature_table.tsv, xcms_object.rds, and plots.
+
+  - name: inspect
+    script: ./scripts/mb_inspect.R
+    run: [Rscript, ./scripts/mb_inspect.R]
+    approval: read
+    timeoutSeconds: 120
+    description: >-
+      Inspect metabolomics feature tables (auto-detecting xcms, MZmine, MS-DIAL,
+      MetaboAnalyst, generic), sample metadata, QC/blank counts, RT unit,
+      missingness, mzML directories, MSP/MGF libraries, and pathway maps.
+    params:
+      feature_table:
+        type: string
+        format: input-path
+        required: false
+        description: Feature intensity table TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: group
+        description: Biological group column in metadata.
+      qc_label:
+        type: string
+        required: false
+        description: Explicit group label for pooled QC samples.
+      blank_label:
+        type: string
+        required: false
+        description: Explicit group label for blank samples.
+      mzml_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Optional directory of raw mzML/mzXML/CDF files.
+      ms2_lib:
+        type: string
+        format: input-path
+        required: false
+        description: Optional MSP or MGF spectral library file.
+      pathway_map:
+        type: string
+        format: input-path
+        required: false
+        description: Optional metabolite-to-pathway mapping TSV/CSV.
+      compound_db:
+        type: string
+        format: input-path
+        required: false
+        description: Optional compound exact-mass database TSV/CSV.
+
+  - name: qc
+    script: ./scripts/mb_qc.R
+    run: [Rscript, ./scripts/mb_qc.R]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Filter LC-MS features by pooled-QC RSD, biological detection rate, and
+      optional blank-to-sample fold-change ratio. Fails when pooled QCs are
+      absent unless require_qc is false.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input linear-scale feature intensity table TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: group
+        description: Group column in metadata.
+      qc_label:
+        type: string
+        required: false
+        description: Explicit group label identifying pooled QC samples.
+      blank_label:
+        type: string
+        required: false
+        description: Explicit group label identifying blank samples.
+      max_qc_rsd:
+        type: number
+        default: 0.30
+        description: Maximum allowed pooled-QC RSD (default 0.30 = 30%).
+      min_detection:
+        type: number
+        default: 0.80
+        description: Minimum positive detection fraction (default 0.80).
+      per_group_detection:
+        type: boolean
+        default: true
+        description: Pass detection threshold if satisfied in at least one biological group.
+      blank_fold:
+        type: number
+        default: 3.0
+        description: Minimum median(bio)/median(blank) ratio when blanks exist (0 disables).
+      require_qc:
+        type: boolean
+        default: true
+        description: Fail if fewer than 2 pooled QC samples are present.
+      drop_blanks:
+        type: boolean
+        default: true
+        description: Remove blank columns from the filtered output matrix.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for qc_filtered_matrix.tsv, report, and RSD plot.
+
+  - name: drift_correct
+    script: ./scripts/mb_drift_correct.R
+    run: [Rscript, ./scripts/mb_drift_correct.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Correct LC-MS injection-order signal drift using QC-RLSC robust LOESS
+      fitted on pooled QC injections (with optional per-batch fitting and
+      cross-batch median alignment).
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input linear-scale feature intensity table TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV containing injection order and group columns.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: group
+        description: Group column in metadata.
+      order_col:
+        type: string
+        default: injection_order
+        description: Numeric injection order column in metadata.
+      batch_col:
+        type: string
+        required: false
+        description: Optional analytical batch column for multi-batch alignment.
+      qc_label:
+        type: string
+        required: false
+        description: Explicit group label identifying pooled QC samples.
+      span:
+        type: number
+        default: 0.75
+        description: LOESS smoothing span.
+      degree:
+        type: integer
+        default: 1
+        description: LOESS local polynomial degree (1 or 2).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for drift-corrected matrix, report, and plot.
+
+  - name: preprocess
+    script: ./scripts/mb_preprocess.R
+    run: [Rscript, ./scripts/mb_preprocess.R]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Condition LC-MS feature intensities in fixed order: impute (NA and <=0 as
+      missing) -> normalize (PQN, TIC, median, internal standard, or none) ->
+      transform (log2, log10, glog, or none).
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input linear-scale feature intensity table TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: group
+        description: Group column in metadata.
+      impute:
+        type: string
+        enum: [half_min, min, knn, qrilc, zero, none]
+        default: half_min
+        description: Missing-value imputation method.
+      knn_k:
+        type: integer
+        default: 5
+        description: Number of neighbors k when impute=knn.
+      normalize:
+        type: string
+        enum: [pqn, tic, median, is, none]
+        default: pqn
+        description: Sample normalization method.
+      is_feature:
+        type: string
+        required: false
+        description: Internal standard feature_id required when normalize=is.
+      transform:
+        type: string
+        enum: [log2, log10, glog, none]
+        default: log2
+        description: Variance-stabilizing transformation.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed for QRILC or kNN imputation.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for preprocessed_matrix.tsv and summary plot.

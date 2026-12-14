@@ -1,19 +1,23 @@
 schemaVersion: 1
 id: metabolomics
 type: plugin
-version: 0.4.1
+version: 1.0.0
 title: Metabolomics
 summary: >-
-  Downstream untargeted LC-MS & lipidomics: feature-table QC, QC-RLSC LOESS
-  drift correction, imputation/normalisation, PCA/PLS-DA/OPLS-DA & S-plot,
-  paired/covariate tests, adduct/isotope grouping, MSP/MGF matching,
-  KEGG/mummichog/lipid-class enrichment & heatmaps.
+  R/Bioconductor untargeted LC-MS metabolomics & lipidomics plugin
+  (RforMassSpectrometry): xcms raw mzML preprocessing, QC RSD/blank filtering,
+  QC-RLSC LOESS drift correction, imputation/PQN normalization, ropls
+  PCA/PLS-DA/OPLS-DA, limma/paired tests, MS1/MS2 annotation & pathway ORA.
 toolPrefix: mb
 components:
   agents:
     - agents/Metabolomics.md
   skills:
-    - skills/lcms-workflow
+    - skills/metabolomics-workflow
+    - skills/metabolomics-preprocess
+    - skills/metabolomics-stats
+    - skills/metabolomics-annotation-pathway
 environments:
   metabolomics:
-    pyproject: environments/pyproject.toml
+    spec: environments/environment.yml
+    r: environments/r.yaml

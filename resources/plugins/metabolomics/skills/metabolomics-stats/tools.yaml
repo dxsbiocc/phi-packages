@@ -1,0 +1,209 @@
+# Tool parameter specifications for metabolomics-stats
+skill: metabolomics-stats
+environment: plugin:metabolomics
+
+tools:
+  - name: multivariate
+    script: ./scripts/mb_multivariate.R
+    run: [Rscript, ./scripts/mb_multivariate.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Fit unsupervised PCA and supervised PLS-DA / binary OPLS-DA via ropls
+      with Pareto or unit-variance scaling, VIP scores, cross-validated R2Y/Q2,
+      label-permutation p-values, and S-plot.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Preprocessed (imputed, normalized) feature matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: group
+        description: Biological group column in metadata.
+      qc_label:
+        type: string
+        required: false
+        description: Explicit group label for pooled QC samples.
+      blank_label:
+        type: string
+        required: false
+        description: Explicit group label for blank samples.
+      include_qc_in_pca:
+        type: boolean
+        default: true
+        description: Show pooled QC samples in unsupervised PCA (excluded from supervised models).
+      method:
+        type: string
+        enum: [auto, pca, plsda, oplsda, both]
+        default: auto
+        description: Supervised modeling mode (auto runs PCA + PLS-DA + binary OPLS-DA).
+      scale:
+        type: string
+        enum: [pareto, uv, center]
+        default: pareto
+        description: Feature scaling method before multivariate modeling.
+      n_comp:
+        type: integer
+        default: 2
+        description: Number of PLS-DA predictive components.
+      n_ortho:
+        type: integer
+        default: 1
+        description: Number of OPLS-DA orthogonal components.
+      n_perm:
+        type: integer
+        default: 50
+        description: Number of label permutations for empirical pR2Y and pQ2.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed for CV and permutations.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for scores, VIP, S-plot, and figures.
+
+  - name: univariate
+    script: ./scripts/mb_univariate.R
+    run: [Rscript, ./scripts/mb_univariate.R]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Scale-aware univariate differential abundance tests (Welch t-test,
+      Wilcoxon, paired tests, ANOVA/Kruskal-Wallis, and limma empirical Bayes
+      covariate-adjusted models) with BH FDR and volcano plot.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input feature matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: group
+        description: Biological group column in metadata.
+      case:
+        type: string
+        required: false
+        description: Case/treatment group level (numerator of log2FC).
+      control:
+        type: string
+        required: false
+        description: Control/reference group level (denominator of log2FC).
+      test:
+        type: string
+        enum: [auto, welch, wilcox, limma, anova, kruskal]
+        default: auto
+        description: Statistical test engine.
+      pair_col:
+        type: string
+        required: false
+        description: Optional subject/donor ID column for paired tests or limma blocking.
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated metadata covariates (uses limma linear model).
+      logged:
+        type: boolean
+        default: true
+        description: Whether input intensities are already log-transformed.
+      log_base:
+        type: number
+        default: 2.0
+        description: Log base when logged=true (2 or 10).
+      fdr:
+        type: number
+        default: 0.05
+        description: BH FDR significance threshold.
+      lfc_cutoff:
+        type: number
+        default: 1.0
+        description: Absolute log2FC threshold for volcano highlighting.
+      qc_label:
+        type: string
+        required: false
+        description: Explicit pooled QC label to exclude.
+      blank_label:
+        type: string
+        required: false
+        description: Explicit blank label to exclude.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for univariate_results.tsv and volcano_plot.png.
+
+  - name: plot
+    script: ./scripts/mb_plot.R
+    run: [Rscript, ./scripts/mb_plot.R]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Generate a row z-score clustered heatmap (pheatmap) of top variable or
+      top differential metabolites with sample group annotations.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Preprocessed feature matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV for column annotations.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: group
+        description: Group column in metadata.
+      univariate_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional univariate_results.tsv to rank features by significance.
+      top_n:
+        type: integer
+        default: 50
+        description: Maximum number of features to plot.
+      cluster_rows:
+        type: boolean
+        default: true
+        description: Hierarchically cluster feature rows.
+      cluster_cols:
+        type: boolean
+        default: true
+        description: Hierarchically cluster sample columns.
+      exclude_qc:
+        type: boolean
+        default: true
+        description: Exclude pooled QC and blank samples from the heatmap.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for feature_heatmap.png.

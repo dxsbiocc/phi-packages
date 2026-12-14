@@ -1,0 +1,58 @@
+# phi-r environment spec for metabolomics (Windows & macOS).
+# Linux uses environment.yml (conda/bioconda).
+backend: phi-r
+id: metabolomics
+r: "4.5.3"
+bioconductor: "3.22"
+platforms: [darwin-arm64, win-x64]
+repos:
+  cran:
+    url: https://packagemanager.posit.co/cran/2026-12-01
+    mirrors: []
+  bioc:
+    url: https://bioconductor.org/packages/3.22/bioc
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc]
+  bioc_ann:
+    url: https://bioconductor.org/packages/3.22/data/annotation
+    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/data/annotation]
+  gapfill:
+    url: https://dl.omicsagent.cn/r-gapfill
+    mirrors: []
+  dl:
+    url: https://dl.omicsagent.cn
+    mirrors: []
+packages:
+  # CLI, JSON, I/O, tidyverse
+  - optparse
+  - jsonlite
+  - data.table
+  - dplyr
+  - tidyr
+  - tibble
+  - stringr
+  - openssl
+  # Core RforMassSpectrometry / Bioconductor metabolomics stack
+  - BiocParallel
+  - SummarizedExperiment
+  - QFeatures
+  - mzR
+  - MsCoreUtils
+  - MetaboCoreUtils
+  - Spectra
+  - MsExperiment
+  - MsFeatures
+  - MetaboAnnotation
+  - xcms
+  # Multivariate, univariate & imputation
+  - ropls
+  - limma
+  - impute
+  # Plotting (aligned with visualization plugin)
+  - ggplot2
+  - ggprism
+  - ggrepel
+  - pheatmap
+  - patchwork
+  - RColorBrewer
+  - scales
+  - ragg

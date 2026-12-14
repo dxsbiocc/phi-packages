@@ -1,0 +1,41 @@
+name: metabolomics
+description: >-
+  Private R/Bioconductor metabolomics & lipidomics environment (RforMassSpectrometry
+  ecosystem): R 4.5 + xcms, Spectra, MsExperiment, MsCoreUtils, MetaboCoreUtils,
+  MsFeatures, MetaboAnnotation, QFeatures, SummarizedExperiment, mzR, ropls,
+  limma, impute, pheatmap, and ggplot2/ggprism.
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - r-optparse
+  - r-jsonlite
+  - r-data.table
+  - r-dplyr
+  - r-tidyr
+  - r-tibble
+  - r-stringr
+  - r-openssl
+  - r-ggplot2
+  - r-ggprism
+  - r-ggrepel
+  - r-pheatmap
+  - r-patchwork
+  - r-rcolorbrewer
+  - r-scales
+  - r-ragg
+  - bioconductor-biocparallel
+  - bioconductor-summarizedexperiment
+  - bioconductor-qfeatures
+  - bioconductor-mzr
+  - bioconductor-mscoreutils
+  - bioconductor-metabocoreutils
+  - bioconductor-spectra
+  - bioconductor-msexperiment
+  - bioconductor-msfeatures
+  - bioconductor-metaboannotation
+  - bioconductor-xcms
+  - bioconductor-ropls
+  - bioconductor-limma
+  - bioconductor-impute

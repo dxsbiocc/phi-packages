@@ -10,7 +10,7 @@ const pySpecs = [
 ].sort()
 
 test('all Python environments have uv pyproject.toml specs with no-build enforced', () => {
-  assert.equal(pySpecs.length, 19, `expected 19 Python uv specs, found ${pySpecs.length}`)
+  assert.equal(pySpecs.length, 18, `expected 18 Python uv specs, found ${pySpecs.length}`)
 
   for (const file of pySpecs) {
     const raw = readFileSync(file, 'utf8')
@@ -72,7 +72,6 @@ test('phi:base@1 ships unified Python uv spec + cross-platform lock and consolid
     'genomics',
     'immunoinformatics',
     'mendelian-randomization',
-    'metabolomics',
     'metagenomics',
     'methylation',
     'molecular-cloning',

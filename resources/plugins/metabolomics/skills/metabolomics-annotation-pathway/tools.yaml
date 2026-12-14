@@ -1,0 +1,191 @@
+# Tool parameter specifications for metabolomics-annotation-pathway
+skill: metabolomics-annotation-pathway
+environment: plugin:metabolomics
+
+tools:
+  - name: annotate
+    script: ./scripts/mb_annotate.R
+    run: [Rscript, ./scripts/mb_annotate.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Group co-eluting 13C isotopes, ESI pos/neg adduct pairs, and neutral
+      losses into pseudospectra and optionally match exact masses against a
+      user-supplied compound database (MSI Level 3 putative annotation).
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Feature table or univariate table containing mz and rt columns.
+      polarity:
+        type: string
+        enum: [pos, neg]
+        default: pos
+        description: ESI ionization polarity.
+      ppm:
+        type: number
+        default: 10.0
+        description: Mass accuracy tolerance in ppm.
+      rt_tol:
+        type: number
+        default: 5.0
+        description: Retention time grouping tolerance in seconds (auto-converted if RT is in minutes).
+      min_corr:
+        type: number
+        default: 0.0
+        description: Optional minimum Pearson correlation across samples to confirm pairs.
+      compound_db:
+        type: string
+        format: input-path
+        required: false
+        description: Optional user-supplied compound DB TSV/CSV with exact_mass/neutral_mass column.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for ms1_annotations.tsv and optional ms1_db_matches.tsv.
+
+  - name: ms2_match
+    script: ./scripts/mb_ms2_match.R
+    run: [Rscript, ./scripts/mb_ms2_match.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Match query MS/MS spectra (MGF/MSP) against a reference spectral library
+      (MSP/MGF) using precursor ppm gating and sqrt-intensity greedy fragment
+      cosine similarity (MSI Level 2) with top mirror spectrum plot.
+    params:
+      query:
+        type: string
+        format: input-path
+        required: true
+        description: Query MS2 spectra file (.mgf or .msp).
+      library:
+        type: string
+        format: input-path
+        required: true
+        description: Reference MS2 spectral library (.msp or .mgf).
+      precursor_ppm:
+        type: number
+        default: 10.0
+        description: Precursor m/z tolerance in ppm.
+      frag_ppm:
+        type: number
+        default: 20.0
+        description: Fragment m/z tolerance in ppm.
+      min_score:
+        type: number
+        default: 0.70
+        description: Minimum sqrt-intensity cosine similarity threshold.
+      min_matched_peaks:
+        type: integer
+        default: 3
+        description: Minimum matched fragment peaks required.
+      top_hits:
+        type: integer
+        default: 3
+        description: Maximum top library hits retained per query spectrum.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for ms2_matches.tsv and mirror plot.
+
+  - name: fetch_pathways
+    script: ./scripts/mb_fetch_pathways.R
+    run: [Rscript, ./scripts/mb_fetch_pathways.R]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Download open CC0 Reactome ChEBI-to-pathway mappings for a target species
+      into the project directory (requires user consent before network access).
+    params:
+      species:
+        type: string
+        default: Homo sapiens
+        description: Target species name in Reactome.
+      level:
+        type: string
+        enum: [lowest, all]
+        default: lowest
+        description: Reactome hierarchy level (lowest or all).
+      id_style:
+        type: string
+        enum: [prefixed, numeric, both]
+        default: both
+        description: Output ChEBI ID format (CHEBI:123, 123, or both).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for reactome_chebi_pathways.tsv.
+
+  - name: pathway
+    script: ./scripts/mb_pathway.R
+    run: [Rscript, ./scripts/mb_pathway.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Run metabolite pathway hypergeometric ORA (mode=ids), mummichog-style
+      m/z permutation enrichment (mode=masses), or lipid-class headgroup
+      enrichment (mode=lipid_class) with BH FDR and dotplot.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Univariate results table TSV/CSV or metabolite ID list.
+      mode:
+        type: string
+        enum: [ids, masses, lipid_class]
+        default: ids
+        description: Enrichment mode.
+      mapping:
+        type: string
+        format: input-path
+        required: false
+        description: Metabolite-to-pathway mapping TSV/CSV (required for ids and masses).
+      compound_db:
+        type: string
+        format: input-path
+        required: false
+        description: Compound exact-mass DB TSV/CSV (required for masses mode).
+      id_col:
+        type: string
+        required: false
+        description: Metabolite ID or lipid name column in input.
+      polarity:
+        type: string
+        enum: [pos, neg]
+        default: pos
+        description: ESI polarity for masses mode.
+      ppm:
+        type: number
+        default: 10.0
+        description: Mass tolerance in ppm for masses mode.
+      p_cutoff:
+        type: number
+        default: 0.05
+        description: Significance cutoff (padj if present, else pvalue).
+      use_raw_p:
+        type: boolean
+        default: false
+        description: Use raw pvalue instead of padj to select significant features.
+      min_set_size:
+        type: integer
+        default: 3
+        description: Minimum pathway/class size in universe.
+      n_perm:
+        type: integer
+        default: 200
+        description: Number of permutations for masses (mummichog) mode.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed for permutation enrichment.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for pathway_enrichment.tsv and dotplot PNG.
