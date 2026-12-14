@@ -76,4 +76,8 @@ packages:
 github:
   - { name: GenomeInfoDbData, repo: Bioconductor/GenomeInfoDbData, ref: b5339e03cc0c9c188e773a7ec2b80a146601595a, sha256: 1eccebf119d4de560b4f601eddb863436889630fdee3d0185f89e32ca4e14125 }
   - { name: immunedeconv, repo: omnideconv/immunedeconv, ref: b3fce49bb27b5ae14127e98d94ec95b75b57f94b }
-  - { name: EPIC, repo: GfellerLab/EPIC, ref: master }
+  - { name: EPIC, repo: GfellerLab/EPIC, ref: 50a4f404f96c2842b2891b517b4e3bfaa6c64b8f }
+  - { name: xCell, repo: dviraran/xCell, ref: 20e2919eefd37e15af35f29f4944e30697098a28 }
+  - { name: MCPcounter, repo: grst/MCPcounter, ref: 7ea6e040af68d8e0641d80ddf6b0d06226752b87 }
+  - { name: mMCPcounter, repo: grst/mMCPcounter, ref: cec69714e0028a0b46f19b3192c48d26f8eaa177 }
+  - { name: ConsensusTME, repo: cansysbio/ConsensusTME, ref: 6e14ba3d09e39d48b5b9a6b5fa9cd10296cce06a }
