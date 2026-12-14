@@ -220,6 +220,7 @@ def write_artifact(
     parameters: dict[str, Any] | None = None,
     kind: str | None = None,
     shape: tuple[int, int] | None = None,
+    skill: str = "multiomics-workflow",
 ) -> str:
     p = Path(path)
     ext = p.suffix.lower()
@@ -246,7 +247,7 @@ def write_artifact(
         "provenance": {
             "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "tool": tool,
-            "skill": "multiomics-workflow",
+            "skill": skill,
         },
     }
     if parameters:

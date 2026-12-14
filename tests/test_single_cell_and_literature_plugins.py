@@ -23,6 +23,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LIT_SCRIPTS = REPO_ROOT / "resources" / "plugins" / "literature-library" / "skills" / "manage-library" / "scripts"
+LIT_WIKI_SCRIPTS = REPO_ROOT / "resources" / "plugins" / "literature-library" / "skills" / "compile-wiki" / "scripts"
 SC_PLUGIN = REPO_ROOT / "resources" / "plugins" / "single-cell"
 SC_ROOT = SC_PLUGIN / "skills"
 SC_LIB = SC_PLUGIN / "lib"
@@ -149,7 +150,7 @@ class TestLiteratureLibraryPlugin(unittest.TestCase):
             csl_items = json.loads(csl_out.read_text(encoding="utf-8"))
             self.assertEqual(len(csl_items), 2)
 
-            wp_res = _run_json([sys.executable, str(LIT_SCRIPTS / "wiki_pending.py"), "--project_root", str(proj)])
+            wp_res = _run_json([sys.executable, str(LIT_WIKI_SCRIPTS / "wiki_pending.py"), "--project_root", str(proj)])
             self.assertEqual(wp_res["n_pending"], 2)
 
 

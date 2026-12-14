@@ -3,9 +3,10 @@
 **Purpose.** One taxa × sample matrix per kind and rank — the single source
 for diversity, differential and figures.
 
-**Principle.** Kraken2 column 3 is clade-assigned reads (a read counted at
-the lowest common ancestor); Bracken re-estimates species reads Bayesianly
-from those assignments — prefer Bracken for abundance questions. MetaPhlAn
+**Principle.** Kraken2 column 2 is clade-assigned reads (fragments covered by
+the clade rooted at this taxon; column 3 is direct-only reads); Bracken
+re-estimates species reads Bayesianly from those assignments — prefer Bracken
+for abundance questions. MetaPhlAn
 reports marker-gene relative abundance (0–100), a fundamentally different
 estimator: do not mix with k-mer counts in one matrix.
 

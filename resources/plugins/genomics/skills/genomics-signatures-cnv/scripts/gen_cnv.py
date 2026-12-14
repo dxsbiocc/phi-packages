@@ -99,7 +99,10 @@ def main() -> None:
         clin, scol = load_clinical(args.clinical, args.sample_col)
         if args.group_col not in clin.columns:
             fail(f"group_col '{args.group_col}' not found in clinical table")
-        gmap = dict(zip(clin[scol], clin[args.group_col].astype(str)))
+        clin_valid = clin.dropna(subset=[args.group_col]).copy()
+        clin_valid[args.group_col] = clin_valid[args.group_col].astype(str).str.strip()
+        clin_valid = clin_valid[clin_valid[args.group_col] != ""]
+        gmap = dict(zip(clin_valid[scol], clin_valid[args.group_col]))
         fga_df[args.group_col] = fga_df["Sample"].map(gmap)
         valid_g = fga_df.dropna(subset=[args.group_col])
         groups = sorted(valid_g[args.group_col].unique())

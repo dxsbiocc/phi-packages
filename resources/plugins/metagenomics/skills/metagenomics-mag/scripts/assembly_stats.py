@@ -72,8 +72,8 @@ def main():
         "input": str(path),
         "assemblies": assemblies,
         "n_assemblies": len(assemblies),
-        "note": "N50/L50 use the >=0 bp (all-contig) rows when present; "
-                "QUAST also reports >=1000/5000/... bp variants in the file.",
+        "note": "contigs and total_length use the >=0 bp (all-contig) rows when present; "
+                "N50/N75/L50/L75 follow QUAST's min-contig cutoff (default 500 bp).",
     })
 
 

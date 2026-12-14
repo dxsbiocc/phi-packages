@@ -73,8 +73,8 @@ Load only the skill(s) matching the active stage of the study:
    - For compositional microbiome relative abundances in `mo_pair_assoc.py`, `mo_factor_integration.py`, or `mo_subtype.py`, use `clr` transformation (`--transform_x clr` or `--transforms clr`) to avoid spurious compositional correlations.
 3. **RNA–Protein concordance (`mo_rna_protein.py`)**:
    - Distinguish steady-state fold-change concordance (9-quadrant DE integration) from across-sample gene-wise correlation. Low mRNA–protein correlation on invariant housekeeping genes reflects narrow dynamic range, whereas `rna_only_*_buffered` or `protein_only_*_post_tx` quadrants indicate translational buffering or protein-turnover regulation.
-4. **Control for confounders in cross-block networks (`mo_pair_assoc.py`)**:
-   - Whenever two omics blocks differ strongly between case and control (e.g. disease vs healthy gut microbiome + serum metabolome), naive Spearman correlation produces dense false-positive "group-driven" hairballs. Pass `--metadata` and `--covariates` (including group/age/BMI/batch) to compute **partial Spearman** correlations, or stratify within groups.
+4. **Control for confounders & avoid causal overclaiming (`mo_pair_assoc.py`)**:
+   - Whenever two omics blocks differ strongly between case and control (e.g. disease vs healthy gut microbiome + serum metabolome), naive Spearman correlation produces dense false-positive "group-driven" hairballs. Pass `--metadata` and `--covariates` (including group/age/BMI/batch) to compute **partial Spearman** correlations, or stratify within groups. Even covariate-adjusted cross-omics correlations are strictly observational and do not establish causal direction.
 5. **Equalize block weight in joint factor models (`mo_factor_integration.py`)**:
    - Never concatenate raw standardized matrices of vastly different widths ($20{,}000$ genes + $150$ metabolites) without block scaling; `mo_factor_integration.py` normalizes each block by its leading singular value $\sigma_1(X_k)$ so every modality contributes equally to shared factors.
 6. **Honest scope boundaries**:

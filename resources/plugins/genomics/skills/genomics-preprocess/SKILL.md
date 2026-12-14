@@ -17,7 +17,7 @@ phi:
 
 Convert annotated somatic VCFs to GDC-compliant MAF tables, audit MAF/clinical/CNV cohort inputs, and produce baseline cohort mutation summaries, 6-class Ti/Tv substitution spectra, and waterfall oncoplots. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard diagnostic and conversion steps directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom transcript prioritization, custom gene panels, custom oncoplot annotations) or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run standard diagnostic and conversion steps directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom transcript prioritization, custom gene panels, custom oncoplot annotations) or standalone reproducible project scripts, copy the script + `../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 

@@ -4,7 +4,7 @@ description: >-
   Downstream analysis of read-based metagenomic profiles: inspect Kraken2 /
   Bracken / MetaPhlAn / MPA / HUMAnN reports, merge them into a taxa x sample
   matrix, check sequencing depth with rarefaction curves, compute alpha/beta
-  diversity with PCoA, PERMANOVA, PERMDISP and multi-covariate PERMANOVA, run
+  diversity with PCoA, PERMANOVA, PERMDISP and per-covariate PERMANOVA, run
   non-parametric or CLR multivariable differential abundance, build Spearman
   co-occurrence networks, train leak-free CV biomarker classifiers, normalize/
   regroup functional tables, and plot composition barplots and heatmaps.
@@ -30,7 +30,7 @@ Before acting on unfamiliar inputs, read [references/analysis-playbook.md](refer
 | `project_inspect.py` (`mg_inspect`) | Identify Kraken2/Bracken/MetaPhlAn/MPA/HUMAnN/matrix files and MAG-route inputs; list ready follow-up steps |
 | `merge_profiles.py` (`mg_merge`) | Merge per-sample reports into a `taxa × sample` matrix at rank `D/K/P/C/O/F/G/S/T` (`T` = MetaPhlAn SGB strain level) |
 | `rarefaction.py` (`mg_rarefaction`) | Seeded without-replacement rarefaction curves on integer counts (depth adequacy check only) |
-| `diversity.py` (`mg_diversity`) | Alpha diversity, Bray-Curtis, PCoA, PERMANOVA, PERMDISP, and `--covariates` marginal PERMANOVA |
+| `diversity.py` (`mg_diversity`) | Alpha diversity, Bray-Curtis, PCoA, PERMANOVA, PERMDISP, and `--covariates` per-covariate (univariate) PERMANOVA |
 | `differential.py` (`mg_differential`) | Two-group Mann-Whitney U (`log2FC` + effect size `r`) or multi-group Kruskal-Wallis + BH FDR + volcano |
 | `multivariable.py` (`mg_multivariable`) | Compositionally-aware CLR + OLS multivariable DA adjusting for exposure + confounding covariates + BH FDR |
 | `function_table.py` (`mg_function`) | HUMAnN-style normalization (`relative`/`cpm`), mapping regrouping, and stratified/unstratified splitting |

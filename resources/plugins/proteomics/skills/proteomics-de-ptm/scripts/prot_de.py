@@ -78,10 +78,6 @@ def main() -> None:
         fail(
             f"need >= 2 samples per group; found {len(case_cols)} for '{args.case}' and {len(ctrl_cols)} for '{args.control}'"
         )
-    if len(case_cols) < 3 or len(ctrl_cols) < 3:
-        warnings.append(
-            f"small replicate count ({args.case}: n={len(case_cols)}, {args.control}: n={len(ctrl_cols)}); interpret FDR cautiously"
-        )
 
     x_case = mat[case_cols].to_numpy(dtype=float)
     x_ctrl = mat[ctrl_cols].to_numpy(dtype=float)
@@ -144,6 +140,8 @@ def main() -> None:
         if args.paired_col not in meta_aligned.columns:
             fail(f"paired_col '{args.paired_col}' not found in metadata")
         sub_meta = meta_aligned[meta_aligned[args.group_col].astype(str).isin([args.case, args.control])].copy()
+        if sub_meta[args.paired_col].isna().any():
+            fail(f"paired_col '{args.paired_col}' contains missing values across selected samples")
         sub_meta[args.paired_col] = sub_meta[args.paired_col].astype(str).str.strip()
         paired_case_cols, paired_ctrl_cols = [], []
         for _, grp in sub_meta.groupby(args.paired_col):
@@ -206,6 +204,11 @@ def main() -> None:
             stat_vals[i] = float(t_val)
             pvals[i] = float(p_val)
         padj = bh_fdr(pvals)
+
+    if n_case_used < 3 or n_ctrl_used < 3:
+        warnings.append(
+            f"small replicate count ({args.case}: n={n_case_used}, {args.control}: n={n_ctrl_used}); interpret FDR cautiously"
+        )
 
     direction = np.where(
         (padj <= args.fdr) & (log2fc >= args.log2fc),

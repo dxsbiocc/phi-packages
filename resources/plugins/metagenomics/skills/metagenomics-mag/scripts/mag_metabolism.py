@@ -257,37 +257,38 @@ def main():
         )
 
         # Render completeness heatmap (cap display at top 30 variable/complete modules)
-        show_df = comp_df
-        if show_df.shape[1] > 30:
-            top_cols = show_df.mean(axis=0).sort_values(ascending=False).index[:30]
-            show_df = show_df[top_cols]
-        plt = setup_matplotlib()
-        fig, ax = plt.subplots(
-            figsize=(max(6, 0.45 * show_df.shape[1] + 2), max(4, 0.45 * show_df.shape[0] + 1.5))
-        )
-        im = ax.imshow(show_df.to_numpy(dtype=float), aspect="auto", vmin=0.0, vmax=1.0, cmap="YlGnBu")
-        ax.set_xticks(range(show_df.shape[1]))
-        ax.set_xticklabels([c[:28] for c in show_df.columns], rotation=45, ha="right", fontsize=7)
-        ax.set_yticks(range(show_df.shape[0]))
-        ax.set_yticklabels(show_df.index, fontsize=8)
-        ax.set_title("MAG metabolic pathway/module completeness")
-        cbar = fig.colorbar(im, ax=ax, shrink=0.8)
-        cbar.set_label("Completeness (0-1)")
-        fig.tight_layout()
-        fig_path = outdir / "mag-metabolism-heatmap.png"
-        fig.savefig(fig_path, dpi=180)
-        plt.close(fig)
-        outputs["metabolism_figure"] = str(fig_path)
-        artifacts.append(
-            write_artifact(
-                fig_path,
-                "mg_mag_metabolism",
-                "MAG metabolic module completeness heatmap",
-                skill="metagenomics-mag",
-                inputs=inputs,
-                parameters=params,
+        if comp_df.shape[1] > 0:
+            show_df = comp_df
+            if show_df.shape[1] > 30:
+                top_cols = show_df.mean(axis=0).sort_values(ascending=False).index[:30]
+                show_df = show_df[top_cols]
+            plt = setup_matplotlib()
+            fig, ax = plt.subplots(
+                figsize=(max(6, 0.45 * show_df.shape[1] + 2), max(4, 0.45 * show_df.shape[0] + 1.5))
             )
-        )
+            im = ax.imshow(show_df.to_numpy(dtype=float), aspect="auto", vmin=0.0, vmax=1.0, cmap="YlGnBu")
+            ax.set_xticks(range(show_df.shape[1]))
+            ax.set_xticklabels([c[:28] for c in show_df.columns], rotation=45, ha="right", fontsize=7)
+            ax.set_yticks(range(show_df.shape[0]))
+            ax.set_yticklabels(show_df.index, fontsize=8)
+            ax.set_title("MAG metabolic pathway/module completeness")
+            cbar = fig.colorbar(im, ax=ax, shrink=0.8)
+            cbar.set_label("Completeness (0-1)")
+            fig.tight_layout()
+            fig_path = outdir / "mag-metabolism-heatmap.png"
+            fig.savefig(fig_path, dpi=180)
+            plt.close(fig)
+            outputs["metabolism_figure"] = str(fig_path)
+            artifacts.append(
+                write_artifact(
+                    fig_path,
+                    "mg_mag_metabolism",
+                    "MAG metabolic module completeness heatmap",
+                    skill="metagenomics-mag",
+                    inputs=inputs,
+                    parameters=params,
+                )
+            )
 
     emit(
         {

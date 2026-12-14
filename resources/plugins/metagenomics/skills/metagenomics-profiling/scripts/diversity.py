@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mg_diversity: alpha/beta diversity, PCoA ordination, PERMANOVA, PERMDISP,
-and multi-covariate distance-based PERMANOVA.
+and per-covariate (univariate) distance-based PERMANOVA.
 """
 import argparse
 from pathlib import Path
@@ -141,8 +141,10 @@ def permdisp(coords, labels, permutations, seed):
 
 
 def covariate_permanova(dist, meta, covariates, permutations, seed):
-    """Distance-based PERMANOVA (Gower-centered db-RDA pseudo-F) for each
-    categorical or numeric covariate in metadata.
+    """Univariate (single-covariate, unadjusted) distance-based PERMANOVA
+    (Gower-centered db-RDA pseudo-F) for each categorical or numeric covariate
+    in metadata. Note: each covariate is tested individually rather than in a
+    joint partial (by='margin') model.
     """
     results = []
     for idx_cov, col in enumerate(covariates):
@@ -223,11 +225,13 @@ def main():
     ap.add_argument("--values", choices=["counts", "relative"], default="counts")
     ap.add_argument("--metadata")
     ap.add_argument("--group_col", default="group")
-    ap.add_argument("--covariates", nargs="+", help="Optional metadata columns for marginal PERMANOVA (e.g. group sex age bmi).")
+    ap.add_argument("--covariates", nargs="+", help="Optional metadata columns for per-covariate (univariate) distance-based PERMANOVA (e.g. group sex age bmi).")
     ap.add_argument("--output_dir", required=True)
     ap.add_argument("--permutations", type=int, default=999)
     ap.add_argument("--seed", type=int, default=12345)
     args = ap.parse_args()
+    if args.permutations < 99:
+        fail("--permutations must be >= 99")
 
     matrix = read_matrix(args.input)  # taxa x samples
     samples = matrix.columns.tolist()
@@ -304,7 +308,7 @@ def main():
             write_artifact(
                 cov_path,
                 "mg_diversity",
-                "Multi-covariate marginal PERMANOVA table",
+                "Per-covariate (univariate) distance-based PERMANOVA table",
                 skill="metagenomics-profiling",
                 inputs=inputs,
                 parameters=params,

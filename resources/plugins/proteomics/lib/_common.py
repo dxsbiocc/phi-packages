@@ -29,9 +29,11 @@ KNOWN_ID_COLS = [
     "protein_id",
     "protein",
     "protein.group",
+    "pg.proteingroups",
     "majority protein ids",
     "protein ids",
     "genes",
+    "pg.genes",
     "gene",
     "site_id",
     "ptm_id",
@@ -131,6 +133,10 @@ def detect_format_and_columns(
         "protein.group",
         "protein.ids",
         "protein.names",
+        "pg.proteingroups",
+        "pg.proteinaccessions",
+        "pg.proteinnames",
+        "pg.genes",
         "genes",
         "gene",
         "first.protein.description",
@@ -640,6 +646,8 @@ def moderated_linear_model(
     if paired_col:
         if paired_col not in sub_meta.columns:
             fail(f"paired_col '{paired_col}' not found in metadata columns: {', '.join(sub_meta.columns)}")
+        if sub_meta[paired_col].isna().any():
+            fail(f"paired_col '{paired_col}' contains missing values across selected samples")
         sub_meta[paired_col] = sub_meta[paired_col].astype(str).str.strip()
         paired_subjects = []
         for subj, grp in sub_meta.groupby(paired_col):
@@ -798,6 +806,7 @@ def clean_sample_name(col: str) -> str:
     """Strip common MaxQuant/FragPipe intensity prefixes/suffixes for metadata matching."""
     c = str(col).strip()
     c = re.sub(r"^LFQ intensity\s+", "", c, flags=re.IGNORECASE)
+    c = re.sub(r"^Intensity\s+", "", c, flags=re.IGNORECASE)
     c = re.sub(r"\s+MaxLFQ Intensity$", "", c, flags=re.IGNORECASE)
     c = re.sub(r"\s+Intensity$", "", c, flags=re.IGNORECASE)
     return c.strip()
@@ -808,7 +817,7 @@ def write_artifact(
     tool: str,
     title: str,
     *,
-    skill: str = "proteomics-workflow",
+    skill: str = "proteomics",
     inputs: tuple[str | None, ...] | list[str | None] = (),
     parameters: dict[str, Any] | None = None,
     shape: tuple[int, int] | None = None,

@@ -29,7 +29,7 @@ what is specific to the assembly/MAG route.
 ## Standards
 
 - MIMAG: Bowers et al. 2017, Nat Biotechnol. doi:10.1038/nbt.3893
-  (HQ ≥90/≤5 + rRNA/tRNA; MQ ≥50/≤10).
+  (HQ >90/<5 + 5S/16S/23S rRNA & ≥18 tRNAs; MQ ≥50/<10).
 - ANI species boundary ~95%: standard practice reflected in dRep defaults
   and GTDB species clustering.
 

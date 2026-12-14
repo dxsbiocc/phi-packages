@@ -84,15 +84,15 @@ def main() -> None:
         overlap = [s for s in cleaned_samples if s in set(meta_samples)]
         missing_in_meta = [s for s in cleaned_samples if s not in set(meta_samples)]
         missing_in_mat = [s for s in meta_samples if s not in set(cleaned_samples)]
+        meta_matched = meta[meta[scol].isin(overlap)] if overlap else meta
         group_counts = {}
         if args.group_col in meta.columns:
-            sub = meta[meta[scol].isin(overlap)]
-            vc = sub[args.group_col].astype(str).str.strip().value_counts()
+            vc = meta_matched[args.group_col].astype(str).str.strip().value_counts()
             group_counts = {str(k): int(v) for k, v in vc.items()}
             small = [g for g, cnt in group_counts.items() if cnt < 3]
             if small:
                 warnings.append(f"groups with < 3 replicates: {', '.join(small)}")
-        collin = check_collinearity(meta, args.group_col, args.batch_col)
+        collin = check_collinearity(meta_matched, args.group_col, args.batch_col)
         if collin.get("confounded"):
             warnings.append(
                 f"batch column '{args.batch_col}' is confounded with '{args.group_col}'; do not fit additive batch adjustment"

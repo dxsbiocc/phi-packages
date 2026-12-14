@@ -10,8 +10,12 @@ Upstream classification runs through wrappers; this chain starts at reports.
   this skill. "Recover genomes / novel species / strain resolution" →
   `metagenomics-mag`. Both can run on the same reads; they answer different
   questions.
-- 16S/amplicon data does not belong here — use the `ampliseq` workflow
-  wrapper. This skill is for shotgun metagenomes.
+- 16S/ITS amplicon data: run `nf-core/ampliseq` wrapper upstream and use
+  `metagenomics-amplicon` (`mg_amplicon_unifrac`) for phylogenetic UniFrac;
+  exported ASV/genus count matrices can then be analyzed with
+  `metagenomics-profiling` tools (`mg_rarefaction`, `mg_diversity`,
+  `mg_differential`, `mg_multivariable`, `mg_network`, `mg_classify`,
+  `mg_plot`). Keep 16S and shotgun matrices separate in paired studies.
 
 ## 1. Upstream (wrappers, not plugin scripts)
 
@@ -80,13 +84,19 @@ Typical chains (all via `wrapper_search` → `wrapper_inspect` →
 - Read: alpha table (Shannon comparable across samples only at similar
   depth — check `mg_rarefaction` first if depths differ), PCoA variance
   explained (first two axes < ~30% means the 2D picture is weak; say so),
-  PERMANOVA pseudo-F and p (seeded; report permutations).
+  PERMANOVA pseudo-F and p (seeded; report permutations), **PERMDISP**
+  (homogeneity of within-group dispersions), and optional `--covariates`
+  per-covariate (univariate) distance-based PERMANOVA.
 - Decide: group separation on PCoA + PERMANOVA p < 0.05 → composition
-  differs; then run differential. No separation → do not fish for taxa.
+  differs; always check `permdisp` alongside PERMANOVA — if both are
+  significant, disclose that separation may partly reflect unequal dispersion.
+  No separation → do not fish for taxa.
 - Red lines: Chao1/observed on relative abundances are invalid (the tool
-  skips them — report the skip, do not impute). Bray-Curtis on CLR-transformed
-  data is a different analysis; if the user wants Aitchison geometry, that is
-  a project-environment task (microbiome/ANCOM-BC are not in this plugin).
+  skips them — report the skip, do not impute). Each `--covariates` column is
+  tested individually (univariate), not in a joint partial (`by="margin"`)
+  model. For compositionally-aware covariate-adjusted feature testing, use
+  `mg_multivariable` (CLR + OLS); R-only `ANCOM-BC2` / `MaAsLin 3` remain
+  external.
 
 ## 6. Differential — `mg_differential`
 
@@ -105,6 +115,25 @@ Typical chains (all via `wrapper_search` → `wrapper_inspect` →
   cladograms, run the `lefse` wrapper then `graphlan` wrapper on the same
   matrix (EasyMetagenome §2.3 / Snakemake Meta A track); this tool does not
   fake LDA.
+
+## 6b. Multivariable CLR, Networks, and Classification — `mg_multivariable` / `mg_network` / `mg_classify`
+
+- **`mg_multivariable`**: CLR + OLS linear regression adjusting for primary
+  `exposure` + confounding `covariates` (e.g. `sex`, `age`, `bmi`) with exact
+  Student-t p-values and BH FDR. CLR is computed on the full non-zero feature
+  space before prevalence filtering (`--min_prevalence`). Requires `n > p + 1`
+  residual degrees of freedom; for zero-inflated hurdle models, use R-based
+  `MaAsLin 3` or `ANCOM-BC2`.
+- **`mg_network`**: pairwise Spearman co-occurrence network with prevalence
+  filtering, BH FDR control, and hub degree ranking. Co-occurrence does not
+  prove direct ecological interaction and relative abundances carry
+  compositional closure bias (especially negative edges); validate critical
+  hubs with SparCC/SPIEC-EASI when needed.
+- **`mg_classify`**: leak-free stratified k-fold CV binary classification
+  (strictly in-fold `log1p` + z-score scaling, in-fold `mRMR`/`mannwhitney`
+  selection, L2 logistic regression). Never pre-filter features using
+  full-cohort p-values before calling `mg_classify`; always report
+  `fold_auroc_sd` alongside pooled `oof_auroc` on small cohorts.
 
 ## 7. Function — `mg_function`
 
@@ -141,8 +170,9 @@ Typical chains (all via `wrapper_search` → `wrapper_inspect` →
 - [ ] Depth adequacy checked (rarefaction) before quoting observed richness.
 - [ ] Diversity ran on the full matrix, not a top-N subset or rarefied data.
 - [ ] Thresholds stated with reasons; JSON counts cited, not recomputed.
-- [ ] Gaps named: LEfSe/cladogram, Krona, phyloseq networks, ANCOM-BC,
-      StrainPhlAn — wrappers or project environment, never pretended.
+- [ ] Gaps named: LEfSe/cladogram, Krona, SparCC/SPIEC-EASI networks,
+      ANCOM-BC2/MaAsLin 3, StrainPhlAn — wrappers or project environment,
+      never pretended.
 
 ## Sources and licenses
 

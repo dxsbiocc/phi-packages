@@ -84,4 +84,5 @@ Inspect `outliers`, `pca_variance_explained_pct`, `sample_qc.tsv`, and `meth-qc.
 
 - **Low read depth (`min_cov < 5`)**: CpGs with $< 5\times$ coverage suffer severe discrete binomial noise; raise `--min_cov` or rely on multi-CpG DMR aggregation rather than single-CpG calls.
 - **Percent-scale matrices (`0..100`)**: `read_methylation_matrix` automatically rescales `0..100` percentage matrices to `0..1` $\beta$-values, but verify `input_scale: "beta"` in `meth_qc.py` JSON output.
+- **Illumina 450K/EPIC probe filtering**: Before downstream DMR calling, verify that cross-reactive probes, SNP-overlapping probes, and (in mixed-sex cohorts) sex-chromosome probes were filtered during upstream `minfi`/`sesame` preprocessing.
 - **Unimodal or flat $\beta$ curves**: In mammalian tissues, a missing bimodal peak at `0` and `1` in `meth-qc.png` often indicates bisulfite conversion failure, sample swap, or severe degradation.

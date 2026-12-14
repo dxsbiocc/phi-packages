@@ -16,7 +16,7 @@ from db import init_db, open_db  # noqa: E402
 from enrich import enrich_publications, needs_enrich  # noqa: E402
 from ingest import ingest_records, load_records  # noqa: E402
 
-ENRICH = ROOT / "skills" / "manage-library" / "scripts" / "lib" / "enrich.py"
+ENRICH = ROOT / "lib" / "enrich.py"
 INGEST = ROOT / "skills" / "manage-library" / "scripts" / "ingest.py"
 COL = ROOT / "skills" / "manage-library" / "scripts" / "collection.py"
 ZHENG_TITLE = "Landscape of Infiltrating T Cells in Liver Cancer Revealed by Single-Cell Sequencing"

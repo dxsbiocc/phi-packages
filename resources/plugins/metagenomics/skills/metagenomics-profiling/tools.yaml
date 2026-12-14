@@ -127,8 +127,9 @@ tools:
       Alpha diversity (observed, Chao1, Shannon, Simpson, InvSimpson; the first
       two only for counts), Bray-Curtis beta diversity, PCoA ordination with
       variance explained, PERMANOVA and PERMDISP (homogeneity of multivariate
-      dispersions) when a group column is given, plus optional multi-covariate
-      marginal PERMANOVA (categorical or numeric metadata columns).
+      dispersions) when a group column is given, plus optional per-covariate
+      (univariate) distance-based PERMANOVA (categorical or numeric metadata
+      columns).
     params:
       input:
         type: string
@@ -154,7 +155,7 @@ tools:
         items:
           type: string
         required: false
-        description: Optional metadata columns for marginal distance-based PERMANOVA.
+        description: Optional metadata columns for per-covariate (univariate) distance-based PERMANOVA.
       output_dir:
         type: string
         format: project-path

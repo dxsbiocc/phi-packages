@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """mg_amplicon_unifrac: compute exact Weighted and Unweighted UniFrac beta
 diversity from an ASV/OTU count table and rooted Newick phylogenetic tree
-(e.g., nf-core/ampliseq or QIIME 2 exports), plus PCoA, PERMANOVA, PERMDISP,
-and multi-covariate marginal PERMANOVA.
+(e.g., nf-core/ampliseq or QIIME 2 exports), plus PCoA, PERMANOVA, and PERMDISP.
 """
 import argparse
 import math
@@ -295,6 +294,8 @@ def main():
     ap.add_argument("--permutations", type=int, default=999)
     ap.add_argument("--seed", type=int, default=12345)
     args = ap.parse_args()
+    if args.permutations < 99:
+        fail("--permutations must be >= 99")
 
     sep = "," if str(args.asv_table).lower().endswith(".csv") else "\t"
     df = pd.read_csv(args.asv_table, sep=sep, index_col=0, encoding="utf-8")

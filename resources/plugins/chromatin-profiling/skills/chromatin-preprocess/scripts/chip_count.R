@@ -42,28 +42,61 @@ sample_sheet <- NULL
 dba_object <- NULL
 
 sink(stderr())
-if (!is.null(sample_sheet_path) && nzchar(sample_sheet_path)) {
-  ss <- load_sample_sheet(data_path, sample_sheet_path, build_dba = have("DiffBind"))
-  sample_sheet <- ss$sample_sheet
-  dba_object <- ss$dba_object
-  sample_sheet_path <- ss$sample_sheet_path
-  analysis_steps <- c(analysis_steps, "load-sample-sheet")
-}
+consensus_peaks <- NULL
+occupancy_matrix <- NULL
+peak_list <- NULL
 
-peak_list <- load_peaks(data_path, peak_paths, sample_sheet, sample_sheet_path)
-analysis_steps <- c(analysis_steps, "load-peaks")
+if (grepl("[.]rds$", data_path, ignore.case = TRUE) && length(peak_paths) == 0L) {
+  obj <- read_object(data_path)
+  if (inherits(obj, "GRanges")) {
+    consensus_peaks <- obj
+    analysis_steps <- c(analysis_steps, "load-consensus")
+  } else if (inherits(obj, "GRangesList")) {
+    peak_list <- obj
+    analysis_steps <- c(analysis_steps, "load-peaks")
+  } else if (inherits(obj, "DBA")) {
+    dba_object <- obj
+    consensus_peaks <- DiffBind::dba.peakset(obj, bRetrieve = TRUE)
+    analysis_steps <- c(analysis_steps, "load-consensus")
+  } else {
+    fail("saved .rds input must be a GRanges, GRangesList, or DBA object")
+  }
+  if (!is.null(sample_sheet_path) && nzchar(sample_sheet_path)) {
+    ss <- load_sample_sheet(data_path, sample_sheet_path, build_dba = is.null(dba_object) && have("DiffBind"))
+    sample_sheet <- ss$sample_sheet
+    if (is.null(dba_object)) dba_object <- ss$dba_object
+    sample_sheet_path <- ss$sample_sheet_path
+    analysis_steps <- c(analysis_steps, "load-sample-sheet")
+  }
+} else {
+  if (!is.null(sample_sheet_path) && nzchar(sample_sheet_path)) {
+    ss <- load_sample_sheet(data_path, sample_sheet_path, build_dba = have("DiffBind"))
+    sample_sheet <- ss$sample_sheet
+    dba_object <- ss$dba_object
+    sample_sheet_path <- ss$sample_sheet_path
+    analysis_steps <- c(analysis_steps, "load-sample-sheet")
+  }
+  peak_list <- load_peaks(data_path, peak_paths, sample_sheet, sample_sheet_path)
+  analysis_steps <- c(analysis_steps, "load-peaks")
+}
 
 bams <- load_bams(data_path, bam_paths_arg, bam_dir, sample_sheet, sample_sheet_path)
 analysis_steps <- c(analysis_steps, "load-bam")
 
-bl <- filter_blacklist(peak_list = peak_list, blacklist_path = blacklist_path, genome = genome)
+bl <- filter_blacklist(peak_list = peak_list, consensus_peaks = consensus_peaks,
+                       blacklist_path = blacklist_path, genome = genome)
 peak_list <- bl$peak_list
+consensus_peaks <- bl$consensus_peaks
 analysis_steps <- c(analysis_steps, "blacklist-filter")
 
-cons <- build_consensus_peaks(peak_list, min_occupancy = min_occupancy)
-consensus_peaks <- cons$consensus_peaks
-occupancy_matrix <- cons$occupancy_matrix
-analysis_steps <- c(analysis_steps, "consensus")
+if (is.null(consensus_peaks)) {
+  cons <- build_consensus_peaks(peak_list, min_occupancy = min_occupancy)
+  consensus_peaks <- cons$consensus_peaks
+  occupancy_matrix <- cons$occupancy_matrix
+  analysis_steps <- c(analysis_steps, "consensus")
+} else if (length(consensus_peaks) == 0L) {
+  fail("no consensus peaks remain after filtering")
+}
 
 cnt <- count_consensus_reads(
   consensus_peaks = consensus_peaks,
@@ -87,9 +120,13 @@ normalized_counts <- nrm$normalized_counts
 dba_object <- nrm$dba_object
 analysis_steps <- c(analysis_steps, "normalize")
 
+upset_fig <- plot_peak_upset(occupancy_matrix = occupancy_matrix, figures_dir = figures_dir)
+if (!is.null(upset_fig)) figure_paths[["peak-upset"]] <- upset_fig
+
 tool_output <- NULL
+written_tables <- character(0)
 if (!is.null(output_object) && nzchar(output_object)) {
-  save_chip_outputs(
+  written_tables <- save_chip_outputs(
     output_object = output_object,
     dba_object = dba_object,
     consensus_peaks = consensus_peaks,
@@ -115,6 +152,7 @@ emit(list(
   samples = chr(colnames(count_matrix)),
   library_sizes = library_sizes,
   normalize_method = normalize_method,
+  tables = chr(written_tables),
   figures = chr(unlist(figure_paths, use.names = FALSE)),
   steps = chr(analysis_steps)
 ))

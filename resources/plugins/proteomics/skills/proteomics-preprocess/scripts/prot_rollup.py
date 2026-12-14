@@ -114,11 +114,23 @@ def detect_peptide_columns(
         "score",
     }
     lfq_cols = [c for c in cols if c.lower().startswith("lfq intensity ")]
+    mq_int_cols = [c for c in cols if c.lower().startswith("intensity ")]
     maxlfq_cols = [c for c in cols if c.lower().endswith(" maxlfq intensity")]
+    frag_int_cols = [
+        c
+        for c in cols
+        if c.lower().endswith(" intensity")
+        and not c.lower().endswith(" maxlfq intensity")
+        and c.lower() not in {"total intensity", "intensity"}
+    ]
     if lfq_cols:
         sample_cols = lfq_cols
     elif maxlfq_cols:
         sample_cols = maxlfq_cols
+    elif mq_int_cols:
+        sample_cols = mq_int_cols
+    elif frag_int_cols:
+        sample_cols = frag_int_cols
     else:
         sample_cols = []
         for c in cols:
@@ -187,6 +199,8 @@ def main() -> None:
     parser.add_argument("--min_peptides", type=int, default=2)
     parser.add_argument("--output_dir", required=True)
     args = parser.parse_args()
+    if args.min_peptides < 1:
+        fail("--min_peptides must be >= 1")
 
     os.makedirs(args.output_dir, exist_ok=True)
     df = read_table(args.input)

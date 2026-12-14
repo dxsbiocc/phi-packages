@@ -46,7 +46,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--maf", required=True)
     parser.add_argument("--top_genes", type=int, default=20)
-    parser.add_argument("--include_silent", type=lambda x: str(x).lower() in ("true", "1", "yes"), default=True)
+    parser.add_argument(
+        "--include_silent",
+        nargs="?",
+        const=True,
+        type=lambda x: str(x).lower() in ("true", "1", "yes"),
+        default=True,
+    )
     parser.add_argument("--output_dir", required=True)
     args = parser.parse_args()
 

@@ -150,7 +150,9 @@ def main():
     taxa_before = len(matrix)
     if args.min_abundance is not None:
         matrix = matrix[matrix.max(axis=1) >= args.min_abundance]
-    if args.top is not None and args.top > 0:
+    if args.top is not None:
+        if args.top < 1:
+            fail("--top must be >= 1")
         matrix = matrix.loc[matrix.mean(axis=1).sort_values(ascending=False).head(args.top).index]
     if matrix.empty:
         fail(f"no taxa at rank {args.rank} survived filtering")

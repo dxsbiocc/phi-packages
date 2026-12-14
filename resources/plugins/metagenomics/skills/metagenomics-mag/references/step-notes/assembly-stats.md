@@ -4,9 +4,11 @@
 assembler/co-assembly choices.
 
 **Principle.** N50 = contig length such that half the assembly lies in
-contigs ≥ that length; L50 = how many contigs reach it. QUAST reports these
-at several minimum-length cutoffs (>=0, >=1000, >=5000 bp); the tool reads
-the >=0 bp rows so nothing is hidden by cutoff choice.
+contigs ≥ that length; L50 = how many contigs reach it. QUAST reports contig
+counts and total length at several minimum-length cutoffs (>=0, >=1000,
+>=5000 bp); the tool reads the >=0 bp rows for contigs/total_length when
+present, while N50/N75/L50/L75 follow QUAST's min-contig cutoff (default
+500 bp).
 
 **Interpretation.** Metagenome assemblies are mixtures of genomes at
 uneven depth — N50 of 2–10 kb is ordinary for complex communities, and

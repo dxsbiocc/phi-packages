@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 import math
-import os
 import sys
 from pathlib import Path
 
@@ -135,8 +134,8 @@ def main() -> None:
     in_files = [p for _, p in labeled]
     params_meta = {"min_cov": args.min_cov, "min_samples_frac": args.min_samples_frac}
     artifacts = [
-        write_artifact(beta_path, "meth_merge", f"Merged CpG beta matrix ({len(kept_ids)} CpGs x {n_samples} samples)", inputs=in_files, parameters=params_meta, shape=beta_df.shape),
-        write_artifact(cov_path, "meth_merge", f"Merged CpG read-depth matrix ({len(kept_ids)} CpGs x {n_samples} samples)", inputs=in_files, parameters=params_meta, shape=cov_df.shape),
+        write_artifact(beta_path, "meth_merge", f"Merged CpG beta matrix ({len(kept_ids)} CpGs x {n_samples} samples)", inputs=in_files, parameters=params_meta, shape=beta_df.shape, skill="methylation-preprocess"),
+        write_artifact(cov_path, "meth_merge", f"Merged CpG read-depth matrix ({len(kept_ids)} CpGs x {n_samples} samples)", inputs=in_files, parameters=params_meta, shape=cov_df.shape, skill="methylation-preprocess"),
     ]
 
     warnings: list[str] = []

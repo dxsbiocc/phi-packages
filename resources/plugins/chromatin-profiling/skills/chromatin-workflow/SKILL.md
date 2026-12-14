@@ -37,6 +37,7 @@ Report these gaps honestly rather than fabricating workarounds:
 # Pitfalls & Troubleshooting
 
 - **Mark-type engine mismatch**: TF / narrow marks (`H3K4me3`, `H3K27ac`, `CTCF`) and CUT&Tag use `chip_diff.R --method deseq2` or `edger`; broad diffuse marks (`H3K27me3`, `H3K36me3`, `H3K9me3`) require `chip_diff.R --method window_edger` (cross-platform) or `csaw`.
+- **Assay controls & global-shift normalization**: ChIP-seq benefits from matched Input/IgG controls (`bamControl` in DiffBind) to control for sonication/mappability bias, whereas CUT&Tag/CUT&RUN have ultra-low background (much higher FRiP) and sparse IgG controls. Standard library-size, TMM, and DESeq2 normalizations assume most loci are unchanged; global unidirectional chromatin shifts (e.g., EZH2/PRC2 or HDAC inhibition) require exogenous spike-in normalization (*Drosophila* S2 or *E. coli* DNA) and cannot be inferred from internal scaling alone.
 - **Genome-specific blacklists**: Never apply `--genome hg38` to mouse (`mm10`) peaks. Always verify the genome build before filtering.
 - **Insufficient replicates**: Never claim condition-level differential binding with fewer than 2 biological replicates per group (`--min_members 2`).
-- **Positional & sequence inference**: ChIPseeker nearest-gene annotation is positional inference, not proven regulation; PWM motif hits are sequence predictions, not measured TF occupancy.
+- **Positional & sequence inference**: ChIPseeker nearest-gene annotation is positional inference (distal enhancers often regulate non-nearest genes via 3D looping), not proven regulation; PWM motif hits are sequence predictions, not confirmed in vivo TF binding.

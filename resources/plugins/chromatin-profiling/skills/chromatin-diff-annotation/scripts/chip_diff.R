@@ -49,10 +49,14 @@ seed <- flag_int(flags, "seed", 42L)
 if (!method %in% c("deseq2", "edger", "csaw", "window_edger")) {
   fail(paste0("unknown --method '", method, "'; expected deseq2, edger, csaw, or window_edger"))
 }
+if (length(contrast) > 0L && length(contrast) != 3L) {
+  fail("--contrast requires 3 values: column treated control")
+}
 
 init_chip_runtime(seed)
 analysis_steps <- c("setup")
 figure_paths <- list()
+written_tables <- character(0)
 diff_results <- NULL
 csaw_result <- NULL
 dba_object <- NULL
@@ -280,7 +284,8 @@ if (method == "window_edger") {
   )
   analysis_steps <- c(analysis_steps, "window-edger")
   if (!is.null(output_object) && nzchar(output_object)) {
-    saveRDS(reg_df, output_object)
+    reg_gr <- df_to_granges(reg_df, "window_edger regions")
+    saveRDS(reg_gr, output_object)
     tool_output <- output_object
     analysis_steps <- c(analysis_steps, "save")
   }
@@ -326,6 +331,7 @@ if (method == "window_edger") {
       lvl_ctrl <- contrast[[3L]]
       if (!lvl_case %in% cond_vec) fail("contrast case level '", lvl_case, "' not found")
       if (!lvl_ctrl %in% cond_vec) fail("contrast control level '", lvl_ctrl, "' not found")
+      if (identical(lvl_case, lvl_ctrl)) fail("contrast case and control levels must differ")
       sub_mask <- cond_vec %in% c(lvl_ctrl, lvl_case)
       bam_paths <- bam_paths[sub_mask]
       cond_vec <- cond_vec[sub_mask]
@@ -334,7 +340,17 @@ if (method == "window_edger") {
       cond_vec <- as.character(sheet_aligned$Condition)
       lvls <- sort(unique(cond_vec))
       if (length(lvls) < 2L) fail("csaw needs at least two conditions to test")
+      lvl_ctrl <- lvls[[1L]]
+      lvl_case <- lvls[[length(lvls)]]
       group <- factor(cond_vec, levels = lvls)
+    }
+
+    n_case <- sum(cond_vec == lvl_case)
+    n_ctrl <- sum(cond_vec == lvl_ctrl)
+    req_members <- max(1L, as.integer(min_members))
+    if (n_case < req_members || n_ctrl < req_members) {
+      fail(sprintf("insufficient replicates for csaw contrast %s vs %s (%d vs %d; requires >= %d per group)",
+                   lvl_case, lvl_ctrl, n_case, n_ctrl, req_members))
     }
 
     design <- stats::model.matrix(~ group)
@@ -342,8 +358,19 @@ if (method == "window_edger") {
       fail("csaw design matrix is rank-deficient or has no residual degrees of freedom")
     }
 
+    bl_discard <- GenomicRanges::GRanges()
+    bam_targets <- tryCatch(names(Rsamtools::scanBamHeader(bam_paths[[1L]])[[1L]]$targets), error = function(e) character(0))
+    if (!is.null(blacklist_path) && nzchar(blacklist_path)) {
+      if (!file.exists(blacklist_path)) fail("blacklist not found: ", blacklist_path)
+      bl_discard <- rtracklayer::import(blacklist_path)
+      if (length(bam_targets) > 0L) bl_discard <- harmonize_seqlevels(bl_discard, bam_targets)
+    } else if (!is.null(genome) && nzchar(genome) && tolower(genome) %in% names(.blacklist_b64)) {
+      bl_discard <- rtracklayer::import(decode_blacklist(genome))
+      if (length(bam_targets) > 0L) bl_discard <- harmonize_seqlevels(bl_discard, bam_targets)
+    }
+
     pe_mode <- if (isTRUE(paired_end)) "both" else "none"
-    param <- csaw::readParam(pe = pe_mode, dedup = TRUE, minq = 10)
+    param <- csaw::readParam(pe = pe_mode, dedup = TRUE, minq = 10, discard = bl_discard)
     ext <- if (isTRUE(paired_end)) NA else fragment_size
     data <- csaw::windowCounts(bam_paths, width = csaw_width, spacing = csaw_spacing, ext = ext, param = param)
 
@@ -392,7 +419,7 @@ if (method == "window_edger") {
     )
     analysis_steps <- c(analysis_steps, "csaw")
     if (!is.null(output_object) && nzchar(output_object)) {
-      save_chip_outputs(output_object = output_object, csaw_result = csaw_result)
+      written_tables <- save_chip_outputs(output_object = output_object, csaw_result = csaw_result)
       tool_output <- output_object
       analysis_steps <- c(analysis_steps, "save")
     }
@@ -470,7 +497,7 @@ if (method == "window_edger") {
   analysis_steps <- c(analysis_steps, if (method == "edger") "diff-edger" else "diff-deseq2")
 
   if (!is.null(output_object) && nzchar(output_object)) {
-    save_chip_outputs(
+    written_tables <- save_chip_outputs(
       output_object = output_object,
       dba_object = dba_object,
       consensus_peaks = consensus_peaks,
@@ -508,6 +535,7 @@ if (is.null(result)) {
     n_windows = result$n_windows,
     n_regions = result$n_regions,
     table = result$table,
+    tables = chr(written_tables),
     note = result$note,
     error = result$error,
     figures = chr(unlist(figure_paths, use.names = FALSE)),

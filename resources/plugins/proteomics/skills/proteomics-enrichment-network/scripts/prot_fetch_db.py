@@ -163,10 +163,13 @@ def main() -> None:
     if out_file.is_file() and manifest_file.is_file() and not args.force:
         cached = json.loads(manifest_file.read_text(encoding="utf-8"))
         params_match = (
-            (not is_ksea)
-            or (
-                cached.get("modification", args.modification) == args.modification
-                and cached.get("site_sep", args.site_sep) == args.site_sep
+            (not args.source_url or cached.get("source_url") == args.source_url)
+            and (
+                (not is_ksea)
+                or (
+                    cached.get("modification", args.modification) == args.modification
+                    and cached.get("site_sep", args.site_sep) == args.site_sep
+                )
             )
         )
         if params_match and _sha256_file(out_file) == cached.get("sha256"):

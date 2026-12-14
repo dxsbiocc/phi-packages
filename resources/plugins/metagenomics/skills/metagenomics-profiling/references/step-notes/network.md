@@ -22,6 +22,9 @@ degree, and exports `network-edges.tsv`, `network-nodes.tsv`, and
 
 ## Interpretation and pitfalls
 
+- **Co-occurrence ≠ ecological interaction**: significant Spearman edges can
+  reflect shared habitat, host phenotype, or confounding covariates rather than
+  direct microbial cross-feeding or antagonism.
 - Relative-abundance tables live on a simplex (sum to 1 or 100%), so Spearman
   correlations can induce spurious negative edges when one taxon expands
   dramatically. Treat negative correlations cautiously and validate critical

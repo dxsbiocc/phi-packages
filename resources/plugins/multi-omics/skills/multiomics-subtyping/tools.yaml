@@ -33,7 +33,7 @@ tools:
         items:
           type: string
         required: false
-        description: Optional per-block transforms ('auto', 'none', 'log1p', 'clr') matching matrices order.
+        description: Optional per-block transforms ('auto', 'none', 'log1p', 'clr', 'zscore') matching matrices order.
       metadata:
         type: string
         format: input-path

@@ -137,7 +137,7 @@ tools:
         type: string
         format: input-path
         required: true
-        description: Peak file/dir, DiffBind sample sheet, or saved .rds (DBA, GRanges, or GRangesList).
+        description: Peak file/dir, DiffBind sample sheet, differential region TSV/CSV (seqnames/chr, start, end), or saved .rds (DBA, GRanges, GRangesList, or region data.frame).
       output:
         type: string
         format: project-path

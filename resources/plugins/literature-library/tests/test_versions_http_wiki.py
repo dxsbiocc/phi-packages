@@ -257,7 +257,7 @@ class CliMockHttpTests(unittest.TestCase):
             out = subprocess.check_output(
                 [
                     sys.executable,
-                    str(ROOT / "skills/manage-library/scripts/lib/versions.py"),
+                    str(ROOT / "lib/versions.py"),
                     "--project_root",
                     str(root),
                     "--action",

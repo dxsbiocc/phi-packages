@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(_HERE / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 sys.path.insert(0, str(_HERE))
 from db import init_db, open_db, utc_now  # noqa: E402
 from wiki import init_vault  # noqa: E402

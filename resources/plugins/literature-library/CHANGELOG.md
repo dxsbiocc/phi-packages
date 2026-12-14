@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+- Migrated to the plugin-root `lib/` + per-skill `tools.yaml` architecture.
+- Moved shared library modules from `skills/manage-library/scripts/lib/` to `lib/`.
+- Moved wiki compilation scripts (`wiki_pending.py`, `wiki_apply.py`, `wiki_lint.py`) and their `tools.yaml` declarations into `skills/compile-wiki/`.
+- Extracted `manage-library` tool declarations (10 tools) into `skills/manage-library/tools.yaml` and removed inline `phi.scripts` from `SKILL.md`.
+- Aligned `LiteratureLibrary.md`, `manage-library/SKILL.md`, and `compile-wiki/SKILL.md` on `lit_verify_citations` scope, routing, and grounding guardrails.
+
 ## 0.7.3 (2026-12-08)
 
 - Redesign plugin `icon.svg` with a unified transparent-background style and visualization-plugin palette for light/dark mode consistency.

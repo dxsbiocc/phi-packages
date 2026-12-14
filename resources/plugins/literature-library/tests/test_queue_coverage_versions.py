@@ -371,7 +371,7 @@ class CliSmokeTests(unittest.TestCase):
             rq = subprocess.check_output(
                 [
                     py,
-                    str(ROOT / "skills/manage-library/scripts/lib/review_queue.py"),
+                    str(ROOT / "lib/review_queue.py"),
                     "--project_root",
                     str(root),
                     "--collection_id",
@@ -384,7 +384,7 @@ class CliSmokeTests(unittest.TestCase):
             ver = subprocess.check_output(
                 [
                     py,
-                    str(ROOT / "skills/manage-library/scripts/lib/versions.py"),
+                    str(ROOT / "lib/versions.py"),
                     "--project_root",
                     str(root),
                     "--action",

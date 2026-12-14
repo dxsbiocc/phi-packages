@@ -52,7 +52,7 @@ tools:
         type: string
         format: project-path
         required: false
-        description: Directory for QC figures; omit to skip figures.
+        description: Directory for QC figures (frip-barplot.png); omit to skip figures.
       peaks:
         type: array
         items: { type: string, format: input-path }
@@ -159,7 +159,7 @@ tools:
         type: string
         format: input-path
         required: true
-        description: Peaks directory/file plus BAMs, or DiffBind sample sheet CSV with Peaks and bamReads.
+        description: Peaks directory/file or saved consensus GRanges .rds plus BAMs, or DiffBind sample sheet CSV with Peaks and bamReads.
       output:
         type: string
         format: project-path
@@ -169,7 +169,7 @@ tools:
         type: string
         format: project-path
         required: false
-        description: Directory for figures.
+        description: Directory for peak-upset.png (when building consensus from multiple peak sets); omit to skip figures.
       peaks:
         type: array
         items: { type: string, format: input-path }

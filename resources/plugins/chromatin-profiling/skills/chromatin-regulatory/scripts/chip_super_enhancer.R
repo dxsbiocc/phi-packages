@@ -40,11 +40,24 @@ analysis_notes <- character(0)
 figure_paths <- list()
 
 sink(stderr())
-peak_list <- load_peaks(data_path)
-analysis_steps <- c(analysis_steps, "load-peaks")
-
-peaks_gr <- peak_list[[1L]]
-sample_name <- names(peak_list)[[1L]]
+if (grepl("[.]rds$", data_path, ignore.case = TRUE)) {
+  obj <- read_object(data_path)
+  if (inherits(obj, "GRanges")) {
+    peaks_gr <- obj
+    sample_name <- tools::file_path_sans_ext(basename(data_path))
+  } else if (inherits(obj, "GRangesList") && length(obj) >= 1L) {
+    peaks_gr <- obj[[1L]]
+    sample_name <- names(obj)[[1L]] %||% tools::file_path_sans_ext(basename(data_path))
+  } else {
+    fail("RDS input for super-enhancer must be a GRanges or non-empty GRangesList")
+  }
+  analysis_steps <- c(analysis_steps, "load-peaks")
+} else {
+  peak_list <- load_peaks(data_path)
+  analysis_steps <- c(analysis_steps, "load-peaks")
+  peaks_gr <- peak_list[[1L]]
+  sample_name <- names(peak_list)[[1L]]
+}
 if (length(peaks_gr) < 3L) {
   fail(sprintf("super-enhancer needs >= 3 peaks; '%s' has %d", sample_name, length(peaks_gr)))
 }
@@ -68,7 +81,15 @@ GenomicRanges::mcols(peaks_gr)$constituent_signal <- sig_vec
 
 # Optional TSS promoter exclusion
 n_excluded_tss <- 0L
-if (!is.null(tss_bed) && nzchar(tss_bed)) {
+has_tss_ref <- (!is.null(tss_bed) && nzchar(tss_bed)) ||
+  (!is.null(txdb_path) && nzchar(txdb_path)) ||
+  (!is.null(gtf_path) && nzchar(gtf_path))
+if (!has_tss_ref || tss_exclude_bp <= 0L) {
+  analysis_notes <- c(
+    analysis_notes,
+    "super-enhancer: no --gtf/--txdb/--tss_bed (or tss_exclude_bp <= 0); promoter TSS exclusion skipped"
+  )
+} else if (!is.null(tss_bed) && nzchar(tss_bed)) {
   if (!file.exists(tss_bed)) fail("tss_bed file not found: ", tss_bed)
   tss_gr <- rtracklayer::import(tss_bed)
   tss_win <- suppressWarnings(GenomicRanges::promoters(tss_gr, upstream = tss_exclude_bp, downstream = tss_exclude_bp))
@@ -76,7 +97,7 @@ if (!is.null(tss_bed) && nzchar(tss_bed)) {
   keep_idx <- which(GenomicRanges::countOverlaps(peaks_gr, tss_win, ignore.strand = TRUE) == 0L)
   n_excluded_tss <- as.integer(length(peaks_gr) - length(keep_idx))
   peaks_gr <- peaks_gr[keep_idx]
-} else if ((!is.null(txdb_path) && nzchar(txdb_path)) || (!is.null(gtf_path) && nzchar(gtf_path))) {
+} else {
   if (!is.null(txdb_path) && nzchar(txdb_path)) {
     if (!file.exists(txdb_path)) fail("TxDb file not found: ", txdb_path)
     txdb <- AnnotationDbi::loadDb(txdb_path)

@@ -64,8 +64,9 @@ if (!is.null(upset_fig)) figure_paths[["peak-upset"]] <- upset_fig
 analysis_steps <- c(analysis_steps, "upset")
 
 tool_output <- NULL
+written_tables <- character(0)
 if (!is.null(output_object) && nzchar(output_object)) {
-  save_chip_outputs(
+  written_tables <- save_chip_outputs(
     output_object = output_object,
     dba_object = dba_object,
     consensus_peaks = consensus_peaks,
@@ -89,6 +90,7 @@ emit(list(
   min_occupancy = min_occupancy,
   occupancy_per_sample = per_sample,
   blacklist_removed = blacklist_removed,
+  tables = chr(written_tables),
   figures = chr(unlist(figure_paths, use.names = FALSE)),
   steps = chr(analysis_steps)
 ))

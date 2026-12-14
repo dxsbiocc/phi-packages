@@ -95,6 +95,14 @@ if (kind %in% c("peaks-dir", "narrowpeak", "broadpeak", "bed")) {
   candidate <- c("qc", "consensus", "count", "diff", "annotate")
   if (!is.null(output) && nzchar(output)) {
     require_diffbind()
+    sheet_dir <- dirname(normalizePath(input, mustWork = FALSE))
+    for (col in intersect(c("Peaks", "bamReads", "bamControl"), colnames(sheet))) {
+      sheet[[col]] <- vapply(as.character(sheet[[col]]), function(p) {
+        if (!nzchar(p) || file.exists(p)) return(p)
+        alt <- file.path(sheet_dir, p)
+        if (file.exists(alt)) alt else p
+      }, character(1))
+    }
     dba <- DiffBind::dba(sampleSheet = sheet)
     write_object(dba, output)
     written <- output
@@ -110,16 +118,16 @@ if (kind %in% c("peaks-dir", "narrowpeak", "broadpeak", "bed")) {
   )
   candidate <- c("visualize", "diff")
 } else if (kind %in% c("bam-dir", "bam-file")) {
-  files <- if (kind == "bam-dir") sort(list.files(input, pattern = "[.]bam$", full.names = TRUE)) else input
+  files <- if (kind == "bam-dir") sort(list.files(input, pattern = "[.]bam$", full.names = TRUE, ignore.case = TRUE)) else input
   samples <- tools::file_path_sans_ext(basename(files))
   indexed <- vapply(files, function(path) {
-    file.exists(paste0(path, ".bai")) || file.exists(sub("[.]bam$", ".bai", path))
+    file.exists(paste0(path, ".bai")) || file.exists(sub("[.]bam$", ".bai", path, ignore.case = TRUE))
   }, logical(1))
   shape <- list(n_bam = length(files), indexed = as.list(indexed))
   candidate <- c("qc", "count", "diff")
 } else if (kind %in% c("bigwig", "bigwig-dir")) {
-  shape <- list(note = "bigWig coverage track; used for profiles and visualization")
-  candidate <- c("annotate")
+  shape <- list(note = "bigWig coverage track; not directly consumed by peak-based tools (use called peaks/BAMs here or external deepTools/IGV for bigWig profiles)")
+  candidate <- character(0)
 } else if (kind == "saved-object") {
   object <- read_object(input)
   shape <- list(class = chr(class(object)))

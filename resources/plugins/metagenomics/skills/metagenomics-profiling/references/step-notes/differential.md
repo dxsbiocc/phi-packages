@@ -16,8 +16,10 @@ both columns. The volcano's dashed lines are your thresholds, not truth.
 
 **Pitfalls.** Compositionality: one bloom mechanically depresses everything
 else; Wilcoxon on relative abundances cannot distinguish bloom from
-depletion — consider count-based tools or ANCOM-BC (project environment) for
-strong claims. The same applies to functional tables from mg_function
+depletion — use `mg_multivariable` (CLR + OLS) for compositionally-aware,
+covariate-adjusted testing, or R-based `ANCOM-BC2`/`MaAsLin 3` (project
+environment) for zero-inflated hurdle models. The same applies to functional
+tables from mg_function
 (pass `values: relative`); regroup sparse gene families to KO before
 testing. LEfSe's LDA effect size and cladogram are a different method
 (lefse + graphlan wrappers); this tool deliberately does not imitate them.

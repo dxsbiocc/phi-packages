@@ -518,10 +518,12 @@ def extract_sample_depths(
 
     for af_key in ("AF", "VAF", "FREQ"):
         if af_key in fmap and fmap[af_key] not in (".", ""):
-            raw_af = fmap[af_key].split(",")[min(alt_idx - 1, fmap[af_key].count(","))].rstrip("%")
+            raw_token = fmap[af_key].split(",")[min(alt_idx - 1, fmap[af_key].count(","))].strip()
+            has_pct = raw_token.endswith("%")
+            raw_af = raw_token.rstrip("%")
             try:
                 val = float(raw_af)
-                t_vaf = val / 100.0 if fmap[af_key].endswith("%") or val > 1.0 else val
+                t_vaf = val / 100.0 if has_pct or val > 1.0 else val
                 break
             except ValueError:
                 pass

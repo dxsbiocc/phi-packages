@@ -77,14 +77,19 @@ def main() -> None:
     mat.columns = [clean_sample_name(c) for c in sample_cols]
     site_ids = ptm_df[site_col].astype(str).str.strip().to_numpy()
 
-    if args.protein_col and args.protein_col in ptm_df.columns:
+    if args.protein_col:
+        if args.protein_col not in ptm_df.columns:
+            fail(f"protein_col '{args.protein_col}' not found in ptm_matrix columns: {', '.join(ptm_df.columns[:15])}")
         parent_proteins = ptm_df[args.protein_col].astype(str).map(normalize_gene_id).to_numpy()
-    elif "protein_id" in ptm_df.columns and site_col != "protein_id":
-        parent_proteins = ptm_df["protein_id"].astype(str).map(normalize_gene_id).to_numpy()
-    elif "gene" in ptm_df.columns and site_col != "gene":
-        parent_proteins = ptm_df["gene"].astype(str).map(normalize_gene_id).to_numpy()
     else:
-        parent_proteins = np.array([infer_parent_protein(s) for s in site_ids])
+        fallback_pcol = next(
+            (lower_cols[k] for k in ("protein_id", "gene", "genes", "protein") if k in lower_cols and lower_cols[k] != site_col),
+            None,
+        )
+        if fallback_pcol is not None:
+            parent_proteins = ptm_df[fallback_pcol].astype(str).map(normalize_gene_id).to_numpy()
+        else:
+            parent_proteins = np.array([infer_parent_protein(s) for s in site_ids])
 
     warnings: list[str] = []
     if infer_scale(mat)["scale"] == "raw_intensity":
@@ -135,6 +140,8 @@ def main() -> None:
 
     covariates = parse_covariates_arg(args.covariates)
     n_pairs = 0
+    n_case_used = len(case_cols)
+    n_ctrl_used = len(ctrl_cols)
     design_cols = ["intercept", f"{args.group_col}[{args.case}]"]
     if covariates or args.paired_col:
         meta_aligned = meta.drop_duplicates(subset=[scol]).set_index(scol).reindex(mat.columns)
@@ -147,10 +154,16 @@ def main() -> None:
             covariates=covariates,
             paired_col=args.paired_col,
         )
+        n_case_used = res["n_case"]
+        n_ctrl_used = res["n_control"]
         n_pairs = res["n_pairs"]
         design_cols = res["design_columns"]
     else:
         res = moderated_t_test(mat[case_cols].to_numpy(dtype=float), mat[ctrl_cols].to_numpy(dtype=float))
+    if n_case_used < 3 or n_ctrl_used < 3:
+        warnings.append(
+            f"small replicate count ({args.case}: n={n_case_used}, {args.control}: n={n_ctrl_used}); interpret FDR cautiously"
+        )
     direction = np.where(
         (res["padj"] <= args.fdr) & (res["log2fc"] >= args.log2fc),
         "up",

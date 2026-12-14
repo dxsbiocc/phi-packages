@@ -17,7 +17,7 @@ phi:
 
 Perform somatic mutational signature refitting (COSMIC SBS96 NNLS), copy-number Fraction Genome Altered (FGA) and recurrent chromosome alteration profiling, and genomic scar HRD (`HRD-LOH`/`TAI`/`LST`) + MSI biomarker stratification. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard signature, CNV, and HRD/MSI analyses directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom signature subsets, custom arm-level CNV calls, custom HRD cutoffs) or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run standard signature, CNV, and HRD/MSI analyses directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom signature subsets, custom arm-level CNV calls, custom HRD cutoffs) or standalone reproducible project scripts, copy the script + `../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 
@@ -104,7 +104,7 @@ Verify `n_hrd_positive`, `hrd_sum_median`, `n_msi_high`, `stratum_counts`, and `
 
 # Pitfalls & Troubleshooting
 
-- **Low cosine similarity in SBS96 refitting**: Cosine similarity `< 0.80` indicates low SNV count (`--min_snvs`) or an incomplete/mismatched reference signature set; always report `median_cosine_similarity` alongside exposures.
+- **SBS96 NNLS overfitting & low-SNV instability**: Cosine similarity `< 0.80` indicates poor reconstruction or sparse counts; even with moderate cosine similarity, unconstrained NNLS against the full ~80-signature COSMIC catalog can cause "signature bleeding" (especially among flat signatures like SBS3/SBS5/SBS40), and samples with `< 50–100` SNVs suffer high sampling variance. Use `--exclude_artifacts`, prefer cancer-type-relevant signature subsets when interpreting low-weight (`< 5–10%`) exposures, and always report `median_cosine_similarity`.
 - **Total-CN `.seg` passed to `gen_hrd_msi.py`**: Standard log2-ratio `.seg` files lack minor-allele copy numbers; use `gen_cnv.py` for FGA, and reserve `gen_hrd_msi.py --segments` for allele-specific segments (`nMajor`/`nMinor` or `total_cn`/`minor_cn`).
-- **Genome build mismatch (`hg38` vs `hg19`)**: Centromere and chromosome-length coordinates differ between `hg38` and `hg19`; always match `--genome` to the CNV caller's reference build.
+- **Genome build mismatch & scarHRD clinical cutoff caveats**: Centromere and chromosome-length coordinates differ between `hg38` and `hg19` — always match `--genome` to the CNV caller's build. The `hrd_sum >= 42` cutoff is calibrated primarily for Myriad myChoice CDx in ovarian/breast cancer; thresholds vary by tumor type, caller, and ploidy/WGD, and genomic scars are historical (they persist even after functional *BRCA1/2* reversion).
 - **MAF-only MSI proxy**: When `--msi_table` is absent and only `--maf` is supplied, report `MSI-H_proxy`/`MSS_proxy` explicitly as a surrogate requiring orthogonal MSIsensor-pro/PCR/IHC confirmation.

@@ -28,6 +28,8 @@
     "cached": { "type": "boolean" },
     "downloaded_at": { "type": "string" },
     "manifest_path": { "type": "string" },
+    "modification": { "type": "string" },
+    "site_sep": { "type": "string" },
     "artifacts": { "type": "array", "items": { "type": "string" } },
     "notes": { "type": "array", "items": { "type": "string" } }
   }

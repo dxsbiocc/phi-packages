@@ -87,10 +87,13 @@ def parse_prokka_dir(root, bin_map):
                         row[PROKKA_KEYS[key]] = int(val.strip())
                     except ValueError:
                         pass
-        tsvs = sorted(folder.glob("*.tsv"))
-        if tsvs:
+        tsv_path = txt.with_suffix(".tsv")
+        if not tsv_path.is_file():
+            tsvs = sorted(folder.glob("*.tsv")) if folder != root else []
+            tsv_path = tsvs[0] if tsvs else None
+        if tsv_path is not None:
             try:
-                feat = pd.read_csv(tsvs[0], sep="\t", encoding="utf-8")
+                feat = pd.read_csv(tsv_path, sep="\t", encoding="utf-8")
             except Exception:
                 feat = None
             if feat is not None and {"ftype", "product"} <= set(feat.columns):
@@ -244,7 +247,8 @@ def main():
                                     skill="metagenomics-mag", inputs=inputs,
                                     parameters=params, shape=counts.shape))
 
-    if ko:
+    has_ko = any(ko.values())
+    if has_ko:
         ko_df = pd.DataFrame.from_dict({b: dict(c) for b, c in ko.items()},
                                        orient="index").fillna(0).astype(int)
         ko_df = ko_df.reindex(sorted(ko_df.columns), axis=1)
@@ -256,7 +260,8 @@ def main():
                                         "MAG x KO count matrix (eggNOG-mapper)",
                                         skill="metagenomics-mag", inputs=inputs,
                                         parameters=params, shape=ko_df.shape))
-    if cog:
+    has_cog = any(cog.values())
+    if has_cog:
         cog_df = pd.DataFrame.from_dict({b: dict(c) for b, c in cog.items()},
                                         orient="index").fillna(0).astype(int)
         cog_df = cog_df.reindex(sorted(cog_df.columns), axis=1)
@@ -296,8 +301,8 @@ def main():
         "tool": "mg_mag_function",
         "n_bins": int(len(counts)),
         "sources": params["sources"],
-        "n_kos": int(len(ko_df.columns)) if ko else 0,
-        "n_cog_categories": int(len(cog_df.columns)) if cog else 0,
+        "n_kos": int(len(ko_df.columns)) if has_ko else 0,
+        "n_cog_categories": int(len(cog_df.columns)) if has_cog else 0,
         "n_annotated_queries": int(sum(s["n_annotated"] for s in egg_stats.values())),
         "mimag_structural": {
             "pass": int((structural == True).sum()),  # noqa: E712
@@ -306,9 +311,9 @@ def main():
         },
         "outputs": outputs,
         "artifacts": artifacts,
-        "caveat": "rRNA/tRNA evidence is prokka's prediction, not barrnap/tRNAscan-SE "
-                  "confirmation; KO/COG counts are eggNOG-mapper hit counts, not "
-                  "expression or abundance.",
+        "caveat": "rRNA/tRNA evidence is prokka's prediction (total tRNA count, not unique "
+                  "amino-acid tRNA confirmation via barrnap/tRNAscan-SE); KO/COG counts are "
+                  "eggNOG-mapper hit counts, not expression or abundance.",
     })
 
 

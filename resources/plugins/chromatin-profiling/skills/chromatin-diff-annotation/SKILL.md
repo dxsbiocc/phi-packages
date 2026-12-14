@@ -92,12 +92,13 @@ Rscript ./scripts/chip_visualize.R \
   --normalize_method libsize \
   --figures_dir results/figures
 ```
-Verify `pca.variance_explained`, `sample-pca.png`, and `peak-upset.png`.
+Verify `pca.variance_explained` and `sample-pca.png` (and `peak-upset.png` when running from peaks + BAMs / sample sheet rather than a pre-computed count table).
 
 ---
 
 # Pitfalls & Troubleshooting
 
 - **Choosing the wrong engine for broad marks**: Peak-based DiffBind can split or miss diffuse changes in H3K27me3/H3K36me3/H3K9me3. Use `--method window_edger` (cross-platform) or `--method csaw` (`linux-x64`/`darwin-x64`).
+- **Global shifts & spike-in normalization**: DiffBind (DESeq2/edgeR), `window_edger` (TMM), and `csaw` assume balanced changes across most loci; global unidirectional depletion/gain (e.g., EZH2/PRC2 or HDAC inhibitor treatment) requires exogenous spike-in scaling and cannot be recovered by internal normalization alone.
 - **Missing replicates**: Differential binding requires at least `--min_members 2` biological replicates per condition; never make condition-level claims from $n=1$.
-- **Annotation is positional inference**: Nearest-gene assignment does not prove regulatory causality; report missing `org.db` gene symbols honestly rather than guessing.
+- **Annotation is positional inference**: ChIPseeker nearest-gene assignment does not prove causal enhancer-gene regulation (distal enhancers frequently loop to non-nearest promoters; 3D chromatin/eQTL/CRISPR evidence is required). Report missing `org.db` gene symbols honestly rather than guessing.

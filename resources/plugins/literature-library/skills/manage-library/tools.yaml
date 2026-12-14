@@ -1,0 +1,377 @@
+# Tool parameter specifications for manage-library
+skill: manage-library
+environment: phi:python@1
+tools:
+- name: status
+  script: ./scripts/status.py
+  run:
+  - python
+  - ./scripts/status.py
+  approval: read
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 60
+  description: 'Overview of the project''s library and what to do next: paper counts, papers needing review
+    or an abstract, missing files, wiki pages still to write, recent searches. Call this first in a new
+    session or after a long gap. Reads only.'
+  params:
+    project_root:
+      type: string
+      format: input-path
+      required: true
+    collection_id:
+      type: string
+      required: false
+      description: Limit to one collection; default all
+- name: collection
+  script: ./scripts/collection.py
+  run:
+  - python
+  - ./scripts/collection.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 60
+  description: Create a collection (a topic container with its own wiki vault) or list collections with
+    paper counts. The project gets its library.sqlite on the first create.
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    action:
+      type: string
+      required: true
+      description: create or list
+    name:
+      type: string
+      required: false
+      description: Topic name, required for create
+    description:
+      type: string
+      required: false
+    no_wiki:
+      type: boolean
+      required: false
+      description: Do not create the wiki vault
+- name: search
+  script: ./scripts/search.py
+  run:
+  - python
+  - ./scripts/search.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 180
+  description: Search EXTERNAL literature sources and save the hits into the library with deduplication.
+    One call records the search, fetches hits per source and ingests them. To search what is already saved
+    use lit_query.
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    collection_id:
+      type: string
+      required: false
+      description: Omit when the project has exactly one collection
+    query:
+      type: string
+      required: true
+      description: Search words; PubMed field tags such as [ti] and MeSH work for pubmed
+    sources:
+      type: string
+      required: false
+      description: Comma-separated, at most 4 of pubmed, europepmc, openalex, crossref, arxiv, biorxiv,
+        medrxiv. Default pubmed,europepmc
+    date_from:
+      type: string
+      required: false
+      description: YYYY or YYYY-MM-DD
+    date_to:
+      type: string
+      required: false
+    limit:
+      type: integer
+      required: false
+      description: Hits per source, 1-50, default 20
+    skip_ingest:
+      type: boolean
+      required: false
+      description: Fetch and write hits.jsonl only; do not save into the library
+- name: import
+  script: ./scripts/ingest.py
+  run:
+  - python
+  - ./scripts/ingest.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 300
+  description: 'Save papers from files you already have: .bib, .ris, a DOI/PMID list, a .jsonl of hits,
+    a PDF, or a folder of them. Deduplicates, records the file path and content hash, and fills missing
+    titles and abstracts.'
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    collection_id:
+      type: string
+      required: false
+    input_path:
+      type: string
+      format: input-path
+      required: true
+      description: A file or a folder
+    format:
+      type: string
+      required: false
+      description: bib, ris, ids, pdf, pdf_text or hits; detected when empty
+    access_origin:
+      type: string
+      required: false
+      description: How the file was obtained when it is not a plain download, e.g. institutional. Recorded
+        only.
+    no_enrich:
+      type: boolean
+      required: false
+      description: Do not look up missing metadata afterwards
+    verify_oa:
+      type: boolean
+      required: false
+      description: Check whether candidate open-access links really serve a PDF
+- name: expand
+  script: ./scripts/expand.py
+  run:
+  - python
+  - ./scripts/expand.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 180
+  description: 'Find papers related to one saved paper: similar, citing it, or cited by it. One round
+    per call, and the hits are only previewed unless confirm_write is set. Follow citations further by
+    calling again with a hit as the new seed.'
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    collection_id:
+      type: string
+      required: false
+    seed_id:
+      type: string
+      required: true
+      description: Library id, DOI, PMID, PMCID, arXiv id or OpenAlex W id
+    relation:
+      type: string
+      required: false
+      description: similar, citations or references
+    limit:
+      type: integer
+      required: false
+      description: 1-50, default 10
+    confirm_write:
+      type: boolean
+      required: false
+      description: Save the hits into the collection (default is preview only)
+- name: query
+  script: ./scripts/query.py
+  run:
+  - python
+  - ./scripts/query.py
+  approval: read
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 60
+  description: Search papers ALREADY SAVED in the library (title, abstract, tags) and their wiki pages.
+    Several words must all match. Never calls an external source; use lit_search for that.
+  params:
+    project_root:
+      type: string
+      format: input-path
+      required: true
+    collection_id:
+      type: string
+      required: false
+    query:
+      type: string
+      required: false
+    tag:
+      type: string
+      required: false
+    needs_review:
+      type: string
+      required: false
+      description: 0 or 1; omit for both
+    limit:
+      type: integer
+      required: false
+    no_wiki:
+      type: boolean
+      required: false
+- name: get
+  script: ./scripts/get.py
+  run:
+  - python
+  - ./scripts/get.py
+  approval: read
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 120
+  description: 'Everything saved about one paper: full record and abstract, tags, review reasons, saved
+    files, preprint/journal links and wiki page. Optionally includes text read from its saved PDF.'
+  params:
+    project_root:
+      type: string
+      format: input-path
+      required: true
+    publication_id:
+      type: string
+      required: true
+      description: Library id, DOI, PMID, PMCID, arXiv id or OpenAlex id
+    with_fulltext:
+      type: boolean
+      required: false
+    fulltext_chars:
+      type: integer
+      required: false
+    with_wiki:
+      type: boolean
+      required: false
+- name: export
+  script: ./scripts/export.py
+  run:
+  - python
+  - ./scripts/export.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 60
+  description: Write the collection as bibtex, ris, csl-json or csv (with stable cite keys), or as a search_log.jsonl
+    record of what was found. Papers with unresolved identity are left out unless include_needs_review
+    is set.
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    collection_id:
+      type: string
+      required: false
+    format:
+      type: string
+      required: false
+      description: bibtex (default), ris, csl-json, csv or search_log
+    out_path:
+      type: string
+      format: project-path
+      required: false
+      description: Default is exports/<collection>.<ext> in the project
+    publication_ids:
+      type: array[string]
+      required: false
+      description: Export only these papers
+    include_needs_review:
+      type: boolean
+      required: false
+- name: curate
+  script: ./scripts/curate.py
+  run:
+  - python
+  - ./scripts/curate.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 300
+  description: Maintain what is saved. action=queue lists papers needing a human decision; enrich fills
+    title, abstract, year and authors from the DOI, PMID, arXiv id or, failing those, an exact title match;
+    versions finds or confirms preprint-journal links; merge_ids merges duplicates that share complementary
+    IDs (dry run unless apply); rebind re-attaches files that moved, matched by content hash.
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    action:
+      type: string
+      required: true
+      description: queue, enrich, versions, merge_ids or rebind
+    collection_id:
+      type: string
+      required: false
+    publication_id:
+      type: string
+      required: false
+      description: enrich only this paper
+    limit:
+      type: integer
+      required: false
+    versions_action:
+      type: string
+      required: false
+      description: detect (default), apply, propose or confirm
+    from_id:
+      type: string
+      required: false
+    to_id:
+      type: string
+      required: false
+    link_id:
+      type: integer
+      required: false
+    http:
+      type: boolean
+      required: false
+      description: versions - also ask OpenAlex and Crossref
+    auto_merge_high_confidence:
+      type: boolean
+      required: false
+    apply:
+      type: boolean
+      required: false
+      description: merge_ids - write the merges
+    scan_dir:
+      type: string
+      format: input-path
+      required: false
+      description: rebind - folder that now holds the files
+    confirm:
+      type: boolean
+      required: false
+      description: rebind - write the new paths
+    force:
+      type: boolean
+      required: false
+      description: enrich - look papers up again even if already looked up
+- name: verify_citations
+  script: ./scripts/verify_citations.py
+  run:
+  - python
+  - ./scripts/verify_citations.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 180
+  description: Cross-verify citations from a .bib, Markdown manuscript, or reference list against local
+    SQLite cache, library.sqlite, and PubMed, Crossref, OpenAlex, and arXiv. Classifies each reference
+    as VERIFIED, DOI_MISMATCH, PREPRINT_UPGRADED, UNVERIFIED, or FABRICATED without mutating input files.
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    input_path:
+      type: string
+      format: input-path
+      required: true
+      description: Path to .bib, Markdown manuscript, or reference text file
+    audit_output:
+      type: string
+      format: project-path
+      required: false
+      description: Optional path to write read-only citation_audit.json
+    sources:
+      type: string
+      required: false
+      description: Comma-separated subset of pubmed,crossref,openalex,arxiv (default all four)
+    offline:
+      type: boolean
+      required: false
+      description: Query only local SQLite cache and library.sqlite with zero HTTP calls
+    cache_ttl_days:
+      type: integer
+      required: false
+      description: SQLite verification cache TTL in days (default 30)

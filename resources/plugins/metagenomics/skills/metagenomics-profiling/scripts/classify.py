@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mg_classify: binary case-control biomarker classification using leak-free
-nested/stratified k-fold cross-validation, in-fold mRMR or Mann-Whitney
+stratified k-fold cross-validation, in-fold mRMR or Mann-Whitney
 feature selection, and L2-regularized logistic regression (pure numpy/scipy).
 """
 import argparse

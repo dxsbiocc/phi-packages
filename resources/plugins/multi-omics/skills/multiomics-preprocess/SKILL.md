@@ -70,4 +70,5 @@ Inspect `de_concordance.quadrant_counts`, `sample_level_correlation.median_spear
 
 - **Zero shared samples due to barcode format**: If `mo_inspect.py` reports `barcode_prefix_hint` (e.g. `TCGA-XX-YYYY-01A` vs `TCGA-XX-YYYY`), harmonize sample IDs in a workspace copy before proceeding.
 - **Low across-sample mRNA–protein correlation**: Invariant housekeeping genes have narrow dynamic range and low correlation; interpret median $\rho$ alongside 9-quadrant DE concordance.
+- **Buffering vs technical mismatch**: Non-concordant quadrants (`rna_only_*_buffered`, `protein_only_*_post_tx`, `discordant_*`) can reflect TMT ratio compression, proteomics missingness/power asymmetry, or isoform-specific peptide vs gene-level mRNA mismatch—not only true translational buffering.
 - **Protein FC threshold**: Protein fold changes are typically compressed relative to mRNA; the default `--prot_fc_cutoff 0.585` (1.5-fold) vs `--rna_fc_cutoff 1.0` (2-fold) accounts for this dynamic-range difference.

@@ -6,7 +6,6 @@ and sample outlier detection.
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -113,11 +112,18 @@ def main() -> None:
     qc_df.to_csv(qc_path, sep="\t", index=False, encoding="utf-8")
 
     # Group mapping if metadata provided
+    warnings: list[str] = []
     grp_map: dict[str, str] = {}
-    if args.metadata and args.group_col:
+    if args.group_col and not args.metadata:
+        warnings.append(f"group_col '{args.group_col}' was supplied without --metadata; PCA points will not be group-colored")
+    elif args.metadata and args.group_col:
         meta = read_table(args.metadata)
         scol = args.sample_col or str(meta.columns[0])
-        if scol in meta.columns and args.group_col in meta.columns:
+        if scol not in meta.columns:
+            warnings.append(f"sample_col '{scol}' not found in metadata; PCA points will not be group-colored")
+        elif args.group_col not in meta.columns:
+            warnings.append(f"group_col '{args.group_col}' not found in metadata; PCA points will not be group-colored")
+        else:
             grp_map = {
                 str(k).strip(): str(v).strip()
                 for k, v in zip(meta[scol], meta[args.group_col])
@@ -149,6 +155,9 @@ def main() -> None:
             idx_g = [i for i, s in enumerate(samples) if grp_map.get(s) == g]
             if idx_g:
                 ax_p.scatter(scores[idx_g, 0], pc2_vals[idx_g], s=46, color=grp_colors[g], label=g, alpha=0.88)
+        idx_u = [i for i, s in enumerate(samples) if s not in grp_map]
+        if idx_u:
+            ax_p.scatter(scores[idx_u, 0], pc2_vals[idx_u], s=46, color="#9CA3AF", label="unannotated", alpha=0.75)
         ax_p.legend(frameon=False, fontsize=8.5, loc="best")
     else:
         ax_p.scatter(scores[:, 0], pc2_vals, s=46, color="#2563EB", alpha=0.88)
@@ -170,11 +179,10 @@ def main() -> None:
 
     in_files = (args.matrix, args.coverage_matrix, args.metadata)
     artifacts = [
-        write_artifact(fig_path, "meth_qc", "DNA methylation β-density & M-value PCA QC", inputs=in_files),
-        write_artifact(qc_path, "meth_qc", "Per-sample DNA methylation QC summary", inputs=in_files, shape=qc_df.shape),
+        write_artifact(fig_path, "meth_qc", "DNA methylation β-density & M-value PCA QC", inputs=in_files, skill="methylation-preprocess"),
+        write_artifact(qc_path, "meth_qc", "Per-sample DNA methylation QC summary", inputs=in_files, shape=qc_df.shape, skill="methylation-preprocess"),
     ]
 
-    warnings: list[str] = []
     if outliers:
         warnings.append(f"PCA outlier sample(s) flagged (>3.5 MAD): {outliers}")
 

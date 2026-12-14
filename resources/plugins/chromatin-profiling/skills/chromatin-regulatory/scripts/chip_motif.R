@@ -51,22 +51,15 @@ low_dp <- tolower(data_path)
 if (grepl("[.]tsv$|[.]csv$", low_dp)) {
   sep_ch <- if (grepl("[.]csv$", low_dp)) "," else "\t"
   df_p <- utils::read.delim(data_path, sep = sep_ch, stringsAsFactors = FALSE, check.names = FALSE, comment.char = "")
-  c_low <- stats::setNames(colnames(df_p), tolower(colnames(df_p)))
-  scol <- c_low[intersect(c("seqnames", "chr", "chrom", "chromosome"), names(c_low))[1L]]
-  bcol <- c_low[intersect(c("start", "chromstart"), names(c_low))[1L]]
-  ecol <- c_low[intersect(c("end", "chromend"), names(c_low))[1L]]
-  if (is.na(scol) || is.na(bcol) || is.na(ecol)) {
-    fail("input TSV/CSV needs seqnames/chr, start, end columns for motif analysis")
-  }
-  fg_gr <- GenomicRanges::GRanges(
-    seqnames = as.character(df_p[[scol]]),
-    ranges = IRanges::IRanges(start = as.integer(df_p[[bcol]]), end = as.integer(df_p[[ecol]]))
-  )
+  fg_gr <- df_to_granges(df_p, "input TSV/CSV")
 } else if (grepl("[.]rds$", low_dp)) {
   obj <- read_object(data_path)
   if (inherits(obj, "GRanges")) fg_gr <- obj
   else if (inherits(obj, "GRangesList")) fg_gr <- unlist(obj, use.names = FALSE)
-  else fail("RDS input must be a GRanges or GRangesList")
+  else if (inherits(obj, "DBA")) fg_gr <- DiffBind::dba.peakset(obj, bRetrieve = TRUE)
+  else if (is.data.frame(obj)) fg_gr <- df_to_granges(obj, "saved data.frame")
+  else if (is.list(obj) && !is.null(obj$full_table) && is.data.frame(obj$full_table)) fg_gr <- df_to_granges(obj$full_table, "saved result table")
+  else fail("RDS input must be a GRanges, GRangesList, DBA, or region data.frame")
 } else {
   fg_gr <- rtracklayer::import(data_path)
 }

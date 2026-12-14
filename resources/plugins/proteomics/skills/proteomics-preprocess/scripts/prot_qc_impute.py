@@ -155,7 +155,7 @@ def main() -> None:
     if args.metadata:
         meta, scol = load_metadata(args.metadata, args.sample_col)
         if args.group_col in meta.columns:
-            meta_map = dict(zip(meta[scol], meta[args.group_col].astype(str)))
+            meta_map = dict(zip(meta[scol], meta[args.group_col].astype(str).str.strip()))
             meta_groups = {s: meta_map[s] for s in mat.columns if s in meta_map}
     if used_filter_mode == "in_at_least_one_group" and meta_groups:
         keep = np.zeros(len(mat), dtype=bool)

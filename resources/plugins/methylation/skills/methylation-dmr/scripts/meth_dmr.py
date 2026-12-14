@@ -7,7 +7,6 @@ coordinate-based Differentially Methylated Region (DMR) aggregation (Stouffer Z)
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -38,18 +37,43 @@ from _common import (
 
 
 def load_probe_coords(path: str) -> dict[str, tuple[str, int]]:
-    df = read_table(path)
-    if df.shape[1] < 3:
-        fail("probe_coords file must contain at least 3 columns: probe_id, chrom, pos (or BED chrom, start, end, probe_id)")
-    lower = {str(c).strip().lower(): i for i, c in enumerate(df.columns)}
-    if "probe_id" in lower or "id" in lower or "cpg_id" in lower:
-        id_i = lower.get("probe_id", lower.get("cpg_id", lower.get("id", 0)))
-        ch_i = lower.get("chrom", lower.get("chr", lower.get("chromosome", 1)))
-        po_i = lower.get("pos", lower.get("start", lower.get("mapinfo", 2)))
-    elif df.shape[1] >= 4 and str(df.iloc[0, 0]).startswith("chr"):
+    p = Path(path)
+    if not p.is_file():
+        fail(f"probe_coords file not found: {p}")
+    sep = "," if p.name.lower().endswith(".csv") else "\t"
+    # Detect headerless 4-column BED (chrom, start, end, probe_id) so row 0 is not swallowed as column names
+    with open(p, "r", encoding="utf-8", errors="replace") as fh:
+        first_line = ""
+        for line in fh:
+            if line.strip() and not line.startswith("#") and not line.lower().startswith("track"):
+                first_line = line.rstrip("\r\n")
+                break
+    first_parts = first_line.split(sep) if first_line else []
+    is_headerless_bed = False
+    if len(first_parts) >= 4:
+        try:
+            int(float(first_parts[1]))
+            int(float(first_parts[2]))
+            is_headerless_bed = True
+        except ValueError:
+            is_headerless_bed = False
+
+    if is_headerless_bed:
+        df = pd.read_csv(p, sep=sep, header=None, comment="#", encoding="utf-8")
         ch_i, po_i, id_i = 0, 1, 3
     else:
-        id_i, ch_i, po_i = 0, 1, 2
+        df = read_table(path)
+        if df.shape[1] < 3:
+            fail("probe_coords file must contain at least 3 columns: probe_id, chrom, pos (or BED chrom, start, end, probe_id)")
+        lower = {str(c).strip().lower(): i for i, c in enumerate(df.columns)}
+        if "probe_id" in lower or "id" in lower or "cpg_id" in lower:
+            id_i = lower.get("probe_id", lower.get("cpg_id", lower.get("id", 0)))
+            ch_i = lower.get("chrom", lower.get("chr", lower.get("chromosome", 1)))
+            po_i = lower.get("pos", lower.get("start", lower.get("mapinfo", 2)))
+        elif df.shape[1] >= 4 and str(df.iloc[0, 0]).startswith("chr"):
+            ch_i, po_i, id_i = 0, 1, 3
+        else:
+            id_i, ch_i, po_i = 0, 1, 2
     out: dict[str, tuple[str, int]] = {}
     for _, row in df.iterrows():
         try:
@@ -160,6 +184,14 @@ def main() -> None:
 
     if args.case == args.control:
         fail(f"--case and --control must be different group labels (both got '{args.case}')")
+    if not (0.0 <= args.delta_beta <= 1.0):
+        fail(f"--delta_beta must be in [0, 1] (got {args.delta_beta})")
+    if not (0.0 < args.fdr_cutoff <= 1.0):
+        fail(f"--fdr_cutoff must be in (0, 1] (got {args.fdr_cutoff})")
+    if args.max_dist < 0:
+        fail(f"--max_dist must be >= 0 (got {args.max_dist})")
+    if args.min_cpgs < 1:
+        fail(f"--min_cpgs must be >= 1 (got {args.min_cpgs})")
 
     covs = [c.strip() for item in args.covariates for c in str(item).split(",") if c.strip()]
     mat_df, scale = read_methylation_matrix(args.matrix)
@@ -324,9 +356,9 @@ def main() -> None:
         "min_cpgs": args.min_cpgs,
     }
     artifacts = [
-        write_artifact(fig_path, "meth_dmr", f"Differential methylation Δβ volcano ({args.case} vs {args.control})", inputs=in_files, parameters=params_meta),
-        write_artifact(dmr_path, "meth_dmr", "Called Differentially Methylated Regions (DMRs)", inputs=in_files, parameters=params_meta, shape=(len(dmr_df), 14)),
-        write_artifact(dmc_path, "meth_dmr", "Full CpG moderated M-value & Δβ DMC results", inputs=in_files, parameters=params_meta, shape=dmc_df.shape),
+        write_artifact(fig_path, "meth_dmr", f"Differential methylation Δβ volcano ({args.case} vs {args.control})", inputs=in_files, parameters=params_meta, skill="methylation-dmr"),
+        write_artifact(dmr_path, "meth_dmr", "Called Differentially Methylated Regions (DMRs)", inputs=in_files, parameters=params_meta, shape=(len(dmr_df), 14), skill="methylation-dmr"),
+        write_artifact(dmc_path, "meth_dmr", "Full CpG moderated M-value & Δβ DMC results", inputs=in_files, parameters=params_meta, shape=dmc_df.shape, skill="methylation-dmr"),
     ]
 
     if dmc_df["chrom"].isna().all():

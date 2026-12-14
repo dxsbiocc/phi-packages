@@ -96,7 +96,7 @@ def classify(path):
         return "prodigal_faa", {"note": "belongs to the metagenomics-mag route"}
 
     if head.lstrip().startswith("(") and head.rstrip().endswith(";"):
-        return "phylo_tree", {"note": "Newick; belongs to the metagenomics-mag route"}
+        return "phylo_tree", {"note": "Newick; belongs to metagenomics-mag (mg_mag_tree) or metagenomics-amplicon (mg_amplicon_unifrac)"}
 
     if len(fields) == 6 and fields[3].strip()[:1] in RANK_CODES:
         try:
@@ -129,19 +129,24 @@ def classify(path):
     if len(data_fields) >= 3 and re.match(r"^[a-z]__", data_fields[0]):
         return "mpa_table", {}
 
-    if len(fields) >= 2:
+    if len(fields) >= 2 or ("," in head and len(head.split(",")) >= 2):
         try:
             df = read_table(path)
         except Exception:
             return "unknown", {}
-        numeric = df.apply(lambda c: c.astype(str).str.match(r"^-?\d+(\.\d+)?$").all())
-        if numeric.all() and len(df.columns) >= 1:
-            if {"sample", "fastq_1", "fastq_2"} & {c.lower() for c in df.columns}:
-                return "samplesheet", {}
-            return "abundance_matrix", {
-                "samples": df.columns.tolist(),
-                "taxa": int(len(df)),
-            }
+        all_cols = {c.lower() for c in df.columns}
+        if df.index.name:
+            all_cols.add(str(df.index.name).lower())
+        if {"sample", "fastq_1", "fastq_2"} & all_cols and ("fastq_1" in all_cols or "fastq_2" in all_cols):
+            return "samplesheet", {}
+        if len(df.columns) >= 1:
+            import pandas as pd
+            numeric = df.apply(lambda c: pd.to_numeric(c, errors="coerce").notna().all())
+            if numeric.all():
+                return "abundance_matrix", {
+                    "samples": df.columns.tolist(),
+                    "taxa": int(len(df)),
+                }
     return "unknown", {}
 
 
@@ -175,9 +180,9 @@ def main():
         ready += ["mg_merge"]
         if kinds & {"kraken2_report", "bracken_report", "mpa_table"}:
             ready += ["mg_rarefaction"]
-        ready += ["mg_diversity", "mg_differential", "mg_plot"]
+        ready += ["mg_diversity", "mg_differential", "mg_multivariable", "mg_network", "mg_classify", "mg_plot"]
     if "abundance_matrix" in kinds:
-        ready += ["mg_diversity", "mg_differential", "mg_plot"]
+        ready += ["mg_diversity", "mg_differential", "mg_multivariable", "mg_network", "mg_classify", "mg_plot"]
     if kinds & {"humann_genefamilies", "humann_pathabundance"}:
         ready += ["mg_function", "mg_plot"]
     if "bin_quality_table" in kinds:
@@ -187,7 +192,7 @@ def main():
     if kinds & {"eggnog_annotations", "prokka_summary", "prokka_features", "prodigal_faa"}:
         ready += ["mg_mag_function (metagenomics-mag)"]
     if "phylo_tree" in kinds:
-        ready += ["mg_mag_tree (metagenomics-mag)"]
+        ready += ["mg_mag_tree (metagenomics-mag)", "mg_amplicon_unifrac (metagenomics-amplicon)"]
     if any(f["kind"] == "metaphlan_profile" and "t" in f.get("ranks", []) for f in files):
         ready += ["mg_merge (rank T: SGB/strain level)"]
     emit({

@@ -63,7 +63,18 @@ def compare_two_cohorts(
             }
         )
     if not rows:
-        return pd.DataFrame(columns=["Hugo_Symbol", f"{name1}_mutated", f"{name2}_mutated", "odds_ratio", "pvalue", "padj"])
+        return pd.DataFrame(
+            columns=[
+                "Hugo_Symbol",
+                f"{name1}_mutated",
+                f"{name1}_total",
+                f"{name2}_mutated",
+                f"{name2}_total",
+                "odds_ratio",
+                "pvalue",
+                "padj",
+            ]
+        )
     res = pd.DataFrame(rows)
     res["padj"] = bh_fdr(res["pvalue"].to_numpy(dtype=float))
     return res.sort_values(["padj", "pvalue"])
@@ -131,7 +142,9 @@ def main() -> None:
         inter_df["padj"] = bh_fdr(inter_df["pvalue"].to_numpy(dtype=float))
         inter_df = inter_df.sort_values(["padj", "pvalue"])
     else:
-        inter_df = pd.DataFrame(columns=["gene1", "gene2", "odds_ratio", "event", "pvalue", "padj"])
+        inter_df = pd.DataFrame(
+            columns=["gene1", "gene2", "n11", "n10", "n01", "n00", "odds_ratio", "event", "pvalue", "padj"]
+        )
     inter_path = os.path.join(args.output_dir, "somatic_interactions.tsv")
     inter_df.to_csv(inter_path, sep="\t", index=False, encoding="utf-8")
 
@@ -217,7 +230,10 @@ def main() -> None:
         clin, scol = load_clinical(args.clinical, args.sample_col)
         if args.group_col not in clin.columns:
             fail(f"group_col '{args.group_col}' not found in clinical table")
-        gmap = dict(zip(clin[scol], clin[args.group_col].astype(str)))
+        clin_valid = clin.dropna(subset=[args.group_col]).copy()
+        clin_valid[args.group_col] = clin_valid[args.group_col].astype(str).str.strip()
+        clin_valid = clin_valid[clin_valid[args.group_col] != ""]
+        gmap = dict(zip(clin_valid[scol], clin_valid[args.group_col]))
         s_case = [s for s in all_samples if gmap.get(s) == args.case]
         s_ctrl = [s for s in all_samples if gmap.get(s) == args.control]
         if len(s_case) < 2 or len(s_ctrl) < 2:

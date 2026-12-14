@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Callable
 
-LIB_DIR = Path(__file__).resolve().parent / "lib"
+LIB_DIR = Path(__file__).resolve().parents[3] / "lib"
 if str(LIB_DIR) not in sys.path:
     sys.path.insert(0, str(LIB_DIR))
 

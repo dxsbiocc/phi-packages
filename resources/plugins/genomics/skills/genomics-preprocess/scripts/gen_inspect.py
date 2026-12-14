@@ -54,9 +54,12 @@ def main() -> None:
             "p95": round(float(vaf.quantile(0.95)), 4),
         }
 
-    # Check if trinucleotide context column is present for SBS96
+    # Check if trinucleotide context column is present and populated for SBS96
     lower_cols = {c.lower(): c for c in df.columns}
-    context_col = next((lower_cols[k] for k in ("context", "triplet", "trinucleotide_context", "ref_context") if k in lower_cols), None)
+    raw_context_col = next((lower_cols[k] for k in ("context", "triplet", "trinucleotide_context", "ref_context") if k in lower_cols), None)
+    context_col = None
+    if raw_context_col is not None and df[raw_context_col].dropna().astype(str).str.strip().ne("").any():
+        context_col = raw_context_col
 
     warnings: list[str] = []
     if not vaf_info["present"]:

@@ -7,7 +7,6 @@ mRNA-protein Spearman correlation with BH FDR.
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import sys
 from pathlib import Path
@@ -138,7 +137,7 @@ def main() -> None:
         gmap = {
             str(k).strip(): str(v).strip()
             for k, v in zip(mdf.iloc[:, 0], mdf.iloc[:, 1])
-            if str(k).strip() and str(v).strip()
+            if pd.notna(k) and pd.notna(v) and str(k).strip() and str(v).strip()
         }
 
     in_files = [args.rna_de, args.prot_de, args.rna_matrix, args.prot_matrix, args.gene_map]
@@ -155,6 +154,10 @@ def main() -> None:
     artifacts: list[str] = []
     sci_ctx: dict[str, dict] = {}
     warnings: list[str] = []
+    if bool(args.rna_de) ^ bool(args.prot_de):
+        warnings.append("only one of --rna_de / --prot_de was provided; 9-quadrant DE concordance skipped")
+    if bool(args.rna_matrix) ^ bool(args.prot_matrix):
+        warnings.append("only one of --rna_matrix / --prot_matrix was provided; across-sample gene-wise correlation skipped")
 
     if has_de:
         r_df = parse_de_standardized(args.rna_de, None, "RNA")
@@ -237,8 +240,8 @@ def main() -> None:
         plt.close(fig)
 
         figures.append(str(q_fig))
-        artifacts.append(write_artifact(q_fig, "mo_rna_protein", "RNA-Protein 9-quadrant scatter plot", inputs=in_files, parameters=params_meta))
-        artifacts.append(write_artifact(q_table_path, "mo_rna_protein", "RNA-Protein 9-quadrant regulatory table", inputs=in_files, parameters=params_meta, shape=merged.shape))
+        artifacts.append(write_artifact(q_fig, "mo_rna_protein", "RNA-Protein 9-quadrant scatter plot", inputs=in_files, parameters=params_meta, skill="multiomics-preprocess"))
+        artifacts.append(write_artifact(q_table_path, "mo_rna_protein", "RNA-Protein 9-quadrant regulatory table", inputs=in_files, parameters=params_meta, shape=merged.shape, skill="multiomics-preprocess"))
 
         q_counts = {str(k): int(v) for k, v in merged["quadrant"].value_counts().items()}
         de_summary = {
@@ -253,11 +256,11 @@ def main() -> None:
     if has_mat:
         r_mat = read_matrix(args.rna_matrix)
         r_mat.index = [clean_gene(g, None) for g in r_mat.index]
-        r_mat = r_mat.groupby(level=0).mean()
+        r_mat = r_mat[r_mat.index != ""].groupby(level=0).mean()
 
         p_mat = read_matrix(args.prot_matrix)
         p_mat.index = [clean_gene(g, gmap) for g in p_mat.index]
-        p_mat = p_mat.groupby(level=0).mean()
+        p_mat = p_mat[p_mat.index != ""].groupby(level=0).mean()
 
         shared_samples = [s for s in r_mat.columns if s in set(p_mat.columns)]
         shared_m_genes = sorted(set(r_mat.index) & set(p_mat.index))
@@ -315,8 +318,8 @@ def main() -> None:
             plt.close(fig2)
 
             figures.append(str(gw_fig))
-            artifacts.insert(1 if has_de else 0, write_artifact(gw_fig, "mo_rna_protein", "Across-sample gene-wise mRNA-protein correlation distribution", inputs=in_files, parameters=params_meta))
-            artifacts.append(write_artifact(gw_path, "mo_rna_protein", "Across-sample gene-wise mRNA-protein correlation table", inputs=in_files, parameters=params_meta, shape=gw_df.shape))
+            artifacts.insert(1 if has_de else 0, write_artifact(gw_fig, "mo_rna_protein", "Across-sample gene-wise mRNA-protein correlation distribution", inputs=in_files, parameters=params_meta, skill="multiomics-preprocess"))
+            artifacts.append(write_artifact(gw_path, "mo_rna_protein", "Across-sample gene-wise mRNA-protein correlation table", inputs=in_files, parameters=params_meta, shape=gw_df.shape, skill="multiomics-preprocess"))
 
             sample_summary = {
                 "n_shared_samples": len(shared_samples),

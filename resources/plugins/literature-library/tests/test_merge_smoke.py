@@ -90,7 +90,7 @@ def main() -> int:
     assert rows[0][2] == "28622514" and rows[0][3] == 0 and rows[0][4] > 20, rows
 
     plan = subprocess.check_output(
-        [py, str(ROOT / "skills/manage-library/scripts/lib/merge_ids.py"), "--project_root", str(demo)],
+        [py, str(ROOT / "lib/merge_ids.py"), "--project_root", str(demo)],
         text=True,
     )
     pobj = json.loads(plan)

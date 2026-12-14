@@ -29,6 +29,8 @@ def main():
     ap.add_argument("--fdr", type=float, default=0.05)
     ap.add_argument("--features", nargs="+", help="Optional explicit subset of feature names to analyze.")
     args = ap.parse_args()
+    if not args.features and args.top < 2:
+        fail("--top must be >= 2")
 
     matrix = read_matrix(args.input)  # features x samples
     n_samples = matrix.shape[1]
@@ -228,9 +230,10 @@ def main():
             "top_hubs": connected_nodes[:10],
             "outputs": outputs,
             "artifacts": artifacts,
-            "caveat": "Spearman correlations on relative abundances can reflect compositional closure "
-                      "effects; interpret negative edges cautiously and verify key hubs with "
-                      "compositionally aware methods (e.g., SparCC/SPIEC-EASI) when needed.",
+            "caveat": "Spearman co-occurrence correlations do not prove direct ecological interactions "
+                      "(they may reflect shared habitat, host phenotype, or compositional closure "
+                      "effects on relative abundances); interpret negative edges cautiously and "
+                      "verify key hubs with compositionally aware methods (e.g., SparCC/SPIEC-EASI).",
         }
     )
 

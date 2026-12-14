@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 _HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(_HERE / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 sys.path.insert(0, str(_HERE))
 
 from db import (  # noqa: E402

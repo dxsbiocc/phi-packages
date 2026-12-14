@@ -63,7 +63,12 @@ def main() -> None:
     figures: list[str] = []
     warnings: list[str] = []
 
-    if ctx_col is None or ctx_col not in df.columns:
+    has_populated_ctx = (
+        ctx_col is not None
+        and ctx_col in df.columns
+        and bool(df[ctx_col].dropna().astype(str).str.strip().ne("").any())
+    )
+    if not has_populated_ctx:
         # Honest fallback: 6-class substitution spectrum only
         snvs["sub6"] = [pyrimidine_sub(r, a) for r, a in zip(snvs["Reference_Allele"], snvs["Tumor_Seq_Allele2"])]
         snvs = snvs.dropna(subset=["sub6"])
@@ -71,7 +76,7 @@ def main() -> None:
         n_ti = sum(counts[c] for c in TRANSITIONS)
         n_tv = sum(counts[c] for c in SIX_CLASSES if c not in TRANSITIONS)
         warnings.append(
-            "no trinucleotide Context column found in MAF; SBS96 catalog and COSMIC NNLS refitting skipped (6-class Ti/Tv fallback reported)"
+            "no populated trinucleotide Context column found in MAF; SBS96 catalog and COSMIC NNLS refitting skipped (6-class Ti/Tv fallback reported)"
         )
         emit(
             {

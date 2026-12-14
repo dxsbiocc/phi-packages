@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import bisect
-import os
 import re
 import sys
 from pathlib import Path
@@ -31,8 +30,8 @@ from _common import bh_fdr, emit, fail, open_text, parse_cpg_coord, read_table, 
 GTF_ATTR_RE = re.compile(r'([A-Za-z0-9_]+)\s+"([^"]+)"')
 
 
-def parse_gtf_genes(path: str) -> dict[str, list[tuple[int, int, int, str, str]]]:
-    """Return chrom -> sorted list of (tss, start, end, strand, gene_symbol)."""
+def parse_gtf_genes(path: str) -> dict[str, tuple[list[int], list[tuple[int, int, int, str, str]]]]:
+    """Return chrom -> (sorted_tss_list, sorted list of (tss, start, end, strand, gene_symbol))."""
     by_chrom: dict[str, list[tuple[int, int, int, str, str]]] = {}
     seen: set[tuple[str, str]] = set()
     with open_text(path) as fh:
@@ -67,9 +66,11 @@ def parse_gtf_genes(path: str) -> dict[str, list[tuple[int, int, int, str, str]]
 
     if not by_chrom:
         fail(f"0 gene/transcript records parsed from GTF/GFF3: {path}")
-    for ch in by_chrom:
-        by_chrom[ch].sort(key=lambda x: x[0])
-    return by_chrom
+    indexed: dict[str, tuple[list[int], list[tuple[int, int, int, str, str]]]] = {}
+    for ch, glist in by_chrom.items():
+        glist.sort(key=lambda x: x[0])
+        indexed[ch] = ([g[0] for g in glist], glist)
+    return indexed
 
 
 def parse_bed_intervals(path: str) -> dict[str, tuple[list[int], list[tuple[int, int]]]]:
@@ -128,20 +129,20 @@ def annotate_locus(
     chrom: str,
     start: int,
     end: int,
-    genes_by_chrom: dict[str, list[tuple[int, int, int, str, str]]],
+    genes_by_chrom: dict[str, tuple[list[int], list[tuple[int, int, int, str, str]]]],
     prom_up: int,
     prom_down: int,
 ) -> tuple[str, str, int | None]:
-    genes = genes_by_chrom.get(chrom)
-    if not genes and not chrom.startswith("chr"):
-        genes = genes_by_chrom.get("chr" + chrom)
-    elif not genes and chrom.startswith("chr"):
-        genes = genes_by_chrom.get(chrom[3:])
-    if not genes:
+    entry = genes_by_chrom.get(chrom)
+    if not entry and not chrom.startswith("chr"):
+        entry = genes_by_chrom.get("chr" + chrom)
+    elif not entry and chrom.startswith("chr"):
+        entry = genes_by_chrom.get(chrom[3:])
+    if not entry:
         return "Distal_Intergenic", "Unmapped", None
 
+    tss_list, genes = entry
     mid = (start + end) // 2
-    tss_list = [g[0] for g in genes]
     pos_i = bisect.bisect_left(tss_list, mid)
 
     # Search nearby genes with strict priority Promoter > GeneBody > Downstream > Distal_Intergenic,
@@ -221,7 +222,7 @@ def main() -> None:
 
     for _, row in df.iterrows():
         ch, st, en = None, None, None
-        if has_dmr_cols and pd.notna(row["chrom"]) and pd.notna(row["start"]):
+        if has_dmr_cols and pd.notna(row["chrom"]) and pd.notna(row["start"]) and pd.notna(row["end"]):
             ch, st, en = str(row["chrom"]), int(row["start"]), int(row["end"])
         elif has_dmc_cols and pd.notna(row["chrom"]) and pd.notna(row["pos"]):
             ch, st = str(row["chrom"]), int(row["pos"])
@@ -296,8 +297,8 @@ def main() -> None:
     in_files = [args.input, args.gtf, args.cpg_islands, args.gmt, args.all_tested_table]
     outputs: dict[str, str | None] = {"annotated_table": str(ann_path), "ora_table": None}
     artifacts = [
-        write_artifact(fig_path, "meth_annotate", "Methylation genomic feature distribution", inputs=in_files),
-        write_artifact(ann_path, "meth_annotate", "Genomically annotated DMR/DMC table", inputs=in_files, shape=out_df.shape),
+        write_artifact(fig_path, "meth_annotate", "Methylation genomic feature distribution", inputs=in_files, skill="methylation-annotation"),
+        write_artifact(ann_path, "meth_annotate", "Genomically annotated DMR/DMC table", inputs=in_files, shape=out_df.shape, skill="methylation-annotation"),
     ]
 
     ora_summary = None
@@ -317,16 +318,28 @@ def main() -> None:
         # Universe: all genes in GTF or all genes mapped from --all_tested_table
         if args.all_tested_table:
             bg_df = read_table(args.all_tested_table)
-            bg_genes = set()
+            bg_has_dmr = {"chrom", "start", "end"}.issubset(set(bg_df.columns))
+            bg_has_dmc = {"chrom", "pos"}.issubset(set(bg_df.columns))
+            bg_genes: set[str] = set()
             for _, r in bg_df.iterrows():
-                if "chrom" in bg_df.columns and "pos" in bg_df.columns and pd.notna(r["chrom"]) and pd.notna(r["pos"]):
+                b_ch, b_st, b_en = None, None, None
+                if bg_has_dmr and pd.notna(r["chrom"]) and pd.notna(r["start"]) and pd.notna(r["end"]):
+                    b_ch, b_st, b_en = str(r["chrom"]), int(r["start"]), int(r["end"])
+                elif bg_has_dmc and pd.notna(r["chrom"]) and pd.notna(r["pos"]):
+                    b_ch, b_st = str(r["chrom"]), int(r["pos"])
+                    b_en = b_st
+                elif "cpg_id" in bg_df.columns:
+                    parsed = parse_cpg_coord(str(r["cpg_id"]))
+                    if parsed:
+                        b_ch, b_st, b_en = parsed
+                if b_ch is not None and b_st is not None and b_en is not None:
                     _, gs, _ = annotate_locus(
-                        str(r["chrom"]), int(r["pos"]), int(r["pos"]), genes_by_chrom, args.promoter_upstream, args.promoter_downstream
+                        b_ch, b_st, b_en, genes_by_chrom, args.promoter_upstream, args.promoter_downstream
                     )
                     if gs != "Unmapped":
                         bg_genes.add(gs)
         else:
-            bg_genes = {g[4] for ch_list in genes_by_chrom.values() for g in ch_list}
+            bg_genes = {g[4] for _, ch_list in genes_by_chrom.values() for g in ch_list}
             warnings.append(
                 "ORA universe defaulted to all GTF genes; pass --all_tested_table (dmc_results.tsv) to restrict universe to assayed CpG genes"
             )
@@ -335,12 +348,18 @@ def main() -> None:
         M = len(bg_genes)
         N = len(fg_in_bg)
         ora_rows = []
-        if N >= 2 and M >= 10:
+        n_tested_pathways = 0
+        if N < 2 or M < 10:
+            warnings.append(
+                f"ORA skipped: insufficient foreground/universe genes (N_foreground={N}, M_universe={M}; require N>=2 and M>=10)"
+            )
+        else:
             for pw, pgenes in gmt_sets.items():
                 pset = pgenes & bg_genes
                 K = len(pset)
                 if K < 3 or K > 500:
                     continue
+                n_tested_pathways += 1
                 overlap = sorted(fg_in_bg & pset)
                 k = len(overlap)
                 if k == 0:
@@ -358,17 +377,30 @@ def main() -> None:
                 )
         if ora_rows:
             ora_df = pd.DataFrame(ora_rows)
-            ora_df["fdr"] = bh_fdr(ora_df["pvalue"].to_numpy(dtype=float))
+            # Compute BH FDR across ALL eligible tested pathways (including k == 0 with p = 1.0)
+            p_all = np.concatenate(
+                [
+                    ora_df["pvalue"].to_numpy(dtype=float),
+                    np.ones(max(0, n_tested_pathways - len(ora_df)), dtype=float),
+                ]
+            )
+            fdr_all = bh_fdr(p_all)
+            ora_df["fdr"] = fdr_all[: len(ora_df)]
             ora_df = ora_df.sort_values("pvalue", ascending=True)
             ora_path = outdir / "meth_ora.tsv"
             ora_df.to_csv(ora_path, sep="\t", index=False, encoding="utf-8")
             outputs["ora_table"] = str(ora_path)
-            artifacts.append(write_artifact(ora_path, "meth_annotate", "Methylation target-gene ORA table", inputs=in_files, shape=ora_df.shape))
+            artifacts.append(write_artifact(ora_path, "meth_annotate", "Methylation target-gene ORA table", inputs=in_files, shape=ora_df.shape, skill="methylation-annotation"))
             ora_summary = {
                 "n_foreground_genes": N,
                 "n_universe_genes": M,
+                "n_pathways_tested": n_tested_pathways,
                 "n_significant_pathways": int((ora_df["fdr"] < 0.05).sum()),
             }
+        elif N >= 2 and M >= 10:
+            warnings.append(
+                f"ORA produced 0 overlapping pathways across {n_tested_pathways} eligible GMT sets (N_foreground={N}, M_universe={M})"
+            )
 
     emit(
         {

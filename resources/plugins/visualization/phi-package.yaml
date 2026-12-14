@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: visualization
 type: plugin
-version: 1.4.0
+version: 1.5.0
 title: Visualization
 summary: >-
   Generate publication-ready omics figures from templates and turn new
@@ -15,4 +15,5 @@ components:
     - skills/create-template
 environments:
   visualization:
-    spec: environments/visualization/environment.yml
+    spec: environments/environment.yml
+    r: environments/r.yaml

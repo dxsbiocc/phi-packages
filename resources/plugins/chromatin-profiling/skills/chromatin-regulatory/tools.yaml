@@ -19,7 +19,7 @@ tools:
         type: string
         format: input-path
         required: true
-        description: Peak file (BED/narrowPeak/broadPeak), saved GRanges .rds, or differential region TSV/CSV (seqnames, start, end).
+        description: Peak file (BED/narrowPeak/broadPeak), saved .rds (GRanges/GRangesList/DBA/region data.frame), or differential region TSV/CSV (seqnames/chr, start, end).
       fasta:
         type: string
         format: input-path
@@ -78,7 +78,7 @@ tools:
         type: string
         format: input-path
         required: true
-        description: Enhancer peaks file (BED/narrowPeak/broadPeak).
+        description: Enhancer peaks file (BED/narrowPeak/broadPeak) or saved GRanges/GRangesList .rds.
       se_output:
         type: string
         format: project-path

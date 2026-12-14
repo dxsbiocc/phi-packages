@@ -1,0 +1,131 @@
+# Tool parameter specifications for omics-visualization
+skill: omics-visualization
+environment: plugin:visualization
+tools:
+- name: catalog
+  script: ./scripts/viz.py
+  run:
+  - python
+  - ./scripts/viz.py
+  - catalog
+  approval: read
+  output: ./schemas/viz-catalog.json
+  timeoutSeconds: 120
+  description: 'Look up bundled templates; it never ranks or guesses. No arguments: every family with
+    its template ids and titles. family: that family''s templates with title, aliases, use_when, avoid_when,
+    input_shape, to choose from. ids: full entries with input roles, example data, preview_markdown (the
+    main preview.png), and variants (CONFIG options as preview_<name>.png with their own preview_markdown).
+    alias: exact name lookup, empty when nothing matches. You choose the template; never invent ids. Embed
+    preview_markdown unchanged and label it a template example. When variants exist, also embed those
+    that illustrate a CONFIG option the user might want.'
+  params:
+    family:
+      type: string
+      required: false
+      description: A family id such as "scatter" or "heatmap".
+    ids:
+      type: array[string]
+      required: false
+      description: Template ids, for example ["scatter-volcano"].
+    alias:
+      type: string
+      required: false
+      description: A chart name such as "火山图" or "UpSet", matched exactly.
+- name: profile
+  script: ./scripts/viz.py
+  run:
+  - python
+  - ./scripts/viz.py
+  - profile
+  approval: read
+  output: ./schemas/viz-profile.json
+  timeoutSeconds: 120
+  description: 'Count facts about input tables: per column the type (number/text), missing ("" or NA),
+    min/max, distinct values, uniqueness, examples; other files beside the data; and, for each join, identifier
+    overlap between two tables. It reads only. Data must be inside the project; copy external data in
+    first.'
+  params:
+    data_path:
+      type: string
+      format: input-path
+      required: true
+      description: The main CSV/TSV table inside the project.
+    tables:
+      type: array[string]
+      required: false
+      description: Companion tables or files, such as nodes.tsv or tree.nwk.
+    joins:
+      type: array[string]
+      required: false
+      description: Identifier checks as "links.tsv:from=nodes.tsv:id", naming tables by file name.
+- name: prepare
+  script: ./scripts/viz.py
+  run:
+  - python
+  - ./scripts/viz.py
+  - prepare
+  approval: write
+  output: ./schemas/viz-prepare.json
+  timeoutSeconds: 120
+  description: For a newly chosen template, copy its plot.R into the project and return its inputs, editable
+    CONFIG/DATA PREPARATION sections, and which of its R packages are missing. With inputs and columns,
+    also check your role=column mapping against the template's roles and report problems; it fixes nothing.
+    Edit the copy, then call viz_render. For a revision of an existing prepared plot.R, edit that project
+    copy directly; do not copy or reset the bundled template. An existing copy is kept unless reset is
+    true. Data must be inside the project.
+  params:
+    template_id:
+      type: string
+      required: true
+      description: A template_id from viz_catalog, for example "scatter-volcano".
+    workdir:
+      type: string
+      format: project-path
+      required: true
+      description: Directory for the copy, inside the project, for example "visualizations/volcano".
+    reset:
+      type: boolean
+      required: false
+      description: Discard an earlier copy and its edits and start again.
+    inputs:
+      type: array[string]
+      required: false
+      description: Input tables for the column check.
+    columns:
+      type: array[string]
+      required: false
+      description: Role mapping as "role=column", one per item, for example "effect_size=log2FC". Repeat
+        a role for a multi-column role.
+- name: render
+  script: ./scripts/viz.py
+  run:
+  - python
+  - ./scripts/viz.py
+  - render
+  approval: write
+  output: ./schemas/viz-render.json
+  timeoutSeconds: 900
+  description: 'Run a prepared plot.R on the input table(s) and write the figure, then check the file.
+    The script, the inputs, and the output must be inside the project; copy external data in first. Returns
+    the output path, format, size in pixels, and the QA result (failed check names). A missing R package
+    or an R error comes back as a short message; do not install packages. A passing QA only means the
+    file is sound: still look at the figure at final size for clipped labels, legends and misleading encodings.'
+  params:
+    script:
+      type: string
+      format: input-path
+      required: true
+      description: Path of the prepared plot.R (from viz_prepare).
+    inputs:
+      type: array[string]
+      required: true
+      description: Paths of the table(s) inside the project that the template takes, in the order viz_prepare
+        listed them.
+    output:
+      type: string
+      format: project-path
+      required: true
+      description: 'Figure file to write: .png, .pdf or .svg, inside the project.'
+    timeout_seconds:
+      type: integer
+      required: false

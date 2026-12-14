@@ -6,7 +6,6 @@ permutation tests) and covariate-adjusted Partial Spearman cross-block network.
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -281,16 +280,25 @@ def main() -> None:
         "permutations": args.permutations,
     }
     artifacts = [
-        write_artifact(proc_fig, "mo_pair_assoc", f"Procrustes superimposition ({args.name_x} vs {args.name_y})", inputs=in_files, parameters=params_meta),
-        write_artifact(hm_fig, "mo_pair_assoc", f"Cross-omics {kind_lbl} heatmap", inputs=in_files, parameters=params_meta),
-        write_artifact(assoc_path, "mo_pair_assoc", "All-pairs cross-block correlation table", inputs=in_files, parameters=params_meta, shape=assoc_df.shape),
-        write_artifact(edges_path, "mo_pair_assoc", f"FDR-significant cross-block network edges (n={len(sig_df)})", inputs=in_files, parameters=params_meta, shape=sig_df.shape),
+        write_artifact(proc_fig, "mo_pair_assoc", f"Procrustes superimposition ({args.name_x} vs {args.name_y})", inputs=in_files, parameters=params_meta, skill="multiomics-integration"),
+        write_artifact(hm_fig, "mo_pair_assoc", f"Cross-omics {kind_lbl} heatmap", inputs=in_files, parameters=params_meta, skill="multiomics-integration"),
+        write_artifact(assoc_path, "mo_pair_assoc", "All-pairs cross-block correlation table", inputs=in_files, parameters=params_meta, shape=assoc_df.shape, skill="multiomics-integration"),
+        write_artifact(edges_path, "mo_pair_assoc", f"FDR-significant cross-block network edges (n={len(sig_df)})", inputs=in_files, parameters=params_meta, shape=sig_df.shape, skill="multiomics-integration"),
     ]
 
     warnings: list[str] = list(cov_warnings)
+    n_max_in = max(raw_x.shape[1], raw_y.shape[1])
+    if len(shared) < n_max_in:
+        warnings.append(
+            f"complete-case intersection retained {len(shared)} shared samples (dropped {raw_x.shape[1] - len(shared)} from {args.name_x}, {raw_y.shape[1] - len(shared)} from {args.name_y})"
+        )
     if len(shared) < 15:
         warnings.append(f"sample size n={len(shared)} (< 15): cross-block correlation estimates have wide confidence intervals")
-    if not covs and args.group_col:
+    if args.group_col and not args.metadata:
+        warnings.append(f"group_col '{args.group_col}' was supplied without --metadata; Procrustes plot will not be group-colored")
+    elif args.group_col and meta_aligned is not None and args.group_col not in meta_aligned.columns:
+        warnings.append(f"group_col '{args.group_col}' not found in metadata; Procrustes plot will not be group-colored")
+    elif not covs and args.group_col:
         warnings.append(
             f"group_col '{args.group_col}' was supplied for plotting without --covariates; pass --covariates {args.group_col} if you want within-group partial correlations"
         )

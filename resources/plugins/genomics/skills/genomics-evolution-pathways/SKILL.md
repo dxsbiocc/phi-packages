@@ -18,7 +18,7 @@ phi:
 
 Quantify Tumor Mutational Burden (TMB), intratumor heterogeneity (MATH), somatic co-occurrence/exclusivity, canonical oncogenic signaling pathways (Sanchez-Vega et al., Cell 2018), cohort/clinical differential mutation frequencies, and Cancer Cell Fraction (CCF) clonal architecture. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
-**Workspace rule**: Run standard burden, pathway, and clonality analyses directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom pathway gene sets, custom driver lists, custom subclonal VAF windows) or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
+**Workspace rule**: Run standard burden, pathway, and clonality analyses directly from the plugin to avoid extra copy overhead. Whenever you need custom logic (custom pathway gene sets, custom driver lists, custom subclonal VAF windows) or standalone reproducible project scripts, copy the script + `../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools
 
@@ -89,7 +89,8 @@ Verify `median_ccf`, `median_clonal_fraction`, `median_r2_neutral`, `samples`, a
 
 # Pitfalls & Troubleshooting
 
-- **Fabricated `capture_size_mb`**: Never guess WES vs targeted panel territory; ask the user or verify the capture BED/kit size before calling `gen_tmb_ith.py`.
-- **Oncogenicity vs clinical actionability**: Pathway hits in `gen_interactions.py` reflect biological oncogenicity, not AMP/ASCO/CAP Tier I therapeutic actionability.
-- **Unmeasured purity or copy number in CCF**: When `--purity_table` or `--segments` is omitted, `gen_clonality.py` falls back to `default_purity` (`0.70`) and `default_cn` (`2`); disclose those assumptions prominently when reporting clonal vs subclonal driver calls.
+- **TMB territory, panel size & tumor-only germline inflation**: Never guess `capture_size_mb`; confirm the assay's callable coding BED/kit size. Small targeted panels (`< 0.5–1.0 Mb`) have high sampling variance and hotspot bias relative to WES, and tumor-only sequencing without matched normals or stringent population filtering inflates TMB with rare germline variants (disproportionately in non-European ancestries).
+- **MATH purity & depth sensitivity**: Even with CNV exclusion (`--seg`), low tumor purity compresses subclonal VAFs below `min_vaf` and low depth increases binomial read-count variance, which can distort MATH independently of biological heterogeneity.
+- **Co-occurrence ≠ biological epistasis & oncogenicity ≠ actionability**: Pairwise Fisher tests in `gen_interactions.py` can reflect TMB/hypermutator confounding (spurious co-occurrence) or histological/molecular subtype stratification (spurious exclusivity) rather than true epistasis; pathway hits reflect biological oncogenicity, not AMP/ASCO/CAP Tier I clinical actionability.
+- **CCF identifiability & neutral-tail $1/f$ caveats**: When `--purity_table` or `--segments` is omitted, `gen_clonality.py` falls back to `default_purity` (`0.70`) and `default_cn` (`2`) — disclose this prominently. Single-sample bulk CCF has inherent purity/ploidy/multiplicity trade-offs, and a high Williams $R^2_{\text{neutral}}$ over $0.12 \le \text{VAF} \le 0.24$ requires high depth (typically WGS) and diploid purity assumptions and is necessary but not sufficient to prove strictly neutral evolution.
 - **Small cohort power**: Pairwise interaction and differential mutation tests require adequate sample size (`n >= 2` per group minimum; larger cohorts needed for FDR-controlled power).

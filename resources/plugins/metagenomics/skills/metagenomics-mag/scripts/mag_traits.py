@@ -136,6 +136,8 @@ def parse_abricate(paths, bin_map, entries, min_id, min_cov):
         if "GENE" not in df.columns:
             fail(f"{p} does not look like an ABRicate TSV (missing GENE column)")
         default_bin = attribute(p, bin_map)
+        if df.empty:
+            _ensure_bin(entries, default_bin, "abricate")
         for _, r in df.iterrows():
             ident = _to_float(r.get("%IDENTITY"))
             cov = _to_float(r.get("%COVERAGE"))

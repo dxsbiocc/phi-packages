@@ -56,6 +56,12 @@ bam_paths <- bams$bam_paths
 bam_names <- bams$sample_names
 analysis_steps <- c(analysis_steps, "load-bam")
 
+# Blacklist filtering BEFORE FRiP and replicate overlap so artifacts do not inflate QC metrics
+bl <- filter_blacklist(peak_list = peak_list, blacklist_path = blacklist_path, genome = genome)
+peak_list <- bl$peak_list
+blacklist_removed <- bl$blacklist_removed
+analysis_steps <- c(analysis_steps, "blacklist-filter")
+
 # FRiP (fraction of reads in peaks)
 single_end <- !isTRUE(paired_end)
 frip <- lapply(seq_along(bam_paths), function(i) {
@@ -140,15 +146,37 @@ if (!is.null(peak_list) && length(peak_list) >= 2L) {
 }
 analysis_steps <- c(analysis_steps, "qc-reproducibility")
 
-# Blacklist filtering
-bl <- filter_blacklist(peak_list = peak_list, blacklist_path = blacklist_path, genome = genome)
-peak_list <- bl$peak_list
-blacklist_removed <- bl$blacklist_removed
-analysis_steps <- c(analysis_steps, "blacklist-filter")
+# Optional FRiP barplot when figures_dir is requested
+if (!is.null(figures_dir) && nzchar(figures_dir) && have("ggplot2") && length(frip) > 0L) {
+  frip_df <- data.frame(
+    sample = vapply(frip, function(x) as.character(x$sample), character(1)),
+    frip_pct = vapply(frip, function(x) if (is.na(x$frip)) NA_real_ else 100 * as.numeric(x$frip), numeric(1)),
+    stringsAsFactors = FALSE
+  )
+  frip_df <- frip_df[!is.na(frip_df$frip_pct), , drop = FALSE]
+  if (nrow(frip_df) > 0L) {
+    frip_df$sample <- factor(frip_df$sample, levels = unique(frip_df$sample))
+    p_frip <- ggplot2::ggplot(frip_df, ggplot2::aes(x = sample, y = frip_pct)) +
+      ggplot2::geom_col(fill = "#2563EB", width = 0.65) +
+      ggplot2::geom_hline(yintercept = 1, linetype = "dashed", color = "#DC2626") +
+      ggplot2::theme_minimal(base_size = 10) +
+      ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 35, hjust = 1)) +
+      ggplot2::labs(
+        title = "Per-sample FRiP (% reads in peaks)",
+        subtitle = "Dashed line: 1% ENCODE TF ChIP-seq guideline (CUT&Tag/CUT&RUN typically higher)",
+        x = NULL,
+        y = "FRiP (%)"
+      )
+    frip_fig <- show_plot(p_frip, "frip-barplot", figures_dir = figures_dir)
+    if (!is.null(frip_fig)) figure_paths[["frip-barplot"]] <- frip_fig
+  }
+}
 
 tool_output <- NULL
 if (!is.null(output_object) && nzchar(output_object)) {
-  write_object(if (!is.null(dba_object)) dba_object else peak_list, output_object)
+  # Save blacklist-filtered peak_list when blacklist was applied (avoid saving unfiltered DBA)
+  obj_to_save <- if (!is.null(blacklist_removed) || is.null(dba_object)) peak_list else dba_object
+  write_object(obj_to_save, output_object)
   tool_output <- output_object
 }
 sink()

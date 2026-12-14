@@ -68,6 +68,8 @@ def main() -> None:
     parser.add_argument("--fdr", type=float, default=0.05)
     parser.add_argument("--output_dir", required=True)
     args = parser.parse_args()
+    if args.top_n < 4:
+        fail("--top_n must be >= 4")
 
     os.makedirs(args.output_dir, exist_ok=True)
     df = read_table(args.input)

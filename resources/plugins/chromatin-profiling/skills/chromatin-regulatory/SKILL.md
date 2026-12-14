@@ -68,7 +68,7 @@ Verify `n_super_enhancers`, `n_typical_enhancers`, `signal_cutoff`, `super_enhan
 
 # Pitfalls & Troubleshooting
 
-- **Motif enrichment is sequence prediction, not measured binding**: Never claim a PWM hit proves physical TF occupancy without orthogonal ChIP/CUT&RUN or footprinting evidence.
+- **Motif enrichment is sequence prediction, not confirmed in vivo TF binding**: Never claim a PWM hit proves physical TF occupancy without orthogonal ChIP/CUT&RUN or footprinting evidence. The built-in library is a curated 20-TF vertebrate core JASPAR panel; pass `--motifs_file` with a full JASPAR/MEME library for comprehensive screening.
 - **Chromosome naming mismatch**: Ensure peak `seqnames` (`chr1` vs `1`) match FASTA headers before running `chip_motif.R`.
 - **De novo motif discovery**: `chip_motif.R` performs known-motif PWM enrichment; de novo discovery (`HOMER`, `MEME-ChIP`) is external.
-- **Super-enhancer signal column**: `narrowPeak`/`broadPeak` carry `signalValue` or `score`; plain 3-column BED files fall back to peak width weighting, which is noted in `notes` and should be disclosed.
+- **ROSE TSS exclusion & signal column**: Classic ROSE stitches within 12.5 kb and excludes promoter peaks within ±2.5 kb of annotated TSS; omitting `--gtf`/`--txdb`/`--tss_bed` skips promoter exclusion (disclosed in `notes`). `narrowPeak`/`broadPeak` carry `signalValue` or `score`; plain 3-column BED files fall back to peak width weighting, which is also noted in `notes` and should be disclosed.

@@ -1,25 +1,31 @@
 ---
 name: compile-wiki
-description: >-
-  Turn saved papers into a readable wiki: write each paper's summary, key
-  claims and concepts from its abstract (or saved PDF text), write concept
-  pages that span several papers, and group the index into themes. Use after
-  papers are in the library, for 整理文献, 文献笔记, 生成文献 wiki, 概念页,
-  主题整理, 综述提纲. Not for searching, importing or exporting papers; that is
-  manage-library.
+description: 'Turn saved papers into a readable wiki: write each paper''s summary, key claims and concepts
+  from its abstract (or saved PDF text), write concept pages that span several papers, and group the index
+  into themes. Use after papers are in the library, for 整理文献, 文献笔记, 生成文献 wiki, 概念页, 主题整理, 综述提纲. Not for
+  searching, importing or exporting papers; that is manage-library.'
 phi:
+  environment: phi:python@1
   attachTo:
-    - LiteratureLibrary
+  - LiteratureLibrary
 ---
 
 # Compile Wiki
 
 Each collection has a vault at `collections/<id>/wiki-vault/` beside `library.sqlite`. This
-skill fills it. **You write the prose with your own model**; the tools only prepare the
-request, check what you wrote, and put the files in place. The tools belong to
-`skill://manage-library`: `lit_wiki_pending`, `lit_wiki_apply`, `lit_wiki_lint`.
+skill fills it. **You write the prose with your own model**; the tools declared in `tools.yaml`
+(`lit_wiki_pending`, `lit_wiki_apply`, `lit_wiki_lint`) prepare each batch, validate what you
+wrote, and write the Markdown files to disk.
 
 Page formats and the vault layout: `references/pages.md`.
+
+## Tools
+
+| Tool | Role |
+|---|---|
+| `lit_wiki_pending` | Export up to 25 uncompiled papers into `raw/compile_batch.json` and report `n_without_text` and `concepts_needing_definition` |
+| `lit_wiki_apply` | Validate each model-written result independently and write grounded source and concept pages into the vault |
+| `lit_wiki_lint` | Audit the vault for `missing_index_entry`, `broken_link`, `orphan_page`, `stale_needs_review_banner`, `raw_without_source_page`, and `concept_needs_definition` |
 
 ## Write source pages (one batch at a time)
 
@@ -84,3 +90,9 @@ A concept page starts with a placeholder Definition. When `lit_wiki_pending`, `l
 `lit_wiki_lint` reports `missing_index_entry`, `broken_link`, `orphan_page`,
 `stale_needs_review_banner`, `raw_without_source_page` and `concept_needs_definition`. Errors need
 fixing; warnings and info are for the user's judgement.
+
+## Pitfalls & Troubleshooting
+
+- **Cross-paper hallucination in batch synthesis**: Each entry in `compile_batch.json` must be summarized strictly from its own abstract/excerpt; never import sample sizes, p-values, or claims from another paper in the same batch.
+- **Unresolved `needs_review` banners leaking into concept pages**: Papers flagged `needs_review` have unconfirmed bibliographic identity—keep them isolated from shared `## Definition` prose until resolved via `lit_curate`.
+- **Orphaned or unindexed source pages after reorganizing `index.md`**: Always run `lit_wiki_lint` after editing `wiki/index.md` and fix every `missing_index_entry` or `broken_link` error before reporting completion.

@@ -10,8 +10,8 @@ copies. CheckM2 replaces marker sets with machine-learning models trained
 on genome-wide features — faster, database-lighter, but values are not
 interchangeable with CheckM's.
 
-**Interpretation.** MIMAG (Bowers et al. 2017): HQ ≥90% complete, ≤5%
-contaminated; MQ ≥50%, ≤10%; below that, LQ. The scatter's shape is
+**Interpretation.** MIMAG (Bowers et al. 2017): HQ >90% complete, <5%
+contaminated; MQ ≥50%, <10%; below that, LQ. The scatter's shape is
 diagnostic: a tight high-completeness/low-contamination cloud means binning
 worked; a diagonal trade-off tail means bins merged relatives; a cloud at
 low completeness means depth or complexity defeated binning.

@@ -7,7 +7,6 @@ block-inertia weighting) across 2+ matched-sample omics matrices.
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -68,6 +67,19 @@ def main() -> None:
         fail(f"n_factors must be >= 1 (got {args.n_factors})")
     if args.max_features_per_block < 1:
         fail(f"max_features_per_block must be >= 1 (got {args.max_features_per_block})")
+    if args.top_loadings < 1:
+        fail(f"top_loadings must be >= 1 (got {args.top_loadings})")
+
+    warnings: list[str] = []
+    max_block_samples = max(df.shape[1] for _, _, df in raw_blocks)
+    if len(shared) < max_block_samples:
+        warnings.append(
+            f"complete-case intersection retained {len(shared)} shared samples (largest input block had {max_block_samples} samples); verify missing-block selection bias"
+        )
+    if len(shared) < 15:
+        warnings.append(f"sample size n={len(shared)} (< 15): latent factor loadings and variance estimates may have high sampling variance")
+    if args.group_col and not args.metadata:
+        warnings.append(f"group_col '{args.group_col}' was supplied without --metadata; factor group association tests skipped")
 
     scaled_blocks: list[np.ndarray] = []
     block_meta: list[dict] = []
@@ -111,6 +123,8 @@ def main() -> None:
     k_factors = min(args.n_factors, len(shared) - 1, X_concat.shape[1], len(S))
     if k_factors < 1:
         fail("unable to extract >= 1 latent factor from shared samples and non-constant features")
+    if k_factors < args.n_factors:
+        warnings.append(f"clamped n_factors from {args.n_factors} to {k_factors} given N={len(shared)} shared samples and available rank")
     U_k = U[:, :k_factors]
     S_k = S[:k_factors]
     scores = U_k * S_k  # n_samples x k_factors
@@ -253,10 +267,10 @@ def main() -> None:
     in_files = [p for _, p in labeled] + ([args.metadata] if args.metadata else [])
     params_meta = {"n_factors": k_factors, "max_features_per_block": args.max_features_per_block}
     artifacts = [
-        write_artifact(fig_path, "mo_factor_integration", "Joint multi-omics factor R² & sample space", inputs=in_files, parameters=params_meta),
-        write_artifact(r2_path, "mo_factor_integration", "Per-modality variance explained (%) table", inputs=in_files, parameters=params_meta, shape=r2_df.shape),
-        write_artifact(scores_path, "mo_factor_integration", "Shared multi-omics sample factor scores", inputs=in_files, parameters=params_meta, shape=scores_df.shape),
-        write_artifact(load_path, "mo_factor_integration", "Top multi-omics feature loadings per block", inputs=in_files, parameters=params_meta, shape=load_df.shape),
+        write_artifact(fig_path, "mo_factor_integration", "Joint multi-omics factor R² & sample space", inputs=in_files, parameters=params_meta, skill="multiomics-integration"),
+        write_artifact(r2_path, "mo_factor_integration", "Per-modality variance explained (%) table", inputs=in_files, parameters=params_meta, shape=r2_df.shape, skill="multiomics-integration"),
+        write_artifact(scores_path, "mo_factor_integration", "Shared multi-omics sample factor scores", inputs=in_files, parameters=params_meta, shape=scores_df.shape, skill="multiomics-integration"),
+        write_artifact(load_path, "mo_factor_integration", "Top multi-omics feature loadings per block", inputs=in_files, parameters=params_meta, shape=load_df.shape, skill="multiomics-integration"),
     ]
 
     emit(
@@ -280,7 +294,7 @@ def main() -> None:
                 }
             },
             "artifacts": artifacts,
-            "warnings": [],
+            "warnings": warnings,
         }
     )
 

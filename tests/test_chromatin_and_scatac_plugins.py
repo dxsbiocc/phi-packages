@@ -633,6 +633,103 @@ class TestChromatinProfilingPlugin(unittest.TestCase):
         self.assertTrue(os.path.isfile(ann_out))
         self.assertTrue(os.path.isfile(os.path.join(self.work, "ann_out", "annotation.csv")))
         self.assertTrue(os.path.isfile(os.path.join(ann_figs, "feature-distribution.png")))
+        self.assertTrue(os.path.isfile(os.path.join(self.work, "ann_out", "annotation.csv.phi-artifact.json")))
+
+    def test_10_cross_script_handoffs_and_qc_figure(self):
+        rscript = shutil.which("Rscript")
+        if not rscript:
+            self.skipTest("Rscript not installed")
+        chk = subprocess.run(
+            [
+                rscript,
+                "-e",
+                'quit(status = if (requireNamespace("Rsamtools", quietly=TRUE) && requireNamespace("GenomicAlignments", quietly=TRUE) && requireNamespace("GenomicRanges", quietly=TRUE) && requireNamespace("edgeR", quietly=TRUE) && requireNamespace("ChIPseeker", quietly=TRUE) && requireNamespace("txdbmaker", quietly=TRUE) && requireNamespace("ggplot2", quietly=TRUE)) 0 else 1)',
+            ],
+            capture_output=True, text=True,
+        )
+        if chk.returncode != 0:
+            self.skipTest("Required Bioconductor packages not installed")
+
+        # 1) Build synthetic peaks + BAMs for consensus -> count -> visualize & qc handoff
+        pdir = os.path.join(self.work, "handoff_peaks")
+        bdir = os.path.join(self.work, "handoff_bams")
+        os.makedirs(pdir, exist_ok=True)
+        os.makedirs(bdir, exist_ok=True)
+        seq40 = "ACGT" * 10
+        qual40 = "I" * 40
+        for sid, offset in (("S1", 0), ("S2", 20)):
+            with open(os.path.join(pdir, f"{sid}.bed"), "w", encoding="utf-8") as fh:
+                fh.write("chr1\t5000\t5500\tp1\t100\t.\n")
+                fh.write("chr1\t8000\t8600\tp2\t100\t.\n")
+            sam_p = os.path.join(bdir, f"{sid}.sam")
+            bam_prefix = os.path.join(bdir, sid)
+            lines = ["@HD\tVN:1.6\tSO:coordinate", "@SQ\tSN:chr1\tLN:20000"]
+            for i in range(15):
+                lines.append(f"p1_{i}\t0\tchr1\t{5050 + i * 20}\t60\t40M\t*\t0\t0\t{seq40}\t{qual40}")
+            for i in range(10 + offset):
+                lines.append(f"p2_{i}\t0\tchr1\t{8050 + i * 15}\t60\t40M\t*\t0\t0\t{seq40}\t{qual40}")
+            with open(sam_p, "w", encoding="utf-8") as fh:
+                fh.write("\n".join(lines) + "\n")
+            subprocess.run(
+                [rscript, "-e", f'Rsamtools::asBam("{sam_p}", destination="{bam_prefix}", overwrite=TRUE, indexDestination=TRUE)'],
+                check=True, capture_output=True, text=True, timeout=60,
+            )
+
+        # chip_qc with --figures_dir should draw frip-barplot.png
+        qc_script = os.path.join(CHIP_PLUGIN, "skills", "chromatin-preprocess", "scripts", "chip_qc.R")
+        qc_figs = os.path.join(self.work, "handoff_qc_figs")
+        qc_proc = subprocess.run(
+            [rscript, qc_script, "--input", pdir, "--bam_dir", bdir, "--figures_dir", qc_figs],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(qc_proc.returncode, 0, f"STDOUT:\n{qc_proc.stdout}\nSTDERR:\n{qc_proc.stderr}")
+        self.assertTrue(os.path.isfile(os.path.join(qc_figs, "frip-barplot.png")))
+
+        # chip_consensus -> consensus.rds -> chip_count --input consensus.rds --bam_dir -> counts.csv + sidecar
+        cons_script = os.path.join(CHIP_PLUGIN, "skills", "chromatin-preprocess", "scripts", "chip_consensus.R")
+        cons_rds = os.path.join(self.work, "handoff_cons", "consensus.rds")
+        c_proc = subprocess.run(
+            [rscript, cons_script, "--input", pdir, "--min_occupancy", "2", "--output", cons_rds],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(c_proc.returncode, 0, f"STDOUT:\n{c_proc.stdout}\nSTDERR:\n{c_proc.stderr}")
+        self.assertTrue(os.path.isfile(os.path.join(self.work, "handoff_cons", "occupancy.csv.phi-artifact.json")))
+
+        cnt_script = os.path.join(CHIP_PLUGIN, "skills", "chromatin-preprocess", "scripts", "chip_count.R")
+        cnt_rds = os.path.join(self.work, "handoff_cnt", "counted.rds")
+        cnt_proc = subprocess.run(
+            [rscript, cnt_script, "--input", cons_rds, "--bam_dir", bdir, "--output", cnt_rds],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(cnt_proc.returncode, 0, f"STDOUT:\n{cnt_proc.stdout}\nSTDERR:\n{cnt_proc.stderr}")
+        cnt_res = json.loads(cnt_proc.stdout)
+        self.assertEqual(cnt_res["n_peaks"], 2)
+        self.assertEqual(cnt_res["n_samples"], 2)
+        self.assertTrue(os.path.isfile(os.path.join(self.work, "handoff_cnt", "counts.csv.phi-artifact.json")))
+
+        # 2) chip_diff --contrast with 2 args (invalid) must fail cleanly with JSON error
+        diff_script = os.path.join(CHIP_PLUGIN, "skills", "chromatin-diff-annotation", "scripts", "chip_diff.R")
+        bad_c = subprocess.run(
+            [rscript, diff_script, "--input", cons_rds, "--method", "window_edger", "--contrast", "Condition", "treat"],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertNotEqual(bad_c.returncode, 0)
+        self.assertIn("error", json.loads(bad_c.stdout))
+
+        # 3) window_edger .rds (now GRanges) and .tsv handoff into chip_annotate.R
+        we_rds = os.path.join(self.work, "we_out", "dba.rds")
+        we_tsv = os.path.join(self.work, "we_out", "diff_window_edger_regions.tsv")
+        gtf_p = os.path.join(self.work, "synth.gtf")
+        if os.path.isfile(we_rds) and os.path.isfile(we_tsv) and os.path.isfile(gtf_p):
+            ann_script = os.path.join(CHIP_PLUGIN, "skills", "chromatin-diff-annotation", "scripts", "chip_annotate.R")
+            for target_in in (we_rds, we_tsv):
+                ap = subprocess.run(
+                    [rscript, ann_script, "--input", target_in, "--gtf", gtf_p],
+                    capture_output=True, text=True, timeout=90,
+                )
+                self.assertEqual(ap.returncode, 0, f"input={target_in}\nSTDOUT:\n{ap.stdout}\nSTDERR:\n{ap.stderr}")
+                ares = json.loads(ap.stdout)
+                self.assertGreaterEqual(ares["n_peaks"], 2)
 
 
 

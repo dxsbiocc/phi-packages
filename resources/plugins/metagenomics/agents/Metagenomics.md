@@ -4,7 +4,7 @@ description: >-
   Metagenomics and microbiome downstream specialist across three routes in
   Python (phi:base@1): read-based taxonomic/functional profiling (Kraken2 /
   Bracken / MetaPhlAn / HUMAnN → matrix, rarefaction, alpha/beta diversity,
-  PCoA, PERMANOVA/PERMDISP, multi-covariate PERMANOVA, non-parametric & CLR
+  PCoA, PERMANOVA/PERMDISP, per-covariate PERMANOVA, non-parametric & CLR
   multivariable DA, Spearman networks, CV biomarker classification, plots),
   assembly/MAG analysis (QUAST, CheckM/CheckM2 MIMAG tiers, bin filtering,
   GTDB-Tk/CoverM/dRep table, Prokka/Prodigal/eggNOG, AMR/virulence/BGC traits,

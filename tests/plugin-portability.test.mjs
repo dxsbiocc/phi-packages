@@ -11,7 +11,7 @@ import ast, glob, json
 
 ALLOWLIST_SHELL_TRUE = {
     # Explicit user-configured external OCR shell template (LIT_PDF_OCR_CMD)
-    "resources/plugins/literature-library/skills/manage-library/scripts/lib/pdf_extract.py",
+    "resources/plugins/literature-library/lib/pdf_extract.py",
 }
 
 violations = []

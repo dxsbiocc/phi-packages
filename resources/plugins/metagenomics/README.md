@@ -10,7 +10,7 @@ microbiome routes running in `phi:base@1` (Python + `pandas`/`numpy`/`scipy`/
 2. **Read-based Profiling** (`metagenomics-profiling`, 10 `mg_*` tools):
    Kraken2 / Bracken / MetaPhlAn / HUMAnN reports → abundance matrix →
    rarefaction curves → alpha/beta diversity (Bray-Curtis, PCoA, PERMANOVA,
-   **PERMDISP**, and **multi-covariate marginal PERMANOVA**) → differential
+   **PERMDISP**, and **per-covariate univariate PERMANOVA**) → differential
    abundance → **CLR+OLS covariate-adjusted multivariable testing
    (`mg_multivariable`)** → **Spearman co-occurrence networks** → **leak-free
    cross-validated biomarker classification (mRMR + L2 logistic regression)** →
@@ -53,7 +53,7 @@ plugin scripts perform deterministic downstream statistics and reporting.
 | `mg_inspect` | Identify report/table formats (Kraken2/Bracken/MetaPhlAn/MPA/HUMAnN/matrix/samplesheet, plus QUAST, CheckM, Prokka/Prodigal/eggNOG, and Newick trees) and list ready follow-up steps |
 | `mg_merge` | Merge per-sample reports into a `taxa × sample` matrix at a chosen rank (Kraken2/Bracken counts; MetaPhlAn relative abundance; rank `T` = SGB strain level with `sgb_species` mapping) |
 | `mg_rarefaction` | Seeded without-replacement rarefaction curves for integer count matrices (mean richness ± SD, group coloring, non-plateau flags) |
-| `mg_diversity` | Alpha diversity (Observed/Chao1 for counts; Shannon/Simpson/InvSimpson), Bray-Curtis, PCoA, PERMANOVA, **PERMDISP**, and optional **`--covariates` multi-covariate marginal PERMANOVA** |
+| `mg_diversity` | Alpha diversity (Observed/Chao1 for counts; Shannon/Simpson/InvSimpson), Bray-Curtis, PCoA, PERMANOVA, **PERMDISP**, and optional **`--covariates` per-covariate (univariate) distance-based PERMANOVA** |
 | `mg_differential` | Two-group Mann-Whitney U (`log2FC` + effect size `r`) or multi-group Kruskal-Wallis + BH FDR and volcano plot on taxa or functional tables |
 | `mg_function` | HUMAnN-style functional tables: column normalization (`relative`/`cpm`), regrouping via mapping TSV (e.g. UniRef90 → KO), and stratified/unstratified splitting |
 | `mg_plot` | Stacked composition barplot (top N + Other, optional group means) and taxa heatmap (optional `log10` + hierarchical clustering) |
@@ -66,7 +66,7 @@ plugin scripts perform deterministic downstream statistics and reporting.
 | Tool | Purpose |
 | --- | --- |
 | `mg_assembly_stats` | QUAST `report.tsv` → contigs, total length, N50/L50, GC% per assembly (`>=0 bp` rows) |
-| `mg_bin_qc` | CheckM2/CheckM quality table → MIMAG completeness/contamination tiers (HQ ≥90/≤5, MQ ≥50/≤10) + scatter plot |
+| `mg_bin_qc` | CheckM2/CheckM quality table → MIMAG completeness/contamination tiers (HQ >90/<5, MQ ≥50/<10) + scatter plot |
 | `mg_bin_filter` | Copy passing bin FASTAs into a clean set + `manifest.tsv` (default MQ floor 50/10) |
 | `mg_mag_table` | Left-join quality + GTDB-Tk summary (`d__`…`s__`) + CoverM abundance (low `covered_fraction` masking + optional genome-size-weighted relative abundance) + dRep clusters → `mag-table.tsv` + phylum barplot |
 | `mg_mag_function` | Prokka / Prodigal / eggNOG outputs → per-bin gene counts, prediction-level MIMAG structural evidence (`5S/16S/23S` + `tRNA≥18`), `bin × KO` and `bin × COG` matrices + COG barplot |

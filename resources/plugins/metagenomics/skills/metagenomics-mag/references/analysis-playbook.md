@@ -7,7 +7,8 @@ JSON → decide → next step**, and stop at the red lines.
 
 - Reads already classified (Kraken2/MetaPhlAn reports)? That is the
   read-based route — use metagenomics-profiling instead.
-- 16S/ITS amplicons? Neither route; use the ampliseq wrapper workflow.
+- 16S/ITS amplicons? Use `nf-core/ampliseq` wrapper upstream and
+  `metagenomics-amplicon` (`mg_amplicon_unifrac`) downstream.
 - Goal is strain tracking of one known genome? bowtie2 alignment to that
   reference (wrapper) beats de novo assembly.
 - Goal is community genomes, novel taxa, or genome-resolved function?
@@ -71,7 +72,7 @@ scripts. Read each wrapper's `wrapper.yaml` before planning.
   when binning failed; a completeness–contamination trade-off tail suggests
   over-merged bins.
 - **Decide thresholds with the user's goal:** genome-resolved ecology
-  usually wants MQ+ (≥50/≤10); reference-grade claims want HQ (≥90/≤5).
+  usually wants MQ+ (≥50/<10); reference-grade claims want HQ (>90/<5).
   CheckM and CheckM2 values differ systematically (different marker models)
   — do not mix tables from both in one comparison.
 - **Red line:** MIMAG HQ strictly requires 5S/16S/23S rRNA + ≥18 tRNAs;
@@ -124,8 +125,18 @@ scripts. Read each wrapper's `wrapper.yaml` before planning.
   nearest-reference table. Distances are marker-gene divergence on the GTDB
   backbone — not ANI, and placement of incomplete bins is uncertain. No
   tree figure is rendered (no phylogenetics library in this environment).
-- **Red line:** do not present KO hit counts as abundance, or patristic
-  distance as ANI; both JSONs carry the caveat — quote it.
+- **mg_mag_traits**: aggregate upstream wrapper outputs (`amrfinderplus`,
+  `abricate` AMR/VFDB, `rgi`/CARD, `antismash` JSON) into
+  `mag-traits-summary.tsv`, `mag-amr-matrix.tsv`, `mag-bgc-matrix.tsv`, and an
+  overview stacked barplot. Homology predictions ≠ phenotypic resistance or
+  active metabolite production.
+- **mg_mag_metabolism**: score MAG metabolic module completeness from
+  `mag-ko-matrix.tsv` (10 built-in core KEGG modules or custom `--module_map`)
+  and/or `gapseq` `*-Pathways.tbl`, plus CarveMe/gapseq SBML GEM reaction/
+  metabolite/gene counts (structural summaries only, no FBA).
+- **Red line:** do not present KO hit counts as abundance, patristic distance
+  as ANI, or homology/GEM summaries as phenotypic resistance or active
+  metabolism; quote each JSON caveat.
 
 ## 7. Report — mg_mag_table
 
@@ -133,8 +144,8 @@ scripts. Read each wrapper's `wrapper.yaml` before planning.
   Mean values whose Covered_fraction is below `coverm_min_fraction`
   (default 0.3) are masked to NaN and counted in `n_masked_mean`; pass
   `--normalize` to add per-sample `rel_abund_<sample>` columns (genome-size
-  weighted when the quality table carries genome_size — feed mg_bin_qc
-  output, not raw CheckM2, to get the weighting). Multi-sample CoverM
+  weighted when the quality table carries `genome_size` or CheckM2
+  `Genome_Size`). Multi-sample CoverM
   columns (`<sample> Mean`) are handled; bare `Mean` columns take
   `--coverm_sample` as their name.
 - **Read** `joined` and `n_classified`: unclassified MAGs are novel-lineage
@@ -157,9 +168,11 @@ scripts. Read each wrapper's `wrapper.yaml` before planning.
   CheckM2 several GB, BUSCO lineages hundreds of MB).
 - No silent threshold changes; every filter/classification gate appears in
   the report.
-- Annotation runs in wrappers (prokka/prodigal/eggnogmapper); this skill
-  parses their outputs (mg_mag_function). AMR (abricate/rgi/hamronization)
-  and viruses (genomad/checkv) are follow-up wrapper steps — report them as
-  next steps, do not improvise them here.
+- Annotation and trait calling run in wrappers (prokka/prodigal/eggnogmapper/
+  amrfinderplus/abricate/rgi/antismash/gapseq/carveme); this skill aggregates
+  their outputs (`mg_mag_function`, `mg_mag_traits`, `mg_mag_metabolism`).
+  Dedicated virome pipelines (`genomad`/`checkv`, `virsorter2`/`dramv`) and
+  pangenome suites (`roary`/`panaroo`) remain external wrapper steps — report
+  them honestly, do not improvise them here.
 
 Sources: [maintainers/source-map.md](maintainers/source-map.md).

@@ -1,4 +1,4 @@
-# literature-library (Literature Library) · 0.7.3
+# literature-library (Literature Library) · 1.0.0
 
 Project-level literature library for Phi: search open sources, import your own files, deduplicate,
 export citations, and compile saved papers into a wiki. No API keys, no embeddings.

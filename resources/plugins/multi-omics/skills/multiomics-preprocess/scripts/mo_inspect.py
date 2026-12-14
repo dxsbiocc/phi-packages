@@ -6,7 +6,6 @@ barcode format mismatches, missingness, value scales, and feature overlap.
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 

@@ -415,7 +415,7 @@
       "path": "resources/plugins/literature-library/",
       "kind": "plugin",
       "origin": "First packaged landing of literature-library 0.6.0 (demo trees excluded), restructured in 0.7.0 into two task-oriented skills and 12 tools. Project-scoped literature library: HTTP search over open sources, file import, deduplication, export, wiki compiled by the invoking agent. No commercial gateways, embeddings, MCP server or plugin API keys. research-evidence is not merged.",
-      "packageVersion": "0.7.3"
+      "packageVersion": "1.0.0"
     },
     {
       "path": "resources/plugins/single-cell/",

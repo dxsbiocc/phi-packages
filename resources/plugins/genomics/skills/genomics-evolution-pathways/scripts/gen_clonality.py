@@ -271,12 +271,18 @@ def main() -> None:
         fail("no variants with valid depth and VAF remaining")
 
     purity_map = load_purity_table(args.purity_table) if args.purity_table else {}
+    if not args.purity_table:
+        warnings.append(f"no --purity_table provided; using default_purity={args.default_purity} for all samples")
     seg_by_sample: dict[str, pd.DataFrame] = {}
     if args.segments:
         seg_df = read_allele_segments(args.segments, require_allele_cn=False)
         for s, grp in seg_df.groupby("sample"):
             seg_by_sample[str(s)] = grp
+    else:
+        warnings.append(f"no --segments provided; using default_cn={args.default_cn} for all variants")
 
+    missing_purity_samples: set[str] = set()
+    n_cn_fallback = 0
     var_rows: list[dict[str, Any]] = []
     for _, row in df.iterrows():
         sample = str(row["Tumor_Sample_Barcode"])
@@ -288,9 +294,15 @@ def main() -> None:
         n_depth = int(row["_depth"])
         vaf = float(row["_vaf"])
 
+        if args.purity_table and sample not in purity_map:
+            missing_purity_samples.add(sample)
         pur, ploidy = purity_map.get(sample, (args.default_purity, None))
         fallback_cn = float(args.default_cn)
         tot_cn = lookup_total_cn(sample, chrom, pos, seg_by_sample, fallback_cn)
+        if args.segments:
+            sub_seg = seg_by_sample.get(sample)
+            if sub_seg is None or sub_seg[(sub_seg["chrom"] == chrom) & (sub_seg["start"] <= pos) & (sub_seg["end"] >= pos)].empty:
+                n_cn_fallback += 1
         m_hat, f_exp_val, ccf, ccf_lo, ccf_hi = estimate_ccf(k_alt, n_depth, vaf, pur, tot_cn)
 
         is_clonal = (ccf_hi >= 0.95) or (ccf >= args.clonal_ccf_cutoff)
@@ -320,6 +332,14 @@ def main() -> None:
         )
 
     var_df = pd.DataFrame(var_rows)
+    if missing_purity_samples:
+        warnings.append(
+            f"{len(missing_purity_samples)} sample(s) absent from purity_table fell back to default_purity={args.default_purity}"
+        )
+    if n_cn_fallback > 0:
+        warnings.append(
+            f"{n_cn_fallback} variant(s) were uncovered by --segments and fell back to default_cn={args.default_cn}"
+        )
 
     samp_rows: list[dict[str, Any]] = []
     for sample, grp in var_df.groupby("Tumor_Sample_Barcode"):

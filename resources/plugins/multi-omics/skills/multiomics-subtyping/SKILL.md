@@ -51,4 +51,4 @@ Verify `k_clusters`, `silhouette_score`, `modalities[*].modality_concordance_nmi
 
 - **Low silhouette score (`< 0.25`)**: Weak cluster separation suggests a continuous molecular gradient rather than discrete subtypes; verify with `mo_factor_integration.py` before asserting discrete classes.
 - **Single-modality dominance**: Always inspect `modalities[*].modality_concordance_nmi` — if one modality has near-zero NMI with the fused subtypes while others align strongly, disclose which modalities actually drive the partition.
-- **Small cohort `n_neighbors`**: `mo_subtype.py` automatically clamps `--n_neighbors` when $N$ is small and records a warning; for $N < 20$, prefer `--n_neighbors 6–10`.
+- **Small cohort `n_neighbors` & hyperparameter stability**: `mo_subtype.py` automatically clamps `--n_neighbors` when $N$ is small and uses Wang et al. (2014) $\mu = 0.5$. For $N < 25$, silhouette scores have high variance and cluster boundaries are sensitive to `--n_neighbors`; test stability across nearby `--n_neighbors` values (e.g. `6, 10, 15`) before asserting discrete subtypes.

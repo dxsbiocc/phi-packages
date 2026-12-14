@@ -54,4 +54,5 @@ Verify `prior_df_d0`, `dmc_summary`, `dmr_summary`, `dmc_results.tsv`, `dmr_regi
 
 - **Choosing `--delta_beta`**: Use `0.15–0.20` for tumor-vs-normal WGBS/EPIC contrasts, `0.10–0.15` for RRBS or cell-line perturbations, and `0.03–0.05` for subtle peripheral blood EWAS (always adjusting for age, sex, and cell composition).
 - **Missing genomic coordinates**: If `meth_dmr.py` warns that DMR aggregation was skipped because CpG IDs are not `chr:pos`, supply `--probe_coords` and re-run.
-- **Unadjusted confounders**: Age, sex, smoking, batch, and tumor purity drive strong global methylation shifts; always check whether PC1/PC2 in `meth_qc.py` tracks a covariate and include it via `--covariates`.
+- **Unadjusted confounders**: Age, sex, smoking, batch, and leukocyte/tumor purity drive strong global methylation shifts; always check whether PC1/PC2 in `meth_qc.py` tracks a covariate and include it via `--covariates`.
+- **Stouffer-Z spatial correlation caveat**: Adjacent CpGs within 500 bp are positively co-methylated, so unadjusted Stouffer $p$-values can be anti-conservative relative to autocorrelation-corrected callers (`comb-p`, `DMRcate`); always pair `region_fdr` with `|mean_delta_beta| >= delta_beta` and `n_cpgs >= 3`.

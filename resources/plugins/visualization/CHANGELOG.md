@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0
+
+- Extracted `omics-visualization` tool declarations (`viz_catalog`, `viz_profile`, `viz_prepare`, `viz_render`) from `SKILL.md` frontmatter into `skills/omics-visualization/tools.yaml`.
+- Flattened `environments/visualization/` to `environments/{environment.yml,r.yaml}` and declared `r: environments/r.yaml` in `phi-package.yaml` (removing legacy conda `locks/`).
+
 ## 1.4.0 (2026-12-09)
 
 - Rename the private environment to the plugin's full name (`viz` → `visualization`); skills and agents now reference `plugin:visualization`. The environment content and locks are unchanged; after upgrading, Phi builds the renamed environment once and garbage-collects the old one.

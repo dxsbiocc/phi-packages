@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--cluster", choices=["none", "rows", "cols", "both"], default="none")
     args = ap.parse_args()
 
+    if args.top < 1:
+        fail("--top must be >= 1")
     if args.cluster != "none" and args.kind != "heatmap":
         fail("--cluster only applies to --kind heatmap")
 

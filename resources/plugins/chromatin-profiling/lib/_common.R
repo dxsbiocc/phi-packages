@@ -693,7 +693,7 @@ count_consensus_reads <- function(consensus_peaks, bam_files, bam_paths, paired_
   }
 
   if (!is.null(dba_object)) {
-    dba_object <- DiffBind::dba.count(dba_object, peaks = consensus_peaks, score = DiffBind::DBA_SCORE_READS)
+    dba_object <- DiffBind::dba.count(dba_object, peaks = peaks_for_count, score = DiffBind::DBA_SCORE_READS)
     info("DBA object counted over the consensus peakset")
   }
   info(sprintf("count matrix: %d peaks x %d samples", nrow(count_matrix), ncol(count_matrix)))
@@ -749,12 +749,38 @@ plot_peak_upset <- function(occupancy_matrix = NULL, annotation_result = NULL, f
   NULL
 }
 
+df_to_granges <- function(df, source_label = "table") {
+  if (!is.data.frame(df)) fail(source_label, " must be a data.frame")
+  if (nrow(df) == 0L) return(GenomicRanges::GRanges())
+  c_low <- stats::setNames(colnames(df), tolower(colnames(df)))
+  scol <- c_low[intersect(c("seqnames", "chr", "chrom", "chromosome"), names(c_low))[1L]]
+  bcol <- c_low[intersect(c("start", "chromstart"), names(c_low))[1L]]
+  ecol <- c_low[intersect(c("end", "chromend"), names(c_low))[1L]]
+  if (is.na(scol) || is.na(bcol) || is.na(ecol)) {
+    fail(source_label, " needs seqnames/chr/chrom, start, end columns")
+  }
+  starts <- suppressWarnings(as.integer(df[[bcol]]))
+  ends <- suppressWarnings(as.integer(df[[ecol]]))
+  ok <- !is.na(df[[scol]]) & nzchar(as.character(df[[scol]])) & !is.na(starts) & !is.na(ends) & ends >= starts
+  if (!any(ok)) return(GenomicRanges::GRanges())
+  gr <- GenomicRanges::GRanges(
+    seqnames = as.character(df[[scol]][ok]),
+    ranges = IRanges::IRanges(start = starts[ok], end = ends[ok])
+  )
+  extra_cols <- setdiff(colnames(df), c(scol, bcol, ecol, "width", "strand"))
+  if (length(extra_cols) > 0L) {
+    S4Vectors::mcols(gr) <- S4Vectors::DataFrame(df[ok, extra_cols, drop = FALSE])
+  }
+  gr
+}
+
 save_chip_outputs <- function(output_object = NULL, dba_object = NULL, consensus_peaks = NULL,
                               count_matrix = NULL, normalized_counts = NULL, occupancy_matrix = NULL,
                               diff_results = NULL, csaw_result = NULL, anno_df = NULL,
                               annotation_result = NULL) {
   outdir <- if (!is.null(output_object) && nzchar(output_object)) dirname(output_object) else "."
   dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
+  written_tables <- character(0)
 
   if (!is.null(output_object) && nzchar(output_object)) {
     object <- if (!is.null(dba_object)) dba_object
@@ -771,11 +797,11 @@ save_chip_outputs <- function(output_object = NULL, dba_object = NULL, consensus
   }
 
   write_table <- function(frame, name) {
-    if (is.null(frame) || (!is.data.frame(frame) && !is.matrix(frame))) return(invisible(NULL))
+    if (is.null(frame) || (!is.data.frame(frame) && !is.matrix(frame))) return(NULL)
     path <- file.path(outdir, name)
     utils::write.csv(frame, path, row.names = TRUE)
     info("wrote ", path)
-    invisible(path)
+    path
   }
 
   if (!is.null(consensus_peaks)) {
@@ -783,16 +809,22 @@ save_chip_outputs <- function(output_object = NULL, dba_object = NULL, consensus
     rtracklayer::export(consensus_peaks, bed)
     info("wrote ", bed)
   }
-  write_table(count_matrix, "counts.csv")
-  write_table(normalized_counts, "normalized_counts.csv")
-  write_table(occupancy_matrix, "occupancy.csv")
+  for (item in list(
+    list(frame = count_matrix, name = "counts.csv"),
+    list(frame = normalized_counts, name = "normalized_counts.csv"),
+    list(frame = occupancy_matrix, name = "occupancy.csv")
+  )) {
+    p <- write_table(item$frame, item$name)
+    if (!is.null(p)) written_tables <- c(written_tables, p)
+  }
   if (!is.null(diff_results)) {
     full_tab <- if (!is.null(diff_results$full_table) && is.data.frame(diff_results$full_table)) {
       diff_results$full_table
     } else if (!is.null(diff_results$table) && is.data.frame(diff_results$table)) {
       diff_results$table
     } else NULL
-    write_table(full_tab, "diff_binding.csv")
+    p <- write_table(full_tab, "diff_binding.csv")
+    if (!is.null(p)) written_tables <- c(written_tables, p)
   }
   if (!is.null(csaw_result)) {
     full_tab <- if (!is.null(csaw_result$full_table) && is.data.frame(csaw_result$full_table)) {
@@ -800,8 +832,10 @@ save_chip_outputs <- function(output_object = NULL, dba_object = NULL, consensus
     } else if (!is.null(csaw_result$table) && is.data.frame(csaw_result$table)) {
       csaw_result$table
     } else NULL
-    write_table(full_tab, "csaw_regions.csv")
+    p <- write_table(full_tab, "csaw_regions.csv")
+    if (!is.null(p)) written_tables <- c(written_tables, p)
   }
-  write_table(anno_df, "annotation.csv")
-  invisible(TRUE)
+  p_anno <- write_table(anno_df, "annotation.csv")
+  if (!is.null(p_anno)) written_tables <- c(written_tables, p_anno)
+  invisible(written_tables)
 }

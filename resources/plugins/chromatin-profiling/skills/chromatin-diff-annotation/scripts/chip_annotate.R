@@ -54,9 +54,18 @@ if (grepl("\\.rds$", data_path, ignore.case = TRUE)) {
     consensus_peaks <- obj
   } else if (inherits(obj, "GRangesList")) {
     peak_list <- obj
+  } else if (is.data.frame(obj)) {
+    consensus_peaks <- df_to_granges(obj, "saved data.frame")
+  } else if (is.list(obj) && !is.null(obj$full_table) && is.data.frame(obj$full_table)) {
+    consensus_peaks <- df_to_granges(obj$full_table, "saved result table")
   } else {
-    fail("saved object is not a DBA, GRanges, or GRangesList; cannot annotate")
+    fail("saved object is not a DBA, GRanges, GRangesList, or region data.frame; cannot annotate")
   }
+} else if (is.null(sample_sheet_path) && grepl("\\.(tsv|csv)$", data_path, ignore.case = TRUE) && file.exists(data_path)) {
+  sep_ch <- if (grepl("\\.csv$", data_path, ignore.case = TRUE)) "," else "\t"
+  df_in <- utils::read.delim(data_path, sep = sep_ch, stringsAsFactors = FALSE, check.names = FALSE, comment.char = "")
+  consensus_peaks <- df_to_granges(df_in, basename(data_path))
+  analysis_steps <- c(analysis_steps, "load-regions-table")
 } else {
   if (!is.null(sample_sheet_path) && nzchar(sample_sheet_path)) {
     ss <- load_sample_sheet(data_path, sample_sheet_path, build_dba = have("DiffBind"))
@@ -182,8 +191,9 @@ if (!is.null(figures_dir) && nzchar(figures_dir)) {
 }
 
 tool_output <- NULL
+written_tables <- character(0)
 if (!is.null(output_object) && nzchar(output_object)) {
-  save_chip_outputs(
+  written_tables <- save_chip_outputs(
     output_object = output_object,
     dba_object = dba_object,
     consensus_peaks = consensus_peaks,
@@ -212,6 +222,7 @@ emit(list(
   tss_region = c(-tss_upstream, tss_downstream),
   feature_distribution = feature_distribution,
   gene_symbols = !is.null(org_db) && nzchar(org_db) && have(org_db),
+  tables = chr(written_tables),
   figures = chr(unlist(figure_paths, use.names = FALSE)),
   steps = chr(analysis_steps)
 ))

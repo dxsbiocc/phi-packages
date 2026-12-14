@@ -95,9 +95,21 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--genome", default="GRCh38", choices=["GRCh38", "GRCh37", "mm10"])
     ap.add_argument("--cosmic_version", default="3.4", choices=["3.4", "3.3.1"])
-    ap.add_argument("--exclude_artifacts", action="store_true")
+    ap.add_argument(
+        "--exclude_artifacts",
+        nargs="?",
+        const=True,
+        type=lambda x: str(x).lower() not in ("false", "0", "no"),
+        default=False,
+    )
     ap.add_argument("--source_url", default=None)
-    ap.add_argument("--force", action="store_true")
+    ap.add_argument(
+        "--force",
+        nargs="?",
+        const=True,
+        type=lambda x: str(x).lower() not in ("false", "0", "no"),
+        default=False,
+    )
     ap.add_argument("--output_dir", required=True)
     args = ap.parse_args()
 
@@ -105,7 +117,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     suffix = "_no_artifacts" if args.exclude_artifacts else ""
     out_file = out_dir / f"cosmic_v{args.cosmic_version}_sbs96_{args.genome}{suffix}.tsv"
-    manifest_file = out_dir / f"cosmic_sbs96_{args.genome}{suffix}_manifest.json"
+    manifest_file = out_dir / f"cosmic_v{args.cosmic_version}_sbs96_{args.genome}{suffix}_manifest.json"
 
     if out_file.is_file() and manifest_file.is_file() and not args.force:
         cached = json.loads(manifest_file.read_text(encoding="utf-8"))

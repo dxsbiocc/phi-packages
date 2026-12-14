@@ -21,8 +21,9 @@ claim (at prediction level). KO/COG matrices are functional potential:
 hit counts scale with genome size and annotation depth, so compare profiles
 (row shares) rather than raw counts across bins of different size.
 
-**Pitfalls.** rRNA/tRNA evidence is prokka's prediction, not barrnap/
-tRNAscan-SE confirmation — state the level. When both prokka and prodigal
+**Pitfalls.** rRNA/tRNA evidence is prokka's prediction (total tRNA gene count,
+not unique amino-acid tRNA confirmation via barrnap/tRNAscan-SE) — state the
+level. When both prokka and prodigal
 exist for a bin, prokka's CDS count wins (prokka runs prodigal internally;
 summing would double-count). One prodigal file per bin — passing both .faa
 and .gff of the same bin takes the max, not the sum. COG categories can be

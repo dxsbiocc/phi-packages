@@ -1,139 +1,17 @@
 ---
 name: omics-visualization
-description: >-
-  Render, adapt, and audit publication-ready omics figures from result tables and matrices with bundled templates. Nature-style: claim, hierarchy, restraint, final-size readability. Choose, create, revise, or export scatter, heatmap, bar, distribution, line, network, flow, hierarchy, clustering dendrogram, pathway-ring, gene-structure, or ideogram for transcriptomics, proteomics, metabolomics, enrichment, survival, network, or related omics. Trigger: 组学绘图、科研配图、论文图表、聚类树、通路环图、应力布局,SVG散点,图标柱状图,多通路富集热图,通路分组富集热图,富集点图,GO点图,表达热图,免疫相关热图,关联点阵,平行集合图,泰森多边形,条形甜甜圈,环状比例图,免疫棒棒糖,环形棒棒糖,基因结构,核型图,感兴趣基因,火山图放大,UpSet,韦恩图,Venn,饱和突变热图,ΔΔG热图,oncoprint,突变瀑布图,基因组变异热图,分块聚类热图,NMF相关热图,环状热图,相关气泡热图,对角线分割热图,环形UMAP,UMAP环图,三元图,三元相图,相关散点矩阵,ggpairs,pairs plot,泳道图,游泳图,脊线图,山脊图,joyplot,RidgePlot,基因组覆盖度,coverage track,locus browser,HiChIP,突变棒棒糖,蛋白棒棒糖,g3viz,MutationMapper,蒲公英图,dandelion,Circos,基因组环图,共线性,synteny,弦图,chord diagram,基因组热图,嵌套缩放,nested circos. Not for upstream analysis, dashboards, or illustrations. Template authoring is create-template.
+description: 'Render, adapt, and audit publication-ready omics figures from result tables and matrices
+  with bundled templates. Nature-style: claim, hierarchy, restraint, final-size readability. Choose, create,
+  revise, or export scatter, heatmap, bar, distribution, line, network, flow, hierarchy, clustering dendrogram,
+  pathway-ring, gene-structure, or ideogram for transcriptomics, proteomics, metabolomics, enrichment,
+  survival, network, or related omics. Trigger: 组学绘图、科研配图、论文图表、聚类树、通路环图、应力布局,SVG散点,图标柱状图,多通路富集热图,通路分组富集热图,富集点图,GO点图,表达热图,免疫相关热图,关联点阵,平行集合图,泰森多边形,条形甜甜圈,环状比例图,免疫棒棒糖,环形棒棒糖,基因结构,核型图,感兴趣基因,火山图放大,UpSet,韦恩图,Venn,饱和突变热图,ΔΔG热图,oncoprint,突变瀑布图,基因组变异热图,分块聚类热图,NMF相关热图,环状热图,相关气泡热图,对角线分割热图,环形UMAP,UMAP环图,三元图,三元相图,相关散点矩阵,ggpairs,pairs
+  plot,泳道图,游泳图,脊线图,山脊图,joyplot,RidgePlot,基因组覆盖度,coverage track,locus browser,HiChIP,突变棒棒糖,蛋白棒棒糖,g3viz,MutationMapper,蒲公英图,dandelion,Circos,基因组环图,共线性,synteny,弦图,chord
+  diagram,基因组热图,嵌套缩放,nested circos. Not for upstream analysis, dashboards, or illustrations. Template
+  authoring is create-template.'
 phi:
   environment: plugin:visualization
   attachTo:
   - Visualization
-  scripts:
-  - name: catalog
-    description: 'Look up bundled templates; it never ranks or guesses. No arguments: every family with its template ids and titles. family: that family''s templates with title, aliases, use_when, avoid_when, input_shape, to choose from. ids: full entries with input roles, example data, preview_markdown (the main preview.png), and variants (CONFIG options as preview_<name>.png with their own preview_markdown). alias: exact name lookup, empty when nothing matches. You choose the template; never invent ids. Embed preview_markdown unchanged and label it a template example. When variants exist, also embed those that illustrate a CONFIG option the user might want.'
-    run:
-    - python
-    - ./scripts/viz.py
-    - catalog
-    args:
-      type: object
-      additionalProperties: false
-      properties:
-        family:
-          type: string
-          description: A family id such as "scatter" or "heatmap".
-        ids:
-          type: array
-          items:
-            type: string
-          description: Template ids, for example ["scatter-volcano"].
-        alias:
-          type: string
-          description: A chart name such as "火山图" or "UpSet", matched exactly.
-    approval: read
-    output: ./schemas/viz-catalog.json
-    timeoutSeconds: 120
-  - name: profile
-    description: 'Count facts about input tables: per column the type (number/text), missing ("" or NA), min/max, distinct values, uniqueness, examples; other files beside the data; and, for each join, identifier overlap between two tables. It reads only. Data must be inside the project; copy external data in first.'
-    run:
-    - python
-    - ./scripts/viz.py
-    - profile
-    args:
-      type: object
-      additionalProperties: false
-      required:
-      - data_path
-      properties:
-        data_path:
-          type: string
-          format: input-path
-          description: The main CSV/TSV table inside the project.
-        tables:
-          type: array
-          items:
-            type: string
-            format: input-path
-          description: Companion tables or files, such as nodes.tsv or tree.nwk.
-        joins:
-          type: array
-          items:
-            type: string
-          description: Identifier checks as "links.tsv:from=nodes.tsv:id", naming tables by file name.
-    approval: read
-    output: ./schemas/viz-profile.json
-    timeoutSeconds: 120
-  - name: prepare
-    description: For a newly chosen template, copy its plot.R into the project and return its inputs, editable CONFIG/DATA PREPARATION sections, and which of its R packages are missing. With inputs and columns, also check your role=column mapping against the template's roles and report problems; it fixes nothing. Edit the copy, then call viz_render. For a revision of an existing prepared plot.R, edit that project copy directly; do not copy or reset the bundled template. An existing copy is kept unless reset is true. Data must be inside the project.
-    run:
-    - python
-    - ./scripts/viz.py
-    - prepare
-    args:
-      type: object
-      additionalProperties: false
-      required:
-      - template_id
-      - workdir
-      properties:
-        template_id:
-          type: string
-          description: A template_id from viz_catalog, for example "scatter-volcano".
-        workdir:
-          type: string
-          format: project-path
-          description: Directory for the copy, inside the project, for example "visualizations/volcano".
-        reset:
-          type: boolean
-          description: Discard an earlier copy and its edits and start again.
-        inputs:
-          type: array
-          items:
-            type: string
-            format: input-path
-          description: Input tables for the column check.
-        columns:
-          type: array
-          items:
-            type: string
-          description: Role mapping as "role=column", one per item, for example "effect_size=log2FC". Repeat a role for a multi-column role.
-    approval: write
-    output: ./schemas/viz-prepare.json
-    timeoutSeconds: 120
-  - name: render
-    description: 'Run a prepared plot.R on the input table(s) and write the figure, then check the file. The script, the inputs, and the output must be inside the project; copy external data in first. Returns the output path, format, size in pixels, and the QA result (failed check names). A missing R package or an R error comes back as a short message; do not install packages. A passing QA only means the file is sound: still look at the figure at final size for clipped labels, legends and misleading encodings.'
-    run:
-    - python
-    - ./scripts/viz.py
-    - render
-    args:
-      type: object
-      additionalProperties: false
-      required:
-      - script
-      - inputs
-      - output
-      properties:
-        script:
-          type: string
-          format: input-path
-          description: Path of the prepared plot.R (from viz_prepare).
-        inputs:
-          type: array
-          items:
-            type: string
-            format: input-path
-          description: Paths of the table(s) inside the project that the template takes, in the order viz_prepare listed them.
-        output:
-          type: string
-          format: project-path
-          description: 'Figure file to write: .png, .pdf or .svg, inside the project.'
-        timeout_seconds:
-          type: integer
-          minimum: 1
-          maximum: 900
-          default: 180
-    approval: write
-    output: ./schemas/viz-render.json
-    timeoutSeconds: 900
 ---
 
 # Omics Visualization

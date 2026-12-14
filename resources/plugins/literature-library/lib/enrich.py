@@ -32,7 +32,7 @@ from providers_http import (  # noqa: E402
 )
 
 DEFAULT_MOCK = (
-    Path(__file__).resolve().parents[4] / "tests" / "fixtures" / "enrich_mock_zheng.json"
+    Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "enrich_mock_zheng.json"
 )
 
 

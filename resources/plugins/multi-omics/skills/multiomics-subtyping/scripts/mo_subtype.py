@@ -150,15 +150,29 @@ def main() -> None:
                 tok = tok.strip()
                 if tok:
                     tr_specs.append(tok)
+    if tr_specs and len(tr_specs) != len(labeled):
+        fail(f"--transforms length ({len(tr_specs)}) must match --matrices length ({len(labeled)}).")
+
+    warnings: list[str] = []
+    max_block_samples = max(df_b.shape[1] for _, df_b, _ in raw_blocks)
+    if n_shared < max_block_samples:
+        warnings.append(
+            f"Complete-case intersection retained {n_shared} shared samples (largest input block had {max_block_samples} samples); verify missing-block selection bias."
+        )
+    if n_shared < 20:
+        warnings.append(
+            f"Small cohort (N={n_shared} < 20): SNF subtype boundaries and silhouette scores are sensitive to n_neighbors and mu; verify stability across n_neighbors settings."
+        )
 
     meta_df = None
-    if args.metadata:
+    if args.group_col and not args.metadata:
+        warnings.append(f"group_col '{args.group_col}' was supplied without --metadata; external label concordance skipped.")
+    elif args.metadata:
         meta_df = read_metadata_aligned(args.metadata, shared_samples, sample_col=args.sample_col)
         if args.group_col and args.group_col not in meta_df.columns:
             fail(f"group_col '{args.group_col}' not found in metadata columns: {list(meta_df.columns)}")
 
     k_nn = max(3, min(int(args.n_neighbors), max(3, n_shared - 2)))
-    warnings: list[str] = []
     if k_nn != int(args.n_neighbors):
         warnings.append(f"Clamped n_neighbors from {args.n_neighbors} to {k_nn} for N={n_shared} shared samples.")
 
@@ -253,6 +267,9 @@ def main() -> None:
                 sil_opt = sil_c
         selection_mode = "auto_eigengap_silhouette"
 
+    if not math.isfinite(sil_opt):
+        sil_opt = 0.0
+
     # Compute per-modality NMI concordance against the fused subtypes
     for m_idx, m_info in enumerate(mod_meta):
         lbl_m, _ = _spectral_labels(W_list[m_idx], k_opt, int(args.seed))
@@ -292,7 +309,8 @@ def main() -> None:
         }
     )
     if meta_df is not None and args.group_col:
-        assign_df[args.group_col] = meta_df[args.group_col].astype(str).to_numpy(copy=True)
+        ext_col_name = args.group_col if args.group_col not in assign_df.columns else f"meta_{args.group_col}"
+        assign_df[ext_col_name] = meta_df[args.group_col].astype(str).to_numpy(copy=True)
 
     assign_path = out_dir / "snf_cluster_assignments.tsv"
     assign_df.to_csv(assign_path, sep="\t", index=False, encoding="utf-8")
@@ -344,9 +362,9 @@ def main() -> None:
         "n_iters": int(args.n_iters),
     }
     artifacts = [
-        write_artifact(assign_path, "mo_subtype", "SNF Multi-Omics Subtype Assignments", inputs=inputs_all, parameters=params_meta, shape=assign_df.shape),
-        write_artifact(fused_path, "mo_subtype", "SNF Fused Sample Similarity Matrix", inputs=inputs_all, parameters=params_meta, shape=fused_df.shape),
-        write_artifact(fig_path, "mo_subtype", "SNF Fused Similarity Heatmap & Spectral Embedding", inputs=inputs_all, parameters=params_meta),
+        write_artifact(assign_path, "mo_subtype", "SNF Multi-Omics Subtype Assignments", inputs=inputs_all, parameters=params_meta, shape=assign_df.shape, skill="multiomics-subtyping"),
+        write_artifact(fused_path, "mo_subtype", "SNF Fused Sample Similarity Matrix", inputs=inputs_all, parameters=params_meta, shape=fused_df.shape, skill="multiomics-subtyping"),
+        write_artifact(fig_path, "mo_subtype", "SNF Fused Similarity Heatmap & Spectral Embedding", inputs=inputs_all, parameters=params_meta, skill="multiomics-subtyping"),
     ]
 
     emit(

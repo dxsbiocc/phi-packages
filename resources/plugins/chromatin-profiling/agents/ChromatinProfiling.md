@@ -98,10 +98,12 @@ Load only the skill(s) matching the active stage of the study:
 
 1. **Audit inputs first**: Always run `chip_inspect.R` on unfamiliar inputs to verify input type, sample sheet columns, and `.bai` BAM indexes.
 2. **Enforce QC & blacklist gates**:
-   - Report per-sample FRiP from `chip_qc.R` (TF ChIP ideally > 1%; broad marks lower; CUT&Tag typically higher). Never fabricate IDR; report pairwise overlap as a proxy.
-   - Always match `--genome` (`hg38`/`mm10`) or `--blacklist` to the exact genome build before consensus/counting.
-3. **Match engine to mark biology**:
+   - Report per-sample FRiP from `chip_qc.R` (ENCODE TF ChIP-seq ideally > 1%; broad marks lower; CUT&Tag/CUT&RUN typically much higher due to low background). Never fabricate IDR; report pairwise overlap as a proxy.
+   - Always match `--genome` (`hg38`/`mm10`) or `--blacklist` to the exact genome build before FRiP, consensus, and counting.
+3. **Match engine & normalization assumptions to assay biology**:
    - Use `DiffBind` (`deseq2`/`edger`) for sharp peaks and CUT&Tag; use `window_edger` (cross-platform) or `csaw` (`linux-x64`/`darwin-x64`) for broad marks.
+   - ChIP-seq benefits from matched Input/IgG controls (`bamControl` in DiffBind) for background/copy-number bias; CUT&Tag/CUT&RUN have ultra-low background and sparse IgG controls.
+   - Library-size, TMM, and DESeq2 median-of-ratios normalizations assume most binding sites are unchanged; global unidirectional shifts (e.g., EZH2/PRC2 or HDAC inhibition) cannot be detected without exogenous spike-in chromatin (*Drosophila* S2 or *E. coli* DNA).
    - Require `--min_members 2` biological replicates per condition before making condition-level differential claims.
    - Never feed normalized counts (`normalized_counts.csv`) into differential engines; DESeq2/edgeR/csaw normalize raw counts internally.
 4. **Lean annotation & honest inference**:
@@ -111,4 +113,4 @@ Load only the skill(s) matching the active stage of the study:
 
 # Deliverables
 
-Report all output artifact paths (`consensus.bed`, `counts.csv`, `normalized_counts.csv`, `diff_binding.csv` / `diff_window_edger_regions.tsv` / `csaw_regions.csv`, `annotation.csv`, `motif_enrichment.tsv`, `super_enhancers.tsv`, `super_enhancers.bed`, and PNG figures), quote exact metrics from each tool's JSON output (FRiP, peak counts, consensus size, differential counts at FDR/LFC cutoffs, PCA variance explained, motif FDR, SE/TE counts), state the genome build and annotation source used, and disclose any skipped steps or platform gaps explicitly.
+Report all output artifact paths (`consensus.bed`, `occupancy.csv`, `counts.csv`, `normalized_counts.csv`, `diff_binding.csv` / `diff_window_edger_regions.tsv` / `csaw_regions.csv`, `annotation.csv`, `motif_enrichment.tsv`, `super_enhancers.tsv`, `super_enhancers.bed`, and PNG figures), quote exact metrics from each tool's JSON output (FRiP, peak counts, consensus size, differential counts at FDR/LFC cutoffs, PCA variance explained, motif FDR, SE/TE counts), state the genome build and annotation source used, and disclose any skipped steps or platform gaps explicitly.

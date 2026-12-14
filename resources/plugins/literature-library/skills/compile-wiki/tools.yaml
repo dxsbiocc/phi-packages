@@ -1,0 +1,78 @@
+# Tool parameter specifications for compile-wiki
+skill: compile-wiki
+environment: phi:python@1
+tools:
+- name: wiki_pending
+  script: ./scripts/wiki_pending.py
+  run:
+  - python
+  - ./scripts/wiki_pending.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 120
+  description: List saved papers that have no wiki page yet and write one compile batch for the agent
+    to fill (see skill compile-wiki). Also lists concept pages that still need a Definition.
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    collection_id:
+      type: string
+      required: false
+    limit:
+      type: integer
+      required: false
+      description: Papers per batch, 1-25, default 10
+    publication_ids:
+      type: array[string]
+      required: false
+      description: Rewrite these papers even if a page exists
+    with_fulltext:
+      type: boolean
+      required: false
+      description: Add text from a saved PDF when there is one
+    fulltext_chars:
+      type: integer
+      required: false
+- name: wiki_apply
+  script: ./scripts/wiki_apply.py
+  run:
+  - python
+  - ./scripts/wiki_apply.py
+  approval: write
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 120
+  description: Validate the agent's batch results and write source pages, concept pages, index links and
+    tags. Each result is checked on its own.
+  params:
+    project_root:
+      type: string
+      format: project-path
+      required: true
+    collection_id:
+      type: string
+      required: false
+    response:
+      type: string
+      format: input-path
+      required: false
+      description: Default is raw/compile_batch_response.json in the vault
+- name: wiki_lint
+  script: ./scripts/wiki_lint.py
+  run:
+  - python
+  - ./scripts/wiki_lint.py
+  approval: read
+  output: ./schemas/tool-result.json
+  timeoutSeconds: 60
+  description: 'Check the wiki vault: papers missing from the index, broken links, orphan pages, stale
+    review banners, concepts without a Definition.'
+  params:
+    project_root:
+      type: string
+      format: input-path
+      required: true
+    collection_id:
+      type: string
+      required: false
