@@ -70,3 +70,60 @@ tools:
         type: string
         required: false
         description: Optional compound ID column name (auto-detected if omitted).
+
+  - name: mpo_pareto
+    script: ./scripts/chem_mpo_pareto.py
+    run: [python, ./scripts/chem_mpo_pareto.py]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Multi-Parameter Optimization (MPO) desirability and non-dominated Pareto
+      front prioritization combining potency (pIC50/pKi/IC50_nM/custom) with
+      computed physicochemical/ADMET descriptors (QED, cLogP, TPSA, SA score,
+      ESOL logS, PAINS/Brenk alerts).
+    params:
+      compounds:
+        type: string
+        format: input-path
+        required: true
+        description: Input TSV/CSV/SMI/SDF compound table with SMILES and optional potency/objective columns.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for mpo_pareto_ranked.tsv, pareto_front.tsv, and mpo_pareto.png.
+      smiles_col:
+        type: string
+        required: false
+        description: Optional SMILES column name (auto-detected if omitted).
+      id_col:
+        type: string
+        required: false
+        description: Optional compound ID column name (auto-detected if omitted).
+      potency_col:
+        type: string
+        required: false
+        description: Optional potency column name (e.g. pIC50, pKi, IC50_nM; auto-detected if present).
+      potency_scale:
+        type: string
+        enum: [auto, pIC50, nM, uM, higher_better, lower_better]
+        required: false
+        description: Potency scale for normalization (default auto).
+      objectives:
+        type: string
+        required: false
+        description: >-
+          Optional custom comma-separated objective spec
+          (e.g. pIC50:max:2.0,qed:max:1.0,clogp:range:1.0:3.5:1.0,sa_score:min:0.8).
+      alert_penalty:
+        type: number
+        required: false
+        description: Multiplicative MPO score penalty in (0, 1] when PAINS/Brenk alerts > 0 (default 0.5).
+      exclude_alerts_from_pareto:
+        type: boolean
+        required: false
+        description: Exclude PAINS/Brenk-flagged compounds from Pareto rank 1 (default false).
+      top_n:
+        type: integer
+        required: false
+        description: Number of top compounds highlighted in the MPO ranking plot (default 15).

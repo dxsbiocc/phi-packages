@@ -277,3 +277,69 @@ tools:
         format: output-dir
         default: results/pathway_integration
         description: Output directory.
+  - name: fusion_eval
+    script: ./scripts/mo_fusion_eval.R
+    run: [Rscript, ./scripts/mo_fusion_eval.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Multi-omics fusion benchmark comparing Single-Omics vs Early block-scaled
+      concatenation vs Late inner-CV stacking under zero-leakage repeated
+      stratified K-fold CV with paired DeLong (binary ROC-AUC) or Wilcoxon/bootstrap
+      (continuous R^2) incremental predictive value tests.
+    params:
+      matrices:
+        type: string
+        required: true
+        description: Comma-separated named matrices (name=path,name2=path2).
+      transforms:
+        type: string
+        required: false
+        description: Optional per-modality transforms (e.g. rna=zscore,microbiome=clr).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV containing outcome column.
+      sample_col:
+        type: string
+        default: sample
+        description: Sample ID column in metadata.
+      outcome_col:
+        type: string
+        required: true
+        description: Outcome column in metadata (binary class or continuous numeric trait).
+      task:
+        type: string
+        enum: [auto, binary, continuous]
+        default: auto
+        description: Prediction task (auto|binary|continuous).
+      positive_class:
+        type: string
+        required: false
+        description: Optional positive class label for binary classification.
+      folds:
+        type: integer
+        default: 5
+        description: Number of cross-validation folds (default 5).
+      repeats:
+        type: integer
+        default: 5
+        description: Number of repeated CV splits (default 5).
+      max_features:
+        type: integer
+        default: 500
+        description: Top variable features per modality selected inside each training fold (default 500).
+      lambda_grid:
+        type: string
+        default: 0.1,1,10,100
+        description: Comma-separated L2 ridge penalty grid (default 0.1,1,10,100).
+      seed:
+        type: integer
+        default: 42
+        description: Random seed (default 42).
+      output_dir:
+        type: string
+        format: output-dir
+        default: results/fusion_eval
+        description: Output directory.

@@ -25,6 +25,7 @@ Audit HTS screening plates (Z'-factor, SSMD, positive/negative control separatio
 | `pgx_dose_response.py` | Fit 4-parameter log-logistic Hill dose-response curves (IC50, EC50, Emax, AUC/AAC) with range-boundary censoring | [Usage](#pgx_dose_responsepy) |
 | `pgx_nca_pk.py` | Run WinNonlin/PKNCA Non-Compartmental Pharmacokinetic Analysis (Cmax, Tmax, Linear-Up/Log-Down AUC/AUMC, lambda_z, t1/2, CL/F, Vz/F) and FDA 80%-125% Bioequivalence | [Usage](#pgx_nca_pkpy) |
 | `pgx_pk_sim.py` | Simulate 1/2-compartment multi-dose steady-state PK profiles (Cmax_ss, Cmin_ss, R_ac), population 90% PI, and therapeutic window target attainment (PTA%) | [Usage](#pgx_pk_simpy) |
+| `pgx_pkpd_link.py` | Fit direct vs Sheiner effect-compartment (`ke0` hysteresis) Hill PK/PD models with AIC/BIC, nested F-test, and hysteresis loop collapse diagnostics | [Usage](#pgx_pkpd_linkpy) |
 
 ---
 
@@ -70,6 +71,20 @@ python ./scripts/pgx_nca_pk.py \
   --output_dir <output_dir> \
   --dose 100 \
   --reference_group Reference
+```
+
+---
+
+## `pgx_pkpd_link.py`
+
+### When to Use
+- Simultaneous PK/PD concentration-effect linking when pharmacodynamic effect lags behind plasma concentration (counter-clockwise hysteresis): compares Direct Hill vs Sheiner Effect-Compartment (`ke0`) models by `delta_aic` and nested F-test, reporting `ke0`, `t_half_ke0`, `EC50`, `Emax`, Hill slope, and hysteresis loop collapse percentage.
+
+### How to Use
+```bash
+python ./scripts/pgx_pkpd_link.py \
+  --pkpd_data <pkpd_data> \
+  --output_dir <output_dir>
 ```
 
 ---

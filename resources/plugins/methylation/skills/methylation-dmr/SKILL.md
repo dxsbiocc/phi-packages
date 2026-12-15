@@ -34,6 +34,7 @@ Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 | `meth_dmr.R` | Moderated $M$-value DMC testing + $|\Delta\beta|$ filtering + coordinate-based Stouffer-Z DMR calling | [Usage](#meth_dmrr) |
 | `meth_ewas.R` | Continuous/binary trait EWAS + $\lambda_{\text{GC}}$ / GC correction + Manhattan & QQ plots | [Usage](#meth_ewasr) |
 | `meth_clock.R` | Horvath/linear epigenetic age + `AgeAccelResid` / `IEAA` + calibration plots | [Usage](#meth_clockr) |
+| `meth_eqtm.R` | Covariate-adjusted cis-eQTM analysis linking DNA methylation to cis gene expression | [Usage](#meth_eqtmr) |
 
 ---
 
@@ -111,6 +112,24 @@ Rscript ./scripts/meth_clock.R \
   --age_col age --group_col condition \
   --covariates Neutro,CD4T,CD8T,NK,B \
   --output_dir results/clock
+```
+
+---
+
+## `meth_eqtm.R`
+
+### When to Use
+- Run when matched DNA methylation and normalized gene expression matrices are available across shared samples ($\ge 6$) to identify functional cis-eQTMs (e.g., promoter hypermethylation silencing vs gene-body activation) adjusted for covariates (`--covariates`).
+- Supply either an explicit `--pair_map` (`cpg_id, gene_id`) or coordinate tables (`--gene_coords` + `--cpg_coords` or `chr:pos` CpG IDs) with `--cis_window`.
+
+### How to Use
+```bash
+Rscript ./scripts/meth_eqtm.R \
+  --meth_matrix results/merged/beta_matrix.tsv \
+  --expr_matrix data/rna_vst.tsv \
+  --pair_map data/cis_pairs.tsv \
+  --metadata data/samples.tsv --covariates age,sex \
+  --output_dir results/eqtm
 ```
 
 ---

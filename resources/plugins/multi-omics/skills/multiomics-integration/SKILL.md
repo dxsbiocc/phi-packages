@@ -41,6 +41,7 @@ Heavy, containerized, multi-hour, or GPU-accelerated multi-omics computation **m
 | `mo_factor_integration.R` | Unsupervised block-balanced `FactoMineR::MFA` ($1/\sigma_1$ scaling), per-block $R^2$ & top loadings | [Usage](#mo_factor_integrationr) |
 | `mo_diablo.R` | Supervised sparse `mixOmics::block.splsda` (DIABLO), M-fold CV BER, biomarker panel & Circos plot | [Usage](#mo_diablor) |
 | `mo_pathway_integration.R` | Per-modality `fgseaMultilevel` + directional Stouffer / Fisher multi-omics pathway meta-enrichment | [Usage](#mo_pathway_integrationr) |
+| `mo_fusion_eval.R` | Zero-leakage repeated CV benchmark comparing Single-Omics vs Early vs Late stacking with paired DeLong/Wilcoxon incremental value tests | [Usage](#mo_fusion_evalr) |
 
 ---
 
@@ -153,6 +154,22 @@ Rscript ./scripts/mo_pathway_integration.R \
   --de_tables rna=results/rna/de_results.tsv,protein=results/prot/de_results.tsv \
   --species "Homo sapiens" --category H --meta_method stouffer \
   --output_dir results/pathway_integration
+```
+
+---
+
+## `mo_fusion_eval.R`
+
+### When to Use
+- Whenever you need rigorous proof of **incremental predictive value** from combining 2+ omics modalities over the best single omics: compares each Single-Omics model vs Early block-scaled concatenation vs Late inner-CV stacking under zero-leakage repeated stratified $K$-fold CV with paired DeLong ($\Delta\text{AUC}$) or paired Wilcoxon/bootstrap ($\Delta R^2$) tests.
+
+### How to Use
+```bash
+Rscript ./scripts/mo_fusion_eval.R \
+  --matrices rna=data/rna_norm.tsv,protein=data/prot_log2.tsv \
+  --metadata data/samples.tsv --outcome_col response \
+  --folds 5 --repeats 5 \
+  --output_dir results/fusion_eval
 ```
 
 ---

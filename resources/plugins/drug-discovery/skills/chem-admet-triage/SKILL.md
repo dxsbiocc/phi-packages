@@ -23,6 +23,7 @@ Compute physicochemical descriptors, QED, synthetic accessibility (SA), Lipinski
 | --- | --- | --- |
 | `chem_medchem_triage.py` | Run medicinal chemistry triage: Lipinski/Veber/QED/Fsp3 descriptors, PAINS/Brenk structural alerts, and Butina diversity clustering | [Usage](#chem_medchem_triagepy) |
 | `chem_admet_profile.py` | Profile physicochemical ADMET and safety liabilities: BOILED-Egg HIA/BBB, ESOL solubility, and hERG/DILI/phospholipidosis flags | [Usage](#chem_admet_profilepy) |
+| `chem_mpo_pareto.py` | Multi-Parameter Optimization (MPO) desirability scoring and non-dominated Pareto front prioritization combining potency with QED/ADMET/SA | [Usage](#chem_mpo_paretopy) |
 
 ---
 
@@ -53,6 +54,22 @@ python ./scripts/chem_admet_profile.py \
   --output_dir <output_dir>
 ```
 Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `chem_mpo_pareto.py`
+
+### When to Use
+- Lead optimization and compound series prioritization when balancing competing objectives (potency `pIC50`/`IC50_nM`, `QED`, `cLogP`, `TPSA`, `SA_score`, `ESOL logS`, and PAINS/Brenk alerts) via Derringer-Suich composite desirability and non-dominated Pareto front ranking (`pareto_rank = 1, 2, ...`).
+
+### How to Use
+```bash
+python ./scripts/chem_mpo_pareto.py \
+  --compounds <compounds> \
+  --potency_col pIC50 \
+  --output_dir <output_dir>
+```
+Verify the structured JSON output on stdout and inspect `mpo_pareto_ranked.tsv`, `pareto_front.tsv`, and `mpo_pareto.png` before proceeding.
 
 ---
 

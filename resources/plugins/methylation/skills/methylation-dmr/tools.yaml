@@ -295,3 +295,82 @@ tools:
         format: project-path
         required: true
         description: Output directory for epigenetic_age.tsv, clock_summary.tsv, and meth_clock.png.
+
+  - name: eqtm
+    script: ./scripts/meth_eqtm.R
+    run: [Rscript, ./scripts/meth_eqtm.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Run cis-Expression Quantitative Trait Methylation (cis-eQTM) analysis
+      linking matched DNA methylation (beta/M-value) and gene expression
+      matrices via covariate-adjusted partial OLS regression across explicit or
+      coordinate-window cis CpG-gene pairs, reporting partial r, slope, SE,
+      R^2, exact t-statistics, BH FDR, and negative-silencing enrichment.
+    params:
+      meth_matrix:
+        type: string
+        format: input-path
+        required: true
+        description: CpG/probe x sample beta-value (0..1) or M-value matrix TSV/CSV.
+      expr_matrix:
+        type: string
+        format: input-path
+        required: true
+        description: Gene x sample normalized expression matrix TSV/CSV (e.g. log2-CPM, VST).
+      pair_map:
+        type: string
+        format: input-path
+        required: false
+        description: Optional explicit cis CpG-gene pair table (cpg_id, gene_id, optional tss_dist, region).
+      cpg_coords:
+        type: string
+        format: input-path
+        required: false
+        description: Optional CpG coordinate table (cpg_id, chrom, pos) when --pair_map is omitted.
+      gene_coords:
+        type: string
+        format: input-path
+        required: false
+        description: Optional gene TSS table (gene_id, chrom, tss or start/end/strand) when --pair_map is omitted.
+      cis_window:
+        type: integer
+        default: 500000
+        required: false
+        description: Maximum |pos - tss| distance in bp for coordinate-based cis pairing (default 500000).
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV containing covariates.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional confounder columns in metadata (e.g. age, sex, batch, cell fractions).
+      meth_scale:
+        type: string
+        enum: [beta, m_value]
+        default: beta
+        required: false
+        description: Methylation scale for regression (default beta).
+      fdr_cutoff:
+        type: number
+        default: 0.05
+        required: false
+        description: BH FDR significance cutoff (default 0.05).
+      min_abs_r:
+        type: number
+        default: 0.0
+        required: false
+        description: Optional minimum |partial_r| threshold for significant cis-eQTM calls (default 0.0).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for eqtm_results.tsv, eqtm_summary.tsv, and meth_eqtm.png.

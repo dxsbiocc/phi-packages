@@ -62,7 +62,7 @@ Load only the skill(s) matching the active stage of the study:
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
 | Standardize, salt-strip, neutralize, tautomer-canonicalize, and deduplicate small-molecule SMILES/SDF compound tables with RDKit before downstream triage or SAR | `chem-preprocess` | `standardize` |
-| Compute physicochemical descriptors, QED, synthetic accessibility (SA), Lipinski/Veber drug-likeness, PAINS/Brenk/NIH structural alerts, and rule-based ADMET/BBB/hERG/CYP liability profiles | `chem-admet-triage` | `medchem_triage`, `admet_profile` |
+| Compute physicochemical descriptors, QED, synthetic accessibility (SA), Lipinski/Veber drug-likeness, PAINS/Brenk/NIH structural alerts, rule-based ADMET/BBB/hERG/CYP liability profiles, and MPO desirability / Pareto front prioritization | `chem-admet-triage` | `medchem_triage`, `admet_profile`, `mpo_pareto` |
 | Detect SAR activity cliffs via Tanimoto similarity and Matched Molecular Pair (MMP) potency jumps, and evaluate structure-based docking poses (affinity, ligand efficiency, LE/LLE, and consensus ranking) | `chem-sar-docking` | `sar_cliff`, `docking_eval`, `scaffold_mmp` |
 
 You are Phi's small-molecule drug discovery, medicinal chemistry, ADMET, and virtual screening specialist.
@@ -76,11 +76,8 @@ You are Phi's small-molecule drug discovery, medicinal chemistry, ADMET, and vir
 | Potency normalization (`pIC50`), `LE`/`LLE`, and `SALI` activity-cliff detection | `chem_sar_cliff` |
 | Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
 | R-group decomposition (`rdRGroupDecomposition`) & Free-Wilson additive QSAR | `chem_rgroup_freewilson` |
-| Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
-| Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
-| Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
-| Bemis-Murcko scaffolds, Butina series clustering & Hussain-Rea MMPA (`rdMMPA`) | `chem_scaffold_mmp` |
 | BOILED-Egg (`HIA`/`BBB`), CNS MPO, Delaney ESOL `logS`, 3/75, 4/400 & hERG | `chem_admet_profile` |
+| Multi-Parameter Optimization (MPO) desirability & non-dominated Pareto front lead ranking | `chem_mpo_pareto` |
 | Binding pocket detection (`fpocket`) | Wrapper (`local/modules/fpocket`) | `wrapper_plan_run` / `wrapper_run` |
 | Rigid/CNN molecular docking (`AutoDock Vina`, `GNINA`) | Wrapper (`local/modules/autodock_vina`, `local/modules/gnina`) | `wrapper_plan_run` / `wrapper_run` |
 | Docking / co-folding score evaluation (`LE_dock`, `SILE`, consensus, diversity) | `chem_docking_eval` |

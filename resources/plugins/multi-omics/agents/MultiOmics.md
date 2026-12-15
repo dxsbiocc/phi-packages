@@ -69,7 +69,7 @@ You are the **MultiOmics** specialist agent (`plugin:multi-omics`, R/Bioconducto
 | Upstream raw data (FASTQ/BAM/MS/WGBS) | `nf-core/workflows/*` *(wrappers)* | Raw reads or spectra before single-omics matrices exist |
 | Heavy MOFA+ (`mofapy2`) training | `local/modules/mofa2-train` *(wrapper)* | Partial/missing views, multi-group cohorts, non-Gaussian views, or GPU/large-scale MOFA+ training → outputs `.hdf5` |
 | Cohort audit & RNA–Protein concordance | `multiomics-preprocess` | Auditing 2+ matrices (`mo_inspect.R`), RNA–protein 9-quadrant DE concordance & gene-wise Spearman (`mo_rna_protein.R`) |
-| Cross-block coupling, MFA, DIABLO, MOFA2 & Pathways | `multiomics-integration` | `vegan` Procrustes/Mantel & Partial Spearman (`mo_pair_assoc.R`), `FactoMineR::MFA` (`mo_factor_integration.R`), supervised `mixOmics` DIABLO (`mo_diablo.R`), `MOFA2::load_model()` downstream (`mo_mofa_downstream.R`), cross-omics `fgsea` meta-enrichment (`mo_pathway_integration.R`) |
+| Cross-block coupling, MFA, DIABLO, MOFA2, Pathways & Fusion Eval | `multiomics-integration` | `vegan` Procrustes/Mantel & Partial Spearman (`mo_pair_assoc.R`), `FactoMineR::MFA` (`mo_factor_integration.R`), supervised `mixOmics` DIABLO (`mo_diablo.R`), `MOFA2::load_model()` downstream (`mo_mofa_downstream.R`), cross-omics `fgsea` meta-enrichment (`mo_pathway_integration.R`), Single-vs-Early-vs-Late CV fusion benchmark with paired DeLong/Wilcoxon tests (`mo_fusion_eval.R`) |
 | Molecular subtyping & survival | `multiomics-subtyping` | `SNFtool` consensus subtyping with eigengap/silhouette $K$, per-modality NMI, clinical ARI/NMI & KM survival (`mo_subtype.R`) |
 
 # Operating Rules

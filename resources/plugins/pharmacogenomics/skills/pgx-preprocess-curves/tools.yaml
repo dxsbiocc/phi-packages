@@ -236,3 +236,63 @@ tools:
         type: integer
         required: false
         description: Random seed for population simulation (default 42).
+
+  - name: pkpd_link
+    script: ./scripts/pgx_pkpd_link.py
+    run: [python, ./scripts/pgx_pkpd_link.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Direct vs Sheiner Effect-Compartment (ke0 hysteresis) PK/PD link
+      modeling: fits Hill Emax/Imax models to plasma concentration Cp(t) and
+      exact effect-site concentration Ce(t), compares AIC/BIC and nested F-test,
+      quantifies hysteresis loop collapse, and estimates ke0, t1/2_ke0, EC50,
+      Emax, and Hill slope.
+    params:
+      pkpd_data:
+        type: string
+        format: input-path
+        required: true
+        description: Input TSV/CSV with time, plasma concentration (conc/cp), effect, and optional subject_id.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for pkpd_model_comparison.tsv, pkpd_predictions.tsv, and pkpd_hysteresis.png.
+      time_col:
+        type: string
+        required: false
+        description: Optional time column name (auto-detected if omitted).
+      conc_col:
+        type: string
+        required: false
+        description: Optional plasma concentration column name (auto-detected if omitted).
+      effect_col:
+        type: string
+        required: false
+        description: Optional PD effect column name (auto-detected if omitted).
+      subject_col:
+        type: string
+        required: false
+        description: Optional subject/profile ID column name.
+      direction:
+        type: string
+        enum: [auto, stimulatory, inhibitory]
+        required: false
+        description: Pharmacodynamic response direction (default auto).
+      fix_hill:
+        type: boolean
+        required: false
+        description: Fix Hill slope gamma = 1.0 (default false).
+      time_unit:
+        type: string
+        required: false
+        description: Time unit label for plots (default h).
+      conc_unit:
+        type: string
+        required: false
+        description: Concentration unit label for plots (default ng/mL).
+      effect_unit:
+        type: string
+        required: false
+        description: Effect unit label for plots (default Effect).
