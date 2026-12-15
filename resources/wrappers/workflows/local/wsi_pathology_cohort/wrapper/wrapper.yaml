@@ -1,0 +1,73 @@
+# Agent-facing wrapper adapter for local/workflows/wsi_pathology_cohort.
+# Follows docs/contracts/wrapper.md.
+id: local/workflows/wsi_pathology_cohort
+name: WSI Pathology Cohort Tiling & Stain Features Pipeline
+summary: >-
+  Batch Nextflow cohort workflow consuming a slidesheet.csv (from
+  path_idc_manifest) to run WSI_TILING and WSI_STAIN_FEATURES in parallel across
+  all whole-slide images, publishing per-slide feature TSVs/NPZs plus a merged
+  cohort_summary.tsv, cohort_tile_features.tsv, and cohort_manifest.json ready
+  for slide-level pooling and patient-grouped MIL modeling.
+params:
+  slidesheet:
+    kind: input
+    type: file
+    required: true
+    description: Input cohort slidesheet (.csv or .tsv) containing slide_id and file_path columns (optional patient_id, mpp).
+  tile_size_px:
+    kind: option
+    type: integer
+    required: false
+    minimum: 32
+    description: Square tile width/height in pixels at the chosen pyramid level (default 256).
+  stride_px:
+    kind: option
+    type: integer
+    required: false
+    minimum: 0
+    description: Tile grid stride in pixels (0 defaults to tile_size_px for non-overlapping tiles).
+  level:
+    kind: option
+    type: integer
+    required: false
+    minimum: 0
+    description: Exact integer pyramid level to tile (default 0).
+  mpp:
+    kind: option
+    type: number
+    required: false
+    description: Optional global level-0 microns-per-pixel override when absent from slidesheet/headers (0 disables override).
+  min_tissue_frac:
+    kind: option
+    type: number
+    required: false
+    description: Minimum tissue fraction in [0, 1] required to emit a tile (default 0.10).
+  stain_norm:
+    kind: option
+    type: string
+    required: false
+    description: Stain normalization mode (none or reinhard; default none).
+    enum:
+      - none
+      - reinhard
+  hematoxylin_threshold:
+    kind: option
+    type: number
+    required: false
+    description: Hematoxylin optical-density threshold for nuclear area fraction proxy (default 0.25).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for cohort_summary.tsv, cohort_tile_features.tsv, cohort_manifest.json, and per-slide artifacts.
+outputs:
+  cohort_summary_tsv:
+    type: file
+    path: ${outdir}/cohort_summary.tsv
+    primary: true
+  cohort_tile_features_tsv:
+    type: file
+    path: ${outdir}/cohort_tile_features.tsv
+  cohort_manifest_json:
+    type: file
+    path: ${outdir}/cohort_manifest.json

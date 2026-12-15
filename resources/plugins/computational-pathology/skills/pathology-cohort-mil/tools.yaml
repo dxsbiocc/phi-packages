@@ -1,0 +1,115 @@
+# Tool parameter specifications for pathology-cohort-mil
+skill: pathology-cohort-mil
+environment: plugin:computational-pathology
+
+tools:
+  - name: slide_pooling
+    script: ./scripts/path_slide_pooling.py
+    run: [python, ./scripts/path_slide_pooling.py]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Aggregate tile-level WSI morphology features (from a merged cohort TSV or
+      directory of per-slide TSV/NPZ files) into a slide-level feature matrix
+      using summary quantiles, nuclear-density weighting, or mean/std pooling.
+    params:
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for slide_level_features.tsv and cohort_slide_pooling_qc.png.
+      tiles:
+        type: string
+        format: input-path
+        required: false
+        description: Merged cohort tile features table (.tsv/.csv/.parquet) with a slide_id column.
+      tiles_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Directory containing per-slide *.tile_features.tsv or *.tsv files (alternative to --tiles).
+      embeddings_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Optional directory containing per-slide *.npz tile embedding archives to pool alongside or instead of TSV features.
+      pooling:
+        type: string
+        required: false
+        description: "Pooling strategy: summary_stats (default), nuclear_weighted, or mean_std."
+      min_tiles_per_slide:
+        type: integer
+        required: false
+        description: Minimum valid tiles required to retain a slide (default 5).
+
+  - name: cohort_mil
+    script: ./scripts/path_cohort_mil.py
+    run: [python, ./scripts/path_cohort_mil.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Run patient-grouped, leak-free cross-validated cohort modeling on
+      slide-level features (L2 logistic/ridge baseline) or tile-level bags
+      (tanh-attention MIL), reporting OOF AUROC/AUPRC or R2/Spearman r, feature
+      weights, optional per-tile attention scores, and diagnostic figures.
+    params:
+      labels:
+        type: string
+        format: input-path
+        required: true
+        description: Cohort labels table (.tsv/.csv) containing slide_id, target column, and patient_id column.
+      target_col:
+        type: string
+        required: true
+        description: Target column name in --labels (binary 0/1 or two-class label, or continuous numeric outcome).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for mil_cv_predictions.tsv, mil_feature_importance.tsv, optional mil_tile_attention.tsv, and mil_cv_performance.png.
+      slide_features:
+        type: string
+        format: input-path
+        required: false
+        description: Slide-level feature table from path_slide_pooling (required for pooled_linear mode).
+      tile_features:
+        type: string
+        format: input-path
+        required: false
+        description: Cohort tile-level feature table with slide_id (required for attention_mil mode).
+      mode:
+        type: string
+        required: false
+        description: "Model architecture: pooled_linear (default) or attention_mil."
+      task:
+        type: string
+        required: false
+        description: "Task type: auto (default), binary, or regression."
+      patient_col:
+        type: string
+        required: false
+        description: Patient grouping column in --labels to prevent cross-fold patient leakage (default patient_id).
+      allow_slide_as_patient:
+        type: boolean
+        required: false
+        description: Allow falling back to slide_id when --patient-col is absent (only when slides are 1:1 with patients).
+      n_splits:
+        type: integer
+        required: false
+        description: Number of patient-grouped cross-validation folds (default 5).
+      l2_reg:
+        type: number
+        required: false
+        description: L2 regularization strength (default 1.0).
+      attention_dim:
+        type: integer
+        required: false
+        description: Hidden dimension for tanh-attention MIL (default 8).
+      n_permutations:
+        type: integer
+        required: false
+        description: Optional patient-level label permutations for empirical p-value (default 0).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for reproducible CV splits and MIL initialization (default 42).

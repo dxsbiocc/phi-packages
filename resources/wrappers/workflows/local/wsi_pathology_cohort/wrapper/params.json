@@ -1,0 +1,11 @@
+{
+  "slidesheet": null,
+  "tile_size_px": 256,
+  "stride_px": 0,
+  "level": 0,
+  "mpp": 0,
+  "min_tissue_frac": 0.1,
+  "stain_norm": "none",
+  "hematoxylin_threshold": 0.25,
+  "outdir": "results/wsi_pathology_cohort"
+}

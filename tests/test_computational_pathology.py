@@ -16,8 +16,10 @@ PLUGIN_ROOT = REPO_ROOT / "resources" / "plugins" / "computational-pathology"
 INGEST_SCRIPTS = PLUGIN_ROOT / "skills" / "pathology-ingest-qc" / "scripts"
 BRIDGE_SCRIPTS = PLUGIN_ROOT / "skills" / "pathology-spatial-bridge" / "scripts"
 MORPH_SCRIPTS = PLUGIN_ROOT / "skills" / "pathology-morphology-features" / "scripts"
+MIL_SCRIPTS = PLUGIN_ROOT / "skills" / "pathology-cohort-mil" / "scripts"
 TILE_WSI_SCRIPT = REPO_ROOT / "resources" / "wrappers" / "modules" / "local" / "wsi_tiling" / "bin" / "tile_wsi.py"
 STAIN_FEAT_SCRIPT = REPO_ROOT / "resources" / "wrappers" / "modules" / "local" / "wsi_stain_features" / "bin" / "extract_tile_features.py"
+COHORT_AGG_SCRIPT = REPO_ROOT / "resources" / "wrappers" / "workflows" / "local" / "wsi_pathology_cohort" / "bin" / "aggregate_cohort_summaries.py"
 
 CORE_DEPS = ("click", "numpy", "pandas", "scipy", "PIL", "matplotlib")
 HAS_CORE_DEPS = all(importlib.util.find_spec(mod) is not None for mod in CORE_DEPS)
@@ -845,6 +847,370 @@ class ComputationalPathologyE2ETest(unittest.TestCase):
         self.assertEqual(proc2.returncode, 0, msg=f"STDOUT:{proc2.stdout}\nSTDERR:{proc2.stderr}")
         cdf2 = pd.read_csv(out_dir2 / "pathology_gene_correlations.tsv", sep="\t")
         self.assertNotIn("x_um", set(cdf2["gene"]))
+
+    def test_15_cohort_aggregator_and_slide_pooling(self) -> None:
+        import numpy as np
+        import pandas as pd
+
+        # Run tile_wsi + extract_tile_features for 2 synthetic slides, then aggregate via cohort workflow bin script
+        cohort_dir = self.tmp / "p3_cohort"
+        tiling_jsons: list[str] = []
+        feat_jsons: list[str] = []
+        feat_tsvs: list[str] = []
+        sheet_rows: list[dict[str, str]] = []
+
+        for idx, (sid, pid) in enumerate([("SLIDE_A", "PAT_01"), ("SLIDE_B", "PAT_02")]):
+            s_dir = cohort_dir / sid
+            t_tsv = s_dir / f"{sid}.tiles.tsv"
+            t_json = s_dir / f"{sid}.tiling_summary.json"
+            t_png = s_dir / "tiles_png"
+            p1 = _run_py(
+                TILE_WSI_SCRIPT,
+                "--input", str(self.slide_path),
+                "--slide-id", sid,
+                "--tile-size-px", "128",
+                "--mpp", "0.5",
+                "--save-tiles-dir", str(t_png),
+                "--out-tsv", str(t_tsv),
+                "--out-json", str(t_json),
+            )
+            self.assertEqual(p1.returncode, 0, msg=f"STDOUT:{p1.stdout}\nSTDERR:{p1.stderr}")
+
+            f_tsv = s_dir / f"{sid}.tile_features.tsv"
+            f_npz = s_dir / f"{sid}.tile_embeddings.npz"
+            f_json = s_dir / f"{sid}.feature_summary.json"
+            p2 = _run_py(
+                STAIN_FEAT_SCRIPT,
+                "--tiles-tsv", str(t_tsv),
+                "--tiles-dir", str(t_png),
+                "--slide-id", sid,
+                "--out-tsv", str(f_tsv),
+                "--out-npz", str(f_npz),
+                "--out-json", str(f_json),
+            )
+            self.assertEqual(p2.returncode, 0, msg=f"STDOUT:{p2.stdout}\nSTDERR:{p2.stderr}")
+            tiling_jsons.append(str(t_json))
+            feat_jsons.append(str(f_json))
+            feat_tsvs.append(str(f_tsv))
+            sheet_rows.append({"slide_id": sid, "patient_id": pid, "file_path": str(self.slide_path)})
+
+        slidesheet = cohort_dir / "slidesheet.csv"
+        pd.DataFrame(sheet_rows).to_csv(slidesheet, index=False)
+
+        out_sum = cohort_dir / "cohort_summary.tsv"
+        out_tiles = cohort_dir / "cohort_tile_features.tsv"
+        out_man = cohort_dir / "cohort_manifest.json"
+        p_agg = _run_py(
+            COHORT_AGG_SCRIPT,
+            "--tiling-jsons", *tiling_jsons,
+            "--feature-jsons", *feat_jsons,
+            "--feature-tsvs", *feat_tsvs,
+            "--slidesheet", str(slidesheet),
+            "--out-summary-tsv", str(out_sum),
+            "--out-cohort-tiles-tsv", str(out_tiles),
+            "--out-manifest-json", str(out_man),
+        )
+        self.assertEqual(p_agg.returncode, 0, msg=f"STDOUT:{p_agg.stdout}\nSTDERR:{p_agg.stderr}")
+        sum_df = pd.read_csv(out_sum, sep="\t")
+        self.assertEqual(len(sum_df), 2)
+        self.assertEqual(set(sum_df["patient_id"]), {"PAT_01", "PAT_02"})
+        merged_tiles = pd.read_csv(out_tiles, sep="\t")
+        self.assertEqual(len(merged_tiles), 16)
+
+        # Now test path_slide_pooling.py across summary_stats and nuclear_weighted modes
+        pool_dir = self.tmp / "p3_pool"
+        p_pool = _run_py(
+            MIL_SCRIPTS / "path_slide_pooling.py",
+            "--tiles", str(out_tiles),
+            "--pooling", "nuclear_weighted",
+            "--min-tiles-per-slide", "5",
+            "--output-dir", str(pool_dir),
+        )
+        self.assertEqual(p_pool.returncode, 0, msg=f"STDOUT:{p_pool.stdout}\nSTDERR:{p_pool.stderr}")
+        pdf = pd.read_csv(pool_dir / "slide_level_features.tsv", sep="\t")
+        self.assertEqual(len(pdf), 2)
+        self.assertIn("hema_od_mean__wmean", pdf.columns)
+        self.assertTrue((pool_dir / "cohort_slide_pooling_qc.png").exists())
+        self.assertTrue((pool_dir / "slide_level_features.tsv.phi-artifact.json").exists())
+
+    def test_16_cohort_mil_patient_leakage_guard_and_attention_mil(self) -> None:
+        import numpy as np
+        import pandas as pd
+
+        rng = np.random.default_rng(123)
+        # 12 patients (6 pos, 6 neg), 2 slides per patient (24 slides total), 10 tiles per slide
+        # Strong signal in hema_od_mean + nuclear_area_frac for positive patients
+        label_rows: list[dict[str, object]] = []
+        tile_rows: list[dict[str, object]] = []
+        for p_idx in range(12):
+            pid = f"PAT_{p_idx:02d}"
+            y_val = 1 if p_idx >= 6 else 0
+            for s_rep in range(2):
+                sid = f"{pid}_S{s_rep}"
+                label_rows.append({"slide_id": sid, "patient_id": pid, "subtype": y_val, "score": float(y_val * 2.0 + rng.normal(0, 0.2))})
+                for t_idx in range(10):
+                    # In positive slides, 3 "tumor" tiles carry high nuclear signal; remaining 7 are normal stroma
+                    is_key = (y_val == 1) and (t_idx < 3)
+                    hema = (0.75 if is_key else 0.25) + float(rng.normal(0, 0.04))
+                    nuc = (0.65 if is_key else 0.15) + float(rng.normal(0, 0.04))
+                    eosin = 0.40 + float(rng.normal(0, 0.05))
+                    tile_rows.append(
+                        {
+                            "slide_id": sid,
+                            "tile_id": f"{sid}_T{t_idx}",
+                            "hema_od_mean": hema,
+                            "nuclear_area_frac": nuc,
+                            "eosin_od_mean": eosin,
+                            "gray_entropy": 3.5 + float(rng.normal(0, 0.3)),
+                        }
+                    )
+
+        labels_tsv = self.tmp / "mil_labels.tsv"
+        tiles_tsv = self.tmp / "mil_tiles.tsv"
+        pd.DataFrame(label_rows).to_csv(labels_tsv, sep="\t", index=False)
+        pd.DataFrame(tile_rows).to_csv(tiles_tsv, sep="\t", index=False)
+
+        # 1. Slide pooling + pooled_linear binary CV
+        pool_dir = self.tmp / "mil_pool"
+        p_pool = _run_py(
+            MIL_SCRIPTS / "path_slide_pooling.py",
+            "--tiles", str(tiles_tsv),
+            "--pooling", "summary_stats",
+            "--min-tiles-per-slide", "5",
+            "--output-dir", str(pool_dir),
+        )
+        self.assertEqual(p_pool.returncode, 0, msg=f"STDOUT:{p_pool.stdout}\nSTDERR:{p_pool.stderr}")
+
+        lin_dir = self.tmp / "mil_linear"
+        p_lin = _run_py(
+            MIL_SCRIPTS / "path_cohort_mil.py",
+            "--slide-features", str(pool_dir / "slide_level_features.tsv"),
+            "--labels", str(labels_tsv),
+            "--target-col", "subtype",
+            "--patient-col", "patient_id",
+            "--mode", "pooled_linear",
+            "--n-splits", "3",
+            "--n-permutations", "50",
+            "--output-dir", str(lin_dir),
+        )
+        self.assertEqual(p_lin.returncode, 0, msg=f"STDOUT:{p_lin.stdout}\nSTDERR:{p_lin.stderr}")
+        lin_out = json.loads(p_lin.stdout)
+        self.assertTrue(lin_out["patient_leakage_verified"])
+        self.assertGreater(lin_out["metrics"]["oof_auroc"], 0.90)
+        self.assertLess(lin_out["metrics"]["permutation_p_value"], 0.10)
+        self.assertTrue((lin_dir / "mil_cv_performance.png").exists())
+
+        # Verify strictly zero patient overlap across folds in emitted predictions
+        pred_df = pd.read_csv(lin_dir / "mil_cv_predictions.tsv", sep="\t")
+        for pid, grp in pred_df.groupby("patient_id"):
+            self.assertEqual(grp["fold"].nunique(), 1, msg=f"Patient {pid} leaked across folds!")
+
+        # 2. attention_mil mode on tile-level bags -> high AUROC + per-tile attention export
+        attn_dir = self.tmp / "mil_attn"
+        p_attn = _run_py(
+            MIL_SCRIPTS / "path_cohort_mil.py",
+            "--tile-features", str(tiles_tsv),
+            "--labels", str(labels_tsv),
+            "--target-col", "subtype",
+            "--patient-col", "patient_id",
+            "--mode", "attention_mil",
+            "--n-splits", "3",
+            "--attention-dim", "6",
+            "--output-dir", str(attn_dir),
+        )
+        self.assertEqual(p_attn.returncode, 0, msg=f"STDOUT:{p_attn.stdout}\nSTDERR:{p_attn.stderr}")
+        attn_out = json.loads(p_attn.stdout)
+        self.assertGreater(attn_out["metrics"]["oof_auroc"], 0.85)
+        attn_df = pd.read_csv(attn_dir / "mil_tile_attention.tsv", sep="\t")
+        self.assertEqual(len(attn_df), 240)
+
+        # 3. Missing patient_id rejected cleanly unless --allow-slide-as-patient is passed
+        no_pat_labels = self.tmp / "mil_labels_nopat.tsv"
+        pd.DataFrame(label_rows).drop(columns=["patient_id"]).to_csv(no_pat_labels, sep="\t", index=False)
+        bad_leak = _run_py(
+            MIL_SCRIPTS / "path_cohort_mil.py",
+            "--slide-features", str(pool_dir / "slide_level_features.tsv"),
+            "--labels", str(no_pat_labels),
+            "--target-col", "subtype",
+            "--output-dir", str(self.tmp / "mil_bad_leak"),
+        )
+        self.assertNotEqual(bad_leak.returncode, 0)
+
+    def test_17_adversarial_phase3_cohort_and_mil(self) -> None:
+        import numpy as np
+        import pandas as pd
+
+        # 1. Cohort aggregator: strips PHI columns (PatientName, MRN) & preserves dotted slide_id
+        adv_c = self.tmp / "p3_adv_cohort"
+        adv_c.mkdir(parents=True, exist_ok=True)
+        dotted_sid = "TCGA-05-4244.01Z"
+        t_json = adv_c / f"{dotted_sid}.tiling_summary.json"
+        f_json = adv_c / f"{dotted_sid}.feature_summary.json"
+        f_tsv = adv_c / f"{dotted_sid}.tile_features.tsv"
+        t_json.write_text(json.dumps({"n_tiles_emitted": 6, "level": 0, "mpp_used": 0.5}), encoding="utf-8")
+        f_json.write_text(json.dumps({"n_tiles_extracted": 6, "n_tiles_missing": 0}), encoding="utf-8")
+        pd.DataFrame(
+            {
+                "tile_id": [f"T{i}" for i in range(6)],
+                "hema_od_mean": [0.4 + 0.01 * i for i in range(6)],
+                "PatientName": ["DOE^JOHN"] * 6,
+            }
+        ).to_csv(f_tsv, sep="\t", index=False)
+        sheet = adv_c / "slidesheet.csv"
+        pd.DataFrame(
+            [{"slide_id": dotted_sid, "patient_id": "PAT_DOT", "file_path": "/tmp/a.svs", "MRN": "123456"}]
+        ).to_csv(sheet, index=False)
+
+        out_sum = adv_c / "cohort_summary.tsv"
+        out_tiles = adv_c / "cohort_tile_features.tsv"
+        out_man = adv_c / "cohort_manifest.json"
+        p_agg = _run_py(
+            COHORT_AGG_SCRIPT,
+            "--tiling-jsons", str(t_json),
+            "--feature-jsons", str(f_json),
+            "--feature-tsvs", str(f_tsv),
+            "--slidesheet", str(sheet),
+            "--out-summary-tsv", str(out_sum),
+            "--out-cohort-tiles-tsv", str(out_tiles),
+            "--out-manifest-json", str(out_man),
+        )
+        self.assertEqual(p_agg.returncode, 0, msg=f"STDOUT:{p_agg.stdout}\nSTDERR:{p_agg.stderr}")
+        sum_df = pd.read_csv(out_sum, sep="\t")
+        self.assertEqual(sum_df.loc[0, "slide_id"], dotted_sid)
+        self.assertNotIn("MRN", sum_df.columns)
+        tiles_df = pd.read_csv(out_tiles, sep="\t")
+        self.assertEqual(tiles_df.loc[0, "slide_id"], dotted_sid)
+        self.assertNotIn("PatientName", tiles_df.columns)
+        man = json.loads(out_man.read_text(encoding="utf-8"))
+        self.assertIn("MRN", man["phi_columns_dropped"])
+        self.assertIn("PatientName", man["phi_columns_dropped"])
+
+        # 2. path_slide_pooling: reject duplicate column names & duplicate NPZ slide_id; test embeddings-dir pooling
+        dup_col_tsv = adv_c / "dup_col.tsv"
+        dup_col_tsv.write_text("slide_id\thema\thema\nS1\t0.5\t0.6\n", encoding="utf-8")
+        p_dup_col = _run_py(
+            MIL_SCRIPTS / "path_slide_pooling.py",
+            "--tiles", str(dup_col_tsv),
+            "--output-dir", str(adv_c / "pool_dup_col"),
+        )
+        self.assertNotEqual(p_dup_col.returncode, 0)
+
+        emb_dir = adv_c / "embs_ok"
+        emb_dir.mkdir(exist_ok=True)
+        np.savez(
+            emb_dir / "SLIDE_1.tile_embeddings.npz",
+            tile_ids=np.array([f"t{i}" for i in range(6)]),
+            embeddings=np.ones((6, 3), dtype=np.float32) * 2.0,
+            feature_names=np.array(["f0", "f1", "f2"]),
+        )
+        p_emb = _run_py(
+            MIL_SCRIPTS / "path_slide_pooling.py",
+            "--embeddings-dir", str(emb_dir),
+            "--min-tiles-per-slide", "5",
+            "--output-dir", str(adv_c / "pool_emb_ok"),
+        )
+        self.assertEqual(p_emb.returncode, 0, msg=f"STDOUT:{p_emb.stdout}\nSTDERR:{p_emb.stderr}")
+        emb_df = pd.read_csv(adv_c / "pool_emb_ok" / "slide_level_features.tsv", sep="\t")
+        self.assertEqual(len(emb_df), 1)
+        self.assertIn("f0__mean", emb_df.columns)
+
+        emb_dup = adv_c / "embs_dup"
+        emb_dup.mkdir(exist_ok=True)
+        np.savez(emb_dup / "S1.tile_embeddings.npz", embeddings=np.ones((6, 2), dtype=np.float32))
+        np.savez(emb_dup / "S1.embeddings.npz", embeddings=np.ones((6, 2), dtype=np.float32))
+        p_emb_dup = _run_py(
+            MIL_SCRIPTS / "path_slide_pooling.py",
+            "--embeddings-dir", str(emb_dup),
+            "--output-dir", str(adv_c / "pool_emb_dup"),
+        )
+        self.assertNotEqual(p_emb_dup.returncode, 0)
+
+        # 3. path_cohort_mil: continuous regression (pooled_linear + attention_mil) with permutation test,
+        #    all-NaN feature column resilience, colliding target_col + PHI column in features, and mutual exclusion guard
+        rng = np.random.default_rng(77)
+        reg_labels: list[dict[str, object]] = []
+        reg_slides: list[dict[str, object]] = []
+        reg_tiles: list[dict[str, object]] = []
+        for p_idx in range(12):
+            pid = f"RPAT_{p_idx:02d}"
+            base_signal = float(p_idx) / 11.0
+            for s_rep in range(2):
+                sid = f"{pid}_S{s_rep}"
+                y_val = 5.0 * base_signal + float(rng.normal(0, 0.15))
+                reg_labels.append({"slide_id": sid, "patient_id": pid, "ki67_score": y_val})
+                reg_slides.append(
+                    {
+                        "slide_id": sid,
+                        "ki67_score": -999.0,  # colliding column name in features must not crash merge
+                        "MRN": 900000 + p_idx,  # numeric PHI column must be stripped
+                        "hema_mean": base_signal + float(rng.normal(0, 0.03)),
+                        "all_nan_col": np.nan,
+                        "noise_col": float(rng.normal(0, 1.0)),
+                    }
+                )
+                for t_idx in range(6):
+                    reg_tiles.append(
+                        {
+                            "slide_id": sid,
+                            "tile_id": f"{sid}_T{t_idx}",
+                            "hema_od_mean": base_signal + float(rng.normal(0, 0.05)),
+                            "all_nan_col": np.nan,
+                            "noise_col": float(rng.normal(0, 0.5)),
+                        }
+                    )
+
+        rl_tsv = adv_c / "reg_labels.tsv"
+        rs_tsv = adv_c / "reg_slides.tsv"
+        rt_tsv = adv_c / "reg_tiles.tsv"
+        pd.DataFrame(reg_labels).to_csv(rl_tsv, sep="\t", index=False)
+        pd.DataFrame(reg_slides).to_csv(rs_tsv, sep="\t", index=False)
+        pd.DataFrame(reg_tiles).to_csv(rt_tsv, sep="\t", index=False)
+
+        # Mutual exclusion guard when both --slide-features and --tile-features are passed
+        p_both = _run_py(
+            MIL_SCRIPTS / "path_cohort_mil.py",
+            "--slide-features", str(rs_tsv),
+            "--tile-features", str(rt_tsv),
+            "--labels", str(rl_tsv),
+            "--target-col", "ki67_score",
+            "--output-dir", str(adv_c / "mil_both"),
+        )
+        self.assertNotEqual(p_both.returncode, 0)
+
+        # Regression pooled_linear + permutation test + all-NaN column + PHI stripping
+        p_reg_lin = _run_py(
+            MIL_SCRIPTS / "path_cohort_mil.py",
+            "--slide-features", str(rs_tsv),
+            "--labels", str(rl_tsv),
+            "--target-col", "ki67_score",
+            "--mode", "pooled_linear",
+            "--n-splits", "3",
+            "--n-permutations", "50",
+            "--output-dir", str(adv_c / "mil_reg_lin"),
+        )
+        self.assertEqual(p_reg_lin.returncode, 0, msg=f"STDOUT:{p_reg_lin.stdout}\nSTDERR:{p_reg_lin.stderr}")
+        reg_lin_out = json.loads(p_reg_lin.stdout)
+        self.assertEqual(reg_lin_out["task"], "regression")
+        self.assertGreater(reg_lin_out["metrics"]["oof_r2"], 0.80)
+        self.assertLess(reg_lin_out["metrics"]["permutation_p_value"], 0.10)
+        imp_reg = pd.read_csv(adv_c / "mil_reg_lin" / "mil_feature_importance.tsv", sep="\t")
+        self.assertNotIn("MRN", set(imp_reg["feature"]))
+
+        # Regression attention_mil + all-NaN column
+        p_reg_attn = _run_py(
+            MIL_SCRIPTS / "path_cohort_mil.py",
+            "--tile-features", str(rt_tsv),
+            "--labels", str(rl_tsv),
+            "--target-col", "ki67_score",
+            "--mode", "attention_mil",
+            "--n-splits", "3",
+            "--attention-dim", "4",
+            "--output-dir", str(adv_c / "mil_reg_attn"),
+        )
+        self.assertEqual(p_reg_attn.returncode, 0, msg=f"STDOUT:{p_reg_attn.stdout}\nSTDERR:{p_reg_attn.stderr}")
+        reg_attn_out = json.loads(p_reg_attn.stdout)
+        self.assertEqual(reg_attn_out["task"], "regression")
+        self.assertGreater(reg_attn_out["metrics"]["oof_r2"], 0.70)
 
 
 if __name__ == "__main__":

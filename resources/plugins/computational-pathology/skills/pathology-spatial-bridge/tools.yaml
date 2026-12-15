@@ -27,7 +27,7 @@ tools:
       mode:
         type: string
         required: false
-        description: Transform model: rigid, similarity (default), or affine.
+        description: "Transform model: rigid, similarity (default), or affine."
       coords_table:
         type: string
         format: input-path
@@ -79,7 +79,7 @@ tools:
       method:
         type: string
         required: false
-        description: Neighborhood matching strategy: radius (default) or knn.
+        description: "Neighborhood matching strategy: radius (default) or knn."
       radius_um:
         type: number
         required: false
@@ -91,7 +91,7 @@ tools:
       weighting:
         type: string
         required: false
-        description: Aggregation kernel: mean, gaussian (default), or inverse_distance.
+        description: "Aggregation kernel: mean, gaussian (default), or inverse_distance."
 
   - name: to_anndata
     script: ./scripts/path_to_anndata.py

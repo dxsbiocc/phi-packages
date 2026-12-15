@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Added `pathology-cohort-mil` skill (`path_slide_pooling`, `path_cohort_mil`) completing the 4-skill architecture: slide-level feature pooling (`summary_stats`, `nuclear_weighted`, `mean_std`) and patient-grouped, leak-free cross-validated cohort modeling (L2 logistic/ridge baseline and tanh-attention MIL with per-tile attention exports and ROC/PR diagnostics).
+- Added batch cohort Nextflow workflow wrapper `local/workflows/wsi_pathology_cohort` chaining `WSI_TILING` -> `WSI_STAIN_FEATURES` -> `COHORT_AGGREGATE_SUMMARIES` directly from `slidesheet.csv`.
+
 ## 0.2.0
 
 - Added `pathology-morphology-features` skill (`path_extract_tile_features`, `path_spatial_corr`) for Ruifrok-Johnston H&E optical-density stain deconvolution, texture quantification, and spatial pathology-to-transcriptomics correlation with Benjamini-Hochberg FDR control.

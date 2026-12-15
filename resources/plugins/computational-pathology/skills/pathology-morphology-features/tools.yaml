@@ -80,7 +80,7 @@ tools:
       method:
         type: string
         required: false
-        description: Correlation method: spearman (default) or pearson.
+        description: "Correlation method: spearman (default) or pearson."
       min_spots:
         type: integer
         required: false
