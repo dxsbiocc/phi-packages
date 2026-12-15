@@ -59,3 +59,70 @@ tools:
         description: >-
           Name for assembled plasmid/construct in FASTA and GenBank LOCUS
           (default pAssembled).
+
+  - name: multifrag_opt
+    script: ./scripts/mc_multifrag_opt.py
+    run: [python, ./scripts/mc_multifrag_opt.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Optimize multi-fragment Golden Gate 4-bp overhang sets (Potapov 2018 T4
+      ligase fidelity matrix + multi-start coordinate-ascent optimization +
+      internal Type IIS site audit) or Gibson/HiFi terminal overlap lengths
+      (SantaLucia/Owczarzy Tm uniformity, hairpin & cross-junction dimer QC).
+    params:
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for multifrag_junctions.tsv,
+          multifrag_compatibility_matrix.tsv, and mc_multifrag_opt.png.
+      method:
+        type: string
+        enum: [GoldenGate, Gibson]
+        required: false
+        description: Multi-fragment assembly strategy (default GoldenGate).
+      fragments:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Multi-record FASTA/GenBank of ordered DNA fragments (required for
+          Gibson; optional for GoldenGate).
+      n_junctions:
+        type: integer
+        required: false
+        description: >-
+          Number of Golden Gate junctions to optimize when --fragments is
+          omitted.
+      enzyme:
+        type: string
+        required: false
+        description: Type IIS enzyme for GoldenGate (default BsaI).
+      fixed_overhangs:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional fixed 4-bp overhangs (e.g. vector overhangs AATG, GCTT).
+      circular:
+        type: boolean
+        required: false
+        description: Circular construct assembly (default true).
+      target_tm:
+        type: number
+        required: false
+        description: Target Gibson overlap Tm in degrees C (default 60.0).
+      min_overlap:
+        type: integer
+        required: false
+        description: Minimum Gibson overlap length in bp (default 20).
+      max_overlap:
+        type: integer
+        required: false
+        description: Maximum Gibson overlap length in bp (default 40).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for overhang search (default 42).

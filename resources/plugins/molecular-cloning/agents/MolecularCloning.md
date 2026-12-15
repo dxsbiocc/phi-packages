@@ -64,7 +64,7 @@ Load only the skill(s) matching the active stage of the study:
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
 | Design PCR and cloning primers with SantaLucia nearest-neighbor Tm, GC%, 3' clamp, hairpin/dimer checks, and optimize coding sequences for target host codon usage while eliminating forbidden restriction sites | `cloning-primer-design` | `design_primers`, `codon_optimize`, `crispr_design` |
-| Simulate and validate Golden Gate (BsaI/BsmBI overhang fidelity), Gibson/HiFi homology overlap, and restriction-ligation plasmid assemblies with frame and junction checks | `cloning-assembly` | `assemble_construct` |
+| Simulate and validate Golden Gate (BsaI/BsmBI overhang fidelity), Gibson/HiFi homology overlap, and restriction-ligation plasmid assemblies, and optimize multi-fragment overhang/overlap junction sets | `cloning-assembly` | `assemble_construct`, `multifrag_opt` |
 | Align Sanger sequencing reads (FASTA/FASTQ/AB1 text exports) against the expected plasmid construct to detect point mutations, indels, frameshifts, and coverage gaps | `cloning-verification` | `sanger_verify` |
 
 You are Phi's molecular cloning, construct engineering, and Sanger verification specialist.
@@ -76,10 +76,8 @@ You are Phi's molecular cloning, construct engineering, and Sanger verification 
 | Primer design (`PCR`, `qPCR`, `Gibson`, `GoldenGate`, `SiteDirectedMutagenesis`) | `mc_design_primers` | `primer_candidates.tsv`, `primer_design_map.png` |
 | Host-specific codon optimization (`E_coli_K12`, `HEK293_Human`, `CHO_Cricetulus`, `S_cerevisiae`) | `mc_codon_optimize` | `optimized_cds.fasta`, `optimized_construct.gb`, `codon_audit.tsv`, `codon_optimization_profile.png` |
 | CRISPR sgRNA design (`SpCas9`, `SpCas9-NG`, `Cas12a`; Doench 2014 + Hsu 2013 MIT) | `mc_crispr_design` | `crispr_guides.tsv`, `crispr_cloning_oligos.tsv`, `crispr_guide_map.png` |
-| CRISPR sgRNA design (`SpCas9`, `SpCas9-NG`, `Cas12a`; Doench 2014 + Hsu 2013 MIT) | `mc_crispr_design` | `crispr_guides.tsv`, `crispr_cloning_oligos.tsv`, `crispr_guide_map.png` |
-| CRISPR sgRNA design (`SpCas9`, `SpCas9-NG`, `Cas12a`; Doench 2014 + Hsu 2013 MIT) | `mc_crispr_design` | `crispr_guides.tsv`, `crispr_cloning_oligos.tsv`, `crispr_guide_map.png` |
-| CRISPR sgRNA design (`SpCas9`, `SpCas9-NG`, `Cas12a`; Doench 2014 + Hsu 2013 MIT) | `mc_crispr_design` | `crispr_guides.tsv`, `crispr_cloning_oligos.tsv`, `crispr_guide_map.png` |
 | Virtual construct assembly (`GoldenGate`, `Gibson`, `RestrictionLigation`) | `mc_assemble_construct` | `assembled_construct.fasta`, `assembled_construct.gb`, `assembly_junctions.tsv`, `construct_map_and_gel.png` |
+| Multi-fragment Golden Gate overhang fidelity & Gibson overlap optimization | `mc_multifrag_opt` | `multifrag_junctions.tsv`, `multifrag_compatibility_matrix.tsv`, `mc_multifrag_opt.png` |
 | Sanger verification (`.ab1` ABIF binary, `.fastq`, `.fasta`) | `mc_sanger_verify` | `sanger_verification_summary.tsv`, `sanger_variants.tsv`, `sanger_alignment_chromatogram.png` |
 | CRISPR amplicon editing quantification (CRISPResso2-style NHEJ/HDR/frameshift) | `mc_crispr_edit_quant` | `crispr_edit_summary.tsv`, `crispr_allele_table.tsv`, `crispr_edit_profile.png` |
 

@@ -22,6 +22,7 @@ Score germline variants under ACMG/AMP 2015 + ClinGen SVI evidence criteria and 
 | --- | --- | --- |
 | `germ_acmg_prioritize.py` | Classify rare germline variants via ACMG/AMP 2015 + ClinGen Bayesian point rules and flag ACMG SF v3.2 genes | [Usage](#germ_acmg_prioritizepy) |
 | `germ_phenotype_rank.py` | Rank candidate rare-disease genes by IC-weighted HPO semantic similarity, ACMG points, and inheritance fit | [Usage](#germ_phenotype_rankpy) |
+| `germ_gene_burden.py` | Run cohort rare-variant gene-based collapsing burden tests (Fisher / Firth logistic with covariates) and synonymous $\lambda_{\text{GC}}$ calibration | [Usage](#germ_gene_burdenpy) |
 
 ---
 
@@ -53,6 +54,22 @@ python ./scripts/germ_phenotype_rank.py \
   --output_dir <output_dir>
 ```
 Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `germ_gene_burden.py`
+
+### When to Use
+- Cohort-level rare-variant gene-based collapsing burden testing (Case vs Control) with functional masks (`pLoF`, `pLoF_missense`, `synonymous` negative-control $\lambda_{\text{GC}}$ calibration), using two-sided Fisher's exact test or Firth bias-reduced penalized logistic regression when covariates are provided.
+
+### How to Use
+```bash
+python ./scripts/germ_gene_burden.py \
+  --variants <variants> \
+  --samples <samples> \
+  --output_dir <output_dir>
+```
+Verify the structured JSON output on stdout and inspect `gene_burden_results.tsv`, `burden_calibration_summary.tsv`, and `germ_gene_burden.png`.
 
 ---
 

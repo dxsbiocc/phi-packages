@@ -122,3 +122,75 @@ tools:
       required: false
       minimum: 10
       description: Top unique clonotypes by abundance for exact pairwise TCRdist (default 1500).
+- name: tcr_motif_enrich
+  script: ./scripts/imm_tcr_motif_enrich.py
+  run:
+  - python
+  - ./scripts/imm_tcr_motif_enrich.py
+  approval: write
+  timeoutSeconds: 600
+  description: GLIPH2-style TCR CDR3 core-loop contiguous (3/4-mer) and single-gap (X.XX/XX.X)
+    motif enrichment comparing target vs reference/control repertoire (Fisher exact + BH FDR),
+    with hypergeometric V-gene convergence and CDR3 length uniformity profiling.
+  params:
+    target_repertoire:
+      type: string
+      format: input-path
+      required: true
+      description: Target/antigen-enriched TCR repertoire TSV/CSV (AIRR/10x/MiXCR/TRUST4).
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for tcr_enriched_motifs.tsv, tcr_motif_members.tsv, and
+        imm_tcr_motif_enrich.png.
+    reference_repertoire:
+      type: string
+      format: input-path
+      required: false
+      description: Optional reference/control TCR repertoire TSV/CSV (defaults to sample split
+        or position-matched null when omitted).
+    target_samples:
+      type: array
+      items:
+        type: string
+      required: false
+      description: Optional target sample_id(s) inside a multi-sample repertoire.
+    reference_samples:
+      type: array
+      items:
+        type: string
+      required: false
+      description: Optional reference sample_id(s) inside a multi-sample repertoire.
+    locus:
+      type: string
+      required: false
+      description: Target TCR locus (default TRB; pass ALL to pool).
+    k_sizes:
+      type: string
+      required: false
+      description: Comma-separated contiguous motif lengths (default 3,4).
+    include_gapped:
+      type: boolean
+      required: false
+      description: Include single-gap 4-mer motifs X.XX / XX.X (default true).
+    trim_n:
+      type: integer
+      required: false
+      description: Conserved N-terminal CDR3 anchor residues to trim (default 3).
+    trim_c:
+      type: integer
+      required: false
+      description: Conserved C-terminal CDR3 anchor residues to trim (default 3).
+    min_target_clones:
+      type: integer
+      required: false
+      description: Minimum unique target clonotypes containing motif (default 3).
+    fdr_cutoff:
+      type: number
+      required: false
+      description: BH FDR threshold (default 0.05).
+    min_fold_enrichment:
+      type: number
+      required: false
+      description: Minimum fold enrichment for significant call (default 2.0).

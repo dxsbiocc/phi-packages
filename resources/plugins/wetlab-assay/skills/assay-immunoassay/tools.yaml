@@ -49,3 +49,43 @@ tools:
         description: >-
           Nonlinear least-squares residual weighting scheme (default 1_y2 for
           heteroscedastic immunoassays).
+
+  - name: plate_qc
+    script: ./scripts/wa_plate_qc.py
+    run: [python, ./scripts/wa_plate_qc.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Microplate (96/384-well) HTS assay QC (Z'-factor, robust Z', SSMD,
+      SSMD*, S/B, %CV), spatial bias diagnostics (edge-vs-interior Mann-Whitney,
+      row/column Kruskal-Wallis drift), and Brideau (2003) B-score Tukey
+      two-way median polish normalization and hit calling.
+    params:
+      plate_data:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Well-level plate table TSV/CSV (well or row+col, signal, optional
+          well_type [sample/pos_ctrl/neg_ctrl/blank], plate_id, compound_id).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for plate_qc_summary.tsv,
+          plate_well_normalized.tsv, and wa_plate_qc.png.
+      plate_format:
+        type: string
+        enum: [auto, "96", "384"]
+        required: false
+        description: Microplate format (default auto infers 96 vs 384).
+      hit_threshold:
+        type: number
+        required: false
+        description: B-score threshold for hit calling (default 3.0).
+      hit_direction:
+        type: string
+        enum: [both, high, low]
+        required: false
+        description: Hit calling direction (default both).

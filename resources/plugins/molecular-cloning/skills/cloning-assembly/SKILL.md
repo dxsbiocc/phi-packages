@@ -22,6 +22,7 @@ Simulate and validate Golden Gate (BsaI/BsmBI overhang fidelity), Gibson/HiFi ho
 | Tool | Purpose | Jump |
 | --- | --- | --- |
 | `mc_assemble_construct.py` | Simulate GoldenGate, Gibson, or restriction-ligation construct assembly with overhang fidelity and scar/frame verification | [Usage](#mc_assemble_constructpy) |
+| `mc_multifrag_opt.py` | Optimize multi-fragment Golden Gate 4-bp overhang fidelity sets (Potapov 2018) or Gibson overlap $T_m$/hairpin/dimer uniformity | [Usage](#mc_multifrag_optpy) |
 
 ---
 
@@ -38,6 +39,23 @@ python ./scripts/mc_assemble_construct.py \
   --method <method>
 ```
 Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `mc_multifrag_opt.py`
+
+### When to Use
+- Design high-fidelity orthogonal 4-bp Golden Gate overhang sets (Potapov 2018 T4 ligase fidelity matrix + multi-start swap optimization + internal Type IIS site audit) or optimize multi-fragment Gibson/HiFi terminal overlap lengths for uniform $T_m$, low hairpin $\Delta G_{37}$, and minimal cross-junction mispriming.
+
+### How to Use
+```bash
+python ./scripts/mc_multifrag_opt.py \
+  --method GoldenGate \
+  --fragments <fragments> \
+  --enzyme BsaI \
+  --output_dir <output_dir>
+```
+Verify the structured JSON output on stdout and inspect `multifrag_junctions.tsv`, `multifrag_compatibility_matrix.tsv`, and `mc_multifrag_opt.png`.
 
 ---
 

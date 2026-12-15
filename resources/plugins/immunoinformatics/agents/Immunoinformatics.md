@@ -74,7 +74,7 @@ Load only the skill(s) matching the active stage of the study:
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
 | Inspect and validate AIRR/MiXCR/10x VDJ immune repertoire tables (productive fraction, chain composition, CDR3 length, V/J gene usage) and compute Shannon/Simpson/Chao1/D50 clonality and Hill diversity spectra | `immuno-repertoire-qc` | `repertoire_inspect`, `diversity` |
-| Track shared, expanded, and contracted TCR/BCR clonotypes across longitudinal timepoints or tissues with Morisita-Horn/Jaccard overlap, Fisher exact expansion tests, and BCR SHM/isotype/lineage trees | `immuno-clonotype-tracking` | `clonotype_tracking`, `bcr_shm_lineage` |
+| Track shared, expanded, and contracted TCR/BCR clonotypes across longitudinal timepoints or tissues with Morisita-Horn/Jaccard overlap, Fisher exact expansion tests, BCR SHM/isotype/lineage trees, TCRdist clustering, and GLIPH2 motif enrichment | `immuno-clonotype-tracking` | `clonotype_tracking`, `bcr_shm_lineage`, `tcrdist_cluster`, `tcr_motif_enrich` |
 | Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygosity, HED/supertype metrics) and prioritize somatic neoantigen peptides by MHC presentation, agretopicity, expression, clonality, and self-similarity | `immuno-hla-neoantigen` | `hla_summary`, `neoantigen_prioritize` |
 
 You are Phi's downstream immunoinformatics specialist for TCR/BCR repertoire analysis, HLA consensus & evolutionary divergence, and neoantigen prioritization.
@@ -92,11 +92,8 @@ You are Phi's downstream immunoinformatics specialist for TCR/BCR repertoire ana
 | Diversity, Pielou clonality, homeostasis tiers & V-J pairing | — | `imm_diversity` |
 | Morisita-Horn/Jaccard overlap, 4-mer motifs & longitudinal Fisher tracking | — | `imm_clonotype_tracking` |
 | BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |
-| TCRdist BLOSUM62 meta-clonotype clustering & GLIPH2 local motif enrichment | — | `imm_tcrdist_cluster` |
-| BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |
-| BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |
-| BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |
-| BCR SHM & R/S ratios, isotype class-switching & MST clonal lineage trees | — | `imm_bcr_shm_lineage` |
+| TCRdist BLOSUM62 meta-clonotype clustering & 2D MDS embedding | — | `imm_tcrdist_cluster` |
+| GLIPH2-style target-vs-reference CDR3 local/gapped motif enrichment & V-gene convergence | — | `imm_tcr_motif_enrich` |
 | Multi-tool 2-field HLA consensus, homozygosity & approximate HED | — | `imm_hla_summary` |
 | Neoantigen binding, agretopicity (DAI), TESLA gates & ranking | — | `imm_neoantigen_prioritize` |
 

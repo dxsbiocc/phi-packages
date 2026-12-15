@@ -74,3 +74,76 @@ tools:
         description: >-
           Optional HPO genes_to_phenotype.txt TSV augmenting the built-in
           multi-system rare-disease HPO mapping.
+
+  - name: gene_burden
+    script: ./scripts/germ_gene_burden.py
+    run: [python, ./scripts/germ_gene_burden.py]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Cohort rare-variant gene-based collapsing burden test (CMC / Fisher's
+      exact or Firth bias-reduced penalized logistic regression with covariates)
+      with functional masks (pLoF, pLoF_missense, synonymous negative-control
+      lambda_GC calibration) and QQ/volcano diagnostics.
+    params:
+      variants:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Annotated rare-variant table (TSV/CSV) with gene, consequence,
+          optional gnomad_af/revel/cadd, and sample_id (individual mode) or
+          case_carriers/ctrl_carriers (summary-count mode).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for gene_burden_results.tsv,
+          burden_calibration_summary.tsv, and germ_gene_burden.png.
+      samples:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional sample phenotype/covariate table (sample_id, status
+          case/control, optional covariates) for individual-level CMC burden.
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Optional covariate columns in --samples for Firth penalized logistic
+          regression (e.g. sex, PC1, PC2).
+      masks:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Functional masks to test (default pLoF, pLoF_missense, synonymous).
+      max_af:
+        type: number
+        required: false
+        description: Maximum population allele frequency cutoff (default 0.001).
+      min_revel:
+        type: number
+        required: false
+        description: Minimum REVEL score for damaging missense (default 0.5).
+      min_cadd:
+        type: number
+        required: false
+        description: Minimum CADD Phred fallback for damaging missense (default 20.0).
+      min_carriers:
+        type: integer
+        required: false
+        description: Minimum total carriers (case + control) per gene to test (default 2).
+      n_cases:
+        type: integer
+        required: false
+        description: Total case cohort size (summary-count mode when --samples omitted).
+      n_controls:
+        type: integer
+        required: false
+        description: Total control cohort size (summary-count mode when --samples omitted).

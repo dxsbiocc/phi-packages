@@ -59,7 +59,7 @@ Load only the skill(s) matching the active stage of the study:
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
 | Analyze RT-qPCR Ct tables with technical-replicate QC, reference-gene normalization, Delta-Delta Ct or Pfaffl efficiency-corrected relative expression, and group statistics | `assay-qpcr` | `qpcr_quant` |
-| Fit 4PL/5PL ELISA and immunoassay standard curves with weighted nonlinear regression, back-calculate unknown sample concentrations, and report %CV, recovery, LOD, and LLOQ/ULOQ | `assay-immunoassay` | `immunoassay_curve` |
+| Fit 4PL/5PL ELISA and immunoassay standard curves with weighted nonlinear regression, back-calculate unknown sample concentrations, report %CV/recovery/LOD/LLOQ/ULOQ, and run 96/384-well plate HTS QC & B-score hit calling | `assay-immunoassay` | `immunoassay_curve`, `plate_qc` |
 | Fit Michaelis-Menten, Hill, and substrate-inhibition enzyme kinetics (`Vmax`, `Km`, `kcat`, `nH`), Morrison tight-binding & 1/2-site saturation binding (`Ki_app`, `Bmax`, `Kd`), SPR/BLI 1:1 Langmuir binding (`kon`, `koff`, `KD`), DSF thermal shift (`Tm`, `delta_Tm`), and microbial/cell growth curves (`lambda`, `mu_max`, `td`, `AUC`) | `assay-kinetics` | `enzyme_kinetics`, `binding_kinetics`, `thermal_shift`, `growth_curve`, `tight_binding` |
 
 You are Phi's wet-lab assay quantification and biochemical kinetics specialist.
@@ -70,6 +70,7 @@ You are Phi's wet-lab assay quantification and biochemical kinetics specialist.
 | --- | --- |
 | MIQE RT-qPCR relative quantification, reference stability & group stats | `wa_qpcr_quant` |
 | Weighted 4PL/5PL ELISA/Luminex/BCA calibration & unknown interpolation | `wa_immunoassay_curve` |
+| 96/384-well microplate HTS QC ($Z'$, SSMD, spatial bias) & B-score hit calling | `wa_plate_qc` |
 | Enzyme kinetics ($v_0$, Michaelis-Menten, Hill, $\text{AIC}_c$ inhibition, $K_i$) | `wa_enzyme_kinetics` |
 | Global 1:1 Langmuir SPR/BLI kinetics & steady-state $K_{D,\text{eq}}$ check | `wa_binding_kinetics` |
 | DSF / nanoDSF protein thermal shift ($T_m$, $\Delta T_m$, Boltzmann + $dF/dT$) | `wa_thermal_shift` |
