@@ -25,6 +25,7 @@ Evaluate diagnostic ROC/PR curves with DeLong comparison and Youden cutoffs, cal
 | `clin_calibration_dca.R` | Assess TRIPOD calibration (intercept, slope, Brier score) and Vickers Decision Curve Analysis (net benefit) | [Usage](#clin_calibration_dcar) |
 | `clin_nomogram.R` | Build multivariable Cox PH or Logistic clinical prediction nomogram with point scale and landmark survival probabilities | [Usage](#clin_nomogramr) |
 | `clin_rcs.R` | Fit Harrell's Restricted Cubic Spline (3–5 knots) for linear, logistic, or Cox PH models with non-linearity test | [Usage](#clin_rcsr) |
+| `clin_lasso_cox.R` | High-dimensional LASSO / Elastic-Net penalized Cox regression (`glmnet`) for survival signature selection & risk scoring | [Usage](#clin_lasso_coxr) |
 
 ---
 
@@ -92,6 +93,24 @@ Rscript ./scripts/clin_rcs.R \
   --output_dir <output_dir>
 ```
 Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `clin_lasso_cox.R`
+
+### When to Use
+- Select parsimonious survival biomarker or gene signatures from high-dimensional clinical or molecular matrices (`--matrix` or `--features`) via stratified K-fold cross-validated LASSO / Elastic-Net Cox regression (`glmnet::cv.glmnet`). Reports both apparent and leak-free out-of-fold Harrell C-index, univariate Cox context, and exports `lasso_cox_risk_scores.tsv` directly usable in `clin_km.R`, `clin_time_roc.R`, and `clin_nomogram.R`.
+
+### How to Use
+```bash
+Rscript ./scripts/clin_lasso_cox.R \
+  --clinical <clinical> \
+  --time_col <time_col> \
+  --event_col <event_col> \
+  --matrix <molecular_matrix> \
+  --output_dir <output_dir>
+```
+Verify the structured JSON output on stdout and inspect `lasso_cox_features.tsv`, `lasso_cox_risk_scores.tsv`, and `clin_lasso_cox.png` before proceeding.
 
 ---
 

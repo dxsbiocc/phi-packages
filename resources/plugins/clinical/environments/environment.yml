@@ -17,6 +17,7 @@ dependencies:
   - r-survminer
   - r-cmprsk
   - r-timeroc
+  - r-glmnet
   - r-rms
   - r-hmisc
   - r-proc

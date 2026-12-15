@@ -247,3 +247,92 @@ tools:
         format: project-path
         required: true
         description: Output directory for rcs_curve.tsv and rcs_dose_response.png.
+
+  - name: lasso_cox
+    script: ./scripts/clin_lasso_cox.R
+    run: [Rscript, ./scripts/clin_lasso_cox.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Cross-validated LASSO / Elastic-Net penalized Cox proportional hazards
+      regression (glmnet::cv.glmnet) for high-dimensional gene or biomarker
+      survival signature selection, computing both apparent and leak-free
+      out-of-fold Harrell C-index, univariate Cox context, sample-level risk
+      scores (consumable by clin_km.R, clin_time_roc.R, and clin_nomogram.R),
+      and a 3-panel CV-deviance / coefficient / KM figure.
+    params:
+      clinical:
+        type: string
+        format: input-path
+        required: true
+        description: Clinical dataset TSV/CSV with survival time, event, and optional predictors.
+      time_col:
+        type: string
+        required: true
+        description: Follow-up survival time column (positive numeric).
+      event_col:
+        type: string
+        required: true
+        description: Survival event indicator column (0/1 or Alive/Dead).
+      matrix:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional feature x sample molecular matrix TSV/CSV (e.g., RNA-seq
+          expression or proteomics) merged via sample_col.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in clinical table (default first column).
+      features:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Candidate numeric feature columns (omit to include all features from
+          matrix).
+      alpha:
+        type: number
+        required: false
+        minimum: 0
+        maximum: 1
+        description: >-
+          Elastic-Net mixing parameter: 1.0 = LASSO (default), 0.0 = Ridge,
+          0 < alpha < 1 = Elastic-Net.
+      lambda_rule:
+        type: string
+        enum: [lambda.min, lambda.1se]
+        required: false
+        description: >-
+          Penalty selection rule (default lambda.min; lambda.1se falls back to
+          lambda.min if 0 features are selected).
+      n_folds:
+        type: integer
+        required: false
+        minimum: 3
+        maximum: 10
+        description: Stratified CV folds balanced by event status (default 10).
+      screen_top_n:
+        type: integer
+        required: false
+        minimum: 2
+        description: >-
+          Optional univariate Cox pre-screening cap for ultra-wide omics
+          matrices (disabled by default).
+      standardize:
+        type: boolean
+        required: false
+        description: Standardize features internally in glmnet (default true).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for stratified CV fold assignment (default 42).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: >-
+          Output directory for lasso_cox_features.tsv,
+          lasso_cox_risk_scores.tsv, and clin_lasso_cox.png.

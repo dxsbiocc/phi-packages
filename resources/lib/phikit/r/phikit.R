@@ -10,7 +10,7 @@ phikit_info <- function(msg) {
 }
 
 phikit_emit <- function(obj, exit_code = 0L) {
-  json_str <- jsonlite::toJSON(obj, auto_unbox = TRUE, null = "null", na = "null")
+  json_str <- jsonlite::toJSON(obj, auto_unbox = TRUE, null = "null", na = "null", digits = NA)
   cat(paste0(json_str, "\n"))
   quit(save = "no", status = as.integer(exit_code))
 }

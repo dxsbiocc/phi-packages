@@ -4,7 +4,9 @@
 
 suppressPackageStartupMessages({
   library(jsonlite)
-  library(data.table)
+  if (!identical(Sys.getenv("PHI_R_NO_DATATABLE"), "1") && requireNamespace("data.table", quietly = TRUE)) {
+    library(data.table)
+  }
 })
 
 # --- Path & phikit bootstrap ------------------------------------------------
@@ -43,7 +45,7 @@ emit <- function(obj, exit_code = 0L) {
   if (exists("phikit_emit", mode = "function")) {
     phikit_emit(obj, exit_code = exit_code)
   } else {
-    cat(paste0(jsonlite::toJSON(obj, auto_unbox = TRUE, null = "null", na = "null"), "\n"))
+    cat(paste0(jsonlite::toJSON(obj, auto_unbox = TRUE, null = "null", na = "null", digits = NA), "\n"))
     quit(save = "no", status = as.integer(exit_code))
   }
 }
@@ -95,36 +97,57 @@ split_csv_arg <- function(val) {
   out[nzchar(out)]
 }
 
-parse_cli <- function(option_specs, description = "") {
-  if (!requireNamespace("optparse", quietly = TRUE)) {
-    fail("R package 'optparse' is required for CLI parsing.")
-  }
-  raw_args <- commandArgs(trailingOnly = TRUE)
-  opt_list <- lapply(option_specs, function(sp) {
+.parse_cli_base <- function(option_specs, expanded) {
+  opts <- list()
+  flag_map <- list()
+  for (sp in option_specs) {
     tp <- if (!is.null(sp$type)) sp$type else "character"
-    is_bool_opt <- identical(tp, "logical")
-    is_multi <- isTRUE(sp$multi)
-    if (is_bool_opt) {
-      optparse::make_option(
-        opt_str = sp$flag, dest = sp$dest, type = "character",
-        default = if (!is.null(sp$default)) as.character(sp$default) else "false",
-        help = if (!is.null(sp$help)) sp$help else ""
-      )
-    } else if (is_multi) {
-      optparse::make_option(
-        opt_str = sp$flag, dest = sp$dest, type = "character",
-        action = "append", default = NULL,
-        help = if (!is.null(sp$help)) sp$help else ""
-      )
+    opts[[sp$dest]] <- if (identical(tp, "logical")) {
+      if (!is.null(sp$default)) as.character(sp$default) else "false"
+    } else if (isTRUE(sp$multi)) {
+      NULL
     } else {
-      optparse::make_option(
-        opt_str = sp$flag, dest = sp$dest, type = tp,
-        default = sp$default,
-        help = if (!is.null(sp$help)) sp$help else ""
-      )
+      sp$default
     }
-  })
+    flag_map[[sp$flag]] <- sp
+  }
+  i <- 1L
+  while (i <= length(expanded)) {
+    tok <- expanded[[i]]
+    if (grepl("^--[^=]+=", tok)) {
+      parts <- strsplit(tok, "=", fixed = TRUE)[[1L]]
+      flg <- parts[[1L]]
+      val <- paste(parts[-1L], collapse = "=")
+      sp <- flag_map[[flg]]
+      if (is.null(sp)) fail(paste0("Unknown option: ", flg))
+    } else if (tok %in% names(flag_map)) {
+      sp <- flag_map[[tok]]
+      if (i == length(expanded)) fail(paste0("Option requires a value: ", tok))
+      val <- expanded[[i + 1L]]
+      i <- i + 1L
+    } else if (startsWith(tok, "-")) {
+      fail(paste0("Unknown option: ", tok))
+    } else {
+      i <- i + 1L
+      next
+    }
+    tp <- if (!is.null(sp$type)) sp$type else "character"
+    if (isTRUE(sp$multi)) {
+      opts[[sp$dest]] <- c(opts[[sp$dest]], val)
+    } else if (identical(tp, "integer")) {
+      opts[[sp$dest]] <- suppressWarnings(as.integer(val))
+    } else if (identical(tp, "double")) {
+      opts[[sp$dest]] <- suppressWarnings(as.numeric(val))
+    } else {
+      opts[[sp$dest]] <- val
+    }
+    i <- i + 1L
+  }
+  opts
+}
 
+parse_cli <- function(option_specs, description = "") {
+  raw_args <- commandArgs(trailingOnly = TRUE)
   # Support both --flag value and bare --flag for boolean options
   bool_flags <- vapply(
     Filter(function(s) identical(s$type, "logical"), option_specs),
@@ -145,8 +168,36 @@ parse_cli <- function(option_specs, description = "") {
     i <- i + 1L
   }
 
-  parser <- optparse::OptionParser(option_list = opt_list, description = description)
-  opts <- optparse::parse_args(parser, args = expanded)
+  if (requireNamespace("optparse", quietly = TRUE)) {
+    opt_list <- lapply(option_specs, function(sp) {
+      tp <- if (!is.null(sp$type)) sp$type else "character"
+      is_bool_opt <- identical(tp, "logical")
+      is_multi <- isTRUE(sp$multi)
+      if (is_bool_opt) {
+        optparse::make_option(
+          opt_str = sp$flag, dest = sp$dest, type = "character",
+          default = if (!is.null(sp$default)) as.character(sp$default) else "false",
+          help = if (!is.null(sp$help)) sp$help else ""
+        )
+      } else if (is_multi) {
+        optparse::make_option(
+          opt_str = sp$flag, dest = sp$dest, type = "character",
+          action = "append", default = NULL,
+          help = if (!is.null(sp$help)) sp$help else ""
+        )
+      } else {
+        optparse::make_option(
+          opt_str = sp$flag, dest = sp$dest, type = tp,
+          default = sp$default,
+          help = if (!is.null(sp$help)) sp$help else ""
+        )
+      }
+    })
+    parser <- optparse::OptionParser(option_list = opt_list, description = description)
+    opts <- optparse::parse_args(parser, args = expanded)
+  } else {
+    opts <- .parse_cli_base(option_specs, expanded)
+  }
 
   for (sp in option_specs) {
     val <- opts[[sp$dest]]
@@ -172,10 +223,17 @@ parse_cli <- function(option_specs, description = "") {
 
 read_clinical_table <- function(path) {
   if (!file.exists(path)) fail(paste0("Input clinical file not found: ", path))
-  df <- tryCatch(
-    as.data.frame(data.table::fread(path, data.table = FALSE, check.names = FALSE, na.strings = c("", "NA", "NaN", "NULL", "null", "."))),
-    error = function(e) fail(paste0("Failed to read table '", path, "': ", conditionMessage(e)))
-  )
+  na_vals <- c("", "NA", "NaN", "NULL", "null", ".")
+  df <- tryCatch({
+    if (!identical(Sys.getenv("PHI_R_NO_DATATABLE"), "1") && requireNamespace("data.table", quietly = TRUE)) {
+      as.data.frame(data.table::fread(path, data.table = FALSE, check.names = FALSE, na.strings = na_vals))
+    } else {
+      first_line <- readLines(path, n = 1L, warn = FALSE)
+      sep <- if (length(first_line) > 0L && grepl("\t", first_line, fixed = TRUE)) "\t" else ","
+      utils::read.table(path, sep = sep, header = TRUE, check.names = FALSE, stringsAsFactors = FALSE,
+                        quote = "\"", comment.char = "", na.strings = na_vals)
+    }
+  }, error = function(e) fail(paste0("Failed to read table '", path, "': ", conditionMessage(e))))
   if (nrow(df) == 0L || ncol(df) == 0L) fail(paste0("Input table is empty: ", path))
   colnames(df) <- trimws(colnames(df))
   df
@@ -183,7 +241,11 @@ read_clinical_table <- function(path) {
 
 write_tsv <- function(df, path) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  data.table::fwrite(as.data.frame(df), file = path, sep = "\t", na = "NA", quote = FALSE)
+  if (!identical(Sys.getenv("PHI_R_NO_DATATABLE"), "1") && requireNamespace("data.table", quietly = TRUE)) {
+    data.table::fwrite(as.data.frame(df), file = path, sep = "\t", na = "NA", quote = FALSE)
+  } else {
+    utils::write.table(as.data.frame(df), file = path, sep = "\t", row.names = FALSE, col.names = TRUE, na = "NA", quote = FALSE)
+  }
   invisible(path)
 }
 

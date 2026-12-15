@@ -37,7 +37,8 @@ packages:
   - survminer
   - cmprsk
   - timeROC
-  # Clinical Prediction, Nomogram, RCS, Calibration, ROC/PR, DCA
+  # Clinical Prediction, Nomogram, RCS, Calibration, ROC/PR, DCA, LASSO-Cox
+  - glmnet
   - rms
   - Hmisc
   - pROC
