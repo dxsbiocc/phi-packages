@@ -15,7 +15,7 @@ phi:
 
 # Role & Scope
 
-Execute **downstream** MAG quality grading, master table integration, functional/metabolic trait summarization, and GTDB phylogenetic tree analysis (`ape` + `ggtree`) in R/Bioconductor (`plugin:metagenomics`). Full CLI flags live in [tools.yaml](tools.yaml).
+Execute **downstream** MAG quality grading, master table integration, functional/metabolic trait summarization, and GTDB phylogenetic tree analysis (`ape` + `ggtree`) in R/Bioconductor (`plugin:metagenomics`). Full CLI flags live in [tools.yaml](tools.yaml); per-tool methodological notes live in [references/README.md](references/README.md).
 
 > **Heavy Upstream Boundary (Use Wrappers)**: Metagenome assembly (`MEGAHIT`/`SPAdes`), binning (`MetaBAT2`/`MaxBin2`/`CONCOCT`/`DAS Tool`), `CheckM2`, `dRep`, `GTDB-Tk`, `CoverM`, `Prokka`, `eggNOG-mapper`, `AMRFinderPlus`/`ABRicate`, and `antiSMASH` are heavy compute tasks that run via **`nf-core/workflows/mag`**, **`nf-core/modules/checkm2`**, and **`nf-core/modules/drep`** (documented in `metagenomics-workflow`), never inside this plugin.
 

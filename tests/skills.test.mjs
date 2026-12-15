@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
+
+import { parseMetadataBlock } from '../scripts/export-agent-skills.mjs'
 
 const root = process.env.PHI_PACKAGES_TEST_ROOT ?? fileURLToPath(new URL('..', import.meta.url))
 const skillRoot = join(root, 'resources/skills')
 const scriptExtensions = new Set(['.py', '.R', '.r', '.sh', '.js', '.mjs', '.pl'])
 const namePattern = /^[a-z0-9][a-z0-9-]{0,63}$/
+const semverPattern = /^\d+\.\d+\.\d+$/
+const SKILL_MD_LINE_BUDGET = 500
+const NON_GUIDE_REFERENCE_FILES = new Set(['NOTICE.md', 'LICENSE.md'])
 
 function skillNames() {
   return readdirSync(skillRoot)
@@ -89,6 +94,59 @@ function relativeLinks(text) {
     links.push(target.split('#')[0])
   }
   return links.filter(Boolean)
+}
+
+function listReferenceGuides(skillDir) {
+  const refRoot = join(skillDir, 'references')
+  if (!existsSync(refRoot)) return []
+  const guides = []
+  const stack = [refRoot]
+  while (stack.length > 0) {
+    const current = stack.pop()
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const full = join(current, entry.name)
+      if (entry.isDirectory()) stack.push(full)
+      else if (entry.name.endsWith('.md') && !NON_GUIDE_REFERENCE_FILES.has(entry.name)) {
+        guides.push(resolve(full))
+      }
+    }
+  }
+  return guides.sort()
+}
+
+function findOrphanReferenceGuides(skillDir) {
+  const guides = listReferenceGuides(skillDir)
+  if (guides.length === 0) return []
+  const guideSet = new Set(guides)
+  const visited = new Set()
+  const queue = [resolve(join(skillDir, 'SKILL.md'))]
+
+  while (queue.length > 0) {
+    const currentFile = queue.shift()
+    if (visited.has(currentFile) || !existsSync(currentFile)) continue
+    visited.add(currentFile)
+    const content = readFileSync(currentFile, 'utf8')
+    const baseDir = dirname(currentFile)
+
+    const candidates = new Set(relativeLinks(content).map(target => resolve(baseDir, target)))
+    for (const match of content.matchAll(/(?:references\/[A-Za-z0-9._/-]+\.md)/g)) {
+      candidates.add(resolve(skillDir, match[0]))
+    }
+    for (const match of content.matchAll(/`([A-Za-z0-9._/-]+\.md)`/g)) {
+      candidates.add(resolve(skillDir, 'references', match[1]))
+      candidates.add(resolve(baseDir, match[1]))
+    }
+
+    for (const candidate of candidates) {
+      if (guideSet.has(candidate) && !visited.has(candidate)) {
+        queue.push(candidate)
+      }
+    }
+  }
+
+  return guides
+    .filter(guide => !visited.has(guide))
+    .map(guide => relative(skillDir, guide))
 }
 
 test('README skill counts match standalone skill directories', () => {
@@ -173,10 +231,44 @@ test('find-skills searches the public skills ecosystem', () => {
   assert.match(readFileSync(join(skillRoot, 'skill-creator/SKILL.md'), 'utf8'), /references\/phi\.md/)
 })
 
+test('parseMetadataBlock supports single-line JSON, 2-space YAML, CRLF, and comments while rejecting malformed blocks', () => {
+  assert.deepEqual(
+    parseMetadataBlock('name: demo\nmetadata: {"version": "1.2.3", "category": "test"}'),
+    { version: '1.2.3', category: 'test' },
+  )
+  assert.deepEqual(
+    parseMetadataBlock('name: demo\r\nmetadata: # upstream metadata\r\n  version: 1.9.0 # pinned\r\n  tag: alpha#1\r\n  skill-author: "Upstream Author"\r\nphi:\r\n  environment: phi:python@1'),
+    { version: '1.9.0', tag: 'alpha#1', 'skill-author': 'Upstream Author' },
+  )
+  assert.throws(
+    () => parseMetadataBlock('name: demo\nmetadata:\n    version: 1.0.0'),
+    /two spaces/,
+  )
+  assert.throws(
+    () => parseMetadataBlock('name: demo\nmetadata:\n  version: 1.0.0\n  version: 2.0.0'),
+    /duplicate metadata key/,
+  )
+  assert.throws(
+    () => parseMetadataBlock('name: demo\nmetadata:\n  version: "1.0.0'),
+    /unclosed quote/,
+  )
+  assert.throws(
+    () => parseMetadataBlock('name: demo\nmetadata: {"version": 123}'),
+    /must be a string/,
+  )
+})
+
 for (const { name, dir, label, inPlugin } of contractSkills()) {
   test(`${label} follows the skill contract`, () => {
     const file = join(dir, 'SKILL.md')
     const text = readFileSync(file, 'utf8')
+    const lineCount = text.replace(/\r?\n$/, '').split(/\r?\n/).length
+    assert.equal(
+      lineCount <= SKILL_MD_LINE_BUDGET,
+      true,
+      `${label}/SKILL.md is ${lineCount} lines, over the ${SKILL_MD_LINE_BUDGET}-line budget; move detail into references/`,
+    )
+
     const fm = frontmatter(text, relative(root, file))
     const skillName = rawField(fm, 'name')
     assert.equal(skillName, name)
@@ -187,12 +279,13 @@ for (const { name, dir, label, inPlugin } of contractSkills()) {
     const description = descriptionOf(fm)
     assert.equal(description.length >= 1 && description.length <= 1024, true, `description length ${description.length}`)
 
-    const metadata = rawField(fm, 'metadata')
-    if (metadata !== undefined) {
-      assert.equal(metadata.startsWith('{'), true, 'metadata must be a one-line string map')
-      const parsed = JSON.parse(metadata)
-      assert.equal(typeof parsed, 'object')
-      for (const value of Object.values(parsed)) assert.equal(typeof value, 'string')
+    const metadata = parseMetadataBlock(fm, `${label}/SKILL.md`)
+    if (metadata !== undefined && metadata.version !== undefined) {
+      assert.match(
+        metadata.version,
+        semverPattern,
+        `${label}/SKILL.md metadata.version "${metadata.version}" must be MAJOR.MINOR.PATCH`,
+      )
     }
 
     if (inPlugin) {
@@ -216,5 +309,12 @@ for (const { name, dir, label, inPlugin } of contractSkills()) {
       const resolved = resolve(dir, target)
       assert.equal(existsSync(resolved), true, `${label} links to missing ${target}`)
     }
+
+    const orphanGuides = findOrphanReferenceGuides(dir)
+    assert.deepEqual(
+      orphanGuides,
+      [],
+      `${label} has unreachable guides in references/ not linked from SKILL.md: ${orphanGuides.join(', ')}`,
+    )
   })
 }

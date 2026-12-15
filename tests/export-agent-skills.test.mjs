@@ -89,6 +89,31 @@ test('stripPhiFrontmatter handles UTF-8 BOM, CRLF, block scalar phi:, flow phi:,
   const meta4 = parseSkillMetadata(res4.frontmatter, 'seq-phi')
   assert.equal(meta4.description, 'Plain first line continued second line')
   assert.equal(meta4.license, 'Apache-2.0')
+
+  const yamlMeta = [
+    '---',
+    'name: yaml-meta-skill',
+    'description: Uses standard multi-line Agent Skills metadata block.',
+    'license: MIT',
+    'metadata:',
+    '  version: 1.9.0',
+    '  category: "医学影像"',
+    '  skill-author: Upstream Author',
+    '---',
+    '# Body',
+  ].join('\n')
+  const res5 = stripPhiFrontmatter(yamlMeta)
+  const meta5 = parseSkillMetadata(res5.frontmatter, 'yaml-meta-skill')
+  assert.equal(meta5.version, '1.9.0')
+  assert.equal(meta5.category, '医学影像')
+
+  const badIndentYamlMeta = [
+    'name: bad-indent',
+    'description: Four-space indented metadata must be rejected.',
+    'metadata:',
+    '    version: 1.0.0',
+  ].join('\n')
+  assert.throws(() => parseSkillMetadata(badIndentYamlMeta, 'bad-indent'), /two spaces/)
 })
 
 test('stripPhiFrontmatter rejects malformed frontmatter', () => {

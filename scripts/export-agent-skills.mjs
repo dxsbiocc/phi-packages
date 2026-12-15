@@ -226,6 +226,99 @@ function parseDescription(frontmatter) {
     : collected.join(' ').replace(/\s+/g, ' ').trim()
 }
 
+function parseYamlMetadataScalar(rawValue, label, key) {
+  const trimmed = rawValue.trim()
+  if (!trimmed) {
+    throw new Error(`${label}: metadata.${key} must be a scalar string value`)
+  }
+  if (trimmed.startsWith('"') || trimmed.startsWith("'")) {
+    const quote = trimmed[0]
+    let closedIdx = -1
+    for (let i = 1; i < trimmed.length; i += 1) {
+      if (quote === '"' && trimmed[i] === '\\') {
+        i += 1
+        continue
+      }
+      if (quote === "'" && trimmed[i] === "'" && trimmed[i + 1] === "'") {
+        i += 1
+        continue
+      }
+      if (trimmed[i] === quote) {
+        closedIdx = i
+        break
+      }
+    }
+    if (closedIdx === -1) {
+      throw new Error(`${label}: metadata.${key} has an unclosed quote`)
+    }
+    const trailing = trimmed.slice(closedIdx + 1).trim()
+    if (trailing && !trailing.startsWith('#')) {
+      throw new Error(`${label}: metadata.${key} has unexpected trailing content after closing quote`)
+    }
+    return unquoteYamlScalar(trimmed.slice(0, closedIdx + 1))
+  }
+  const stripped = trimmed.replace(/[ \t]+#.*$/, '').trim()
+  if (!stripped) {
+    throw new Error(`${label}: metadata.${key} must be a scalar string value`)
+  }
+  return stripped
+}
+
+export function parseMetadataBlock(frontmatter, label = 'SKILL.md') {
+  const lines = frontmatter.replace(/\r\n/g, '\n').split('\n')
+  const startIdx = lines.findIndex(line => /^metadata:[ \t]*(.*)$/.test(line))
+  if (startIdx === -1) return undefined
+
+  const inline = lines[startIdx].replace(/^metadata:[ \t]*/, '').trim()
+  if (inline && !inline.startsWith('#')) {
+    if (!inline.startsWith('{')) {
+      throw new Error(`${label}: metadata must be an inline JSON object or a 2-space indented YAML block`)
+    }
+    let parsed
+    try {
+      parsed = JSON.parse(inline)
+    } catch (err) {
+      throw new Error(`${label}: invalid JSON in metadata field: ${err.message}`)
+    }
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error(`${label}: metadata must be a string-to-string map`)
+    }
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value !== 'string') {
+        throw new Error(`${label}: metadata.${key} must be a string`)
+      }
+    }
+    return parsed
+  }
+
+  const parsed = {}
+  let entryCount = 0
+  for (let i = startIdx + 1; i < lines.length; i += 1) {
+    const line = lines[i]
+    if (line.trim() === '') continue
+    if (!/^[ \t]/.test(line)) break
+    if (/^\s*#/.test(line)) continue
+    if (!/^  \S/.test(line)) {
+      throw new Error(`${label}: metadata entries must be indented exactly two spaces (got: ${line})`)
+    }
+    const entryMatch = line.match(/^  ([A-Za-z0-9_.-]+):[ \t]*(.*)$/)
+    if (!entryMatch) {
+      throw new Error(`${label}: invalid YAML metadata entry (${line.trim()})`)
+    }
+    const [, key, rawValue] = entryMatch
+    if (Object.prototype.hasOwnProperty.call(parsed, key)) {
+      throw new Error(`${label}: duplicate metadata key "${key}"`)
+    }
+    parsed[key] = parseYamlMetadataScalar(rawValue, label, key)
+    entryCount += 1
+  }
+
+  if (entryCount === 0) {
+    throw new Error(`${label}: metadata block has no entries`)
+  }
+  return parsed
+}
+
 export function parseSkillMetadata(frontmatter, expectedName) {
   const name = rawTopLevelField(frontmatter, 'name')
   if (!name || !SKILL_NAME_RE.test(name)) {
@@ -243,18 +336,13 @@ export function parseSkillMetadata(frontmatter, expectedName) {
   const license = unquoteYamlScalar(rawTopLevelField(frontmatter, 'license') ?? 'MIT')
   let version = '1.0.0'
   let category = null
-  const rawMeta = rawTopLevelField(frontmatter, 'metadata')
-  if (rawMeta && rawMeta.startsWith('{')) {
-    try {
-      const parsed = JSON.parse(rawMeta)
-      if (typeof parsed.version === 'string' && parsed.version.trim()) {
-        version = parsed.version.trim()
-      }
-      if (typeof parsed.category === 'string' && parsed.category.trim()) {
-        category = parsed.category.trim()
-      }
-    } catch (err) {
-      throw new Error(`Skill "${name}" has invalid JSON in metadata field: ${err.message}`)
+  const parsedMeta = parseMetadataBlock(frontmatter, `Skill "${name}"`)
+  if (parsedMeta) {
+    if (typeof parsedMeta.version === 'string' && parsedMeta.version.trim()) {
+      version = parsedMeta.version.trim()
+    }
+    if (typeof parsedMeta.category === 'string' && parsedMeta.category.trim()) {
+      category = parsedMeta.category.trim()
     }
   }
 

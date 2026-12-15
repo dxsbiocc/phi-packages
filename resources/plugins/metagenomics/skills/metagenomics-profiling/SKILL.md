@@ -17,7 +17,7 @@ phi:
 
 # Role & Scope
 
-Execute **downstream** statistical & ecological microbiome analysis in R/Bioconductor (`plugin:metagenomics`). Full CLI flags live in [tools.yaml](tools.yaml).
+Execute **downstream** statistical & ecological microbiome analysis in R/Bioconductor (`plugin:metagenomics`). Full CLI flags live in [tools.yaml](tools.yaml); per-tool methodological notes live in [references/README.md](references/README.md).
 
 > **Heavy Analysis Boundary (Use Wrappers)**: Raw FASTQ QC, host removal (`local/modules/kneaddata`), read classification (`nf-core/modules/kraken2`, `metaphlan`, `humann3`), 16S denoising (`nf-core/workflows/ampliseq`), and LEfSe cladograms (`local/modules/lefse`) run via Nextflow wrappers in `metagenomics-workflow`, not inside this skill.
 

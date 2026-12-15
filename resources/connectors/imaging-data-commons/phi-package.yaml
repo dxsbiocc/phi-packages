@@ -1,0 +1,13 @@
+schemaVersion: 1
+id: imaging-data-commons
+type: mcp
+version: 1.0.0
+title: NCI Imaging Data Commons
+summary: Query public cancer radiology and digital pathology cohorts, DICOM metadata, licenses, and citations from NCI IDC
+connector:
+  transport: http
+  publisher: National Cancer Institute (IDC)
+  category: 科研数据
+  homepage: https://portal.imaging.datacommons.cancer.gov/
+  url: https://api.imaging.datacommons.cancer.gov/mcp
+  auth: none

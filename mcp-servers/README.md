@@ -156,7 +156,7 @@ cBioPortal here is the public REST API. The existing `cbioportal` connector (OAu
 
 ### Epigenomics
 
-`usage_terms`, `encode_search_experiments`, `encode_get_experiment`, `encode_search_roadmap`, `encode_search_files`, `encode_get_file`, `encode_search_biosamples`, `encode_get_biosample`.
+`usage_terms`, `encode_search_experiments`, `encode_get_experiment`, `encode_search_roadmap`, `encode_search_files`, `encode_get_file`, `encode_search_biosamples`, `encode_get_biosample`, `regulatory_query_ccre`, `regulatory_query_conservation`, `jaspar_search_motifs`.
 
 ENCODE's edge blocks the `from` query parameter, so search tools request the leading window and slice it. `offset + limit` must be at most 100.
 
@@ -205,7 +205,7 @@ The tools follow the jobs a person actually does with the literature, not one to
 
 ### Protein structure
 
-`usage_terms`, `uniprot_search_proteins`, `uniprot_get_protein`, `alphafold_get_prediction`, `alphafold_list_files`, `alphafold_get_summary`.
+`usage_terms`, `uniprot_search_proteins`, `uniprot_get_protein`, `alphafold_get_prediction`, `alphafold_list_files`, `alphafold_get_summary`, `foldseek_list_databases`, `foldseek_structural_search`, `foldseek_get_result`.
 
 ### Gene and pathway
 
