@@ -196,6 +196,13 @@ tools:
         description: >-
           Restrict SpCas9 off-target search strictly to canonical NGG PAMs,
           excluding non-canonical NAG and NGA PAMs (default false).
+      include_nag_pam:
+        type: boolean
+        required: false
+        description: >-
+          Include non-canonical SpCas9 NAG/NGA PAM sites during off-target
+          scanning (default true; overridden to false when canonical_pam_only
+          is true).
 
   - name: library_check
     script: ./scripts/crispr_library_check.py

@@ -71,4 +71,227 @@ tools:
         type: string
         format: project-path
         required: true
-        description: Output directory for dmc_results.tsv, dmr_regions.tsv, and meth-dmr.png.
+        description: Output directory for dmc_results.tsv, dmr_regions.tsv, and meth_dmr.png.
+
+  - name: deconv
+    script: ./scripts/meth_deconv.R
+    run: [Rscript, ./scripts/meth_deconv.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Estimate bulk tissue cell-type proportions from a DNA methylation beta
+      matrix using Robust Partial Correlations (RPC via Huber M-estimation),
+      Houseman Constrained Projection quadratic programming (CP via quadprog),
+      or EpiDISH CBS, with reconstruction fit QC (Pearson r, RMSE) and optional
+      metadata augmentation for downstream confounder adjustment.
+    params:
+      matrix:
+        type: string
+        format: input-path
+        required: true
+        description: CpG/probe x sample beta-value (0..1) or M-value matrix TSV/CSV.
+      ref_matrix:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional CpG x cell-type reference beta centroid matrix TSV/CSV. If
+          omitted, loads the built-in EpiDISH reference panel specified by
+          --ref_panel.
+      ref_panel:
+        type: string
+        enum: [blood, blood_12, epi_fib_ic, breast]
+        default: blood
+        required: false
+        description: >-
+          Built-in EpiDISH reference panel when --ref_matrix is omitted
+          (default blood = centDHSbloodDMC.m).
+      method:
+        type: string
+        enum: [RPC, CP, CBS]
+        default: RPC
+        required: false
+        description: >-
+          Deconvolution solver: RPC (Huber robust regression), CP (Houseman
+          constrained QP), or CBS (EpiDISH nu-SVR) (default RPC).
+      sum_to_one:
+        type: boolean
+        default: true
+        required: false
+        description: >-
+          Normalize cell-type proportions to sum to 1 (default true; if false,
+          enforces sum <= 1 and outputs unexplained_fraction).
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: >-
+          Optional sample metadata TSV/CSV; when provided, writes
+          metadata_with_cell_fractions.tsv ready for --covariates in dmr/ewas.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        required: false
+        description: >-
+          Optional grouping column in metadata for Wilcoxon/Kruskal-Wallis cell
+          proportion comparisons and grouped boxplots.
+      min_overlap:
+        type: integer
+        default: 10
+        required: false
+        description: Minimum overlapping reference CpGs required (default 10).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for cell_fractions.tsv, deconv_qc.tsv, and meth_deconv.png.
+
+  - name: ewas
+    script: ./scripts/meth_ewas.R
+    run: [Rscript, ./scripts/meth_ewas.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Run an Epigenome-Wide Association Study (EWAS) for continuous or binary
+      traits via limma empirical-Bayes moderated linear regression on logit
+      M-values (paired with covariate-adjusted beta-scale slopes), computing
+      genomic inflation factor (lambda_GC), GC-adjusted p-values, BH FDR,
+      Bonferroni correction, and a 2-panel Manhattan + QQ plot.
+    params:
+      matrix:
+        type: string
+        format: input-path
+        required: true
+        description: CpG/probe x sample beta-value (0..1) or M-value matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV containing the trait and optional covariates.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      trait_col:
+        type: string
+        required: true
+        description: Trait column in metadata (continuous numeric or binary factor).
+      trait_type:
+        type: string
+        enum: [auto, continuous, binary]
+        default: auto
+        required: false
+        description: Trait scale mode (default auto-detects continuous vs binary).
+      case:
+        type: string
+        required: false
+        description: Optional case level for binary trait (coded as 1).
+      control:
+        type: string
+        required: false
+        description: Optional control/reference level for binary trait (coded as 0).
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Optional confounder columns in metadata (e.g. age, sex, batch, cell fractions).
+      probe_coords:
+        type: string
+        format: input-path
+        required: false
+        description: Optional probe coordinate TSV/BED (probe_id, chrom, pos) for genomic Manhattan plotting.
+      fdr_cutoff:
+        type: number
+        default: 0.05
+        required: false
+        description: BH FDR significance cutoff (default 0.05).
+      gc_correct:
+        type: boolean
+        default: false
+        required: false
+        description: >-
+          Use genomic-control adjusted p-values (pvalue_gc / fdr_gc) as the
+          primary significance call and Manhattan/QQ plot source (default false;
+          GC-adjusted columns are always reported alongside raw p-values).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for ewas_results.tsv, ewas_summary.tsv, and meth_ewas.png.
+
+  - name: clock
+    script: ./scripts/meth_clock.R
+    run: [Rscript, ./scripts/meth_clock.R]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Compute DNA methylation epigenetic age (Horvath 2013 piecewise log-linear
+      transformation or linear clocks such as Hannum/PhenoAge/custom) from a
+      beta matrix and clock coefficient table, along with AgeAccelDiff,
+      AgeAccelResid, Intrinsic Epigenetic Age Acceleration (IEAA), calibration
+      metrics (r, MAE, MedAE), and a 2-panel diagnostic figure.
+    params:
+      matrix:
+        type: string
+        format: input-path
+        required: true
+        description: CpG/probe x sample beta-value (0..1) or M-value matrix TSV/CSV.
+      clock_coeffs:
+        type: string
+        format: input-path
+        required: true
+        description: >-
+          Clock coefficients TSV/CSV with columns cpg_id, weight (plus optional
+          (Intercept) row and optional ref_beta column for missing-probe
+          imputation).
+      transform:
+        type: string
+        enum: [horvath, linear]
+        default: horvath
+        required: false
+        description: >-
+          Inverse age transformation: horvath (piecewise log-linear, adult_age
+          = 20) or linear (Hannum/PhenoAge/custom linear clocks) (default horvath).
+      adult_age:
+        type: number
+        default: 20.0
+        required: false
+        description: Adult transition age for Horvath transformation (default 20.0).
+      intercept:
+        type: number
+        required: false
+        description: Optional numeric intercept overriding the (Intercept) row in clock_coeffs.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional sample metadata TSV/CSV containing chronological age, group, or cell fractions.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      age_col:
+        type: string
+        required: false
+        description: Chronological age column in metadata for calibration and AgeAccelResid computation.
+      group_col:
+        type: string
+        required: false
+        description: Optional grouping column in metadata for Wilcoxon/Kruskal-Wallis EAA comparison.
+      covariates:
+        type: array
+        items:
+          type: string
+        required: false
+        description: >-
+          Optional cell-fraction or confounder columns in metadata to compute
+          Intrinsic Epigenetic Age Acceleration (IEAA).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for epigenetic_age.tsv, clock_summary.tsv, and meth_clock.png.

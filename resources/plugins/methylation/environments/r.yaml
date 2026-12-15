@@ -37,6 +37,7 @@ packages:
   - DMRcate
   - missMethyl
   - EpiDISH
+  - quadprog
   - sva
   - GenomicRanges
   - IRanges

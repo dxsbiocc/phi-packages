@@ -72,7 +72,7 @@ Load only the skill(s) matching the active stage of the research task:
 | --- | --- | --- |
 | Upstream raw reads & workflow | `scrnaseq-workflow` | Starting from raw `FASTQ`, missing `FASTA`/`GTF`, running `nf-core/workflows/scrnaseq` |
 | Inspect, QC, DimRed, Integration & Clustering | `scrnaseq-preprocess` | Dataset audit, MT/Ribo/HB QC, Scrublet doublets, cell cycle, normalization/HVG/PCA/UMAP, Harmony/ComBat integration, multi-resolution Leiden clustering (NBIS Labs 01–04) |
-| DGE, Cell Typing & Gene Sets | `scrnaseq-annotation-dge` | Cluster markers, pairwise condition DGE, marker-panel / `sc.tl.ingest` / curated cell typing, gene-set module scoring & ORA, MSigDB/OmniPath resource caching (NBIS Labs 05–06) |
+| DGE, Cell Typing & Gene Sets | `scrnaseq-annotation-dge` | Cluster markers, pairwise condition DGE, marker-panel / `sc.tl.ingest` / curated cell typing, gene-set module scoring & ORA, `fetch_genesets` (MSigDB/OmniPath resource caching; NBIS Labs 05–06) |
 | Trajectory, Replicate DE/DA, L-R & Regulons | `scrnaseq-downstream` | PAGA/Diffusion Map/DPT trajectories, replicate pseudobulk aggregation, propeller-style composition DA, heteromeric L-R communication, ULM/AUCell TF regulons (NBIS Lab 07 + systems downstream) |
 
 # Research Scenario Playbooks

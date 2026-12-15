@@ -3,7 +3,9 @@
 
 suppressPackageStartupMessages({
   library(jsonlite)
-  library(data.table)
+  if (!identical(Sys.getenv("PHI_R_NO_DATATABLE"), "1") && requireNamespace("data.table", quietly = TRUE)) {
+    library(data.table)
+  }
 })
 
 script_dir <- function() {
@@ -80,23 +82,55 @@ split_csv_arg <- function(val) {
   out[nzchar(out)]
 }
 
-parse_cli <- function(option_specs, description = "") {
-  require_pkg("optparse")
-  raw_args <- commandArgs(trailingOnly = TRUE)
-  opt_list <- lapply(option_specs, function(sp) {
+.parse_cli_base <- function(option_specs, expanded) {
+  opts <- list()
+  flag_map <- list()
+  for (sp in option_specs) {
     tp <- if (!is.null(sp$type)) sp$type else "character"
-    if (identical(tp, "logical")) {
-      optparse::make_option(sp$flag, dest = sp$dest, type = "character",
-                            default = if (!is.null(sp$default)) as.character(sp$default) else "false",
-                            help = if (!is.null(sp$help)) sp$help else "")
+    opts[[sp$dest]] <- if (identical(tp, "logical")) {
+      if (!is.null(sp$default)) as.character(sp$default) else "false"
     } else if (isTRUE(sp$multi)) {
-      optparse::make_option(sp$flag, dest = sp$dest, type = "character", action = "append", default = NULL,
-                            help = if (!is.null(sp$help)) sp$help else "")
+      NULL
     } else {
-      optparse::make_option(sp$flag, dest = sp$dest, type = tp, default = sp$default,
-                            help = if (!is.null(sp$help)) sp$help else "")
+      sp$default
     }
-  })
+    flag_map[[sp$flag]] <- sp
+  }
+  i <- 1L
+  while (i <= length(expanded)) {
+    tok <- expanded[[i]]
+    if (grepl("^--[^=]+=", tok)) {
+      parts <- strsplit(tok, "=", fixed = TRUE)[[1L]]
+      flg <- parts[[1L]]
+      val <- paste(parts[-1L], collapse = "=")
+      sp <- flag_map[[flg]]
+      if (is.null(sp)) fail(paste0("Unknown option: ", flg))
+    } else if (tok %in% names(flag_map)) {
+      sp <- flag_map[[tok]]
+      if (i == length(expanded)) fail(paste0("Option requires a value: ", tok))
+      val <- expanded[[i + 1L]]
+      i <- i + 1L
+    } else {
+      i <- i + 1L
+      next
+    }
+    tp <- if (!is.null(sp$type)) sp$type else "character"
+    if (isTRUE(sp$multi)) {
+      opts[[sp$dest]] <- c(opts[[sp$dest]], val)
+    } else if (identical(tp, "integer")) {
+      opts[[sp$dest]] <- suppressWarnings(as.integer(val))
+    } else if (identical(tp, "double")) {
+      opts[[sp$dest]] <- suppressWarnings(as.numeric(val))
+    } else {
+      opts[[sp$dest]] <- val
+    }
+    i <- i + 1L
+  }
+  opts
+}
+
+parse_cli <- function(option_specs, description = "") {
+  raw_args <- commandArgs(trailingOnly = TRUE)
   bool_flags <- vapply(Filter(function(s) identical(s$type, "logical"), option_specs), function(s) s$flag, character(1L))
   expanded <- character(0); i <- 1L
   while (i <= length(raw_args)) {
@@ -106,7 +140,25 @@ parse_cli <- function(option_specs, description = "") {
     }
     expanded <- c(expanded, tok); i <- i + 1L
   }
-  opts <- optparse::parse_args(optparse::OptionParser(option_list = opt_list, description = description), args = expanded)
+  if (requireNamespace("optparse", quietly = TRUE)) {
+    opt_list <- lapply(option_specs, function(sp) {
+      tp <- if (!is.null(sp$type)) sp$type else "character"
+      if (identical(tp, "logical")) {
+        optparse::make_option(sp$flag, dest = sp$dest, type = "character",
+                              default = if (!is.null(sp$default)) as.character(sp$default) else "false",
+                              help = if (!is.null(sp$help)) sp$help else "")
+      } else if (isTRUE(sp$multi)) {
+        optparse::make_option(sp$flag, dest = sp$dest, type = "character", action = "append", default = NULL,
+                              help = if (!is.null(sp$help)) sp$help else "")
+      } else {
+        optparse::make_option(sp$flag, dest = sp$dest, type = tp, default = sp$default,
+                              help = if (!is.null(sp$help)) sp$help else "")
+      }
+    })
+    opts <- optparse::parse_args(optparse::OptionParser(option_list = opt_list, description = description), args = expanded)
+  } else {
+    opts <- .parse_cli_base(option_specs, expanded)
+  }
   for (sp in option_specs) {
     val <- opts[[sp$dest]]
     if (identical(sp$type, "logical")) opts[[sp$dest]] <- as_bool(val, isTRUE(sp$default))
@@ -121,14 +173,25 @@ parse_cli <- function(option_specs, description = "") {
 
 read_table <- function(path) {
   if (!file.exists(path)) fail(paste0("File not found: ", path))
-  df <- as.data.frame(data.table::fread(path, data.table = FALSE, check.names = FALSE, na.strings = c("", "NA", "NaN", "NULL")))
+  if (!identical(Sys.getenv("PHI_R_NO_DATATABLE"), "1") && requireNamespace("data.table", quietly = TRUE)) {
+    df <- as.data.frame(data.table::fread(path, data.table = FALSE, check.names = FALSE, na.strings = c("", "NA", "NaN", "NULL")))
+  } else {
+    first_line <- readLines(path, n = 1L, warn = FALSE)
+    sep <- if (length(first_line) > 0L && grepl("\t", first_line, fixed = TRUE)) "\t" else ","
+    df <- utils::read.table(path, sep = sep, header = TRUE, check.names = FALSE, stringsAsFactors = FALSE,
+                            quote = "\"", comment.char = "", na.strings = c("", "NA", "NaN", "NULL"))
+  }
   colnames(df) <- trimws(colnames(df))
   df
 }
 
 write_tsv <- function(df, path) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  data.table::fwrite(as.data.frame(df), file = path, sep = "\t", na = "NA", quote = FALSE)
+  if (!identical(Sys.getenv("PHI_R_NO_DATATABLE"), "1") && requireNamespace("data.table", quietly = TRUE)) {
+    data.table::fwrite(as.data.frame(df), file = path, sep = "\t", na = "NA", quote = FALSE)
+  } else {
+    utils::write.table(as.data.frame(df), file = path, sep = "\t", row.names = FALSE, col.names = TRUE, na = "NA", quote = FALSE)
+  }
   invisible(path)
 }
 
@@ -136,8 +199,10 @@ read_meth_matrix <- function(path) {
   df <- read_table(path)
   if (ncol(df) < 2L) fail("Methylation matrix must have feature ID column + >= 1 sample columns.")
   ids <- as.character(df[[1L]])
-  mat <- as.matrix(apply(df[, -1L, drop = FALSE], 2L, function(x) suppressWarnings(as.numeric(x))))
-  rownames(mat) <- make.unique(ids)
+  sample_cols <- colnames(df)[-1L]
+  num_cols <- lapply(df[, -1L, drop = FALSE], function(x) suppressWarnings(as.numeric(x)))
+  mat <- matrix(unlist(num_cols, use.names = FALSE), nrow = nrow(df), ncol = length(sample_cols),
+                dimnames = list(make.unique(ids), sample_cols))
   vals <- mat[is.finite(mat)]
   if (length(vals) == 0L) fail("No finite numeric values in methylation matrix.")
   q01 <- stats::quantile(vals, 0.01); q99 <- stats::quantile(vals, 0.99)
