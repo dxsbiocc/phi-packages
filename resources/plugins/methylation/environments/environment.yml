@@ -31,3 +31,4 @@ dependencies:
   - r-rcolorbrewer
   - r-scales
   - r-ragg
+  - r-quadprog

@@ -34,6 +34,8 @@ dependencies:
   - r-tibble
   - r-jsonlite
   - r-ggupset
+  - r-ggrepel
+  - r-patchwork
 sourcePackages:
   - language: r
     name: GenomeInfoDbData

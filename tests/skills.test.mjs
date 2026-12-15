@@ -540,7 +540,7 @@ test('single-cell is pure Python (4 focused skills with click scripts and lib/_c
   }
 })
 
-test('single-cell-atac and spatial-transcriptomics follow the 4-skill click + lib/_common.py architecture', () => {
+test('single-cell-atac (4-skill) and spatial-transcriptomics (3-skill) follow click + lib/_common.py architecture', () => {
   const checks = [
     {
       plugin: 'single-cell-atac',
@@ -553,7 +553,7 @@ test('single-cell-atac and spatial-transcriptomics follow the 4-skill click + li
     },
     {
       plugin: 'spatial-transcriptomics',
-      workflow: 'spatial-workflow',
+      workflow: null,
       skills: {
         'spatial-preprocess': ['st_inspect.py', 'st_qc.py', 'st_preprocess.py'],
         'spatial-domains-annotation': ['st_markers.py', 'st_annotate.py', 'st_deconvolve.py'],
@@ -564,7 +564,9 @@ test('single-cell-atac and spatial-transcriptomics follow the 4-skill click + li
   for (const { plugin, workflow, skills } of checks) {
     const pluginDir = join(root, 'resources/plugins', plugin)
     assert.equal(existsSync(join(pluginDir, 'lib/_common.py')), true, `${plugin}: missing lib/_common.py`)
-    assert.equal(existsSync(join(pluginDir, 'skills', workflow, 'SKILL.md')), true, `${plugin}: missing ${workflow}/SKILL.md`)
+    if (workflow) {
+      assert.equal(existsSync(join(pluginDir, 'skills', workflow, 'SKILL.md')), true, `${plugin}: missing ${workflow}/SKILL.md`)
+    }
     for (const [skill, scripts] of Object.entries(skills)) {
       const sdir = join(pluginDir, 'skills', skill)
       assert.equal(existsSync(join(sdir, 'tools.yaml')), true, `${plugin}/${skill}: missing tools.yaml`)

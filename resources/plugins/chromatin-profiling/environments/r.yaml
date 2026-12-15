@@ -44,5 +44,7 @@ packages:
   - tibble
   - jsonlite
   - ggupset
+  - ggrepel
+  - patchwork
 github:
   - { name: GenomeInfoDbData, repo: Bioconductor/GenomeInfoDbData, ref: b5339e03cc0c9c188e773a7ec2b80a146601595a, sha256: 1eccebf119d4de560b4f601eddb863436889630fdee3d0185f89e32ca4e14125 }

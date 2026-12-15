@@ -10,7 +10,7 @@ const pySpecs = [
 ].sort()
 
 test('all Python environments have uv pyproject.toml specs with no-build enforced', () => {
-  assert.equal(pySpecs.length, 13, `expected 13 Python uv specs, found ${pySpecs.length}`)
+  assert.equal(pySpecs.length, 14, `expected 14 Python uv specs, found ${pySpecs.length}`)
 
   for (const file of pySpecs) {
     const raw = readFileSync(file, 'utf8')

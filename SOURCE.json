@@ -427,7 +427,7 @@
     {
       "path": "resources/plugins/metagenomics/",
       "origin": "Authored in phi-packages. Metagenomics plugin (toolPrefix mg, agent Metagenomics) with three downstream script-chain skills (19 tools: 10 profiling-workflow + 8 mag-workflow + 1 amplicon-workflow) and one private locked environment (Python 3.13 + pandas/numpy/scipy/matplotlib-base; three-platform explicit locks solved with micromamba against the tuna mirror and rewritten to official conda.anaconda.org URLs). profiling-workflow covers Kraken2/Bracken/MetaPhlAn/MPA/HUMAnN merging, rarefaction, alpha/beta diversity + PERMDISP + multi-covariate PERMANOVA, Mann-Whitney/Kruskal differential testing, CLR+OLS covariate-adjusted multivariable testing (mg_multivariable), HUMAnN functional normalization/regrouping, barplots/heatmaps, Spearman co-occurrence networks, and leak-free CV classification; mag-workflow covers QUAST, CheckM/CheckM2 MIMAG QC & filtering, GTDB/CoverM/dRep joined MAG tables, prokka/prodigal/eggNOG functional matrices, AMRFinderPlus/ABRicate/RGI/antiSMASH trait summaries, KEGG/gapseq/SBML metabolic completeness (mg_mag_metabolism), and GTDB Newick patristic tree distances; amplicon-workflow covers Weighted/Unweighted UniFrac (mg_amplicon_unifrac). Upstream steps stay on nf-core/mag, nf-core/ampliseq, and module wrappers.",
-      "packageVersion": "1.0.0"
+      "packageVersion": "2.0.0"
     },
     {
       "path": "resources/plugins/metabolomics/",
@@ -505,7 +505,7 @@
       "path": "resources/plugins/protein-design/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "1.0.0",
+      "packageVersion": "2.0.0",
       "origin": "Authored in phi-packages. Protein design domain plugin (toolPrefix pd, agent ProteinDesign) with three skills: protein-design-workflow (playbook, block selection, scaling/iteration tutorials), structure-input-prep (contig/ligand guide plus pure-Python pd_inspect_structure and pd_validate_rfd3_spec), and design-evaluation (metrics/thresholds guide plus pure-Python pd_funnel_report and pd_developability_audit pre-wetlab biophysical/chemical-liability screening). Uses shared phi:python@1; heavy GPU tools run exclusively via local Nextflow wrappers."
     },
     {
@@ -562,35 +562,35 @@
       "path": "resources/plugins/proteomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "1.0.0",
+      "packageVersion": "2.0.0",
       "origin": "Authored in phi-packages. Quantitative MS-based proteomics and PTM/phosphoproteomics downstream plugin (toolPrefix prot, agent Proteomics, skill proteomics-workflow) with eight deterministic Python tools (prot_rollup, prot_inspect, prot_qc_impute, prot_de, prot_ptm, prot_enrichment, prot_network, prot_fetch_db) in plugin:proteomics (three-platform explicit locks). Raw spectrum searching stays on DIA-NN/MaxQuant/FragPipe or nf-core/quantms."
     },
     {
       "path": "resources/plugins/genomics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "1.0.0",
+      "packageVersion": "2.0.0",
       "origin": "Authored in phi-packages. Somatic cancer genomics downstream plugin (toolPrefix gen, agent Genomics, skill genomics-workflow) with ten deterministic Python tools (gen_vcf2maf, gen_inspect, gen_summary, gen_tmb_ith, gen_interactions, gen_signatures, gen_cnv, gen_hrd_msi, gen_clonality, gen_fetch_signatures) in plugin:genomics (three-platform explicit locks). Raw alignment and variant calling stay on nf-core/sarek."
     },
     {
       "path": "resources/plugins/clinical/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "1.0.0",
+      "packageVersion": "2.0.0",
       "origin": "Authored in phi-packages. Unified clinical biostatistics, survival modeling, prediction validation, causal inference, trial design, and meta-analysis plugin (toolPrefix clin, agent Clinical, skills survival-workflow and prediction-causal-workflow) with fourteen deterministic Python tools (clin_inspect, clin_table1, clin_km, clin_cox, clin_time_roc, clin_competing_risk, clin_diagnostic_roc, clin_calibration_dca, clin_psm_iptw, clin_rcs, clin_meta, clin_sample_size, clin_subgroup_interaction, clin_nomogram) in plugin:clinical (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Replaces clinical-survival by adding Aalen-Johansen/Fine-Gray competing risks, Sun & Xu DeLong paired ROC/PR diagnostics, TRIPOD calibration & Vickers DCA, PSM/IPTW causal inference, Harrell restricted cubic splines, Fixed/DL/PM/HKSJ meta-analysis, Schoenfeld/Fleiss/Farrington-Manning/Hanley-McNeil sample-size & power calculation, formal multiplicative subgroup interaction forest plots, and Cox/Logistic 0-100 point clinical nomograms."
     },
     {
       "path": "resources/plugins/multi-omics/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "1.0.0",
+      "packageVersion": "2.0.0",
       "origin": "Authored in phi-packages. Cross-modality multi-omics integration plugin (toolPrefix mo, agent MultiOmics, skill multiomics-workflow) with five deterministic Python tools (mo_inspect, mo_rna_protein, mo_pair_assoc, mo_factor_integration, mo_subtype) in plugin:multi-omics (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Covers multi-block sample/scale/barcode inspection, RNA-protein 9-quadrant DE concordance and across-sample gene-wise correlation, CLR/log1p Symmetric Procrustes + Mantel + covariate-adjusted Partial Spearman cross-block networks, singular-value-balanced Multiple Factor Analysis / Consensus SVD joint latent factor decomposition, and Wang et al. (2014) Similarity Network Fusion (SNF) patient/sample subtyping with spectral clustering and silhouette QC."
     },
     {
       "path": "resources/plugins/methylation/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "1.0.0",
+      "packageVersion": "2.0.0",
       "origin": "Authored in phi-packages. Downstream DNA methylation analysis plugin (toolPrefix meth, agent Methylation, skill methylation-workflow) with five deterministic Python tools (meth_inspect, meth_merge, meth_qc, meth_dmr, meth_annotate) in plugin:methylation (Python 3.13 + pandas/numpy/scipy/scikit-learn/matplotlib-base, three-platform explicit locks). Pairs with upstream nf-core/methylseq, bismark, and methyldackel wrappers (plus Illumina 450K/EPIC beta matrices) for coverage-filtered beta/depth merging, bimodal beta & logit M-value PCA QC, confounder-adjusted empirical-Bayes M-value DMC and Stouffer DMR calling with delta-beta cutoffs, and GTF promoter/gene-body + CpG Island/Shore/Shelf annotation with GMT ORA."
     },
     {
@@ -764,7 +764,7 @@
       "path": "resources/plugins/computational-pathology/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.1.0",
+      "packageVersion": "0.2.0",
       "origin": "Authored in phi-packages. Pure-Python computational pathology Phase 1 plugin (toolPrefix path, agent ComputationalPathology, skills pathology-ingest-qc and pathology-spatial-bridge, 6 Click tools: path_idc_manifest, path_inspect_slide, path_tile_qc, path_register_coords, path_tile_aggregate, path_to_anndata) in plugin:computational-pathology (MIT/BSD prebuilt wheels, zero OpenSlide/JDK/PyTorch/GPL dependency), bridging imaging-data-commons whole-slide images with spatial-transcriptomics (.h5ad) and containerized local/modules/wsi_tiling."
     },
     {
