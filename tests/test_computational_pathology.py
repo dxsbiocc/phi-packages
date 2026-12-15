@@ -15,7 +15,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_ROOT = REPO_ROOT / "resources" / "plugins" / "computational-pathology"
 INGEST_SCRIPTS = PLUGIN_ROOT / "skills" / "pathology-ingest-qc" / "scripts"
 BRIDGE_SCRIPTS = PLUGIN_ROOT / "skills" / "pathology-spatial-bridge" / "scripts"
+MORPH_SCRIPTS = PLUGIN_ROOT / "skills" / "pathology-morphology-features" / "scripts"
 TILE_WSI_SCRIPT = REPO_ROOT / "resources" / "wrappers" / "modules" / "local" / "wsi_tiling" / "bin" / "tile_wsi.py"
+STAIN_FEAT_SCRIPT = REPO_ROOT / "resources" / "wrappers" / "modules" / "local" / "wsi_stain_features" / "bin" / "extract_tile_features.py"
 
 CORE_DEPS = ("click", "numpy", "pandas", "scipy", "PIL", "matplotlib")
 HAS_CORE_DEPS = all(importlib.util.find_spec(mod) is not None for mod in CORE_DEPS)
@@ -557,6 +559,292 @@ class ComputationalPathologyE2ETest(unittest.TestCase):
         df1 = pd.read_csv(tsv_none, sep="\t")
         df2 = pd.read_csv(tsv_rein, sep="\t")
         np.testing.assert_allclose(df1["blur_score"].to_numpy(), df2["blur_score"].to_numpy(), atol=1e-6)
+
+
+
+    def test_11_morphology_features_and_wsi_stain_module(self) -> None:
+        import numpy as np
+        import pandas as pd
+
+        # 1. Tile synthetic slide with --save-tiles-dir
+        tiling_dir = self.tmp / "p2_tiling"
+        tiles_tsv = tiling_dir / "SLIDE_001.tiles.tsv"
+        tiles_dir = tiling_dir / "tiles_png"
+        proc_t = _run_py(
+            TILE_WSI_SCRIPT,
+            "--input", str(self.slide_path),
+            "--slide-id", "SLIDE_001",
+            "--tile-size-px", "128",
+            "--mpp", "0.5",
+            "--save-tiles-dir", str(tiles_dir),
+            "--out-tsv", str(tiles_tsv),
+            "--out-json", str(tiling_dir / "summary.json"),
+        )
+        self.assertEqual(proc_t.returncode, 0, msg=f"STDOUT:{proc_t.stdout}\nSTDERR:{proc_t.stderr}")
+
+        # 2. Run plugin path_extract_tile_features.py
+        morph_dir = self.tmp / "p2_morph"
+        proc_m = _run_py(
+            MORPH_SCRIPTS / "path_extract_tile_features.py",
+            "--tiles", str(tiles_tsv),
+            "--output-dir", str(morph_dir),
+        )
+        self.assertEqual(proc_m.returncode, 0, msg=f"STDOUT:{proc_m.stdout}\nSTDERR:{proc_m.stderr}")
+        mdf = pd.read_csv(morph_dir / "tile_morphology_features.tsv", sep="\t")
+        self.assertEqual(len(mdf), 8)
+        for col in ("hema_od_mean", "eosin_od_mean", "nuclear_area_frac", "he_od_ratio", "gray_entropy", "grad_energy"):
+            self.assertIn(col, mdf.columns)
+            self.assertTrue(np.all(np.isfinite(mdf[col].to_numpy())))
+        self.assertTrue((morph_dir / "tile_morphology_embeddings.npz").exists())
+        self.assertTrue((morph_dir / "morphology_feature_summary.png").exists())
+        self.assertTrue((morph_dir / "tile_morphology_features.tsv.phi-artifact.json").exists())
+
+        # 3. Run standalone Nextflow bin/extract_tile_features.py and verify exact numeric match
+        nf_out_tsv = self.tmp / "p2_nf" / "SLIDE_001.tile_features.tsv"
+        nf_out_npz = self.tmp / "p2_nf" / "SLIDE_001.tile_embeddings.npz"
+        nf_out_json = self.tmp / "p2_nf" / "SLIDE_001.feature_summary.json"
+        proc_nf = _run_py(
+            STAIN_FEAT_SCRIPT,
+            "--tiles-tsv", str(tiles_tsv),
+            "--tiles-dir", str(tiles_dir),
+            "--slide-id", "SLIDE_001",
+            "--out-tsv", str(nf_out_tsv),
+            "--out-npz", str(nf_out_npz),
+            "--out-json", str(nf_out_json),
+        )
+        self.assertEqual(proc_nf.returncode, 0, msg=f"STDOUT:{proc_nf.stdout}\nSTDERR:{proc_nf.stderr}")
+        nf_df = pd.read_csv(nf_out_tsv, sep="\t")
+        np.testing.assert_allclose(nf_df["hema_od_mean"].to_numpy(), mdf["hema_od_mean"].to_numpy(), atol=1e-5)
+        np.testing.assert_allclose(nf_df["nuclear_area_frac"].to_numpy(), mdf["nuclear_area_frac"].to_numpy(), atol=1e-5)
+
+        # 4. Unsafe slide-id rejected in container script
+        bad_nf = _run_py(
+            STAIN_FEAT_SCRIPT,
+            "--tiles-tsv", str(tiles_tsv),
+            "--tiles-dir", str(tiles_dir),
+            "--slide-id", "../escape",
+            "--out-tsv", str(self.tmp / "bad.tsv"),
+            "--out-npz", str(self.tmp / "bad.npz"),
+            "--out-json", str(self.tmp / "bad.json"),
+        )
+        self.assertNotEqual(bad_nf.returncode, 0)
+
+    def test_12_spatial_corr_and_fdr_control(self) -> None:
+        import numpy as np
+        import pandas as pd
+
+        rng = np.random.default_rng(7)
+        n_spots = 30
+        spot_ids = [f"SPOT_{i:02d}" for i in range(n_spots)]
+        hema = np.linspace(0.1, 0.9, n_spots)
+        eosin = rng.normal(0.5, 0.1, n_spots)
+
+        path_tsv = self.tmp / "spot_path.tsv"
+        pd.DataFrame(
+            {
+                "spot_id": spot_ids,
+                "x_um": np.arange(n_spots, dtype=float) * 50.0,
+                "y_um": np.zeros(n_spots, dtype=float),
+                "n_tiles_matched": [4] * n_spots,
+                "hema_od_mean": hema,
+                "eosin_od_mean": eosin,
+            }
+        ).to_csv(path_tsv, sep="\t", index=False)
+
+        # MKI67 strongly positively correlated with hema_od_mean; COL1A1 negatively; NOISE independent; CONST constant
+        expr_tsv = self.tmp / "spot_expr.tsv"
+        pd.DataFrame(
+            {
+                "spot_id": spot_ids,
+                "MKI67": 5.0 * hema + rng.normal(0, 0.05, n_spots),
+                "COL1A1": -4.0 * hema + 5.0 + rng.normal(0, 0.05, n_spots),
+                "NOISE_1": rng.normal(0, 1.0, n_spots),
+                "CONST_GENE": np.ones(n_spots),
+            }
+        ).to_csv(expr_tsv, sep="\t", index=False)
+
+        corr_dir = self.tmp / "p2_corr"
+        proc_c = _run_py(
+            MORPH_SCRIPTS / "path_spatial_corr.py",
+            "--pathology", str(path_tsv),
+            "--expression", str(expr_tsv),
+            "--method", "spearman",
+            "--output-dir", str(corr_dir),
+        )
+        self.assertEqual(proc_c.returncode, 0, msg=f"STDOUT:{proc_c.stdout}\nSTDERR:{proc_c.stderr}")
+        cdf = pd.read_csv(corr_dir / "pathology_gene_correlations.tsv", sep="\t")
+        # n_tiles_matched & x_um must be excluded; CONST_GENE skipped cleanly
+        self.assertNotIn("n_tiles_matched", set(cdf["pathology_feature"]))
+        self.assertNotIn("CONST_GENE", set(cdf["gene"]))
+
+        mki = cdf[(cdf["pathology_feature"] == "hema_od_mean") & (cdf["gene"] == "MKI67")].iloc[0]
+        col1 = cdf[(cdf["pathology_feature"] == "hema_od_mean") & (cdf["gene"] == "COL1A1")].iloc[0]
+        self.assertGreater(mki["r"], 0.95)
+        self.assertLess(mki["q_value"], 0.001)
+        self.assertLess(col1["r"], -0.95)
+        self.assertLess(col1["q_value"], 0.001)
+        self.assertTrue((corr_dir / "pathology_spatial_corr_heatmap.png").exists())
+        self.assertTrue((corr_dir / "pathology_gene_correlations.tsv.phi-artifact.json").exists())
+
+    def test_13_adversarial_morphology_features(self) -> None:
+        import numpy as np
+        import pandas as pd
+        from PIL import Image
+
+        # Build tiles table with 2 real tiles (1 pure-Hematoxylin purple, 1 white) + 1 missing tile
+        tdir = self.tmp / "adv_tiles"
+        tdir.mkdir(parents=True, exist_ok=True)
+        # Pure dark-purple Hematoxylin-like tile (near-zero Eosin) to test he_od_ratio stability
+        hema_img = np.full((64, 64, 3), [70, 55, 140], dtype=np.uint8)
+        Image.fromarray(hema_img, mode="RGB").save(tdir / "T_HEMA.png")
+        white_img = np.full((64, 64, 3), 255, dtype=np.uint8)
+        Image.fromarray(white_img, mode="RGB").save(tdir / "T_WHITE.png")
+
+        # Include pre-existing hema_od_mean column to verify re-run does NOT duplicate columns
+        tiles_tsv = self.tmp / "adv_tiles.tsv"
+        pd.DataFrame(
+            [
+                {"tile_id": "T_HEMA", "x_um": 0.0, "y_um": 0.0, "hema_od_mean": -999.0},
+                {"tile_id": "T_WHITE", "x_um": 64.0, "y_um": 0.0, "hema_od_mean": -999.0},
+                {"tile_id": "T_MISSING", "x_um": 128.0, "y_um": 0.0, "hema_od_mean": -999.0},
+            ]
+        ).to_csv(tiles_tsv, sep="\t", index=False)
+
+        out_dir = self.tmp / "adv_morph_out"
+        proc = _run_py(
+            MORPH_SCRIPTS / "path_extract_tile_features.py",
+            "--tiles", str(tiles_tsv),
+            "--tiles-dir", str(tdir),
+            "--output-dir", str(out_dir),
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"STDOUT:{proc.stdout}\nSTDERR:{proc.stderr}")
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["n_tiles_extracted"], 2)
+        self.assertEqual(payload["n_tiles_missing"], 1)
+        self.assertTrue(len(payload["warnings"]) >= 1)
+
+        # Verify no duplicate hema_od_mean column and he_od_ratio is bounded (not 1e5+)
+        mdf = pd.read_csv(out_dir / "tile_morphology_features.tsv", sep="\t")
+        self.assertEqual(list(mdf.columns).count("hema_od_mean"), 1)
+        self.assertLess(float(mdf.loc[0, "he_od_ratio"]), 200.0)
+        self.assertTrue(np.isnan(mdf.loc[2, "hema_od_mean"]))
+
+        # Verify NPZ omits the missing tile and preserves semantic feature_names into path_tile_aggregate
+        with np.load(out_dir / "tile_morphology_embeddings.npz", allow_pickle=False) as npz:
+            self.assertEqual(list(npz["tile_ids"].tolist()), ["T_HEMA", "T_WHITE"])
+            self.assertEqual(npz["embeddings"].shape, (2, 10))
+            self.assertIn("hema_od_mean", npz["feature_names"].tolist())
+        self.assertTrue((out_dir / "tile_morphology_features.tsv.phi-artifact.json").exists())
+        self.assertTrue((out_dir / "morphology_feature_summary.png.phi-artifact.json").exists())
+        self.assertEqual(payload["embeddings_npz"], str(out_dir / "tile_morphology_embeddings.npz"))
+
+        # Bridge check: path_tile_aggregate preserves semantic feature_names from NPZ
+        spots_tsv = self.tmp / "adv_spots.tsv"
+        pd.DataFrame({"spot_id": ["S0"], "x_um": [10.0], "y_um": [0.0]}).to_csv(spots_tsv, sep="\t", index=False)
+        agg_out = self.tmp / "adv_agg.tsv"
+        proc_agg = _run_py(
+            BRIDGE_SCRIPTS / "path_tile_aggregate.py",
+            "--tiles", str(out_dir / "tile_morphology_features.tsv"),
+            "--spots", str(spots_tsv),
+            "--embeddings-npz", str(out_dir / "tile_morphology_embeddings.npz"),
+            "--radius-um", "200.0",
+            "--output", str(agg_out),
+        )
+        self.assertEqual(proc_agg.returncode, 0, msg=f"STDOUT:{proc_agg.stdout}\nSTDERR:{proc_agg.stderr}")
+        agg_df = pd.read_csv(agg_out, sep="\t")
+        self.assertIn("hema_od_mean", agg_df.columns)
+        self.assertEqual(int(agg_df.loc[0, "n_tiles_matched"]), 2)
+
+        # Reject NaN threshold
+        bad_nan = _run_py(
+            MORPH_SCRIPTS / "path_extract_tile_features.py",
+            "--tiles", str(tiles_tsv),
+            "--tiles-dir", str(tdir),
+            "--hematoxylin-threshold", "nan",
+            "--output-dir", str(self.tmp / "bad_nan"),
+        )
+        self.assertNotEqual(bad_nan.returncode, 0)
+
+        # Reject tile_id path traversal
+        evil_tsv = self.tmp / "evil_tiles.tsv"
+        pd.DataFrame([{"tile_id": "../escape"}]).to_csv(evil_tsv, sep="\t", index=False)
+        bad_trav = _run_py(
+            MORPH_SCRIPTS / "path_extract_tile_features.py",
+            "--tiles", str(evil_tsv),
+            "--tiles-dir", str(tdir),
+            "--output-dir", str(self.tmp / "bad_trav"),
+        )
+        self.assertNotEqual(bad_trav.returncode, 0)
+
+        # Container script: fail loudly when non-empty TSV matches 0 tile files
+        empty_dir = self.tmp / "empty_tiles_dir"
+        empty_dir.mkdir(exist_ok=True)
+        bad_zero = _run_py(
+            STAIN_FEAT_SCRIPT,
+            "--tiles-tsv", str(tiles_tsv),
+            "--tiles-dir", str(empty_dir),
+            "--slide-id", "SLIDE_ZERO",
+            "--out-tsv", str(self.tmp / "z.tsv"),
+            "--out-npz", str(self.tmp / "z.npz"),
+            "--out-json", str(self.tmp / "z.json"),
+        )
+        self.assertNotEqual(bad_zero.returncode, 0)
+
+    def test_14_adversarial_spatial_corr(self) -> None:
+        import numpy as np
+        import pandas as pd
+
+        rng = np.random.default_rng(19)
+        n = 20
+        # Whitespace around spot IDs + extra coordinate column in expression table
+        path_tsv = self.tmp / "corr_adv_path.tsv"
+        hema = np.linspace(0.2, 0.8, n)
+        pd.DataFrame(
+            {
+                "spot_id": [f" SPOT_{i:02d} " for i in range(n)],
+                "hema_od_mean": hema,
+                "eosin_od_mean": rng.normal(0.4, 0.05, n),
+            }
+        ).to_csv(path_tsv, sep="\t", index=False)
+
+        expr_tsv = self.tmp / "corr_adv_expr.tsv"
+        pd.DataFrame(
+            {
+                "spot_id": [f"SPOT_{i:02d}" for i in range(n)],
+                "x_um": np.arange(n, dtype=float) * 10.0,
+                "MKI67": 3.0 * hema + rng.normal(0, 0.02, n),
+                "EPCAM": -2.0 * hema + 4.0 + rng.normal(0, 0.02, n),
+            }
+        ).to_csv(expr_tsv, sep="\t", index=False)
+
+        # Duplicate --genes + missing gene + Pearson method -> must deduplicate, warn, and NOT crash pivot
+        out_dir = self.tmp / "corr_adv_out"
+        proc = _run_py(
+            MORPH_SCRIPTS / "path_spatial_corr.py",
+            "--pathology", str(path_tsv),
+            "--expression", str(expr_tsv),
+            "--genes", "MKI67,MKI67,MISSING_GENE,EPCAM",
+            "--method", "pearson",
+            "--output-dir", str(out_dir),
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"STDOUT:{proc.stdout}\nSTDERR:{proc.stderr}")
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["n_genes_tested"], 2)
+        self.assertEqual(payload["n_pairs_tested"], 4)
+        self.assertIn("MISSING_GENE", " ".join(payload["warnings"]))
+        self.assertTrue((out_dir / "pathology_spatial_corr_heatmap.png").exists())
+
+        # Without --genes, x_um in expression table must be excluded automatically
+        out_dir2 = self.tmp / "corr_adv_out2"
+        proc2 = _run_py(
+            MORPH_SCRIPTS / "path_spatial_corr.py",
+            "--pathology", str(path_tsv),
+            "--expression", str(expr_tsv),
+            "--output-dir", str(out_dir2),
+        )
+        self.assertEqual(proc2.returncode, 0, msg=f"STDOUT:{proc2.stdout}\nSTDERR:{proc2.stderr}")
+        cdf2 = pd.read_csv(out_dir2 / "pathology_gene_correlations.tsv", sep="\t")
+        self.assertNotIn("x_um", set(cdf2["gene"]))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 schemaVersion: 1
 id: computational-pathology
 type: plugin
-version: 0.1.0
+version: 0.2.0
 title: Computational Pathology
 summary: >-
   Pure-Python computational pathology ingestion, slide/tile QC, coordinate
@@ -18,3 +18,4 @@ components:
   skills:
     - skills/pathology-ingest-qc
     - skills/pathology-spatial-bridge
+    - skills/pathology-morphology-features

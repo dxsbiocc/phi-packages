@@ -139,7 +139,19 @@ def main(
                 if emb.shape[0] != len(tdf):
                     raise ValueError(f"Embedding rows ({emb.shape[0]}) != tile rows ({len(tdf)})")
                 feat_mat = emb
-        feat_names = [f"emb_{i}" for i in range(feat_mat.shape[1])]
+            reserved_out_cols = {"spot_id", "x_um", "y_um", "n_tiles_matched", "mean_tile_dist_um"}
+            if "feature_names" in npz and len(npz["feature_names"]) == feat_mat.shape[1]:
+                raw_names = [str(n).strip() for n in npz["feature_names"].tolist()]
+                if (
+                    all(raw_names)
+                    and len(set(raw_names)) == len(raw_names)
+                    and not any(n in reserved_out_cols for n in raw_names)
+                ):
+                    feat_names = raw_names
+                else:
+                    feat_names = [f"emb_{i}" for i in range(feat_mat.shape[1])]
+            else:
+                feat_names = [f"emb_{i}" for i in range(feat_mat.shape[1])]
     else:
         if feature_cols:
             feat_names = [c.strip() for c in feature_cols.split(",") if c.strip()]

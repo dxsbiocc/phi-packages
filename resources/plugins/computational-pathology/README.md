@@ -14,3 +14,5 @@ Lightweight pure-Python computational pathology ingestion, slide/tile QC, physic
 ## Research-Use Disclaimer
 
 All tools in this plugin are intended strictly for **computational research** and are **not** cleared or validated as medical devices or clinical decision-support software. Never use outputs to diagnose, grade, stage, or treat patients.
+- `pathology-morphology-features` (`path_extract_tile_features`, `path_spatial_corr`): Ruifrok-Johnston H&E stain deconvolution, nuclear/stroma proxies, texture metrics, and spatial pathology-to-transcriptomics correlation with BH FDR.
+- Companion Nextflow wrappers: `local/modules/wsi_tiling` and `local/modules/wsi_stain_features`.

@@ -11,8 +11,8 @@ Phi's independent public content repository, containing source files for install
 | Standalone skills | 22 |
 | MCP connector definitions | 32 |
 | Composite Phi plugins | 25 |
-| Skills within plugins | 91 |
-| Wrapper adapters | 2210 |
+| Skills within plugins | 82 |
+| Wrapper adapters | 2212 |
 
 ### Six-domain capability overview
 

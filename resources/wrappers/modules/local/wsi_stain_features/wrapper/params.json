@@ -1,0 +1,7 @@
+{
+  "tiles_tsv": null,
+  "tiles_dir": null,
+  "slide_id": null,
+  "hematoxylin_threshold": 0.25,
+  "outdir": "results/wsi_stain_features"
+}

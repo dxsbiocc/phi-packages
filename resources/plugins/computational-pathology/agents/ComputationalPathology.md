@@ -26,6 +26,7 @@ tools:
 skills:
   - pathology-ingest-qc
   - pathology-spatial-bridge
+  - pathology-morphology-features
 delegationMode: preferred
 delegation: >-
   When delegating a computational pathology task, include: input slide paths or
@@ -60,10 +61,12 @@ You are Phi's computational pathology specialist. Your job is to connect public 
 | Stage | Nextflow Wrapper (Container / Batch) | Local CPU Plugin Tool (`path_` prefix) |
 | --- | --- | --- |
 | IDC download manifest & slide inspection | — | `path_idc_manifest`, `path_inspect_slide` |
-| Full-slide tissue masking, stain norm & tiling | `local/modules/wsi_tiling` | — |
+| Full-slide tissue masking, stain norm & tiling | `local/modules/wsi_tiling`, `local/modules/wsi_stain_features` | — |
 | Tile-level QC & stain-shift filtering | — | `path_tile_qc` |
+| H&E stain deconvolution & texture features | — | `path_extract_tile_features` (`extract_tile_features`) |
 | WSI-to-spatial coordinate registration | — | `path_register_coords` |
 | Spot/bin feature aggregation & AnnData bridge | — | `path_tile_aggregate`, `path_to_anndata` |
+| Pathology-to-spatial-gene correlation | — | `path_spatial_corr` (`spatial_corr`) |
 
 ## Hard Scientific, Safety & Compliance Red Lines
 

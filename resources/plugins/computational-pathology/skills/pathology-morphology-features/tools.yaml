@@ -1,0 +1,91 @@
+# Tool parameter specifications for pathology-morphology-features
+skill: pathology-morphology-features
+environment: plugin:computational-pathology
+
+tools:
+  - name: extract_tile_features
+    script: ./scripts/path_extract_tile_features.py
+    run: [python, ./scripts/path_extract_tile_features.py]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Extract Ruifrok-Johnston H&E optical-density stain deconvolution features
+      (Hematoxylin nuclear proxy, Eosin stroma/cytoplasm proxy, H/E ratio,
+      nuclear area fraction) and texture metrics (Shannon entropy, gradient
+      energy) from saved WSI tile PNGs, emitting a feature TSV, z-scored .npz
+      matrix, and summary figure.
+    params:
+      tiles:
+        type: string
+        format: input-path
+        required: true
+        description: Input tile table (.tsv, .csv, or .parquet) with tile_id and tile_path (or --tiles-dir).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for tile_morphology_features.tsv, .npz embeddings, and summary figure.
+      tiles_dir:
+        type: string
+        format: input-path
+        required: false
+        description: Optional directory containing <tile_id>.png files when tile_path is absent or relocated.
+      hematoxylin_threshold:
+        type: number
+        required: false
+        description: Hematoxylin optical-density threshold for nuclear area fraction proxy (default 0.25).
+      no_npz:
+        type: boolean
+        required: false
+        description: Skip writing z-scored tile_morphology_embeddings.npz when only TSV output is needed.
+
+  - name: spatial_corr
+    script: ./scripts/path_spatial_corr.py
+    run: [python, ./scripts/path_spatial_corr.py]
+    approval: write
+    timeoutSeconds: 180
+    description: >-
+      Compute Spearman or Pearson correlations with Benjamini-Hochberg FDR
+      control between spot-aligned pathology features and spatial gene
+      expression from an enriched .h5ad or paired spot TSV/CSV tables.
+    params:
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for pathology_gene_correlations.tsv and heatmap figure.
+      h5ad:
+        type: string
+        format: input-path
+        required: false
+        description: Enriched spatial .h5ad containing obsm['X_pathology'] (mutually exclusive with --pathology/--expression).
+      pathology:
+        type: string
+        format: input-path
+        required: false
+        description: Spot-aligned pathology feature table (.tsv/.csv) when not using --h5ad.
+      expression:
+        type: string
+        format: input-path
+        required: false
+        description: Spot-by-gene expression table (.tsv/.csv) with spot_id/barcode column when not using --h5ad.
+      genes:
+        type: string
+        required: false
+        description: Optional comma-separated gene list to test (defaults to top variable genes).
+      top_genes:
+        type: integer
+        required: false
+        description: Number of highest-variance genes to test when --genes is omitted (default 50).
+      method:
+        type: string
+        required: false
+        description: Correlation method: spearman (default) or pearson.
+      min_spots:
+        type: integer
+        required: false
+        description: Minimum finite matched spots required per gene-feature pair (default 10).
+      fdr_alpha:
+        type: number
+        required: false
+        description: Benjamini-Hochberg FDR significance threshold for reporting summary counts (default 0.05).

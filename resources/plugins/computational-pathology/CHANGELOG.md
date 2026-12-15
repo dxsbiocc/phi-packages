@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added `pathology-morphology-features` skill (`path_extract_tile_features`, `path_spatial_corr`) for Ruifrok-Johnston H&E optical-density stain deconvolution, texture quantification, and spatial pathology-to-transcriptomics correlation with Benjamini-Hochberg FDR control.
+- Added companion Nextflow wrapper `local/modules/wsi_stain_features`.
+
 ## 0.1.0
 
 - Initial Phase 1 release bridging `imaging-data-commons` whole-slide images with `spatial-transcriptomics` (`.h5ad` / `obsm["spatial"]`) via pure-Python MIT/BSD prebuilt wheels (`plugin:computational-pathology`).

@@ -1,0 +1,56 @@
+name: wsi_stain_features
+description: Extract Ruifrok-Johnston H&E optical-density stain deconvolution and texture features from WSI tile PNGs into pure TSV + NPZ + JSON
+keywords:
+  - pathology
+  - wsi
+  - stain-deconvolution
+  - morphology
+  - spatial-transcriptomics
+tools:
+  - wsi_stain_features:
+      description: Pure-Python Ruifrok-Johnston H&E optical density and texture extractor
+      licence: ["MIT"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing slide information (e.g. [ id:'SLIDE_001' ])
+    - tiles_tsv:
+        type: file
+        description: Tile table (.tsv) produced by local/modules/wsi_tiling
+    - tiles_dir:
+        type: directory
+        description: Directory containing saved tile PNG images
+  - - feature_script:
+        type: file
+        description: Staged bin/extract_tile_features.py script
+  - - hematoxylin_threshold:
+        type: float
+        description: Hematoxylin optical-density threshold for nuclear area fraction proxy
+output:
+  - features_tsv:
+      - meta:
+          type: map
+          description: Groovy Map containing slide information
+      - "*.tile_features.tsv":
+          type: file
+          description: Per-tile H&E deconvolution and texture feature table
+  - embeddings_npz:
+      - meta:
+          type: map
+          description: Groovy Map containing slide information
+      - "*.tile_embeddings.npz":
+          type: file
+          description: Z-scored per-tile morphology embedding matrix for path_tile_aggregate
+  - summary_json:
+      - meta:
+          type: map
+          description: Groovy Map containing slide information
+      - "*.feature_summary.json":
+          type: file
+          description: Extraction provenance summary JSON
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+authors:
+  - "@phi-packages"
