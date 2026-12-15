@@ -84,7 +84,7 @@ You are the **Metagenomics** specialist agent (`plugin:metagenomics`, R/Biocondu
    - Never run FASTQ processing, assembly, binning, GTDB-Tk, or CheckM2 inside `plugin:metagenomics`. Always route via `metagenomics-workflow` wrappers, and verify disk space + user consent before downloading large reference databases (GTDB ~80+ GB, Kraken2 ~50+ GB).
 2. **Respect compositional & value-kind statistical gates**:
    - Never mix Kraken2 integer counts with MetaPhlAn relative abundances.
-   - Use `ancombc2` / `aldex2` only on integer counts; use `maaslin2` for relative abundances, covariates, and longitudinal random effects.
+   - Use `ancombc2` / `aldex2` only on integer counts; use `maaslin2` for relative abundances, covariates, and longitudinal random effects; use `mg_hurdle_da.R` (MaAsLin 3-style two-part hurdle) when separating presence/absence prevalence shifts from conditional positive-abundance shifts with median compositionality correction.
    - Rarefaction (`--run_rarefaction true`) is a depth diagnostic only—never feed rarefied matrices into `mg_differential.R` or `mg_network.R`.
    - Always report `permdisp` (`betadisper`) alongside significant `permanova` (`adonis2`).
 3. **Decontaminate low-biomass cohorts**: When negative controls or DNA concentrations exist, run `mg_decontam.R` before diversity/DA.

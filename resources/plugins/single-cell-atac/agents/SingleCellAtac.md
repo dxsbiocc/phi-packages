@@ -77,7 +77,7 @@ Load only the skill(s) matching the active stage:
 2. **Multi-Sample Cohort Integration**:
    - Run `scatac_integrate --method harmony --batch_key batch` on `X_spectral`, verify k-NN batch entropy improves before calling per-cluster MACS3 peaks (`scatac_peaks`).
 3. **TF Regulatory & Enhancer-Gene Mechanism Discovery**:
-   - Pair `scatac_markers` → `scatac_motif` (requires genome FASTA) with `scatac_tf_deviation` (per-cell chromVAR-style Z-scores) and `scatac_peak2gene` (cis correlation within `±250 kb` of TSS using matched-barcode gene activity or paired multiome scRNA).
+   - Pair `scatac_markers` → `scatac_motif` (requires genome FASTA) with `scatac_tf_deviation` (per-cell chromVAR-style Z-scores), `scatac_peak2gene` (cis correlation within `±250 kb` of TSS using matched-barcode gene activity or paired multiome scRNA), and `scatac_egrn` (SCENIC+-style `TF → Enhancer → Target Gene` triplet assembly + cell-type RSS scoring).
 
 # Execution Protocol
 

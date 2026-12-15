@@ -124,3 +124,68 @@ tools:
         type: number
         default: 0.05
         description: Maximum BH FDR cutoff.
+
+  - name: egrn
+    script: ./scripts/scatac_egrn.py
+    run: [python, ./scripts/scatac_egrn.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      SCENIC+-style Enhancer-driven Gene Regulatory Network (eGRN) inference:
+      assembles validated TF -> Enhancer -> Target Gene triplets from peak2gene
+      links, motif matches, and gene expression/activity, then scores per-cell
+      eRegulon activity and cell-type Regulon Specificity Scores (RSS).
+    params:
+      gene_matrix:
+        type: string
+        format: input-path
+        required: true
+        description: Paired scRNA or scATAC gene-activity .h5ad file.
+      peak2gene:
+        type: string
+        format: input-path
+        required: true
+        description: Peak-to-gene links TSV/CSV (columns: peak, gene, r, fdr).
+      motif_matches:
+        type: string
+        format: input-path
+        required: true
+        description: Peak-to-TF motif matches TSV/CSV (columns: peak, tf/motif).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for egrn_triplets.tsv, eregulon_summary.tsv, eregulon_celltype_rss.tsv, and overview PNG.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad storing obsm['X_eregulon'].
+      group_by:
+        type: string
+        default: cell_type
+        description: Cell-type or cluster column in gene_matrix.obs for RSS scoring.
+      min_p2g_r:
+        type: number
+        default: 0.2
+        description: Minimum |r| for enhancer-to-gene links.
+      max_p2g_fdr:
+        type: number
+        default: 0.05
+        description: Maximum FDR for enhancer-to-gene links.
+      min_tf_r:
+        type: number
+        default: 0.15
+        description: Minimum |r| for TF-to-target co-expression.
+      max_tf_fdr:
+        type: number
+        default: 0.05
+        description: Maximum BH FDR for TF-to-target correlation.
+      min_targets:
+        type: integer
+        default: 5
+        description: Minimum target genes per eRegulon.
+      allow_repressors:
+        type: boolean
+        default: true
+        description: Retain negative TF->gene edges as repressor (-) eRegulons.

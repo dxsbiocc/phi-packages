@@ -79,3 +79,21 @@ python ./scripts/scatac_peak2gene.py \
   --window_bp 250000 --min_corr 0.2 --max_fdr 0.05
 ```
 Verify `n_significant_links` and `scatac_peak2gene_links.tsv`.
+
+---
+
+## `egrn` (`scatac_egrn.py`)
+
+### When to Use
+- Assemble **SCENIC+-style** enhancer-driven gene regulatory networks (`TF -> Enhancer -> Target Gene` triplets; Bravo González-Blas et al., *Nature Methods* 2023) from `scatac_peak2gene` links, `scatac_motif` peak-to-TF matches, and paired scRNA or gene-activity `.h5ad`, then score per-cell eRegulon activity and cell-type Regulon Specificity Scores (RSS; Suo et al., *Cell Reports* 2018).
+
+### How to Use
+```bash
+python ./scripts/scatac_egrn.py \
+  --gene_matrix results/05_gene_activity.h5ad \
+  --peak2gene results/peak2gene/scatac_peak2gene_links.tsv \
+  --motif_matches results/motif_matches.tsv \
+  --group_by cell_type --min_p2g_r 0.2 --min_tf_r 0.15 --min_targets 5 \
+  --output_dir results/egrn
+```
+Verify `n_triplets_validated`, `n_eregulons`, `egrn_triplets.tsv`, `eregulon_celltype_rss.tsv`, and `scatac_egrn_overview.png`.

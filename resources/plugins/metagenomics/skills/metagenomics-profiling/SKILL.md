@@ -173,6 +173,22 @@ Rscript ./scripts/mg_plot.R \
 
 ---
 
+## `hurdle_da` (`mg_hurdle_da.R`)
+
+### When to Use
+- Decompose sparse microbiome associations into **Differential Prevalence** (logistic hurdle, presence/absence) and **Conditional Positive Abundance** (log2 linear model on positive samples with MaAsLin 3 median-coefficient compositionality correction; Nickols et al., *Nature Methods* 2026).
+
+### How to Use
+```bash
+Rscript ./scripts/mg_hurdle_da.R \
+  --input data/genus_counts.tsv --metadata data/samples.tsv \
+  --group_col disease --case IBD --control Healthy \
+  --covariates age,sex --min_prevalence 0.1 --fdr_cutoff 0.05 \
+  --output_dir results/hurdle_da
+```
+
+---
+
 # Pitfalls & Troubleshooting
 
 - **Value-kind discipline**: Never mix Kraken2 counts and MetaPhlAn relative abundances. Use `--method maaslin2` (not `ancombc2`/`aldex2`) on MetaPhlAn relative abundances, and never run `--run_rarefaction true` on relative tables.

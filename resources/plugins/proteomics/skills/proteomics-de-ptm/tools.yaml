@@ -150,3 +150,71 @@ tools:
         format: project-path
         required: true
         description: Output directory for ptm_de_results.tsv, ksea_results.tsv, and figures.
+
+  - name: tpp_stability
+    script: ./scripts/prot_tpp_stability.R
+    run: [Rscript, ./scripts/prot_tpp_stability.R]
+    approval: write
+    timeoutSeconds: 900
+    description: >-
+      Thermal Proteome Profiling (TPP / CETSA) NPARC sigmoid melting-curve
+      target deconvolution (Childs et al., MCP 2019; Savitski et al., Science
+      2014) and Proteome Integral Solubility Alteration (PISA; Gaetani et al.,
+      JPR 2019) moderated t-test with volcano and top-target melting curves.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Protein x sample thermal/solubility matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV (sample, condition, and temperature for mode=tpp).
+      mode:
+        type: string
+        enum: [tpp, pisa]
+        default: tpp
+        description: Assay design (tpp for temperature-resolved NPARC curves; pisa for pooled-temperature soluble integral).
+      id_col:
+        type: string
+        required: false
+        description: Optional protein/gene identifier column (auto-detected if omitted).
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      group_col:
+        type: string
+        default: condition
+        description: Condition column in metadata.
+      temp_col:
+        type: string
+        default: temperature
+        description: Temperature column (Celsius) in metadata for mode=tpp.
+      case:
+        type: string
+        required: true
+        description: Drug / ligand treatment condition label.
+      control:
+        type: string
+        required: true
+        description: Vehicle / DMSO control condition label.
+      min_temps:
+        type: integer
+        default: 6
+        description: Minimum distinct temperatures per condition for curve fitting in mode=tpp.
+      fdr:
+        type: number
+        default: 0.05
+        description: BH FDR cutoff for significant thermal-shift targets.
+      min_delta_tm:
+        type: number
+        default: 1.0
+        description: Minimum |delta Tm| (C) in mode=tpp or |delta Sm| (log2FC) in mode=pisa.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for tpp_stability_results.tsv and tpp_stability_overview.png.

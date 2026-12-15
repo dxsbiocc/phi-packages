@@ -71,6 +71,24 @@ Verify `protein_normalized`, `n_sites_protein_normalized`, `n_up`, `n_down`, `ks
 
 ---
 
+## `tpp_stability` (`prot_tpp_stability.R`)
+
+### When to Use
+- **Temperature-resolved TPP / CETSA (`--mode tpp`)**: Fit nested 4-parameter sigmoid melting curves and run empirical-Bayes **NPARC** F-tests (Childs et al., *MCP* 2019; Savitski et al., *Science* 2014) to detect ligand-induced $\Delta T_m$ shifts.
+- **Pooled-temperature PISA (`--mode pisa`)**: Test integral solubility shifts ($\Delta S_m$; Gaetani et al., *JPR* 2019) via `limma` moderated t-test.
+
+### How to Use
+```bash
+Rscript ./scripts/prot_tpp_stability.R \
+  --input data/tpp_ratios.tsv --metadata data/tpp_meta.tsv \
+  --mode tpp --group_col condition --temp_col temperature \
+  --case Drug --control Vehicle --fdr 0.05 --min_delta_tm 1.0 \
+  --output_dir results/tpp
+```
+Verify `n_proteins_tested`, `n_stabilized`, `n_destabilized`, `tpp_stability_results.tsv`, and `tpp_stability_overview.png`.
+
+---
+
 # Pitfalls & Troubleshooting
 
 - **Rank-deficient design matrix**: Passing a subject-level covariate (e.g., `sex` or `age`) together with `--paired_col donor` creates exact collinearity with donor fixed effects; `prot_de.R` and `prot_ptm.R` will fail loudly. Remove time-invariant subject covariates when using `--paired_col`.

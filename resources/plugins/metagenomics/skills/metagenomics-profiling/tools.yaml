@@ -353,3 +353,69 @@ tools:
         format: output-dir
         default: results/composition
         description: Output directory.
+  - name: hurdle_da
+    script: ./scripts/mg_hurdle_da.R
+    run: [Rscript, ./scripts/mg_hurdle_da.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      MaAsLin 3-style two-part Hurdle differential analysis (Nickols et al.,
+      Nature Methods 2026) separating logistic Differential Prevalence from
+      conditional log2 Positive Abundance with median-coefficient
+      compositionality correction.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Taxa x sample abundance matrix TSV/CSV (counts or relative abundance).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV.
+      sample_col:
+        type: string
+        default: sample
+        description: Sample ID column in metadata.
+      group_col:
+        type: string
+        required: true
+        description: Primary exposure/condition column in metadata.
+      case:
+        type: string
+        required: false
+        description: Target/case condition level (defaults to 2nd sorted level).
+      control:
+        type: string
+        required: false
+        description: Reference/control condition level (defaults to 1st sorted level).
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated confounding covariates.
+      min_prevalence:
+        type: number
+        default: 0.1
+        description: Minimum sample prevalence fraction to retain a taxon.
+      min_nonzero:
+        type: integer
+        default: 6
+        description: Minimum non-zero samples required to fit positive-abundance model.
+      presence_thresh:
+        type: number
+        default: 0.0
+        description: Abundance threshold strictly above which a taxon is considered present.
+      absolute_abundance:
+        type: boolean
+        default: false
+        description: Set true if input is already absolute abundance (disables median compositionality shift).
+      fdr_cutoff:
+        type: number
+        default: 0.05
+        description: BH FDR significance threshold.
+      output_dir:
+        type: string
+        format: output-dir
+        default: results/hurdle_da
+        description: Output directory for hurdle_combined.tsv, hurdle_prevalence.tsv, hurdle_abundance.tsv, and overview PNG.
