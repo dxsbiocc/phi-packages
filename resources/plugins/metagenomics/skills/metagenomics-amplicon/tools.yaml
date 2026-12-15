@@ -42,6 +42,6 @@ tools:
         description: Permutation count for adonis2 and betadisper.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/unifrac
         description: Output directory.

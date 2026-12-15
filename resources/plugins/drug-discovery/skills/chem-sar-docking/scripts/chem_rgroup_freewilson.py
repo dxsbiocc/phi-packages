@@ -28,9 +28,27 @@ import numpy as np
 import pandas as pd
 from rdkit import Chem, RDLogger
 from rdkit.Chem import rdFMCS, rdRGroupDecomposition
-from sklearn.linear_model import Ridge
 
 RDLogger.DisableLog("rdApp.*")
+
+
+def _fit_ridge(X: np.ndarray, y: np.ndarray, alpha: float) -> Tuple[np.ndarray, float]:
+    """Exact closed-form L2-regularized OLS with intercept (matches sklearn Ridge)."""
+    X_arr = np.asarray(X, dtype=float)
+    y_arr = np.asarray(y, dtype=float)
+    x_mean = X_arr.mean(axis=0)
+    y_mean = float(y_arr.mean())
+    Xc = X_arr - x_mean
+    yc = y_arr - y_mean
+    p = Xc.shape[1]
+    A = Xc.T @ Xc + float(alpha) * np.eye(p, dtype=float)
+    b = Xc.T @ yc
+    try:
+        coef = np.linalg.solve(A, b)
+    except np.linalg.LinAlgError:
+        coef = np.linalg.lstsq(A, b, rcond=None)[0]
+    intercept = float(y_mean - float(x_mean @ coef))
+    return coef, intercept
 
 
 def pick_col(df: pd.DataFrame, candidates: List[str]) -> Optional[str]:
@@ -141,9 +159,8 @@ def fit_free_wilson(
         raise ValueError("No variable R-group positions with >=2 distinct substituents found for Free-Wilson modeling.")
 
     X = np.column_stack(X_cols)
-    model = Ridge(alpha=alpha, fit_intercept=True)
-    model.fit(X, y)
-    y_pred = model.predict(X)
+    coef, intercept = _fit_ridge(X, y, alpha)
+    y_pred = X @ coef + intercept
     residuals = y - y_pred
     r2_train = float(1.0 - np.sum(residuals ** 2) / max(np.sum((y - y.mean()) ** 2), 1e-12))
 
@@ -152,9 +169,8 @@ def fit_free_wilson(
     for i in range(n):
         mask = np.ones(n, dtype=bool)
         mask[i] = False
-        m_loo = Ridge(alpha=alpha, fit_intercept=True)
-        m_loo.fit(X[mask], y[mask])
-        loo_preds[i] = float(m_loo.predict(X[i : i + 1])[0])
+        c_loo, b_loo = _fit_ridge(X[mask], y[mask], alpha)
+        loo_preds[i] = float(X[i] @ c_loo + b_loo)
     loo_err = y - loo_preds
     q2_loo = float(1.0 - np.sum(loo_err ** 2) / max(np.sum((y - y.mean()) ** 2), 1e-12))
     rmse_loo = float(np.sqrt(np.mean(loo_err ** 2)))
@@ -173,7 +189,7 @@ def fit_free_wilson(
             "delta_pIC50": 0.0,
             "mean_observed_pIC50": float(rgd_df.loc[rgd_df[col].astype(str) == ref, "pIC50"].mean()),
         })
-    for (col, sub), beta in zip(feature_names, model.coef_):
+    for (col, sub), beta in zip(feature_names, coef):
         n_obs = int((rgd_df[col].astype(str) == sub).sum())
         coef_lookup[(col, sub)] = float(beta)
         coef_rows.append({
@@ -197,12 +213,12 @@ def fit_free_wilson(
     )
 
     metrics = {
-        "intercept_pIC50": float(model.intercept_),
+        "intercept_pIC50": float(intercept),
         "r2_train": r2_train,
         "q2_loo": q2_loo,
         "rmse_loo": rmse_loo,
     }
-    return coef_df, pred_df, metrics, coef_lookup, float(model.intercept_)
+    return coef_df, pred_df, metrics, coef_lookup, float(intercept)
 
 
 def enumerate_virtual_combinations(

@@ -1,20 +1,20 @@
 # proteomics
 
 Downstream quantitative MS-based proteomics and PTM/phosphoproteomics plugin
-(`toolPrefix: prot`, lightweight Python stack bound to `phi:base@1`).
+(`2.0.0`, `toolPrefix: prot`, R 4.5 / Bioconductor 3.22 environment `plugin:proteomics`).
 
-## Architecture (4 Skills + Shared `lib/_common.py`)
+## Architecture (4 Skills + Shared `lib/_common.R`)
 
 ```text
 proteomics/
 ├── phi-package.yaml
 ├── agents/Proteomics.md
-├── environments/{pyproject.toml,uv.lock}
-├── lib/_common.py
+├── environments/{r.yaml,environment.yml}
+├── lib/_common.R
 └── skills/
     ├── proteomics-workflow/              # Orchestrator: input triage, gates, playbook
     ├── proteomics-preprocess/            # prot_inspect, prot_rollup, prot_qc_impute
-    ├── proteomics-de-ptm/                # prot_de, prot_ptm
+    ├── proteomics-de-ptm/                # prot_de, prot_ptm, prot_tpp_stability
     └── proteomics-enrichment-network/    # prot_fetch_db, prot_enrichment, prot_network
 ```
 
@@ -38,6 +38,7 @@ proteomics/
     optional parametric Empirical Bayes ComBat or per-batch centering, and
     missingness / boxplot / PCA QC plots.
 - **`proteomics-de-ptm`**:
+  - `prot_tpp_stability` — thermal proteome profiling (TPP) melt-curve fitting and ligand-induced thermal shift ($\Delta T_m$) testing.
   - `prot_de` — Smyth empirical-Bayes moderated t-test / moderated linear model
     (supporting `--covariates` and `--paired_col`), Welch t-test, or
     Mann-Whitney U with BH FDR, volcano, and MA plots.

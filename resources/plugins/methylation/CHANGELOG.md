@@ -1,5 +1,10 @@
 # Changelog — methylation
 
+## 2.0.0 (2026-12-15)
+
+- Migrated all DNA methylation scripts to the unified R 4.5 + Bioconductor 3.22 (`phi-r`) environment (`environments/r.yaml` and `environments/environment.yml`).
+- Added reference-based cell-type deconvolution (`meth_deconv`), EWAS (`meth_ewas`), epigenetic age clocks (`meth_clock`), and cis-eQTM association (`meth_eqtm`).
+
 ## 1.0.0 (2026-12-14)
 
 - Refactored plugin into the 4-skill architecture matching the omics plugin standard:

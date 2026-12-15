@@ -76,7 +76,7 @@ tools:
         description: Minimum |rho| for significant network edges.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/pair_assoc
         description: Output directory.
   - name: factor_integration
@@ -123,7 +123,7 @@ tools:
         description: Top signed feature loadings per modality per factor.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/mfa
         description: Output directory.
   - name: diablo
@@ -186,7 +186,7 @@ tools:
         description: Pre-filter top variable features per modality.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/diablo
         description: Output directory.
   - name: mofa_downstream
@@ -231,7 +231,7 @@ tools:
         description: Species for msigdbr Hallmark GSEA.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/mofa2_downstream
         description: Output directory.
   - name: pathway_integration
@@ -274,7 +274,7 @@ tools:
         description: Top meta-enriched pathways to plot.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/pathway_integration
         description: Output directory.
   - name: fusion_eval
@@ -340,6 +340,6 @@ tools:
         description: Random seed (default 42).
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/fusion_eval
         description: Output directory.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0 (2026-12-15)
+
+- Migrated all metagenomics scripts to the unified R 4.5 + Bioconductor 3.22 (`phi-r`) environment (`environments/r.yaml` and `environments/environment.yml`).
+- Added MIMAG quality tiering (`mg_mag_qc`), reagent decontamination (`mg_decontam`), and hurdle differential abundance (`mg_hurdle_da`).
+
 ## 1.0.0 (2026-12-14)
 
 - Refactor `metagenomics` into the strict 4-skill architecture matching the other omics plugins:

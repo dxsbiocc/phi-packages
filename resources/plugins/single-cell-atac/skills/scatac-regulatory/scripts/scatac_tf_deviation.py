@@ -49,7 +49,6 @@ def main(
 ) -> None:
     """Compute chromVAR-style background-matched TF motif deviation Z-scores per cell."""
     import matplotlib.pyplot as plt
-    import seaborn as sns
 
     if n_bg < 1 or min_peaks < 1:
         raise ValueError("n_bg and min_peaks must be >= 1.")
@@ -149,9 +148,19 @@ def main(
     res_df.to_csv(tbl_path, sep="\t", index=False, encoding="utf-8")
 
     top_m = mean_df.var(axis=0).sort_values(ascending=False).head(min(25, len(motif_names))).index.tolist()
+    plot_df = mean_df[top_m].astype(float)
+    vals = plot_df.to_numpy(dtype=np.float64)
+    vmax = float(np.nanmax(np.abs(vals))) if np.isfinite(vals).any() else 1.0
+    if vmax <= 0.0:
+        vmax = 1.0
     fig, ax = plt.subplots(figsize=(max(6, 0.55 * len(top_m)), max(4, 0.45 * len(levels))))
-    sns.heatmap(mean_df[top_m], cmap="RdBu_r", center=0, ax=ax, linewidths=0.3)
+    im = ax.imshow(vals, cmap="RdBu_r", vmin=-vmax, vmax=vmax, aspect="auto")
+    ax.set_xticks(np.arange(len(top_m)))
+    ax.set_xticklabels(top_m, rotation=45, ha="right", fontsize=8)
+    ax.set_yticks(np.arange(len(levels)))
+    ax.set_yticklabels(levels, fontsize=8)
     ax.set_title(f"Mean TF Motif Deviation Z-scores by {group_by}")
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="Mean Deviation Z")
     fig.tight_layout()
     fig_path = save_fig(fig, out_dir / "scatac_tf_deviation_heatmap.png")
 

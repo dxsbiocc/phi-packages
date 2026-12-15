@@ -1,4 +1,4 @@
-# wetlab-assay · 0.1.1
+# wetlab-assay · 1.0.0
 
 Quantitative wet-lab assay analysis and biochemical kinetics plugin (`toolPrefix: wa`, agent `WetlabAssay`) running in a locked MIT/BSD `conda-forge` environment (`plugin:wetlab-assay`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
 
@@ -8,8 +8,8 @@ Quantitative wet-lab assay analysis and biochemical kinetics plugin (`toolPrefix
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
 - **`assay-qpcr`** — Analyze RT-qPCR Ct tables with technical-replicate QC, reference-gene normalization, Delta-Delta Ct or Pfaffl efficiency-corrected relative expression, and group statistics (`tools.yaml`: `qpcr_quant`).
-- **`assay-immunoassay`** — Fit 4PL/5PL ELISA and immunoassay standard curves with weighted nonlinear regression, back-calculate unknown sample concentrations, and report %CV, recovery, LOD, and LLOQ/ULOQ (`tools.yaml`: `immunoassay_curve`).
-- **`assay-kinetics`** — Fit Michaelis-Menten, Hill, and substrate-inhibition enzyme kinetics (`Vmax`, `Km`, `kcat`, `nH`) and saturation/competitive ligand-binding curves (`Kd`, `Bmax`, `Ki` via Cheng-Prusoff) (`tools.yaml`: `enzyme_kinetics`, `binding_kinetics`).
+- **`assay-immunoassay`** — Fit 4PL/5PL ELISA and immunoassay standard curves with weighted nonlinear regression, back-calculate unknown sample concentrations, and report %CV, recovery, LOD, and LLOQ/ULOQ (`tools.yaml`: `immunoassay_curve`, `plate_qc`).
+- **`assay-kinetics`** — Fit Michaelis-Menten, Hill, and substrate-inhibition enzyme kinetics (`Vmax`, `Km`, `kcat`, `nH`) and saturation/competitive ligand-binding curves (`Kd`, `Bmax`, `Ki` via Cheng-Prusoff) (`tools.yaml`: `enzyme_kinetics`, `binding_kinetics`, `thermal_shift`, `growth_curve`, `tight_binding`).
 
 ## Tools (`wa_*`)
 

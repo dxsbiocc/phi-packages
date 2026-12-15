@@ -1,9 +1,9 @@
-# clinical · 0.2.1
+# clinical · 2.0.0
 
 Unified clinical biostatistics, survival modeling, prediction validation, causal inference, trial design, and meta-analysis plugin (`toolPrefix: clin`, agent `Clinical`, private pure-conda environment `plugin:clinical`).
 
 
-## Architecture (v1.0.0)
+## Architecture (v2.0.0 — R 4.5 / Bioconductor 3.22)
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
@@ -15,15 +15,17 @@ Organized into focused skills with shared helpers in `lib/` and declarative `too
 
 - **Upstream omics quantification & DE**: `bulk-rna-seq`, `proteomics`, `genomics`, `metabolomics`, `single-cell`, or `nf-core` wrappers produce sample-level molecular scores, mutations, or expression matrices.
 - **Public cancer cohort retrieval**: `cancer-omics` and `cbioportal` MCP connectors fetch TCGA / GDC / cBioPortal clinical and molecular tables.
-- **This plugin (`clin_*`, 14 deterministic tools across 2 skills)**:
-  - **Skill 1 — `clinical-cohort-survival` (6 tools)**:
+- **This plugin (`clin_*`, 17 deterministic tools across 3 executable skills)**:
+  - **Skill 1 — `clinical-cohort-survival` (8 tools)**:
+    - `clin_longitudinal_lmm` — longitudinal linear mixed-effects modeling for repeated-measures clinical outcomes.
     1. `clin_inspect` — validate clinical survival tables (time positivity, inferred time unit, event coding `0/1` or `1:DECEASED`/`Dead/Alive`), reverse-KM median follow-up, event rate, Events-Per-Variable (EPV) capacity, missingness, and molecular matrix sample overlap.
     2. `clin_table1` — publication-ready stratified Baseline Characteristics Table (Table 1): Shapiro-Wilk normality check (`Mean ± SD` vs `Median [IQR]`), Welch t-test / ANOVA vs Mann-Whitney / Kruskal-Wallis, Fisher's exact vs Pearson $\chi^2$, and Standardized Mean Difference (SMD).
     3. `clin_km` — exact Kaplan-Meier product-limit survival curves with complementary log-log Greenwood 95% CIs, 2-group & multi-group exact log-rank tests, Brookmeyer-Crowley median survival CIs, landmark survival rates, and aligned Number-at-Risk subplot.
     4. `clin_cox` — Breslow partial-likelihood univariable and multivariable Cox proportional-hazards regression (`HR`, 95% CI, Wald `p`, BH FDR), Harrell's C-index, Schoenfeld residuals proportional-hazards assumption test, EPV guardrails, and publication-ready HR forest plot.
     5. `clin_time_roc` — IPCW (Inverse Probability of Censoring Weighting) time-dependent ROC curves and landmark AUCs (e.g. 1/3/5-year) for pre-computed risk scores or leak-free cross-validated L2-penalized multivariable Cox signatures.
     6. `clin_competing_risk` — Aalen-Johansen Cumulative Incidence Functions (CIF) for primary and competing events, naive `1 - KM` overestimation audit, Gray's subdistribution test, and IPCW Fine-Gray subdistribution hazard ratio (`sHR`) regression with robust sandwich CIs.
-  - **Skill 2 — `clinical-prediction-validation` / `clinical-causal-evidence` (8 tools)**:
+  - **Skill 2 — `clinical-prediction-validation` / `clinical-causal-evidence` (9 tools)**:
+    - `clin_lasso_cox` — LASSO-penalized Cox proportional hazards regression with cross-validated lambda selection.
     7. `clin_diagnostic_roc` — empirical ROC/PR curves, exact Sun & Xu / DeLong (1988) variance & paired DeLong $Z$-tests across biomarkers, inverse-direction detection, Youden's $J$ or fixed-cutoff 2×2 metrics with Wilson 95% CIs.
     8. `clin_calibration_dca` — TRIPOD calibration diagnostics (Brier score, IPA scaled Brier, calibration-in-the-large, calibration slope, Hosmer-Lemeshow test, $E/O$ ratio) on precomputed probabilities or leak-free K-fold OOF logistic models, plus Vickers Decision Curve Analysis (DCA) net benefit and interventions avoided.
     9. `clin_psm_iptw` — logistic propensity score positivity audit, greedy 1:$k$ caliper propensity score matching (PSM), stabilized truncated Inverse Probability of Treatment Weighting (IPTW) with Effective Sample Size (ESS), Love-plot SMD balance audit, and unadjusted/PSM/IPTW causal treatment effects (continuous, binary, survival).

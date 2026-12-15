@@ -1,17 +1,17 @@
-# methylation · 1.0.0
+# methylation · 2.0.0
 
 Downstream DNA methylation analysis plugin (`toolPrefix: meth`, agent
-`Methylation`, bound to `phi:base@1`) for bisulfite/enzymatic sequencing
+`Methylation`, R 4.5 / Bioconductor 3.22 environment `plugin:methylation`) for bisulfite/enzymatic sequencing
 (`nf-core/methylseq`, Bismark `.cov.gz`, MethylDackel `.bedGraph`) and
 methylation arrays (Illumina 450K / EPIC $\beta$-value matrices).
 
-## Architecture (4 Skills + Shared `lib/_common.py`)
+## Architecture (4 Skills + Shared `lib/_common.R`)
 
 - `skills/methylation-workflow` — orchestrator skill (triage, scope boundaries, and stage routing; no executable scripts).
-- `skills/methylation-preprocess` — `meth_inspect.py`, `meth_merge.py`, `meth_qc.py` (`tools.yaml` + JSON output schemas).
-- `skills/methylation-dmr` — `meth_dmr.py` (`tools.yaml` + JSON output schema).
-- `skills/methylation-annotation` — `meth_annotate.py` (`tools.yaml` + JSON output schema).
-- `lib/_common.py` — shared coverage parsing, matrix scale handling, Smyth empirical-Bayes moderation, BH FDR, and artifact provenance utilities.
+- `skills/methylation-preprocess` — `meth_inspect.R`, `meth_merge.R`, `meth_qc.R` (`tools.yaml` + JSON output schemas).
+- `skills/methylation-dmr` — `meth_dmr.R`, `meth_deconv.R`, `meth_ewas.R`, `meth_clock.R`, `meth_eqtm.R` (`tools.yaml` + JSON output schema).
+- `skills/methylation-annotation` — `meth_annotate.R` (`tools.yaml` + JSON output schema).
+- `lib/_common.R` — shared coverage parsing, matrix scale handling, Smyth empirical-Bayes moderation, BH FDR, and artifact provenance utilities.
 
 ## Scope & Division of Work
 
@@ -19,7 +19,7 @@ methylation arrays (Illumina 450K / EPIC $\beta$-value matrices).
   `nf-core/methylseq`, `nf-core/bismark/*`, or `nf-core/methyldackel/*` wrappers
   (raw `.idat` fluorescence preprocessing for BeadChip arrays requires `minfi` /
   `sesame` externally before importing the normalized $\beta$ matrix).
-- **Downstream statistical & biological chain (5 `meth_*` tools)**:
+- **Downstream statistical & biological chain (9 `meth_*` tools)**:
   1. `meth_inspect` — identify Bismark `.cov(.gz)`, MethylDackel `.bedGraph(.gz)`,
      or CpG/probe $\beta$ / $M$-value matrices, check coverage depth, bimodal
      $\beta$ range $[0, 1]$, and metadata alignment.
@@ -40,3 +40,7 @@ methylation arrays (Illumina 450K / EPIC $\beta$-value matrices).
      distance) and optional CpG Island BED (`Island`, `Shore`, `Shelf`,
      `OpenSea`), with optional GMT pathway ORA against the tested-CpG gene
      universe.
+  6. `meth_deconv` — reference-based cell-type deconvolution (`EpiDISH` / quadratic programming).
+  7. `meth_ewas` — epigenome-wide association study (EWAS) with surrogate variable / covariate adjustment and genomic inflation diagnostics.
+  8. `meth_clock` — epigenetic age estimation (Horvath/Hannum/PhenoAge-style linear clocks) and age acceleration analysis.
+  9. `meth_eqtm` — cis-eQTM (CpG methylation–gene expression) association testing with BH FDR control.

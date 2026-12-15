@@ -1,8 +1,7 @@
-# metagenomics (Metagenomics & Microbiome Analysis) · 1.0.0
+# metagenomics (Metagenomics & Microbiome Analysis) · 2.0.0
 
 **Four-skill downstream analysis architecture + knowledge layer** for three
-microbiome routes running in `phi:base@1` (Python + `pandas`/`numpy`/`scipy`/
-`matplotlib`, unified shared library `lib/_common.py`, `mg_` tool prefix):
+microbiome routes running in `plugin:metagenomics` ( R 4.5 / Bioconductor 3.22 (`plugin:metagenomics`), unified shared library `lib/_common.R`, `mg_` tool prefix):
 
 1. **Workflow Orchestrator** (`metagenomics-workflow`): input triage across raw
    FASTQ vs read-based reports vs assembly/MAG outputs vs 16S/ITS ASV tables,
@@ -37,12 +36,12 @@ plugin scripts perform deterministic downstream statistics and reporting.
 
 | Component | Role |
 | --- | --- |
-| Agent `Metagenomics` | Route selection, wrapper/plugin division of work, database disk & download confirmation, threshold and red-line rules (`environment: phi:base@1`) |
+| Agent `Metagenomics` | Route selection, wrapper/plugin division of work, database disk & download confirmation, threshold and red-line rules (`environment: plugin:metagenomics`) |
 | Skill `metagenomics-workflow` | Orchestrator/router skill: input triage, stage routing, scope boundaries, pitfalls (no scripts) |
-| Skill `metagenomics-profiling` | Read-based downstream: `tools.yaml` + 10 `mg_*` tools (`inspect`, `merge`, `rarefaction`, `diversity`, `differential`, `multivariable`, `function`, `plot`, `network`, `classify`) |
-| Skill `metagenomics-mag` | Assembly/MAG downstream: `tools.yaml` + 8 `mg_*` tools (`assembly_stats`, `bin_qc`, `bin_filter`, `mag_table`, `mag_function`, `mag_tree`, `mag_traits`, `mag_metabolism`) |
+| Skill `metagenomics-profiling` (`mg_decontam`, `mg_hurdle_da` added in v2.0.0) | Read-based downstream: `tools.yaml` + 10 `mg_*` tools (`inspect`, `merge`, `rarefaction`, `diversity`, `differential`, `multivariable`, `function`, `plot`, `network`, `classify`) |
+| Skill `metagenomics-mag` (`mg_mag_qc` added in v2.0.0) | Assembly/MAG downstream: `tools.yaml` + 8 `mg_*` tools (`assembly_stats`, `bin_qc`, `bin_filter`, `mag_table`, `mag_function`, `mag_tree`, `mag_traits`, `mag_metabolism`) |
 | Skill `metagenomics-amplicon` | 16S/ITS amplicon downstream: `tools.yaml` + `mg_amplicon_unifrac` (Weighted & Unweighted UniFrac + PCoA/PERMANOVA/PERMDISP) |
-| Shared Library `lib/_common.py` | Unified JSON emit/fail, table/matrix/metadata I/O, BH FDR, matplotlib setup, and `contract-1.0.0` artifact provenance descriptors |
+| Shared Library `lib/_common.R` | Unified JSON emit/fail, table/matrix/metadata I/O, BH FDR, matplotlib setup, and `contract-1.0.0` artifact provenance descriptors |
 
 ## Tools
 
@@ -82,7 +81,7 @@ plugin scripts perform deterministic downstream statistics and reporting.
 
 ## Boundaries
 
-- Runs on `phi:base@1` (`pandas`/`numpy`/`scipy`/`matplotlib`); R-based
+- Runs on `plugin:metagenomics` (R 4.5 / Bioconductor 3.22 via `environments/r.yaml` and `environments/environment.yml`); additional
   packages (`MaAsLin 3`, `ANCOM-BC2`), LEfSe cladograms (`lefse` + `graphlan`
   wrappers), Krona (`krona` wrapper), and phylogenetic tree rendering remain
   outside this environment.

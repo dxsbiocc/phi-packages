@@ -11,10 +11,10 @@ repos:
     mirrors: []
   bioc:
     url: https://bioconductor.org/packages/3.22/bioc
-    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc]
+    mirrors: ["https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc"]
   bioc_ann:
     url: https://bioconductor.org/packages/3.22/data/annotation
-    mirrors: [https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/data/annotation]
+    mirrors: ["https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/data/annotation"]
   gapfill:
     url: https://dl.omicsagent.cn/r-gapfill
     mirrors: []

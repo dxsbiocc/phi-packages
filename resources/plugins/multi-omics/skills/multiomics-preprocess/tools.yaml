@@ -30,7 +30,7 @@ tools:
         description: Optional grouping column in metadata.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         required: false
         description: Optional output directory for audit table and alignment plot.
   - name: rna_protein
@@ -85,6 +85,6 @@ tools:
         description: Number of top genes labeled on 9-quadrant scatter.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/rna_protein
         description: Output directory.

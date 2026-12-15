@@ -1,4 +1,4 @@
-# mendelian-randomization · 0.1.1
+# mendelian-randomization · 1.0.0
 
 Genetic epidemiology, GWAS summary-statistics QC, Two-Sample Mendelian
 Randomization (MR), and Bayesian colocalization plugin (`toolPrefix: mr`, agent
@@ -14,6 +14,11 @@ Organized into focused skills with shared helpers in `lib/` and declarative `too
 - **`mr-colocalization`** — Run Giambartolomei Bayesian colocalization (Wakefield ABF: PP (`tools.yaml`: `coloc`).
 
 ## Tools (`mr_*`)
+
+- **`mr_mvmr`** (`mr-causal-estimation`): Multivariable Mendelian Randomization (MVMR) estimating direct causal effects across correlated exposures.
+- **`mr_presso`** (`mr-causal-estimation`): MR-PRESSO global, outlier, and distortion tests for horizontal pleiotropy.
+- **`mr_mediation`** (`mr-causal-estimation`): Two-step MR mediation analysis (indirect effect, proportion mediated, Sobel/delta SE).
+- **`mr_bidirectional_steiger`** (`mr-causal-estimation`): Bidirectional MR and Steiger directionality filtering to rule out reverse causation.
 
 1. `mr_gwas_qc` — standardize GWAS summary statistics (`BETA` or `OR -> log(OR)`,
    allele uppercase/indel cleaning), compute genomic inflation $\lambda_{\text{GC}}$,

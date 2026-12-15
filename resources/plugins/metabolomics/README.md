@@ -15,7 +15,7 @@ End-to-end untargeted LC-MS metabolomics and lipidomics plugin built on the **R 
 | --- | --- | --- |
 | `metabolomics-preprocess` | `mb_xcms.R`, `mb_inspect.R`, `mb_qc.R`, `mb_drift_correct.R`, `mb_preprocess.R` | Raw `mzML`/`mzXML`/`CDF` peak picking & alignment (`xcms`), format/QC/scale audit, pooled-QC RSD & blank filtering, QC-RLSC LOESS drift correction, fixed-order Impute → Normalize → Transform |
 | `metabolomics-stats` | `mb_multivariate.R`, `mb_univariate.R`, `mb_plot.R` | PCA, PLS-DA & binary OPLS-DA (`ropls` with VIP, $R^2Y$/$Q^2$, permutation $p$, S-plot), scale-aware Welch/Wilcoxon/paired/`limma` covariate DE + BH FDR + volcano, z-score clustered heatmaps |
-| `metabolomics-annotation-pathway` | `mb_annotate.R`, `mb_ms2_match.R`, `mb_fetch_pathways.R`, `mb_pathway.R` | `13C` isotope/ESI adduct/neutral-loss pseudospectra & exact-mass matching (MSI L3), MSP/MGF MS2 cosine matching + mirror plot (MSI L2), CC0 Reactome ChEBI fetcher, ORA / mummichog permutation / lipid-class enrichment |
+| `metabolomics-annotation-pathway` | `mb_annotate.R`, `mb_ms2_match.R`, `mb_fetch_pathways.R`, `mb_pathway.R`, `mb_isotope_tracing.R` | `13C` isotope/ESI adduct/neutral-loss pseudospectra & exact-mass matching (MSI L3), MSP/MGF MS2 cosine matching + mirror plot (MSI L2), CC0 Reactome ChEBI fetcher, ORA / mummichog permutation / lipid-class enrichment |
 
 ## Scope Boundaries
 

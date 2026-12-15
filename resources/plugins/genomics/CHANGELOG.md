@@ -1,5 +1,10 @@
 # Changelog — genomics
 
+## 2.0.0 (2026-12-15)
+
+- Migrated all somatic genomics scripts to the unified R 4.5 + Bioconductor 3.22 (`phi-r`) environment (`environments/r.yaml` and `environments/environment.yml`).
+- Added somatic driver dN/dS positive-selection analysis (`gen_driver_dnds`).
+
 ## 1.0.0 (2026-12-14)
 
 - Refactor `genomics` into the standard 4-skill omics plugin architecture (`genomics-workflow` orchestrator + `genomics-preprocess`, `genomics-signatures-cnv`, and `genomics-evolution-pathways` executable skills) with 1:1 `tools.yaml` specifications and per-skill `schemas/`.

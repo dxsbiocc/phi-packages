@@ -1,5 +1,10 @@
 # Changelog — proteomics
 
+## 2.0.0 (2026-12-15)
+
+- Migrated all proteomics scripts to the unified R 4.5 + Bioconductor 3.22 (`phi-r`) environment (`environments/r.yaml` and `environments/environment.yml`).
+- Added thermal proteome profiling melt-curve stability analysis (`prot_tpp_stability`).
+
 ## 1.0.0 (2026-12-14)
 
 - Refactor `proteomics` into the standard 4-skill architecture matching `single-cell`, `spatial-transcriptomics`, and `metabolomics`:

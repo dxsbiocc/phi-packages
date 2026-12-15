@@ -145,12 +145,12 @@ tools:
         type: string
         format: input-path
         required: true
-        description: Peak-to-gene links TSV/CSV (columns: peak, gene, r, fdr).
+        description: "Peak-to-gene links TSV/CSV (columns: peak, gene, r, fdr)."
       motif_matches:
         type: string
         format: input-path
         required: true
-        description: Peak-to-TF motif matches TSV/CSV (columns: peak, tf/motif).
+        description: "Peak-to-TF motif matches TSV/CSV (columns: peak, tf/motif)."
       output_dir:
         type: string
         format: project-path

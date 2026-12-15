@@ -1,4 +1,4 @@
-# clinical-germline · 0.1.1
+# clinical-germline · 1.0.0
 
 Downstream rare-disease germline variant interpretation and clinical pharmacogenomics plugin (`toolPrefix: germ`, agent `ClinicalGermline`) running in a locked MIT/BSD `conda-forge` environment (`plugin:clinical-germline`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
 
@@ -29,6 +29,7 @@ Organized into focused skills with shared helpers in `lib/` and declarative `too
 | IC-weighted HPO phenotype similarity & diagnostic ranking | — | `germ_phenotype_rank` |
 | CPIC star-allele calling, Activity Scores & Level A dosing | — | `germ_pgx_star_allele` |
 | ClinGen CNV/SV dosage scoring & SNV+DEL compound hits | — | `germ_cnv_sv_integrate` |
+| Gene-level rare-variant collapsing & case-control burden testing | — | `germ_gene_burden` |
 
 ## Tools (`germ_*`)
 

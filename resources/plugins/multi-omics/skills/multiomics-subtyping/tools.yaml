@@ -63,6 +63,6 @@ tools:
         description: Top variable features per modality.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/snf
         description: Output directory.

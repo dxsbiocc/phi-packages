@@ -1,5 +1,11 @@
 # Changelog — clinical
 
+## [2.0.0] - 2026-12-15
+
+### Changed
+- Migrated all clinical analysis scripts to the unified R 4.5 + Bioconductor 3.22 (`phi-r`) environment (`environments/r.yaml` and `environments/environment.yml`).
+- Added longitudinal linear mixed-effects modeling (`clin_longitudinal_lmm`) and LASSO-penalized Cox proportional hazards modeling (`clin_lasso_cox`).
+
 ## [1.0.0] - 2026-12-14
 
 ### Changed

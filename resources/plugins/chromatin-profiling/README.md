@@ -6,7 +6,7 @@ Bulk chromatin profiling (**ChIP-seq**, **CUT&Tag**, **CUT&RUN**) downstream ana
 
 - `skills/chromatin-workflow`: Pure orchestrator skill (input triage, mark-type engine selection, QC/annotation gates, honest scope boundaries).
 - `skills/chromatin-preprocess`: Input inspection (`chip_inspect.R`), FRiP & replicate overlap QC with ENCODE v2 blacklist filtering (`chip_qc.R`), consensus peakset + UpSet (`chip_consensus.R`), and `summarizeOverlaps` read counting + CPM/RPKM normalization (`chip_count.R`).
-- `skills/chromatin-diff-annotation`: Differential binding via DiffBind (`deseq2`/`edger`), `csaw` (`linux-x64`/`darwin-x64`), and cross-platform `window_edger` (`chip_diff.R`), ChIPseeker genomic annotation & TSS coverage profiles (`chip_annotate.R`), and log-normalized sample PCA & UpSet (`chip_visualize.R`).
+- `skills/chromatin-diff-annotation`: Differential binding via DiffBind (`deseq2`/`edger`), `csaw` (`linux-x64`/`darwin-x64`), and cross-platform `window_edger` (`chip_diff.R`), spike-in calibrated differential binding (`chip_spikein_diff.R`), ChIPseeker genomic annotation & TSS coverage profiles (`chip_annotate.R`), and log-normalized sample PCA & UpSet (`chip_visualize.R`).
 - `skills/chromatin-regulatory`: GC-matched `Biostrings::PWM` known TF motif enrichment (`chip_motif.R`) and ROSE super-enhancer stitching & tangent-inflection calling (`chip_super_enhancer.R`).
 - `lib/_common.R`: Shared CLI parsing, JSON envelope & `.phi-artifact.json` provenance sidecars, inlined ENCODE v2 `hg38`/`mm10` blacklists, and reusable peak/BAM/consensus/counting helpers.
 

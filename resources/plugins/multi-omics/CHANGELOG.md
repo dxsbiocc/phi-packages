@@ -1,5 +1,10 @@
 # Changelog — multi-omics
 
+## 2.0.0 (2026-12-15)
+
+- Migrated all multi-omics scripts to the unified R 4.5 + Bioconductor 3.22 (`phi-r`) environment (`environments/r.yaml` and `environments/environment.yml`).
+- Added supervised DIABLO integration (`mo_diablo`), MOFA2 downstream interpretation (`mo_mofa_downstream`), cross-omics pathway integration (`mo_pathway_integration`), and late-fusion benchmarking (`mo_fusion_eval`).
+
 ## 1.0.0 (2026-12-14)
 
 - Refactored plugin into the 4-skill architecture matching the omics plugin standard:

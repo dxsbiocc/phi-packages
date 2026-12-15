@@ -46,7 +46,7 @@ tools:
         description: For Kraken2 clade_reads (counts) or pct (relative).
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/merged
         description: Output directory.
   - name: decontam
@@ -96,7 +96,7 @@ tools:
         description: Drop negative control columns from cleaned output matrix.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/decontam
         description: Output directory.
   - name: diversity
@@ -150,7 +150,7 @@ tools:
         description: Generate diagnostic rarefaction curves (counts only).
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/diversity
         description: Output directory.
   - name: differential
@@ -204,7 +204,7 @@ tools:
         description: BH FDR significance threshold.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/differential
         description: Output directory.
   - name: function
@@ -229,7 +229,7 @@ tools:
         description: Drop UNMAPPED and UNINTEGRATED rows before normalizing.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/function
         description: Output directory.
   - name: network
@@ -262,7 +262,7 @@ tools:
         description: BH FDR cutoff for significant edges.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/network
         description: Output directory.
   - name: classify
@@ -312,7 +312,7 @@ tools:
         description: Top biomarker taxa to plot.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/classify
         description: Output directory.
   - name: plot
@@ -350,7 +350,7 @@ tools:
         description: Number of top taxa shown in log10 clustered heatmap.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/composition
         description: Output directory.
   - name: hurdle_da
@@ -416,6 +416,6 @@ tools:
         description: BH FDR significance threshold.
       output_dir:
         type: string
-        format: output-dir
+        format: project-path
         default: results/hurdle_da
         description: Output directory for hurdle_combined.tsv, hurdle_prevalence.tsv, hurdle_abundance.tsv, and overview PNG.

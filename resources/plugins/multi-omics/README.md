@@ -1,21 +1,22 @@
-# multi-omics · 1.0.0
+# multi-omics · 2.0.0
 
 Cross-modality multi-omics joint integration plugin (`toolPrefix: mo`, agent
-`MultiOmics`, bound to `phi:base@1`).
+`MultiOmics`, R 4.5 / Bioconductor 3.22 environment `plugin:multi-omics`).
 
-## Architecture (4 Skills + Shared `lib/_common.py`)
+## Architecture (4 Skills + Shared `lib/_common.R`)
 
-- `skills/multiomics-preprocess` — `mo_inspect.py`, `mo_rna_protein.py` (`tools.yaml` + JSON output schemas).
-- `skills/multiomics-integration` — `mo_pair_assoc.py`, `mo_factor_integration.py` (`tools.yaml` + JSON output schemas).
-- `skills/multiomics-subtyping` — `mo_subtype.py` (`tools.yaml` + JSON output schema).
-- `lib/_common.py` — shared matrix loading, scale inference, compositional CLR/log1p/z-score transforms, metadata alignment, BH FDR, and artifact provenance utilities.
+- `skills/multiomics-preprocess` — `mo_inspect.R`, `mo_rna_protein.R` (`tools.yaml` + JSON output schemas).
+- `skills/multiomics-integration` — `mo_pair_assoc.R`, `mo_factor_integration.R`, `mo_diablo.R`, `mo_mofa_downstream.R`, `mo_pathway_integration.R`, `mo_fusion_eval.R` (`tools.yaml` + JSON output schemas).
+- `skills/multiomics-subtyping` — `mo_subtype.R` (`tools.yaml` + JSON output schema).
+- `lib/_common.R` — shared matrix loading, scale inference, compositional CLR/log1p/z-score transforms, metadata alignment, BH FDR, and artifact provenance utilities.
 
 ## Scope & Division of Work
 
 - **Single-modality QC, normalization, and differential testing**: run first in
   the respective domain plugins (`bulk-rna-seq`, `proteomics`, `metabolomics`,
   `metagenomics`, `chromatin-profiling`, `methylation`).
-- **Cross-modality integration (this plugin, 5 `mo_*` tools)**:
+- **Cross-modality integration (this plugin, 9 `mo_*` tools)**:
+  - Additional v2.0.0 integration tools: `mo_diablo` (supervised `mixOmics` DIABLO multi-block classification), `mo_mofa_downstream` (MOFA2 latent factor variance/gene-set/clinical interpretation), `mo_pathway_integration` (cross-omics active-pathway concordance & Stouffer/Fisher meta-enrichment), and `mo_fusion_eval` (early/intermediate/late multi-omics fusion CV benchmark).
   1. `mo_inspect` — audit 2+ omics feature×sample matrices and optional sample
      metadata: check shared sample intersection (`n_shared_samples`), detect
      barcode mismatches (e.g., TCGA `-01A` vs patient IDs), infer per-block

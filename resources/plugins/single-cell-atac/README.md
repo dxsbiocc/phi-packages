@@ -1,6 +1,6 @@
 # single-cell-atac · 1.0.0
 
-End-to-end pure-Python single-cell ATAC-seq plugin (`toolPrefix: scatac`, agent `SingleCellAtac`) running in a dedicated SnapATAC2/Scanpy/Click uv environment (`plugin:single-cell-atac`, defined in `environments/pyproject.toml`). All 10 analysis scripts use `click` for CLI parsing, safely manage backed SnapATAC2 HDF5 handles via `lib/_common.py`, and emit structured JSON envelopes with `.phi-artifact.json` sidecars.
+End-to-end pure-Python single-cell ATAC-seq plugin (`toolPrefix: scatac`, agent `SingleCellAtac`) running in a dedicated SnapATAC2/Scanpy/Click uv environment (`plugin:single-cell-atac`, defined in `environments/pyproject.toml`). All 11 analysis scripts use `click` for CLI parsing, safely manage backed SnapATAC2 HDF5 handles via `lib/_common.py`, and emit structured JSON envelopes with `.phi-artifact.json` sidecars.
 
 ## Architecture
 
@@ -10,4 +10,4 @@ End-to-end pure-Python single-cell ATAC-seq plugin (`toolPrefix: scatac`, agent 
   1. **`skills/scatac-workflow/`** — Upstream wrapper orchestration (`local/modules/reference-genome-fetch`, `nf-core/modules/cellrangeratac`) and cross-stage routing.
   2. **`skills/scatac-preprocess/`** (`tools.yaml`, 4 scripts) — `scatac_inspect.py`, `scatac_qc.py` (fragments, TSSe, mito, Scrublet doublets), `scatac_preprocess.py` (500 bp tile matrix, blacklist masking, spectral embedding, UMAP, multi-resolution Leiden), `scatac_integrate.py` (Harmony/MNN + k-NN batch entropy).
   3. **`skills/scatac-peaks-annotation/`** (`tools.yaml`, 3 scripts) — `scatac_peaks.py` (per-cluster MACS3 peak calling + consensus peak matrix), `scatac_markers.py` (cluster DARs), `scatac_annotate.py` (gene activity matrix + scRNA `sc.tl.ingest` label transfer or explicit mapping).
-  4. **`skills/scatac-regulatory/`** (`tools.yaml`, 3 scripts) — `scatac_motif.py` (cis-BP/JASPAR motif enrichment on DARs), `scatac_tf_deviation.py` (accessibility-matched chromVAR-style TF deviations), `scatac_peak2gene.py` (cis peak-to-gene correlation linkage).
+  4. **`skills/scatac-regulatory/`** (`tools.yaml`, 4 scripts) — `scatac_motif.py` (cis-BP/JASPAR motif enrichment on DARs), `scatac_tf_deviation.py` (accessibility-matched chromVAR-style TF deviations), `scatac_peak2gene.py` (cis peak-to-gene correlation linkage), `scatac_egrn.py` (enhancer-driven gene regulatory network inference).

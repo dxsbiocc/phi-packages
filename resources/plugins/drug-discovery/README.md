@@ -1,4 +1,4 @@
-# drug-discovery · 0.1.1
+# drug-discovery · 1.0.0
 
 Small-molecule cheminformatics, medicinal chemistry triage, SAR activity-cliff analysis, physicochemical ADMET profiling, and virtual-screening hit evaluation plugin (`toolPrefix: chem`, agent `DrugDiscovery`) running in a locked `conda-forge` environment (`plugin:drug-discovery`: Python 3.12 + RDKit + NumPy/pandas/SciPy/Matplotlib), with a deterministic pure-Python SMILES molecular graph fallback when RDKit is unavailable.
 
@@ -12,6 +12,8 @@ Organized into focused skills with shared helpers in `lib/` and declarative `too
 - **`chem-sar-docking`** — Detect SAR activity cliffs via Tanimoto similarity and Matched Molecular Pair (MMP) potency jumps, and evaluate structure-based docking poses (affinity, ligand efficiency, LE/LLE, and consensus ranking) (`tools.yaml`: `sar_cliff`, `docking_eval`).
 
 ## Tools (`chem_*`)
+
+- **`chem_mpo_pareto`** (`chem-admet-triage`): Multi-parameter optimization (CNS MPO, desirability, and Pareto frontier ranking) across physicochemical and ADMET properties.
 
 - `chem_standardize`: Salt/solvent stripping (retaining largest organic heavy-atom fragment), common functional-group neutralization, canonical SMILES, structure-key generation (`InChIKey` or deterministic graph hash), invalid-SMILES & stereochemistry flagging, and duplicate collapsing.
 - `chem_medchem_triage`: Physicochemical descriptors (`MW`, `cLogP`, `TPSA`, `HBD`, `HBA`, `RotBonds`, `Fsp3`, `QED`, synthetic complexity score `1..10`), Lipinski Ro5 & Veber rules, PAINS & Brenk structural alerts, Bemis-Murcko scaffolds, Taylor-Butina ECFP4 clustering, and tiered medchem classification (`lead_like`, `drug_like`, `alert_flagged`, `beyond_ro5`).
