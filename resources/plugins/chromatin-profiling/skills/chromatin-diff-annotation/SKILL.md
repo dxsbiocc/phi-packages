@@ -26,6 +26,7 @@ Quantify differential chromatin binding between biological conditions (narrow/TF
 | --- | --- | --- |
 | `chip_diff.R` | Differential binding via DiffBind (`deseq2`/`edger`), `csaw`, or cross-platform `window_edger` | [Usage](#chip_diffr) |
 | `chip_annotate.R` | ChIPseeker genomic feature annotation, nearest-gene TSS distance, TSS profile & heatmap | [Usage](#chip_annotater) |
+| `chip_spikein_diff.R` | Exogenous spike-in ChIP-Rx / CUT&RUN / CUT&Tag differential binding (`edgeR` QL + TMM global-shift audit) | [Usage](#chip_spikein_diffr) |
 | `chip_visualize.R` | Sample PCA on log2-normalized peak counts and peak-overlap UpSet plot | [Usage](#chip_visualizer) |
 
 ---
@@ -99,6 +100,26 @@ Verify `pca.variance_explained` and `sample-pca.png` (and `peak-upset.png` when 
 # Pitfalls & Troubleshooting
 
 - **Choosing the wrong engine for broad marks**: Peak-based DiffBind can split or miss diffuse changes in H3K27me3/H3K36me3/H3K9me3. Use `--method window_edger` (cross-platform) or `--method csaw` (`linux-x64`/`darwin-x64`).
-- **Global shifts & spike-in normalization**: DiffBind (DESeq2/edgeR), `window_edger` (TMM), and `csaw` assume balanced changes across most loci; global unidirectional depletion/gain (e.g., EZH2/PRC2 or HDAC inhibitor treatment) requires exogenous spike-in scaling and cannot be recovered by internal normalization alone.
+- **Global shifts & spike-in normalization**: DiffBind (DESeq2/edgeR), `window_edger` (TMM), and `csaw` assume balanced changes across most loci; for global unidirectional depletion/gain (e.g., EZH2/PRC2 or HDAC inhibitor treatment), run `chip_spikein_diff.R` with exogenous spike-in read counts or precomputed ChIP-Rx scale factors (which also runs an internal TMM audit to quantify `global_lfc_shift` and `n_sign_flipped_by_tmm`).
+
+---
+
+## `chip_spikein_diff.R`
+
+### When to Use
+- Global unidirectional chromatin shifts (e.g., EZH2/PRC2, HDAC, BET, or KDM inhibition) where exogenous spike-in chromatin (*Drosophila* S2 ChIP-Rx or *E. coli* CUT&RUN/CUT&Tag) was added.
+
+### How to Use
+```bash
+Rscript ./scripts/chip_spikein_diff.R \
+  --counts results/peak_counts.tsv \
+  --metadata data/sample_metadata.tsv \
+  --sample_col sample --group_col condition \
+  --spikein_col spikein_reads --spikein_mode reads \
+  --case Drug --control DMSO \
+  --fdr 0.05 --lfc 0.5 \
+  --output_dir results/spikein_diff
+```
+Verify `global_lfc_shift`, `n_gained_spikein`, `n_lost_spikein`, `n_sign_flipped_by_tmm`, `n_rescued_by_spikein`, and `spikein_vs_tmm_ma.png` in stdout JSON.
 - **Missing replicates**: Differential binding requires at least `--min_members 2` biological replicates per condition; never make condition-level claims from $n=1$.
 - **Annotation is positional inference**: ChIPseeker nearest-gene assignment does not prove causal enhancer-gene regulation (distal enhancers frequently loop to non-nearest promoters; 3D chromatin/eQTL/CRISPR evidence is required). Report missing `org.db` gene symbols honestly rather than guessing.

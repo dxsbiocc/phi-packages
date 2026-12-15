@@ -270,3 +270,75 @@ tools:
         type: integer
         default: 42
         description: Random seed.
+
+  - name: spikein_diff
+    script: ./scripts/chip_spikein_diff.R
+    run: [Rscript, ./scripts/chip_spikein_diff.R]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Exogenous spike-in normalized ChIP-Rx / CUT&RUN / CUT&Tag differential
+      binding via edgeR quasi-likelihood GLM with spike-in log-offsets (Orlando
+      2014; Meers 2019; Lun & Smyth 2016), plus side-by-side internal TMM
+      global-shift / sign-flip audit and optional GC-bias diagnostic.
+    params:
+      counts:
+        type: string
+        format: input-path
+        required: true
+        description: Raw peak/window x sample integer count matrix (TSV/CSV, peak ID in first column).
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata table (TSV/CSV) containing sample ID, condition group, and spike-in column.
+      output_dir:
+        type: string
+        format: project-path
+        default: results/spikein_diff
+        description: Output directory for spikein_diff_results.tsv, spikein_normalization_factors.tsv, and spikein_vs_tmm_ma.png.
+      sample_col:
+        type: string
+        default: sample
+        description: Sample ID column name in metadata.
+      group_col:
+        type: string
+        default: condition
+        description: Condition/group column name in metadata.
+      spikein_col:
+        type: string
+        default: spikein_reads
+        description: Column in metadata with exogenous spike-in read counts or precomputed scale factors.
+      spikein_mode:
+        type: string
+        enum: [reads, scale_factor]
+        default: reads
+        description: Whether spikein_col provides raw exogenous spike-in read counts (reads) or precomputed ChIP-Rx rx scale factors (scale_factor).
+      case:
+        type: string
+        required: false
+        description: Case/treatment group level (defaults to second alphabetical level).
+      control:
+        type: string
+        required: false
+        description: Control/reference group level (defaults to first alphabetical level).
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated covariate column names in metadata (e.g. batch,donor).
+      gc_col:
+        type: string
+        required: false
+        description: Optional GC-content column name in counts table for GC-bias correlation check.
+      min_count:
+        type: number
+        default: 10.0
+        description: Minimum raw count threshold across replicates in edgeR::filterByExpr.
+      fdr:
+        type: number
+        default: 0.05
+        description: Benjamini-Hochberg FDR threshold for significant differential binding.
+      lfc:
+        type: number
+        default: 0.5
+        description: Absolute log2 fold-change threshold for Gained/Lost classification.

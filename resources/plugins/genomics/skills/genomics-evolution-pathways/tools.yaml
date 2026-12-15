@@ -165,3 +165,42 @@ tools:
         type: number
         default: 0.85
         description: CCF threshold for clonal classification alongside 95% CI upper bound >= 0.95.
+
+  - name: driver_dnds
+    script: ./scripts/gen_driver_dnds.R
+    run: [Rscript, ./scripts/gen_driver_dnds.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Empirical-Bayes Gamma-Poisson dN/dS positive-selection cancer driver gene
+      discovery (dNdScv-style; Martincorena et al. Cell 2017) with missense and
+      truncating (nonsense + splice) omega LRTs, hypermutator per-gene cap, and
+      Vogelstein-style Oncogene-like vs TSG-like role classification.
+    params:
+      maf:
+        type: string
+        format: input-path
+        required: true
+        description: Somatic MAF/TSV containing Hugo_Symbol, Variant_Classification (incl. Silent), and Tumor_Sample_Barcode.
+      gene_lengths:
+        type: string
+        format: input-path
+        required: false
+        description: Optional TSV/CSV with gene, cds_len (or L_syn, L_mis, L_non, L_spl) for explicit per-gene synonymous/non-synonymous site opportunities.
+      max_muts_per_gene_sample:
+        type: integer
+        default: 3
+        description: Maximum mutations retained per gene per sample to guard against kataegis/hypermutator inflation (0 disables cap).
+      min_muts:
+        type: integer
+        default: 2
+        description: Minimum total coding mutations (synonymous + non-synonymous) required to test a gene.
+      fdr:
+        type: number
+        default: 0.05
+        description: Benjamini-Hochberg FDR threshold for significant positive selection (q_global).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for driver_dnds_results.tsv and driver_dnds_volcano.png.

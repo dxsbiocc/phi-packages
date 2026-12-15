@@ -27,6 +27,7 @@ Quantify Tumor Mutational Burden (TMB), intratumor heterogeneity (MATH), somatic
 | `gen_tmb_ith.R` | FoCR TMB (`mutations / capture_size_mb`), CNV-aware Mroz/Rocco `MATH` score & clinical group tests | [Usage](#gen_tmb_ithr) |
 | `gen_interactions.R` | Pairwise Fisher co-occurrence/exclusivity (+ BH FDR), 10 Sanchez-Vega pathways & cohort/group diff | [Usage](#gen_interactionsr) |
 | `gen_clonality.R` | Binomial multiplicity MLE & Clopper-Pearson 95% CI CCF, clonal/subclonal drivers & Williams $1/f$ tail | [Usage](#gen_clonalityr) |
+| `gen_driver_dnds.R` | Empirical-Bayes Gamma-Poisson $dN/dS$ cancer driver gene LRT (`dNdScv`-style) & Oncogene/TSG classification | [Usage](#gen_driver_dndsr) |
 
 ---
 
@@ -84,6 +85,25 @@ Rscript ./scripts/gen_clonality.R \
   --output_dir results/clonality
 ```
 Verify `median_ccf`, `median_clonal_fraction`, `median_r2_neutral`, `samples`, and `ccf_clonal_architecture.png` in stdout JSON.
+
+---
+
+## `gen_driver_dnds.R`
+
+### When to Use
+- Discover positively selected cancer driver genes from cohort somatic MAFs using an Empirical-Bayes Gamma-Poisson $dN/dS$ likelihood-ratio test (`dNdScv`-style, Martincorena et al. *Cell* 2017) with separate missense ($\omega_{\text{mis}}$) and truncating ($\omega_{\text{tru}}$) selection tests and Oncogene-like vs TSG-like classification.
+- Keep `Silent` mutations in the MAF and supply `--gene_lengths` whenever available.
+
+### How to Use
+```bash
+Rscript ./scripts/gen_driver_dnds.R \
+  --maf results/cohort.maf \
+  --gene_lengths data/cds_lengths.tsv \
+  --max_muts_per_gene_sample 3 \
+  --min_muts 2 --fdr 0.05 \
+  --output_dir results/driver_dnds
+```
+Verify `n_genes_tested`, `n_significant_drivers`, `n_oncogene_like`, `n_tsg_like`, `driver_dnds_results.tsv`, and `driver_dnds_volcano.png` in stdout JSON.
 
 ---
 

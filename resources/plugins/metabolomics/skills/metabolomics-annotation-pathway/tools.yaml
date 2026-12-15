@@ -189,3 +189,72 @@ tools:
         format: project-path
         required: true
         description: Output directory for pathway_enrichment.tsv and dotplot PNG.
+
+  - name: isotope_tracing
+    script: ./scripts/mb_isotope_tracing.R
+    run: [Rscript, ./scripts/mb_isotope_tracing.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Stable Isotope-Resolved Metabolomics (SIRM) natural-abundance isotopologue
+      correction (13C/15N/2H binomial matrix inversion; Fernandez 1996 / AccuCor
+      2017), Mass Isotopologue Distribution (MID) normalization, Fractional
+      Contribution (FC = sum(k * m_k) / N) calculation, and Welch t-test flux
+      shift analysis with BH FDR.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Isotopologue intensity matrix (TSV/CSV) with metabolite, isotopologue (M+0..M+N), optional n_atoms, and sample intensity columns.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata table (TSV/CSV) with sample ID and biological condition column.
+      metabolite_col:
+        type: string
+        default: metabolite
+        description: Metabolite name column in input table.
+      isotopologue_col:
+        type: string
+        default: isotopologue
+        description: Isotopologue label column (e.g. M+0, M+1, M0, 0, 1).
+      n_atoms_col:
+        type: string
+        required: false
+        description: Optional column giving total traceable atom count N per metabolite (defaults to max isotopologue index).
+      sample_col:
+        type: string
+        required: false
+        description: Optional sample ID column in metadata (defaults to first column).
+      group_col:
+        type: string
+        default: condition
+        description: Biological condition column in metadata.
+      case:
+        type: string
+        required: false
+        description: Case/perturbed group level (defaults to second level).
+      control:
+        type: string
+        required: false
+        description: Control/reference group level (defaults to first level).
+      tracer:
+        type: string
+        enum: ["13C", "15N", "2H"]
+        default: "13C"
+        description: Heavy isotope tracer element (13C=1.07%, 15N=0.368%, 2H=0.0115% natural abundance).
+      correct_natural:
+        type: boolean
+        default: true
+        description: Apply binomial natural-abundance correction matrix inversion before MID normalization.
+      fdr:
+        type: number
+        default: 0.05
+        description: Benjamini-Hochberg FDR threshold for differential fractional contribution.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for corrected_mid.tsv, fractional_contribution.tsv, flux_diff_results.tsv, and isotope_tracing_summary.png.

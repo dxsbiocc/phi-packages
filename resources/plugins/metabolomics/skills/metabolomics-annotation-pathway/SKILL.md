@@ -28,6 +28,7 @@ Translate statistically significant LC-MS features into putative metabolite anno
 | `mb_ms2_match.R` | MSP/MGF MS/MS spectral library cosine matching + top mirror spectrum plot (MSI Level 2) | [Usage](#mb_ms2_matchr) |
 | `mb_fetch_pathways.R` | On-demand download of open CC0 Reactome `ChEBI2Reactome` mappings (ask user consent first) | [Usage](#mb_fetch_pathwaysr) |
 | `mb_pathway.R` | Pathway ORA (`ids`), mummichog m/z permutation (`masses`), or lipid-class enrichment (`lipid_class`) | [Usage](#mb_pathwayr) |
+| `mb_isotope_tracing.R` | SIRM `13C`/`15N`/`2H` natural-abundance MID correction, Fractional Contribution & Welch flux-shift test | [Usage](#mb_isotope_tracingr) |
 
 ---
 
@@ -107,6 +108,25 @@ Rscript ./scripts/mb_pathway.R \
   --output_dir results/lipid_enrichment
 ```
 Verify `pathway_enrichment.tsv` and `pathway_dotplot.png` in stdout JSON.
+
+---
+
+## `mb_isotope_tracing.R`
+
+### When to Use
+- Stable Isotope-Resolved Metabolomics (SIRM) experiments using `13C`, `15N`, or `2H` tracers where raw isotopologue peak areas (`M+0`..`M+N`) require natural-abundance binomial matrix inversion (Fernandez 1996 / AccuCor 2017) before computing Mass Isotopologue Distributions (MID) and Fractional Contribution ($\text{FC} = \frac{1}{N}\sum k \cdot m_k$).
+
+### How to Use
+```bash
+Rscript ./scripts/mb_isotope_tracing.R \
+  --input data/isotopologues.tsv \
+  --metadata data/sample_metadata.tsv \
+  --metabolite_col metabolite --isotopologue_col isotopologue \
+  --group_col condition --case Treated --control Control \
+  --tracer 13C --correct_natural true --fdr 0.05 \
+  --output_dir results/isotope_tracing
+```
+Verify `n_metabolites`, `n_significant`, `corrected_mid.tsv`, `fractional_contribution.tsv`, `flux_diff_results.tsv`, and `isotope_tracing_summary.png` in stdout JSON.
 
 ---
 

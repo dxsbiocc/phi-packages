@@ -75,7 +75,7 @@ Load only the skill(s) matching the active stage of the study:
 | --- | --- | --- |
 | Raw `xcms`, audit, drift, QC & normalization | `metabolomics-preprocess` | Centroided `mzML` peak picking (`mb_xcms.R`), input inspection (`mb_inspect.R`), QC-RLSC drift correction (`mb_drift_correct.R`), pooled-QC RSD & blank filtering (`mb_qc.R`), impute/normalize/transform (`mb_preprocess.R`) |
 | Multivariate & univariate modeling | `metabolomics-stats` | PCA, PLS-DA & binary OPLS-DA with VIP/$Q^2$/permutation/S-plot (`mb_multivariate.R`), scale-aware Welch/Wilcoxon/paired/`limma` covariate DE (`mb_univariate.R`), clustered heatmaps (`mb_plot.R`) |
-| MS1/MS2 annotation & pathway/lipid enrichment | `metabolomics-annotation-pathway` | `13C` isotope/adduct/neutral-loss grouping & exact-mass match (`mb_annotate.R`), MSP/MGF MS2 cosine matching (`mb_ms2_match.R`), Reactome CC0 mapping fetch (`mb_fetch_pathways.R`), ORA/mummichog/lipid-class enrichment (`mb_pathway.R`) |
+| MS1/MS2 annotation, pathway/lipid & isotope tracing | `metabolomics-annotation-pathway` | `13C` isotope/adduct/neutral-loss grouping & exact-mass match (`mb_annotate.R`), MSP/MGF MS2 cosine matching (`mb_ms2_match.R`), Reactome CC0 mapping fetch (`mb_fetch_pathways.R`), ORA/mummichog/lipid-class enrichment (`mb_pathway.R`), SIRM `13C`/`15N`/`2H` natural-abundance MID & Fractional Contribution flux analysis (`mb_isotope_tracing.R`) |
 
 # Research Scenario Playbooks
 
@@ -86,7 +86,9 @@ Load only the skill(s) matching the active stage of the study:
    - If intensities are linear, run `mb_drift_correct.R` (when injection order + ≥3 QCs exist) → `mb_qc.R` → `mb_preprocess.R`. If already log-transformed, skip drift correction and pass `--transform none` to `mb_preprocess.R` (or go directly to `metabolomics-stats` with `--logged true`).
 3. **Paired Clinical / Longitudinal or Multi-Covariate Cohorts**:
    - Pass `--pair_col subject_id` (paired t/Wilcoxon or `limma` donor blocking) or `--covariates batch,age,sex` (`limma` empirical Bayes moderated linear model) in `mb_univariate.R`.
-4. **Untargeted Lipidomics**:
+4. **Stable Isotope Tracing (SIRM `13C`/`15N`/`2H`)**:
+   - Run `mb_isotope_tracing.R --tracer 13C --correct_natural true` on isotopologue peak areas (`M+0`..`M+N`) to invert natural-abundance binomial contamination, compute MIDs and Fractional Contribution, and test flux shifts between conditions.
+5. **Untargeted Lipidomics**:
    - Run the standard QC/preprocess/stats pipeline, then execute `mb_pathway.R --mode lipid_class` directly on `univariate_results.tsv` to quantify headgroup-class over-representation (`PC`, `PE`, `TG`, `DG`, `Cer`, `SM`, `LPC`, `CL`, `CAR`, `CE`, `FA`) and class-level `median_log2fc` without external databases.
 
 # Execution Protocol

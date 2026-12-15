@@ -80,7 +80,7 @@ Load only the skill(s) matching the active stage of the study:
 | --- | --- | --- |
 | Workflow triage & boundaries | `chromatin-workflow` | Triaging raw FASTQ vs called peaks/sample sheets/counts/BAMs, selecting narrow vs broad-mark engines, or checking scope boundaries |
 | Inspection, QC, consensus & counting | `chromatin-preprocess` | Input inspection (`chip_inspect.R`), FRiP & replicate overlap QC + ENCODE blacklist filtering (`chip_qc.R`), consensus peakset + UpSet (`chip_consensus.R`), read counting & CPM/RPKM normalization (`chip_count.R`) |
-| Differential binding, annotation & PCA | `chromatin-diff-annotation` | DiffBind (`deseq2`/`edger`), `csaw`, and cross-platform `window_edger` differential binding (`chip_diff.R`), ChIPseeker genomic annotation & TSS profiles (`chip_annotate.R`), log-normalized sample PCA & UpSet (`chip_visualize.R`) |
+| Differential binding, annotation & PCA | `chromatin-diff-annotation` | DiffBind (`deseq2`/`edger`), `csaw`, and cross-platform `window_edger` differential binding (`chip_diff.R`), exogenous spike-in ChIP-Rx/CUT&RUN/CUT&Tag differential binding (`chip_spikein_diff.R`), ChIPseeker genomic annotation & TSS profiles (`chip_annotate.R`), log-normalized sample PCA & UpSet (`chip_visualize.R`) |
 | Cis-regulatory analysis | `chromatin-regulatory` | GC-matched `Biostrings::PWM` TF motif enrichment (`chip_motif.R`) and ROSE super-enhancer stitching & tangent inflection calling (`chip_super_enhancer.R`) |
 
 # Research Scenario Playbooks
@@ -103,7 +103,7 @@ Load only the skill(s) matching the active stage of the study:
 3. **Match engine & normalization assumptions to assay biology**:
    - Use `DiffBind` (`deseq2`/`edger`) for sharp peaks and CUT&Tag; use `window_edger` (cross-platform) or `csaw` (`linux-x64`/`darwin-x64`) for broad marks.
    - ChIP-seq benefits from matched Input/IgG controls (`bamControl` in DiffBind) for background/copy-number bias; CUT&Tag/CUT&RUN have ultra-low background and sparse IgG controls.
-   - Library-size, TMM, and DESeq2 median-of-ratios normalizations assume most binding sites are unchanged; global unidirectional shifts (e.g., EZH2/PRC2 or HDAC inhibition) cannot be detected without exogenous spike-in chromatin (*Drosophila* S2 or *E. coli* DNA).
+   - Library-size, TMM, and DESeq2 median-of-ratios normalizations assume most binding sites are unchanged; for global unidirectional shifts (e.g., EZH2/PRC2 or HDAC inhibition) with exogenous spike-in chromatin (*Drosophila* S2 or *E. coli* DNA), run `chip_spikein_diff.R` to fit spike-in log-offset `edgeR` QL models and audit internal TMM sign-flips.
    - Require `--min_members 2` biological replicates per condition before making condition-level differential claims.
    - Never feed normalized counts (`normalized_counts.csv`) into differential engines; DESeq2/edgeR/csaw normalize raw counts internally.
 4. **Lean annotation & honest inference**:

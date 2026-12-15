@@ -29,6 +29,7 @@ De-identify HIPAA Safe Harbor clinical tables, audit cohort and survival inputs,
 | `clin_cox.R` | Fit univariable/multivariable Breslow Cox PH models with Schoenfeld PH diagnostics, EPV guard, and forest plot | [Usage](#clin_coxr) |
 | `clin_competing_risk.R` | Compute Aalen-Johansen Cumulative Incidence Functions (CIF) and Gray's test under competing risks | [Usage](#clin_competing_riskr) |
 | `clin_time_roc.R` | Evaluate time-dependent ROC/AUC (Uno IPCW) and C-index with leak-free stratified K-fold validation | [Usage](#clin_time_rocr) |
+| `clin_longitudinal_lmm.R` | Longitudinal repeated-measures REML LMM/MMRM (`nlme::lme`) with Group × Time LRT, marginal contrasts & ICC | [Usage](#clin_longitudinal_lmmr) |
 
 ---
 
@@ -145,6 +146,25 @@ Rscript ./scripts/clin_time_roc.R \
   --output_dir <output_dir>
 ```
 Verify the structured JSON output on stdout and inspect generated tables, figures, and artifact descriptors before proceeding.
+
+---
+
+## `clin_longitudinal_lmm.R`
+
+### When to Use
+- Analyze repeated-measures clinical trials or serial biomarker cohorts using REML Linear Mixed-Effects Models / MMRM (`nlme::lme`; Laird & Ware 1982; Mallinckrodt 2008) with formal ML Group × Time interaction LRT, visit-specific marginal contrasts + 95% CIs, and subject-level ICC.
+
+### How to Use
+```bash
+Rscript ./scripts/clin_longitudinal_lmm.R \
+  --input data/longitudinal_biomarker.tsv \
+  --subject_col subject_id --time_col visit \
+  --outcome_col biomarker --group_col arm \
+  --case Drug --control Placebo \
+  --time_mode factor --covariates age,sex \
+  --output_dir results/longitudinal_lmm
+```
+Verify `interaction_lrt_p`, `icc`, `lmm_fixed_effects.tsv`, `lmm_visit_contrasts.tsv`, and `longitudinal_trajectories.png` in stdout JSON.
 
 ---
 

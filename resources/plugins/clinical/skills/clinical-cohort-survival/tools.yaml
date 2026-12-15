@@ -426,3 +426,67 @@ tools:
         description: >-
           Output directory for landmark_auc.tsv, risk_scores.tsv, and
           time-dependent-roc.png.
+
+  - name: longitudinal_lmm
+    script: ./scripts/clin_longitudinal_lmm.R
+    run: [Rscript, ./scripts/clin_longitudinal_lmm.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Longitudinal repeated-measures Linear Mixed-Effects Model / MMRM
+      (nlme::lme, REML estimation + ML interaction LRT; Laird & Ware 1982;
+      Mallinckrodt 2008) for clinical trials and serial biomarker cohorts,
+      producing Treatment x Visit interaction LRT, visit-specific marginal
+      contrasts with 95% CIs, and subject-level ICC.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Long-format repeated-measures clinical table (TSV/CSV) with subject ID, visit/time, outcome, and group columns.
+      subject_col:
+        type: string
+        default: subject_id
+        description: Subject/patient identifier column for random effects.
+      time_col:
+        type: string
+        default: visit
+        description: Visit or longitudinal time column.
+      outcome_col:
+        type: string
+        required: true
+        description: Continuous longitudinal outcome / biomarker column.
+      group_col:
+        type: string
+        required: true
+        description: Treatment arm or exposure group column.
+      case:
+        type: string
+        required: false
+        description: Case/treatment group level (defaults to second level).
+      control:
+        type: string
+        required: false
+        description: Control/reference group level (defaults to first level).
+      time_mode:
+        type: string
+        enum: [factor, continuous]
+        default: factor
+        description: Model time as categorical visits (MMRM factor) or continuous linear slope (continuous).
+      random_slope:
+        type: boolean
+        default: false
+        description: Include random subject slope for continuous time (falls back to random intercept if non-convergent).
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated baseline/time-varying covariate column names (e.g. age,sex,baseline).
+      conf_level:
+        type: number
+        default: 0.95
+        description: Confidence level for fixed-effect and visit-contrast intervals (default 0.95).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for lmm_fixed_effects.tsv, lmm_visit_contrasts.tsv, and longitudinal_trajectories.png.
