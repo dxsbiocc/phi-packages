@@ -58,7 +58,7 @@ Load only the skill(s) matching the active stage of the study:
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
 | Audit GWAS summary statistics, select genome-wide significant instruments with F-statistic weak-instrument checks and distance clumping, and harmonize exposure/outcome effect alleles, strands, and palindromic EAFs | `mr-preprocess` | `gwas_qc`, `harmonize` |
-| Estimate two-sample MR causal effects via IVW (random/fixed), MR-Egger (with pleiotropy intercept test), weighted median, weighted mode, Cochran's Q heterogeneity, leave-one-out diagnostics, Steiger directionality, Multivariable MR (`mvmr`), MR-PRESSO pleiotropy/outlier test (`presso`), and Two-Step Mediation MR (`mediation`) | `mr-causal-estimation` | `estimate`, `mvmr`, `presso`, `mediation` |
+| Estimate two-sample MR causal effects via IVW (random/fixed), MR-Egger (with pleiotropy intercept test), weighted median, weighted mode, Cochran's Q heterogeneity, leave-one-out diagnostics, Steiger directionality, Bidirectional MR + Steiger (`bidirectional_steiger`), Multivariable MR (`mvmr`), MR-PRESSO pleiotropy/outlier test (`presso`), and Two-Step Mediation MR (`mediation`) | `mr-causal-estimation` | `estimate`, `bidirectional_steiger`, `mvmr`, `presso`, `mediation` |
 | Run Giambartolomei Bayesian colocalization (Wakefield ABF: PP.H0–PP.H4) to test shared causal variants | `mr-colocalization` | `coloc` |
 
 ## Operating rules

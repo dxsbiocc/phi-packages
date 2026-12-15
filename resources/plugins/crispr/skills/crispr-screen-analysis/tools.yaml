@@ -200,3 +200,87 @@ tools:
           Optional core-essential genes to exclude before variance estimation
           so extreme pan-essential dropout does not inflate background
           variance.
+
+  - name: genetic_interaction
+    script: ./scripts/crispr_genetic_interaction.py
+    run: [python, ./scripts/crispr_genetic_interaction.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Combinatorial dual-guide CRISPR genetic interaction & synthetic lethality
+      analysis (Horlbeck et al. Cell 2018; Shen et al. Nat Methods 2017):
+      NTC-anchored single-KO estimation, robust Huber quadratic or additive
+      expected double-KO fitness model, empirical-Bayes moderated t-tests,
+      Horlbeck GI Z-scores, and Synthetic Lethal / Buffering classification.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Dual-guide count matrix or precomputed LFC TSV/CSV with gene_a and gene_b columns.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for gi_construct_scores.tsv, gi_pair_summary.tsv, and gi_overview.png.
+      mode:
+        type: string
+        enum: [auto, counts, lfc]
+        required: false
+        description: Input data mode (default auto).
+      treatment_cols:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Endpoint/treatment count column names (for counts mode).
+      control_cols:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Baseline/T0/control count column names (for counts mode).
+      lfc_cols:
+        type: array
+        items:
+          type: string
+        required: false
+        description: Precomputed replicate LFC column names (for lfc mode).
+      gene_a_col:
+        type: string
+        required: false
+        description: Gene A column name (auto-detected if omitted).
+      gene_b_col:
+        type: string
+        required: false
+        description: Gene B column name (auto-detected if omitted).
+      pair_id_col:
+        type: string
+        required: false
+        description: Construct/pair ID column name (optional).
+      ntc_prefix:
+        type: string
+        required: false
+        description: Comma-separated non-targeting control prefixes (default NTC,NonTargeting,NEG,CTRL,Safe).
+      expected_model:
+        type: string
+        enum: [quadratic, additive]
+        required: false
+        description: Expected double-KO fitness model (default quadratic).
+      pseudocount:
+        type: number
+        required: false
+        description: Pseudocount for log2FC in count mode (default 5.0).
+      fdr_alpha:
+        type: number
+        required: false
+        description: BH FDR threshold for calling Synthetic Lethal / Buffering pairs (default 0.05).
+      gi_cutoff:
+        type: number
+        required: false
+        description: Minimum absolute mean GI score to call SL/Buffering (default 0.5).
+      min_constructs:
+        type: integer
+        required: false
+        minimum: 1
+        description: Minimum double-KO constructs per unordered gene pair (default 1).

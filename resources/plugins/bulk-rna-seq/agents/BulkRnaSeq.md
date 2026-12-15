@@ -92,7 +92,7 @@ Load only the skill(s) matching the active stage of the research task:
 | --- | --- | --- |
 | Upstream raw reads & workflow | `rnaseq-workflow` | Starting from `FASTQ`/`BAM`, missing `FASTA`/`GTF`/`tx2gene`, running `nf-core/workflows/rna-seq` or `rnasplice` |
 | Data import, ID mapping, QC & batch | `rnaseq-preprocess` | `quant.sf`/kallisto aggregation, GEO / Affymetrix `.CEL`, `id_map` (`biomaRt`/GTF ID mapping), matrix audit, two-factor PCA, ComBat |
-| Differential expression & enrichment | `rnaseq-de-enrichment` | Counts / FPKM / TPM / microarray DE modeling, multi-contrast DEG overlap (`compare`), MSigDB/CollecTRI export, ORA, GSEA, GSVA/ssGSEA |
+| Differential expression & enrichment | `rnaseq-de-enrichment` | Counts / FPKM / TPM / microarray DE modeling, longitudinal natural cubic spline time-course (`timecourse`), multi-contrast DEG overlap (`compare`), MSigDB/CollecTRI export, ORA, GSEA, GSVA/ssGSEA |
 | Systems & translational downstream | `rnaseq-downstream` | WGCNA `coexpression` modules/hubs, TF regulons (`decoupleR`), TME immune deconvolution & ESTIMATE purity, cancer stemness (`mRNAsi`), splicing frame impact, 9-quadrant integration |
 
 # Research Scenario Playbooks

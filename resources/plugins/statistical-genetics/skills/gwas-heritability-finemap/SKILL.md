@@ -25,6 +25,7 @@ Interpret LDSC SNP-heritability (`h2`), attenuation ratio, and cross-trait genet
 | `gwas_finemap.py` | Perform SuSiE-RSS multi-causal-variant fine-mapping (95% credible sets, PIPs) with Wakefield ABF fallback when LD is absent | [Usage](#gwas_finemappy) |
 | `gwas_mr_coloc.py` | Run Two-Sample Mendelian Randomization (IVW, MR-Egger, Weighted Median, LOO) and Bayesian colocalization (`coloc.abf` PP.H0–PP.H4) | [Usage](#gwas_mr_colocpy) |
 | `gwas_cojo.py` | Run GCTA-COJO (Yang et al. 2012) conditional and joint multiple-SNP regression (`slct`, `joint`, `cond`) from locus GWAS summary stats + LD matrix | [Usage](#gwas_cojopy) |
+| `gwas_twas.py` | Run S-PrediXcan / MetaXcan (Barbeira et al. 2018) summary-statistics gene-level TWAS from GWAS summary stats, cis-eQTL weights, and reference LD | [Usage](#gwas_twaspy) |
 
 ---
 

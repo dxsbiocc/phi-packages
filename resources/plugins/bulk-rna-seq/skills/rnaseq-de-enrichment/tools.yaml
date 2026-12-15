@@ -307,3 +307,77 @@ tools:
         format: project-path
         required: true
         description: Output directory for pathway-scores.tsv, pathway-group-tests.tsv, and pathway-heatmap.png.
+
+  - name: timecourse
+    script: ./scripts/rna_timecourse.R
+    run: [Rscript, ./scripts/rna_timecourse.R]
+    approval: write
+    timeoutSeconds: 600
+    description: >-
+      Longitudinal bulk RNA-seq natural cubic spline time-course analysis
+      (Law et al. F1000Research 2016; Conesa et al. Bioinformatics 2006):
+      edgeR quasi-likelihood omnibus F-test (raw counts) or limma eBayes F-test
+      (normalized expression) for single-series dynamic trajectories or
+      multi-group spline interaction testing, plus Z-scored k-means trajectory
+      module clustering and faceted trajectory plots.
+    params:
+      counts:
+        type: string
+        format: input-path
+        required: false
+        description: Expression/count matrix TSV/CSV (alias of --input).
+      input:
+        type: string
+        format: input-path
+        required: false
+        description: Expression/count matrix TSV/CSV.
+      metadata:
+        type: string
+        format: input-path
+        required: true
+        description: Sample metadata TSV/CSV containing numeric time_col and optional group_col.
+      sample_col:
+        type: string
+        required: false
+        description: Sample ID column in metadata (default first column).
+      time_col:
+        type: string
+        default: time
+        description: Numeric timepoint column in metadata (default time).
+      group_col:
+        type: string
+        required: false
+        description: Optional grouping column for group x spline interaction trajectory test.
+      reference_group:
+        type: string
+        required: false
+        description: Optional reference level in group_col.
+      covariates:
+        type: string
+        required: false
+        description: Optional comma-separated covariates included in design matrix.
+      spline_df:
+        type: integer
+        default: 3
+        description: Natural cubic spline degrees of freedom (auto-capped at n_timepoints - 1; default 3).
+      n_clusters:
+        type: integer
+        default: 4
+        description: Number of Z-scored k-means temporal trajectory clusters (default 4).
+      min_count:
+        type: integer
+        default: 10
+        description: Minimum total count across samples in raw counts mode (default 10).
+      fdr:
+        type: number
+        default: 0.05
+        description: BH FDR threshold for significant temporal genes (default 0.05).
+      seed:
+        type: integer
+        default: 42
+        description: Random seed for k-means clustering reproducibility (default 42).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for timecourse_results.tsv, timecourse_significant.tsv, timecourse_clusters.tsv, and timecourse_trajectories.png.

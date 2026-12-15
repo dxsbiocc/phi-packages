@@ -25,6 +25,7 @@ Audit pooled CRISPR screen count matrices (Gini index, zero-count fraction, repl
 | `crispr_screen_qc.py` | Audit pooled CRISPR screen count quality with Gini index, zero-count fraction, replicate correlation, and NNMD/ROC-AUC | [Usage](#crispr_screen_qcpy) |
 | `crispr_screen_hits.py` | Call depleted and enriched gene hits from pooled CRISPR counts via RRA/permutation FDR and control-sgRNA normalization | [Usage](#crispr_screen_hitspy) |
 | `crispr_drugz.py` | Run Collimore & Hart (2019) DrugZ chemogenetic screen analysis to identify synthetic-lethal sensitizers and suppressors | [Usage](#crispr_drugzpy) |
+| `crispr_genetic_interaction.py` | Run combinatorial dual-guide CRISPR genetic interaction & synthetic lethality analysis (Horlbeck 2018 / Shen 2017 quadratic/additive expected model + moderated t-test) | [Usage](#crispr_genetic_interactionpy) |
 
 ---
 

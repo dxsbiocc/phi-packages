@@ -25,6 +25,7 @@ Estimate two-sample MR causal effects via IVW (random/fixed), MR-Egger (with ple
 | `mr_mvmr.py` | Run Multivariable Mendelian Randomization (MVMR-IVW, MVMR-Egger, Sanderson-Windmeijer conditional F_SW) across K >= 2 correlated exposures | [Usage](#mr_mvmrpy) |
 | `mr_presso.py` | Run MR-PRESSO Global horizontal pleiotropy test, per-SNP Bonferroni Outlier detection, Outlier-corrected IVW, and Distortion test | [Usage](#mr_pressopy) |
 | `mr_mediation.py` | Run Two-Step Mediation MR (direct/indirect effect decomposition, mediation proportion %, Delta/Sobel + bootstrap 95% CIs, BH-FDR) | [Usage](#mr_mediationpy) |
+| `mr_bidirectional_steiger.py` | Run Bidirectional Two-Sample MR (X -> Y & Y -> X) + Hemani et al. (2017) MR-Steiger directionality test and per-SNP Steiger filtering | [Usage](#mr_bidirectional_steigerpy) |
 
 ---
 

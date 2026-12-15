@@ -196,3 +196,81 @@ tools:
         type: integer
         required: false
         description: Random seed for bootstrap reproducibility (default 42).
+
+  - name: bidirectional_steiger
+    script: ./scripts/mr_bidirectional_steiger.py
+    run: [python, ./scripts/mr_bidirectional_steiger.py]
+    approval: write
+    timeoutSeconds: 300
+    description: >-
+      Bidirectional Two-Sample MR & MR-Steiger Directionality Test (Hemani et al.
+      PLoS Genet 2017): execute symmetric Forward (X -> Y) and Reverse (Y -> X) MR
+      (IVW MRE/FE, Weighted Median, MR-Egger) with per-SNP Steiger filtering
+      (R^2_out > R^2_exp), global Fisher-z directionality test, and causal
+      architecture classification.
+    params:
+      trait1:
+        type: string
+        format: input-path
+        required: true
+        description: Trait 1 (X) GWAS summary statistics TSV/CSV with SNP, EA, OA, BETA/OR, SE, P, and N.
+      trait2:
+        type: string
+        format: input-path
+        required: true
+        description: Trait 2 (Y) GWAS summary statistics TSV/CSV with SNP, EA, OA, BETA/OR, SE, P, and N.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for bidirectional_mr_results.tsv, bidirectional_steiger_snps.tsv, and overview plot.
+      trait1_name:
+        type: string
+        required: false
+        description: Display label for Trait 1 (default Trait_X).
+      trait2_name:
+        type: string
+        required: false
+        description: Display label for Trait 2 (default Trait_Y).
+      n1:
+        type: integer
+        required: false
+        description: Optional fallback sample size N for Trait 1 if N column is absent.
+      n2:
+        type: integer
+        required: false
+        description: Optional fallback sample size N for Trait 2 if N column is absent.
+      p_instrument:
+        type: number
+        required: false
+        description: P-value cutoff for instrument selection (default 5e-8).
+      clump_kb:
+        type: integer
+        required: false
+        minimum: 0
+        description: Physical clumping window in kb (default 10000).
+      min_f_stat:
+        type: number
+        required: false
+        description: Minimum instrument F-statistic filter (default 10.0).
+      alpha:
+        type: number
+        required: false
+        description: Significance threshold for causal architecture classification (default 0.05).
+      apply_steiger_filter:
+        type: boolean
+        required: false
+        description: Remove SNPs explaining more variance in outcome than exposure before MR (default true).
+      drop_palindromic:
+        type: boolean
+        required: false
+        description: Drop all palindromic SNPs instead of frequency alignment (default false).
+      n_boot:
+        type: integer
+        required: false
+        minimum: 200
+        description: Parametric bootstrap draws for Weighted Median SE (default 1000).
+      seed:
+        type: integer
+        required: false
+        description: Random seed for reproducibility (default 42).

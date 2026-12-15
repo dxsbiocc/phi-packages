@@ -198,3 +198,56 @@ tools:
       required: false
       minimum: 1
       description: Maximum independent SNPs to select in slct mode (default 10).
+- name: gene_twas
+  script: ./scripts/gwas_twas.py
+  run:
+  - python
+  - ./scripts/gwas_twas.py
+  approval: write
+  timeoutSeconds: 600
+  description: Run S-PrediXcan / MetaXcan (Barbeira et al. 2018) summary-statistics gene-level TWAS
+    by integrating GWAS summary statistics with cis-eQTL weights and an optional reference LD covariance
+    or correlation matrix, with allele harmonization, signed Z-scores, effect sizes, BH FDR, and a
+    2-panel TWAS overview figure.
+  params:
+    sumstats:
+      type: string
+      format: input-path
+      required: true
+      description: GWAS summary statistics TSV/CSV with SNP, EA/NEA, Z (or BETA+SE), and optional EAF.
+    weights:
+      type: string
+      format: input-path
+      required: true
+      description: Cis-eQTL prediction weights TSV/CSV with gene, SNP, weight, eff_allele, ref_allele.
+    output_dir:
+      type: string
+      format: project-path
+      required: true
+      description: Output directory for twas_results.tsv, twas_significant.tsv, and twas_overview.png.
+    ld_cov:
+      type: string
+      format: input-path
+      required: false
+      description: Optional LD covariance or correlation table (long pairwise SNP1/SNP2/cov or labeled square matrix).
+    ld_type:
+      type: string
+      enum:
+      - auto
+      - covariance
+      - correlation
+      required: false
+      description: Interpret ld_cov as covariance, correlation, or auto-detect (default auto).
+    min_snps:
+      type: integer
+      required: false
+      minimum: 1
+      description: Minimum harmonized eQTL SNPs required per gene (default 1).
+    fdr_alpha:
+      type: number
+      required: false
+      description: BH FDR significance threshold (default 0.05).
+    drop_palindromic:
+      type: boolean
+      required: false
+      description: Drop all palindromic (A/T, C/G) SNPs instead of frequency alignment (default false).

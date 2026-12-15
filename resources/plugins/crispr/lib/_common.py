@@ -1,6 +1,7 @@
 """Shared utilities for CRISPR guide design, pooled screen analysis, and editing quantification."""
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os

@@ -30,6 +30,7 @@ Execute scale-appropriate differential expression modeling and pathway-level fun
 | `rna_ora.R` | Explicit-universe hypergeometric ORA (`clusterProfiler::enricher`) + dotplot | [Usage](#rna_orar) |
 | `rna_gsea.R` | Pre-ranked threshold-free GSEA (`fgsea::fgseaMultilevel`) + NES/enrichment plots | [Usage](#rna_gsear) |
 | `rna_pathway_score.R` | Sample-level `GSVA` 2.0 (`gsva`/`ssgsea`/`zscore`/`plage`) + `limma` group test | [Usage](#rna_pathway_scorer) |
+| `rna_timecourse.R` | Longitudinal natural cubic spline time-course (`edgeR` QLF / `limma` omnibus F-test for single-series or `group * ns(time, df)` interaction) + Z-scored k-means trajectory clustering | [Usage](#rna_timecourser) |
 
 ---
 
