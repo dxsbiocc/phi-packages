@@ -25,11 +25,11 @@ SKILL_NAME = "pathology-ingest-qc"
 
 @click.command()
 @click.option("--input", "input_path", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--output-dir", "output_dir", required=True, type=click.Path(file_okay=False))
-@click.option("--min-tissue-frac", default=0.30, type=float, show_default=True)
-@click.option("--max-blank-frac", default=0.70, type=float, show_default=True)
-@click.option("--min-blur-score", default=10.0, type=float, show_default=True)
-@click.option("--max-stain-z", default=3.5, type=float, show_default=True)
+@click.option("--output-dir", "--output_dir", "output_dir", required=True, type=click.Path(file_okay=False))
+@click.option("--min-tissue-frac", "--min_tissue_frac", "min_tissue_frac", default=0.30, type=float, show_default=True)
+@click.option("--max-blank-frac", "--max_blank_frac", "max_blank_frac", default=0.70, type=float, show_default=True)
+@click.option("--min-blur-score", "--min_blur_score", "min_blur_score", default=10.0, type=float, show_default=True)
+@click.option("--max-stain-z", "--max_stain_z", "max_stain_z", default=3.5, type=float, show_default=True)
 @handle_errors
 def main(
     input_path: str,

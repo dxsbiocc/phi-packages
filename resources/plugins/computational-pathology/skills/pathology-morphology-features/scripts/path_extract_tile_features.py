@@ -142,10 +142,10 @@ def _resolve_tile_file(row: pd.Series, tiles_parent: Path, tiles_dir: Path | Non
 
 @click.command()
 @click.option("--tiles", "tiles_path", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--output-dir", "output_dir", required=True, type=click.Path(file_okay=False))
-@click.option("--tiles-dir", "tiles_dir", default=None, type=click.Path(exists=True, file_okay=False))
-@click.option("--hematoxylin-threshold", "hema_threshold", default=0.25, type=float, show_default=True)
-@click.option("--no-npz", "no_npz", is_flag=True, default=False)
+@click.option("--output-dir", "--output_dir", "output_dir", required=True, type=click.Path(file_okay=False))
+@click.option("--tiles-dir", "--tiles_dir", "tiles_dir", default=None, type=click.Path(exists=True, file_okay=False))
+@click.option("--hematoxylin-threshold", "--hematoxylin_threshold", "hema_threshold", default=0.25, type=float, show_default=True)
+@click.option("--no-npz", "--no_npz", "no_npz", is_flag=True, default=False)
 @handle_errors
 def main(
     tiles_path: str,

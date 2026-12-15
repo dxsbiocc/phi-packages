@@ -369,9 +369,10 @@ def main() -> None:
     parser.add_argument("--enzyme_conc", type=float, default=None, help="Known total enzyme concentration [E]_t in same units as inhibitor conc (optional; fitted if omitted).")
     parser.add_argument("--substrate_conc", type=float, default=None, help="Optional substrate concentration [S] to convert Ki_app -> competitive Ki.")
     parser.add_argument("--km", type=float, default=None, help="Optional Michaelis constant Km (same units as [S]) for competitive Ki conversion.")
-    parser.add_argument("--include_nonspecific", action="store_true", help="Include linear nonspecific binding term NS*[L] in saturation mode.")
+    parser.add_argument("--include_nonspecific", nargs="?", const="true", default="false", help="Include linear nonspecific binding term NS*[L] in saturation mode.")
     parser.add_argument("--conc_unit", default="nM", help="Concentration unit label for plots (default: nM).")
     args = parser.parse_args()
+    include_nonspecific = str(args.include_nonspecific).strip().lower() in {"true", "1", "yes", "y"}
 
     in_path = Path(args.binding_data)
     out_dir = Path(args.output_dir)
@@ -404,7 +405,7 @@ def main() -> None:
             if args.mode == "morrison":
                 rec, x, y_obs, y_pred = fit_morrison_group(sub["conc"].values, sub["resp"].values, args.enzyme_conc, args.substrate_conc, args.km)
             else:
-                rec, x, y_obs, y_pred = fit_saturation_group(sub["conc"].values, sub["resp"].values, args.include_nonspecific)
+                rec, x, y_obs, y_pred = fit_saturation_group(sub["conc"].values, sub["resp"].values, include_nonspecific)
             fit_rows.append({"compound": grp, **rec})
             curves.append((grp, x, y_obs, y_pred))
             for xi, yi, pi in zip(x, y_obs, y_pred):

@@ -173,8 +173,9 @@ def main() -> None:
     parser.add_argument("--mvmr_input", required=True, help="Harmonized wide TSV/CSV with SNP, beta_out, se_out, and beta_<exp>, se_<exp> columns for each exposure.")
     parser.add_argument("--exposures", required=True, help="Comma-separated list of >=2 exposure names matching beta_<exp> and se_<exp> columns (e.g. LDL,HDL,TG).")
     parser.add_argument("--output_dir", required=True, help="Output directory for MVMR direct effects, conditional F-stats, and diagnostic plot.")
-    parser.add_argument("--outcome_binary", action="store_true", help="Also report exponentiated Odds Ratios (OR, 95%% CI) for binary outcomes.")
+    parser.add_argument("--outcome_binary", nargs="?", const="true", default="false", help="Also report exponentiated Odds Ratios (OR, 95%% CI) for binary outcomes.")
     args = parser.parse_args()
+    outcome_binary = str(args.outcome_binary).strip().lower() in {"true", "1", "yes", "y"}
 
     in_path = Path(args.mvmr_input)
     out_dir = Path(args.output_dir)
@@ -246,7 +247,7 @@ def main() -> None:
                 "egger_intercept": round(egg_int, 5) if method == "MVMR-Egger" else np.nan,
                 "egger_intercept_pval": egg_int_p if method == "MVMR-Egger" else np.nan,
             }
-            if args.outcome_binary:
+            if outcome_binary:
                 rec["or"] = round(math.exp(float(np.clip(betas[i], -700.0, 700.0))), 4)
                 rec["or_ci95_lo"] = round(math.exp(float(np.clip(lo, -700.0, 700.0))), 4)
                 rec["or_ci95_hi"] = round(math.exp(float(np.clip(hi, -700.0, 700.0))), 4)

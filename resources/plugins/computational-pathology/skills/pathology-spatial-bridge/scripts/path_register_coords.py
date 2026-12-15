@@ -46,11 +46,11 @@ def _loocv_rmse(src: np.ndarray, dst: np.ndarray, mode: str) -> float | None:
 
 @click.command()
 @click.option("--landmarks", "landmarks_path", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--output-dir", "output_dir", required=True, type=click.Path(file_okay=False))
+@click.option("--output-dir", "--output_dir", "output_dir", required=True, type=click.Path(file_okay=False))
 @click.option("--mode", default="similarity", type=click.Choice(["rigid", "similarity", "affine"]), show_default=True)
-@click.option("--coords-table", "coords_table", default=None, type=click.Path(exists=True, dir_okay=False))
-@click.option("--x-col", "x_col", default="x_um", type=str, show_default=True)
-@click.option("--y-col", "y_col", default="y_um", type=str, show_default=True)
+@click.option("--coords-table", "--coords_table", "coords_table", default=None, type=click.Path(exists=True, dir_okay=False))
+@click.option("--x-col", "--x_col", "x_col", default="x_um", type=str, show_default=True)
+@click.option("--y-col", "--y_col", "y_col", default="y_um", type=str, show_default=True)
 @handle_errors
 def main(
     landmarks_path: str,

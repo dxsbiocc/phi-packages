@@ -80,11 +80,11 @@ def _compute_weights(dists: np.ndarray, weighting: str, scale: float) -> np.ndar
 @click.option("--tiles", "tiles_path", required=True, type=click.Path(exists=True, dir_okay=False))
 @click.option("--spots", "spots_path", required=True, type=click.Path(exists=True, dir_okay=False))
 @click.option("--output", "output_path", required=True, type=click.Path(dir_okay=False))
-@click.option("--embeddings-npz", "embeddings_npz", default=None, type=click.Path(exists=True, dir_okay=False))
-@click.option("--feature-cols", "feature_cols", default=None, type=str)
+@click.option("--embeddings-npz", "--embeddings_npz", "embeddings_npz", default=None, type=click.Path(exists=True, dir_okay=False))
+@click.option("--feature-cols", "--feature_cols", "feature_cols", default=None, type=str)
 @click.option("--method", default="radius", type=click.Choice(["radius", "knn"]), show_default=True)
-@click.option("--radius-um", default=100.0, type=float, show_default=True)
-@click.option("--k-neighbors", default=4, type=int, show_default=True)
+@click.option("--radius-um", "--radius_um", "radius_um", default=100.0, type=float, show_default=True)
+@click.option("--k-neighbors", "--k_neighbors", "k_neighbors", default=4, type=int, show_default=True)
 @click.option("--weighting", default="gaussian", type=click.Choice(["mean", "gaussian", "inverse_distance"]), show_default=True)
 @handle_errors
 def main(

@@ -103,7 +103,7 @@ def _discover_slides(root: Path) -> list[dict[str, object]]:
 
 
 @click.command()
-@click.option("--input-dir", "input_dir", required=True, type=click.Path(exists=True, file_okay=False))
+@click.option("--input-dir", "--input_dir", "input_dir", required=True, type=click.Path(exists=True, file_okay=False))
 @click.option("--metadata", "metadata_path", default=None, type=click.Path(exists=True, dir_okay=False))
 @click.option("--output", "output_path", required=True, type=click.Path(dir_okay=False))
 @handle_errors

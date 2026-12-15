@@ -170,15 +170,15 @@ def _load_from_tables(
 
 
 @click.command()
-@click.option("--output-dir", "output_dir", required=True, type=click.Path(file_okay=False))
+@click.option("--output-dir", "--output_dir", "output_dir", required=True, type=click.Path(file_okay=False))
 @click.option("--h5ad", "h5ad_path", default=None, type=click.Path(exists=True, dir_okay=False))
 @click.option("--pathology", "pathology_path", default=None, type=click.Path(exists=True, dir_okay=False))
 @click.option("--expression", "expression_path", default=None, type=click.Path(exists=True, dir_okay=False))
 @click.option("--genes", "genes_arg", default=None, type=str)
-@click.option("--top-genes", "top_genes", default=50, type=int, show_default=True)
+@click.option("--top-genes", "--top_genes", "top_genes", default=50, type=int, show_default=True)
 @click.option("--method", default="spearman", type=click.Choice(["spearman", "pearson"]), show_default=True)
-@click.option("--min-spots", "min_spots", default=10, type=int, show_default=True)
-@click.option("--fdr-alpha", "fdr_alpha", default=0.05, type=float, show_default=True)
+@click.option("--min-spots", "--min_spots", "min_spots", default=10, type=int, show_default=True)
+@click.option("--fdr-alpha", "--fdr_alpha", "fdr_alpha", default=0.05, type=float, show_default=True)
 @handle_errors
 def main(
     output_dir: str,
