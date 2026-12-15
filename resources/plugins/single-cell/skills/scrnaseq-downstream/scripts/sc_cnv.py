@@ -28,6 +28,7 @@ from _common import (  # noqa: E402
     emit,
     get_expression_matrix,
     handle_errors,
+    infer_value_semantics,
     load_adata,
     parse_list_opt,
     save_adata,
@@ -50,16 +51,19 @@ def _read_gene_order(path: str | Path) -> pd.DataFrame:
     p = Path(path)
     if not p.is_file():
         raise FileNotFoundError(f"Gene order file not found: {p}")
-    lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
-    if not lines:
+    raw_lines = p.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    data_lines = [ln for ln in raw_lines if ln.strip() and not ln.lstrip().startswith("#")]
+    if not data_lines:
         raise ValueError(f"Gene order file is empty: {p}")
-    first_line = lines[0]
+    first_line = data_lines[0]
     sep = "\t" if "\t" in first_line else ","
     # Detect whether header is present
     tokens = [t.strip().lower() for t in first_line.split(sep)]
     has_header = any(t in {"gene", "gene_id", "symbol", "chrom", "chromosome", "chr", "start"} for t in tokens)
     if has_header:
-        df = pd.read_csv(p, sep=sep, encoding="utf-8")
+        df = pd.read_csv(p, sep=sep, comment="#", encoding="utf-8-sig")
+        if df.shape[1] < 3:
+            raise ValueError("--gene_order file must have >= 3 columns: gene, chrom, start.")
         cols_low = {c.lower().strip(): c for c in df.columns}
         g_col = next((cols_low[k] for k in ("gene", "gene_id", "symbol", "gene_name") if k in cols_low), df.columns[0])
         c_col = next((cols_low[k] for k in ("chrom", "chromosome", "chr", "seqnames") if k in cols_low), df.columns[1])
@@ -72,7 +76,7 @@ def _read_gene_order(path: str | Path) -> pd.DataFrame:
             }
         )
     else:
-        df = pd.read_csv(p, sep=sep, header=None, encoding="utf-8")
+        df = pd.read_csv(p, sep=sep, header=None, comment="#", encoding="utf-8-sig")
         if df.shape[1] < 3:
             raise ValueError("Headerless --gene_order file must have >= 3 columns: gene, chrom, start.")
         out = pd.DataFrame(
@@ -132,6 +136,10 @@ def main(
         raise ValueError("--window_size must be >= 5.")
     if clip_val <= 0:
         raise ValueError("--clip must be > 0.")
+    if noise_sd < 0:
+        raise ValueError("--noise_sd must be >= 0.")
+    if min_genes_per_chr < 1:
+        raise ValueError("--min_genes_per_chr must be >= 1.")
     if not (0.5 <= score_quantile < 1.0):
         raise ValueError("--score_quantile must be in [0.5, 1.0).")
 
@@ -183,9 +191,18 @@ def main(
 
     gene_idx = var_index.get_indexer(gorder["gene"])
     expr_mat, expr_src = get_expression_matrix(adata)
+    sem = infer_value_semantics(expr_mat)
     sub_mat = expr_mat[:, gene_idx]
     X = sub_mat.toarray().astype(np.float64) if sp.issparse(sub_mat) else np.asarray(sub_mat, dtype=np.float64)
     X = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)
+    if sem in {"raw_counts", "linear_normalized"}:
+        # Compute full-transcriptome library size before CP10K + log1p normalization
+        lib = np.asarray(expr_mat.sum(axis=1)).ravel().astype(np.float64)
+        lib = np.where(np.isfinite(lib) & (lib > 0.0), lib, 1.0)
+        X = np.log1p(np.maximum(X, 0.0) / lib[:, None] * 1e4)
+        warnings_list.append(
+            f"Detected {sem} in {expr_src}; applied CP10K + log1p normalization before CNV smoothing."
+        )
 
     # Step 1: Center against reference diploid baseline and winsorize extreme single-gene outliers
     ref_mean = np.mean(X[ref_mask, :], axis=0, keepdims=True)

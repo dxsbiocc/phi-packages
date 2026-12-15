@@ -47,7 +47,9 @@ def _compute_pca(X: np.ndarray, n_pcs: int, rng: np.random.Generator) -> np.ndar
     """Compute centered PCA via SVD on top variable features when X_pca is absent."""
     X = np.nan_to_num(X, nan=0.0, posinf=0.0, neginf=0.0)
     n_obs, n_vars = X.shape
-    k = max(2, min(n_pcs, n_obs - 1, n_vars - 1))
+    if n_obs < 3 or n_vars < 2:
+        raise ValueError(f"Need >= 3 cells and >= 2 genes to compute PCA (got {n_obs} x {n_vars}).")
+    k = max(2, min(n_pcs, n_obs - 1, n_vars))
     # Cap features to top 2000 most variable for speed
     if n_vars > 2000:
         vars_ = np.var(X, axis=0)
@@ -271,7 +273,7 @@ def main(
     # Step 1: Replicate-aware Mixscape perturbation signature in PCA space
     X_sig = np.zeros_like(X_pca, dtype=np.float64)
     batches = (
-        adata.obs[split_by].astype(str).to_numpy()
+        adata.obs[split_by].astype(str).str.strip().to_numpy()
         if split_by
         else np.full(adata.n_obs, "_all_", dtype=object)
     )
@@ -359,11 +361,13 @@ def main(
         n_np = int(n_p - n_ko)
         ko_frac = n_ko / float(n_p)
 
-        # E-distance on all cells of perturbation vs NT
-        e_all, e_pval = _e_distance_perm_test(pca_p, pca_ctrl, n_perms=n_perms, rng=rng)
+        # E-distance: use batch-corrected X_sig when --split_by is set to avoid batch-imbalance confounding
+        e_pert_mat = sig_p if split_by else pca_p
+        e_ctrl_mat = sig_ctrl if split_by else pca_ctrl
+        e_all, e_pval = _e_distance_perm_test(e_pert_mat, e_ctrl_mat, n_perms=n_perms, rng=rng)
         # E-distance on KO-classified cells vs NT (when >= 5 KO cells)
         if n_ko >= 5:
-            e_ko, _ = _e_distance_perm_test(pca_p[cls_p == "KO"], pca_ctrl, n_perms=0, rng=rng)
+            e_ko, _ = _e_distance_perm_test(e_pert_mat[cls_p == "KO"], e_ctrl_mat, n_perms=0, rng=rng)
         else:
             e_ko = np.nan
 
@@ -441,7 +445,8 @@ def main(
     ax0 = axes[0]
     colors_a = ["#cc503e" if str(st).startswith("Active") else "#94a3b8" for st in plot_df["status"]]
     ax0.barh(plot_df["perturbation"], plot_df["e_distance"], color=colors_a, edgecolor="black", linewidth=0.5)
-    ax0.set_xlabel("Energy Distance vs Control (PCA space)")
+    e_space_lbl = "Mixscape signature space" if split_by else "PCA space"
+    ax0.set_xlabel(f"Energy Distance vs Control ({e_space_lbl})")
     ax0.set_title(f"A. Perturbation Strength (Top {len(plot_df)})")
     for idx_y, (_, row) in enumerate(plot_df.iterrows()):
         fdr_str = f"FDR={row['e_fdr']:.2g}" if np.isfinite(row["e_fdr"]) else "FDR=NA"
@@ -471,6 +476,7 @@ def main(
             "output_h5ad": str(output_path) if output_path else None,
             "expression_source": expr_src,
             "pca_source": pca_src,
+            "e_distance_space": "X_sig (batch-corrected)" if split_by else "X_pca",
             "pert_col": pert_col,
             "control_label": control_label,
             "split_by": split_by,

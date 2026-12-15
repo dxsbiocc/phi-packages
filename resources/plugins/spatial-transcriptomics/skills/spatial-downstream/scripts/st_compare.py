@@ -100,8 +100,8 @@ def _safe_welch_t(x1: np.ndarray, x2: np.ndarray) -> tuple[float, float]:
     v1 = float(np.var(x1, ddof=1))
     v2 = float(np.var(x2, ddof=1))
     se2 = v1 / n1 + v2 / n2
-    if se2 < 1e-12:
-        t_stat = float(np.clip(diff / np.sqrt(1e-12), -1e6, 1e6))
+    if se2 < 1e-6:
+        t_stat = float(np.clip(diff / np.sqrt(1e-6), -1e4, 1e4))
         df = max(n1 + n2 - 2, 1)
         pval = float(2.0 * student_t.sf(abs(t_stat), df=df))
         return t_stat, pval
@@ -113,6 +113,8 @@ def _safe_welch_t(x1: np.ndarray, x2: np.ndarray) -> tuple[float, float]:
 
 def _slide_adjacency_log2_oe(coords: np.ndarray, labels: np.ndarray, domains: list[str], k: int = 6) -> dict[tuple[str, str], float]:
     """Compute undirected observed/expected spatial neighbor co-occurrence log2-ratio for a single slide."""
+    if coords.ndim != 2 or coords.shape[1] < 2:
+        return {}
     finite_m = np.all(np.isfinite(coords), axis=1)
     coords = coords[finite_m]
     labels = labels[finite_m]
@@ -121,15 +123,17 @@ def _slide_adjacency_log2_oe(coords: np.ndarray, labels: np.ndarray, domains: li
         return {}
     tree = cKDTree(coords)
     _, nn = tree.query(coords, k=min(k + 1, n))
-    nbrs = nn[:, 1:]  # exclude self
     dom_to_idx = {d: i for i, d in enumerate(domains)}
     n_d = len(domains)
     obs_mat = np.zeros((n_d, n_d), dtype=np.float64)
     lbl_idx = np.array([dom_to_idx.get(str(x), -1) for x in labels], dtype=np.int64)
-    valid_src = lbl_idx >= 0
-    src_rows = np.repeat(lbl_idx[valid_src], nbrs.shape[1])
-    dst_rows = lbl_idx[nbrs[valid_src].ravel()]
-    ok = dst_rows >= 0
+    # Explicitly exclude self-edges even when duplicate spatial coordinates occur
+    src_cell_idx = np.repeat(np.arange(n, dtype=np.int64), nn.shape[1])
+    dst_cell_idx = nn.ravel()
+    non_self = dst_cell_idx != src_cell_idx
+    src_rows = lbl_idx[src_cell_idx[non_self]]
+    dst_rows = lbl_idx[dst_cell_idx[non_self]]
+    ok = (src_rows >= 0) & (dst_rows >= 0)
     np.add.at(obs_mat, (src_rows[ok], dst_rows[ok]), 1.0)
     # Symmetrize
     obs_sym = 0.5 * (obs_mat + obs_mat.T)
@@ -185,6 +189,12 @@ def main(
         raise ValueError("--min_replicates must be >= 2 to avoid pseudoreplication.")
     if min_spots < 1:
         raise ValueError("--min_spots must be >= 1.")
+    if min_counts < 0:
+        raise ValueError("--min_counts must be >= 0.")
+    if not (0.0 < fdr_thresh <= 1.0):
+        raise ValueError("--fdr must be in (0, 1].")
+    if lfc_thresh < 0:
+        raise ValueError("--log2fc must be >= 0.")
 
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -269,17 +279,33 @@ def main(
     comp_df.to_csv(comp_tsv, sep="\t", index=False, encoding="utf-8")
 
     # --- 2. Domain-stratified pseudobulk DE (raw counts -> log2-CPM + EB moderated t-test) ---
-    use_counts = "counts" in adata.layers or infer_value_semantics(adata.X) == "raw_counts"
+    x_sem = infer_value_semantics(adata.X)
+    use_counts = "counts" in adata.layers or x_sem == "raw_counts"
+    log_scale_factor = 1.0
     if "counts" in adata.layers:
         raw_mat = adata.layers["counts"]
         expr_mode = "layers[counts]"
-    elif infer_value_semantics(adata.X) == "raw_counts":
+    elif x_sem == "raw_counts":
         raw_mat = adata.X
         expr_mode = "X(raw_counts)"
     else:
         raw_mat, expr_mode = get_expression_matrix(adata)
+        raw_sem = infer_value_semantics(raw_mat)
+        log1p_meta = adata.uns.get("log1p", {}) if isinstance(adata.uns, dict) else {}
+        log_base = log1p_meta.get("base", None) if isinstance(log1p_meta, dict) else None
+        if raw_sem == "log_normalized":
+            if log_base is None:
+                log_scale_factor = float(1.0 / np.log(2.0))
+                scale_note = " (converted natural-log to log2)"
+            elif float(log_base) == 10.0:
+                log_scale_factor = float(np.log2(10.0))
+                scale_note = " (converted log10 to log2)"
+            else:
+                scale_note = ""
+        else:
+            scale_note = ""
         warnings_list.append(
-            f"Raw counts not detected; pseudobulk DE fell back to per-slide mean of {expr_mode}."
+            f"Raw counts not detected; pseudobulk DE fell back to per-slide mean of {expr_mode}{scale_note}."
         )
 
     genes = adata.var_names.astype(str).to_numpy()
@@ -329,8 +355,8 @@ def main(
             keep_g = np.var(all_v, axis=1) > 1e-12
             if not np.any(keep_g):
                 continue
-            Y_case = M_case[keep_g, :]
-            Y_ctrl = M_ctrl[keep_g, :]
+            Y_case = M_case[keep_g, :] * log_scale_factor
+            Y_ctrl = M_ctrl[keep_g, :] * log_scale_factor
             g_sub = genes[keep_g]
 
         lfc, t_mod, pvals, _ = _empirical_bayes_two_group(Y_case, Y_ctrl)
