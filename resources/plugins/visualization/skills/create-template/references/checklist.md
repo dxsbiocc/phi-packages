@@ -5,6 +5,15 @@ sibling directory `../omics-visualization/` (plugin path
 `skills/omics-visualization/`). Do not add `plot.R`, previews, or validators
 under `create-template`.
 
+## Contents
+
+- [Files to add](#files-to-add)
+- [Catalog entry shape](#catalog-entry-shape)
+- [Contract entry shape](#contract-entry-shape)
+- [Optional doc touch-ups](#optional-doc-touch-ups)
+- [Commands](#commands)
+- [Extending an existing template](#extending-an-existing-template)
+
 ## Files to add
 
 ```text

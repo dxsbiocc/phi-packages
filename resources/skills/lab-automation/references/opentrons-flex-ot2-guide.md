@@ -2,6 +2,14 @@
 
 Load this reference when generating or auditing **Opentrons Python Protocol API v2** scripts for `OT-2` or `Opentrons Flex`.
 
+## Contents
+
+- [1. Platform & API Header Differences](#1-platform--api-header-differences)
+- [2. Viscous, Volatile & Cell-Suspension Liquid Classes](#2-viscous-volatile--cell-suspension-liquid-classes)
+- [3. Safe Module & Gripper Sequencing Rules](#3-safe-module--gripper-sequencing-rules)
+- [4. Annotated Opentrons Flex API v2.20 Pattern](#4-annotated-opentrons-flex-api-v220-pattern)
+- [5. Static Simulation & Pre-Bench Audit Checklist](#5-static-simulation--pre-bench-audit-checklist)
+
 ## 1. Platform & API Header Differences
 
 | Feature | Opentrons OT-2 (`apiLevel >= 2.16`) | Opentrons Flex (`apiLevel >= 2.16`–`2.20+`) |

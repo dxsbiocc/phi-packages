@@ -1,6 +1,7 @@
 ---
 name: run-module
 description: Run Nextflow Registry modules natively using `nextflow module` commands. Use when running, listing, or getting info about Nextflow modules, including process modules (a single tool) and workflow modules (subworkflows that chain several modules).
+license: Apache-2.0
 allowed-tools: Bash, Read, Glob
 ---
 

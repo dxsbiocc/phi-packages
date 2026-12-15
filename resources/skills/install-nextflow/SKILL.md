@@ -1,6 +1,7 @@
 ---
 name: install-nextflow
 description: Install or upgrade Nextflow on the user's machine. Use when the user wants to install Nextflow, check their current Nextflow version, upgrade Nextflow, or set up the prerequisites (Java 17+) needed to run Nextflow.
+license: Apache-2.0
 allowed-tools: Bash, Read
 ---
 

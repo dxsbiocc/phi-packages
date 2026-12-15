@@ -2,6 +2,13 @@
 
 This reference defines pure-protocol, zero-hardware-driver bridge formats connecting computational design, automated liquid-handling scripts (Opentrons / PyLabRobot), Electronic Lab Notebooks (ELN: Benchling, RSpace, eLabFTW), **protocols.io** structured SOPs, and downstream Phi data-analysis / provenance tools.
 
+## Contents
+
+- [1. Zero-Hardware-Driver Boundary (Strict)](#1-zero-hardware-driver-boundary-strict)
+- [2. protocols.io-Compatible Structured SOP Schema](#2-protocolsio-compatible-structured-sop-schema)
+- [3. Dry-to-Wet & Wet-to-Dry Handoff Contract](#3-dry-to-wet--wet-to-dry-handoff-contract)
+- [4. Deviation & Audit-Trail Rules](#4-deviation--audit-trail-rules)
+
 ## 1. Zero-Hardware-Driver Boundary (Strict)
 
 - **Generate and audit only**: Emit structured SOPs (JSON + Markdown), plate maps (`plate_map.csv`), reagent fill tables (`reagent_fill.csv`), ELN run-record templates (`eln_run_record.json`), and static dry-run simulation checklists.

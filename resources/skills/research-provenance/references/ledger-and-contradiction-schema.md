@@ -2,6 +2,12 @@
 
 Load this reference when initializing, updating, or auditing `research_ledger.json` and `PROVENANCE.md`.
 
+## Contents
+
+- [1. `research_ledger.json` Canonical Template](#1-research_ledgerjson-canonical-template)
+- [2. `PROVENANCE.md` Human-Audit Layout](#2-provenancemd-human-audit-layout)
+- [3. Audit Checklist Before Handing Off to `manuscript-writing`](#3-audit-checklist-before-handing-off-to-manuscript-writing)
+
 ## 1. `research_ledger.json` Canonical Template
 
 ```json

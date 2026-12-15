@@ -2,6 +2,12 @@
 
 Load this reference when building hardware-agnostic **PyLabRobot** protocols or designing **96/384-well experimental plate layouts** (serial dilution, drug synergy checkerboard, qPCR, or immunoassay).
 
+## Contents
+
+- [1. PyLabRobot `LiquidHandler` Pattern (Dry-Run First)](#1-pylabrobot-liquidhandler-pattern-dry-run-first)
+- [2. Plate Geometry & Dead-Volume Reference](#2-plate-geometry--dead-volume-reference)
+- [3. Production Plate-Layout Templates](#3-production-plate-layout-templates)
+
 ## 1. PyLabRobot `LiquidHandler` Pattern (Dry-Run First)
 
 PyLabRobot separates protocol logic from hardware backends (`ChatterboxBackend` for zero-hardware dry-run validation, `OT2Backend` for Opentrons OT-2, `STARBackend` for Hamilton STAR):

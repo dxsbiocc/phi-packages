@@ -1,6 +1,7 @@
 ---
 name: launch-workflow
 description: Launch Nextflow pipeline executions on cloud and HPC clusters via Seqera Platform. Use when the user wants to run/launch/submit a pipeline on a cloud or cluster compute environment, configure a compute environment, push pipeline changes to GitHub before launching, or sign in to Seqera Platform.
+license: Apache-2.0
 allowed-tools: Bash, Read, Glob, mcp__seqera__search_seqera_api, mcp__seqera__call_seqera_api
 ---
 

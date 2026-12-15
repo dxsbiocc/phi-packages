@@ -1,6 +1,7 @@
 ---
 name: migrate-nextflow-code
 description: Migrate a Nextflow pipeline to new language patterns.
+license: Apache-2.0
 disable-model-invocation: true
 ---
 

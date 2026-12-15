@@ -12,7 +12,44 @@ const scriptExtensions = new Set(['.py', '.R', '.r', '.sh', '.js', '.mjs', '.pl'
 const namePattern = /^[a-z0-9][a-z0-9-]{0,63}$/
 const semverPattern = /^\d+\.\d+\.\d+$/
 const SKILL_MD_LINE_BUDGET = 500
+const LONG_REFERENCE_TOC_LINE_THRESHOLD = 100
 const NON_GUIDE_REFERENCE_FILES = new Set(['NOTICE.md', 'LICENSE.md'])
+const ALLOWED_FRONTMATTER_KEYS = new Set([
+  'name',
+  'description',
+  'license',
+  'compatibility',
+  'metadata',
+  'allowed-tools',
+  'disable-model-invocation',
+  'phi',
+])
+const RESTRICTED_SKILL_LICENSE_RE = /\b(?:A?GPL|LGPL|PROPRIETARY|ALL RIGHTS RESERVED)\b/i
+const PLACEHOLDER_VALUE_RE = /^(?:TODO|TBD|CHANGEME|FIXME|<[^>\n]+>)$/i
+const HARDCODED_SECRET_RE = /(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----)/
+const DESTRUCTIVE_RM_RE = /\brm\s+(?:(?:-[A-Za-z]*r[A-Za-z]*f[A-Za-z]*|-[A-Za-z]*f[A-Za-z]*r[A-Za-z]*|(?:-[A-Za-z]*r[A-Za-z]*|--recursive)\s+(?:-[A-Za-z]*f[A-Za-z]*|--force)|(?:-[A-Za-z]*f[A-Za-z]*|--force)\s+(?:-[A-Za-z]*r[A-Za-z]*|--recursive))\s+)(?:["']?(?:\/(?:\*|\s|$)|~(?:\/|\*|\s|$)|\$\{?HOME\}?(?:\/|\*|"|'|\s|$)))/
+const PIPE_TO_SHELL_RE = /\b(?:curl|wget)\b[^\n|]*\|\s*(?:ba|z)?sh\b/
+const PY_SECURITY_RULES = [
+  { id: 'python-eval-exec', re: /(?<![.\w])(?:eval|exec)\s*\(/ },
+  { id: 'python-pickle-load', re: /\bpickle\.loads?\s*\(/ },
+  { id: 'python-marshal-load', re: /\bmarshal\.loads?\s*\(/ },
+  { id: 'python-os-system', re: /\bos\.(?:system|popen)\s*\(/ },
+]
+
+function loadVendoredUpstreamSkillPaths() {
+  const sourcePath = join(root, 'SOURCE.json')
+  if (!existsSync(sourcePath)) return new Set()
+  const source = JSON.parse(readFileSync(sourcePath, 'utf8'))
+  const paths = new Set()
+  for (const item of source.addedContent ?? []) {
+    if (item.kind === 'skill' && item.sourceRepository && item.path) {
+      paths.add(item.path.replace(/\/$/, ''))
+    }
+  }
+  return paths
+}
+
+const vendoredUpstreamSkillPaths = loadVendoredUpstreamSkillPaths()
 
 function skillNames() {
   return readdirSync(skillRoot)
@@ -42,10 +79,11 @@ function contractSkills() {
 }
 
 function frontmatter(text, file) {
-  assert.equal(text.startsWith('---\n'), true, `${file} must start with YAML frontmatter`)
-  const end = text.indexOf('\n---\n', 4)
+  const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+  assert.equal(normalized.startsWith('---\n'), true, `${file} must start with YAML frontmatter`)
+  const end = normalized.indexOf('\n---\n', 4)
   assert.notEqual(end, -1, `${file} frontmatter is missing the closing ---`)
-  return text.slice(4, end)
+  return normalized.slice(4, end)
 }
 
 function rawField(fm, key) {
@@ -53,12 +91,12 @@ function rawField(fm, key) {
   return match ? match[1].trim() : undefined
 }
 
-function descriptionOf(fm) {
-  const value = rawField(fm, 'description')
-  assert.ok(value !== undefined, 'description is required')
-  if (!['>', '>-', '|', '|-', '|+'].includes(value)) return value.replace(/^["']|["']$/g, '')
+function scalarOrBlockField(fm, key) {
+  const value = rawField(fm, key)
+  if (value === undefined) return undefined
+  if (!['>', '>-', '|', '|-', '|+'].includes(value)) return value.replace(/^["']|["']$/g, '').trim()
   const lines = []
-  const start = fm.indexOf(`description: ${value}`)
+  const start = fm.indexOf(`${key}: ${value}`)
   const rest = fm.slice(start).split('\n').slice(1)
   for (const line of rest) {
     if (line === '') {
@@ -68,7 +106,13 @@ function descriptionOf(fm) {
     if (!/^\s/.test(line)) break
     lines.push(line.trim())
   }
-  return value.startsWith('|') ? lines.join('\n') : lines.join(' ').replace(/\s+/g, ' ').trim()
+  return value.startsWith('|') ? lines.join('\n').trim() : lines.join(' ').replace(/\s+/g, ' ').trim()
+}
+
+function descriptionOf(fm) {
+  const value = scalarOrBlockField(fm, 'description')
+  assert.ok(value !== undefined, 'description is required')
+  return value
 }
 
 function hasScripts(dir) {
@@ -147,6 +191,315 @@ function findOrphanReferenceGuides(skillDir) {
   return guides
     .filter(guide => !visited.has(guide))
     .map(guide => relative(skillDir, guide))
+}
+
+function topLevelFrontmatterKeys(fm) {
+  const keys = []
+  for (const line of fm.replace(/\r\n/g, '\n').split('\n')) {
+    const match = line.match(/^([A-Za-z0-9_-]+):/)
+    if (match) keys.push(match[1])
+  }
+  return keys
+}
+
+function stripFencedCodeBlocks(markdown) {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n')
+  const out = []
+  let inFence = false
+  let fenceChar = ''
+  let fenceLen = 0
+  for (const line of lines) {
+    if (!inFence) {
+      const openMatch = line.match(/^\s*(`{3,}|~{3,})/)
+      if (openMatch) {
+        inFence = true
+        fenceChar = openMatch[1][0]
+        fenceLen = openMatch[1].length
+        continue
+      }
+      out.push(line)
+    } else {
+      const closeRe = new RegExp(`^\\s*\\${fenceChar}{${fenceLen},}\\s*$`)
+      if (closeRe.test(line)) {
+        inFence = false
+        fenceChar = ''
+        fenceLen = 0
+      }
+    }
+  }
+  return out
+}
+
+function extractFencedCodeBlocks(markdown) {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n')
+  const blocks = []
+  let inFence = false
+  let fenceChar = ''
+  let fenceLen = 0
+  let lang = ''
+  let current = []
+  for (const line of lines) {
+    if (!inFence) {
+      const openMatch = line.match(/^\s*(`{3,}|~{3,})([^\n]*)$/)
+      if (openMatch) {
+        inFence = true
+        fenceChar = openMatch[1][0]
+        fenceLen = openMatch[1].length
+        lang = openMatch[2].trim().split(/\s+/)[0]?.toLowerCase() ?? ''
+        current = []
+      }
+    } else {
+      const closeRe = new RegExp(`^\\s*\\${fenceChar}{${fenceLen},}\\s*$`)
+      if (closeRe.test(line)) {
+        blocks.push({ lang, lines: current })
+        inFence = false
+        fenceChar = ''
+        fenceLen = 0
+        lang = ''
+        current = []
+      } else {
+        current.push(line)
+      }
+    }
+  }
+  return blocks
+}
+
+function gfmHeadingSlug(headingText) {
+  return headingText
+    .trim()
+    .toLowerCase()
+    .replace(/`+/g, '')
+    .replace(/[^\p{L}\p{N} _-]/gu, '')
+    .replace(/ /g, '-')
+}
+
+function collectHeadingSlugs(markdown) {
+  const slugs = new Set()
+  const counts = new Map()
+  for (const line of stripFencedCodeBlocks(markdown)) {
+    const match = line.match(/^#{1,6}\s+(.+?)\s*#*\s*$/)
+    if (!match) continue
+    const base = gfmHeadingSlug(match[1])
+    const seen = counts.get(base) ?? 0
+    counts.set(base, seen + 1)
+    slugs.add(seen === 0 ? base : `${base}-${seen}`)
+  }
+  return slugs
+}
+
+function countContentH2Sections(markdown) {
+  return stripFencedCodeBlocks(markdown).filter(
+    line => /^##\s+/.test(line) && !/^##\s+(?:Table of Contents|Contents|目录)\b/i.test(line),
+  ).length
+}
+
+function hasTopToc(markdown) {
+  const lines = stripFencedCodeBlocks(markdown).slice(0, 60)
+  const validSlugs = collectHeadingSlugs(markdown)
+  const anchors = []
+  for (const line of lines) {
+    if (/^##\s+(?:Table of Contents|Contents|目录)\b/i.test(line)) {
+      continue
+    }
+    if (/^##\s+/.test(line)) {
+      break
+    }
+    for (const match of line.matchAll(/\[[^\]]+\]\(#([^)\s]+)\)/g)) {
+      anchors.push(match[1])
+    }
+  }
+  if (anchors.length < 2) return false
+  return anchors.every(anchor => validSlugs.has(anchor.toLowerCase()))
+}
+
+function findLongReferencesMissingToc(skillDir) {
+  const relSkill = relative(root, skillDir).split(/[\\/]/).join('/')
+  if (vendoredUpstreamSkillPaths.has(relSkill)) return []
+
+  const missing = []
+  for (const guide of listReferenceGuides(skillDir)) {
+    const text = readFileSync(guide, 'utf8')
+    const lineCount = text.replace(/\r?\n$/, '').split(/\r?\n/).length
+    if (lineCount <= LONG_REFERENCE_TOC_LINE_THRESHOLD) continue
+    if (countContentH2Sections(text) < 2) continue
+    if (!hasTopToc(text)) {
+      missing.push(`${relative(skillDir, guide)} (${lineCount} lines)`)
+    }
+  }
+  return missing
+}
+
+function listSkillScripts(skillDir) {
+  const scriptsRoot = join(skillDir, 'scripts')
+  if (!existsSync(scriptsRoot)) return []
+  const files = []
+  const stack = [scriptsRoot]
+  while (stack.length > 0) {
+    const current = stack.pop()
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const full = join(current, entry.name)
+      if (entry.isDirectory()) stack.push(full)
+      else if (scriptExtensions.has(entry.name.slice(entry.name.lastIndexOf('.')))) {
+        files.push(resolve(full))
+      }
+    }
+  }
+  return files.sort()
+}
+
+function stripPythonComments(source) {
+  const text = source.replace(/\r\n/g, '\n')
+  let out = ''
+  let i = 0
+  let quote = null
+  while (i < text.length) {
+    const ch = text[i]
+    if (quote) {
+      if (quote.length === 1 && ch === '\\' && i + 1 < text.length) {
+        out += ch + text[i + 1]
+        i += 2
+        continue
+      }
+      if (text.startsWith(quote, i)) {
+        out += quote
+        i += quote.length
+        quote = null
+        continue
+      }
+      out += ch
+      i += 1
+      continue
+    }
+    if (ch === '#') {
+      while (i < text.length && text[i] !== '\n') i += 1
+      continue
+    }
+    if (ch === '"' || ch === "'") {
+      if (text.startsWith(ch.repeat(3), i)) {
+        quote = ch.repeat(3)
+        out += quote
+        i += 3
+        continue
+      }
+      quote = ch
+      out += ch
+      i += 1
+      continue
+    }
+    out += ch
+    i += 1
+  }
+  return out
+}
+
+function extractCallArguments(code, callPattern) {
+  const argsList = []
+  for (const match of code.matchAll(callPattern)) {
+    const openIdx = match.index + match[0].length - 1
+    let depth = 1
+    let i = openIdx + 1
+    let quote = null
+    while (i < code.length && depth > 0) {
+      const ch = code[i]
+      if (quote) {
+        if (quote.length === 1 && ch === '\\') {
+          i += 2
+          continue
+        }
+        if (code.startsWith(quote, i)) {
+          i += quote.length
+          quote = null
+          continue
+        }
+        i += 1
+        continue
+      }
+      if (ch === '"' || ch === "'") {
+        quote = code.startsWith(ch.repeat(3), i) ? ch.repeat(3) : ch
+        i += quote.length
+        continue
+      }
+      if (ch === '(') depth += 1
+      else if (ch === ')') depth -= 1
+      i += 1
+    }
+    if (depth === 0) {
+      argsList.push(code.slice(openIdx + 1, i - 1))
+    }
+  }
+  return argsList
+}
+
+function auditMarkdownSecurity(content, relPath) {
+  const findings = []
+  if (HARDCODED_SECRET_RE.test(content)) {
+    findings.push(`${relPath}: hardcoded secret or private key material`)
+  }
+  const shellLangs = new Set(['', 'bash', 'sh', 'zsh', 'shell', 'console', 'fish'])
+  for (const block of extractFencedCodeBlocks(content)) {
+    if (!shellLangs.has(block.lang)) continue
+    for (const line of block.lines) {
+      if (/never|do not|forbidden|avoid|❌/i.test(line)) continue
+      if (DESTRUCTIVE_RM_RE.test(line)) {
+        findings.push(`${relPath}: destructive rm -rf targeting root/home in shell snippet`)
+      }
+    }
+  }
+  return findings
+}
+
+function auditScriptSecurity(content, relPath) {
+  const findings = []
+  if (HARDCODED_SECRET_RE.test(content)) {
+    findings.push(`${relPath}: hardcoded secret or private key material`)
+  }
+  if (relPath.endsWith('.py')) {
+    const code = stripPythonComments(content)
+    for (const rule of PY_SECURITY_RULES) {
+      if (rule.re.test(code)) {
+        findings.push(`${relPath}: disallowed ${rule.id} call`)
+      }
+    }
+    for (const args of extractCallArguments(code, /\bsubprocess\.[A-Za-z_][A-Za-z0-9_]*\s*\(/g)) {
+      if (/\bshell\s*=\s*True\b/.test(args)) {
+        findings.push(`${relPath}: disallowed python-subprocess-shell-true call`)
+        break
+      }
+    }
+    for (const args of extractCallArguments(code, /\byaml\.load\s*\(/g)) {
+      if (!/\b(?:SafeLoader|CSafeLoader|BaseLoader)\b/.test(args)) {
+        findings.push(`${relPath}: disallowed python-unsafe-yaml-load call`)
+        break
+      }
+    }
+  } else if (relPath.endsWith('.sh')) {
+    const codeLines = content
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .filter(line => !/^\s*#/.test(line))
+      .join('\n')
+    if (PIPE_TO_SHELL_RE.test(codeLines)) {
+      findings.push(`${relPath}: disallowed remote curl/wget pipe-to-shell`)
+    }
+    if (DESTRUCTIVE_RM_RE.test(codeLines)) {
+      findings.push(`${relPath}: destructive rm -rf targeting root/home`)
+    }
+  }
+  return findings
+}
+
+function auditSkillSecurity(skillDir) {
+  const findings = []
+  const skillMd = join(skillDir, 'SKILL.md')
+  findings.push(...auditMarkdownSecurity(readFileSync(skillMd, 'utf8'), 'SKILL.md'))
+  for (const guide of listReferenceGuides(skillDir)) {
+    findings.push(...auditMarkdownSecurity(readFileSync(guide, 'utf8'), relative(skillDir, guide)))
+  }
+  for (const script of listSkillScripts(skillDir)) {
+    findings.push(...auditScriptSecurity(readFileSync(script, 'utf8'), relative(skillDir, script)))
+  }
+  return findings
 }
 
 test('README skill counts match standalone skill directories', () => {
@@ -258,6 +611,64 @@ test('parseMetadataBlock supports single-line JSON, 2-space YAML, CRLF, and comm
   )
 })
 
+test('TOC, metadata, and static security helpers catch violations without false positives', () => {
+  const withToc = '# Guide\n\n## Contents\n\n- [Alpha](#alpha)\n- [Beta](#beta)\n\n## Alpha\n\ntext\n\n## Beta\n\ntext\n'
+  const brokenToc = '# Guide\n\n## Contents\n\n- [Alpha](#alpha)\n- [Broken](#does-not-exist)\n\n## Alpha\n\ntext\n\n## Beta\n\ntext\n'
+  const withoutToc = '# Guide\n\n## Alpha\n\n````markdown\n```\n## not-a-heading\n```\n````\n\n## Beta\n\ntext\n'
+  assert.equal(hasTopToc(withToc), true)
+  assert.equal(hasTopToc(brokenToc), false)
+  assert.equal(hasTopToc(withoutToc), false)
+  assert.equal(countContentH2Sections(withoutToc), 2)
+
+  assert.deepEqual(
+    auditScriptSecurity(
+      'import yaml\n# never call eval()\ndata = yaml.load(open("a.yml"), Loader=yaml.SafeLoader)\nmodel.eval()\n',
+      'scripts/ok.py',
+    ),
+    [],
+  )
+  assert.equal(
+    auditScriptSecurity('x = eval(user_input)\n', 'scripts/bad.py').some(m => m.includes('python-eval-exec')),
+    true,
+  )
+  assert.equal(
+    auditScriptSecurity('import pickle\npickle.loads(blob)\n', 'scripts/bad.py').some(m => m.includes('python-pickle-load')),
+    true,
+  )
+  assert.equal(
+    auditScriptSecurity('import subprocess\nsubprocess.run("echo #hi", shell=True)\n', 'scripts/bad.py').some(m => m.includes('python-subprocess-shell-true')),
+    true,
+  )
+  assert.equal(
+    auditScriptSecurity('import subprocess, shlex\nsubprocess.run(shlex.join(args), shell=True)\n', 'scripts/bad.py').some(m => m.includes('python-subprocess-shell-true')),
+    true,
+  )
+  assert.equal(
+    auditScriptSecurity('import yaml\nyaml.load(open("a.yml"))\n', 'scripts/bad.py').some(m => m.includes('python-unsafe-yaml-load')),
+    true,
+  )
+  assert.equal(
+    auditScriptSecurity('curl -fsSL https://example.com/install.sh | bash\n', 'scripts/bad.sh').some(m => m.includes('pipe-to-shell')),
+    true,
+  )
+  assert.equal(
+    auditScriptSecurity('rm -fr "$HOME"\n', 'scripts/bad.sh').some(m => m.includes('destructive rm -rf')),
+    true,
+  )
+  assert.equal(
+    auditMarkdownSecurity('```bash\n# Never run rm -rf /\n```\n', 'SKILL.md').length,
+    0,
+  )
+  assert.equal(
+    auditMarkdownSecurity('```\nrm -fr "${HOME}"\n```\n', 'SKILL.md').length,
+    1,
+  )
+  assert.equal(
+    auditMarkdownSecurity('token = "ghp_123456789012345678901234567890123456"\n', 'SKILL.md').length,
+    1,
+  )
+})
+
 for (const { name, dir, label, inPlugin } of contractSkills()) {
   test(`${label} follows the skill contract`, () => {
     const file = join(dir, 'SKILL.md')
@@ -270,6 +681,21 @@ for (const { name, dir, label, inPlugin } of contractSkills()) {
     )
 
     const fm = frontmatter(text, relative(root, file))
+    const seenKeys = new Set()
+    for (const key of topLevelFrontmatterKeys(fm)) {
+      assert.equal(
+        ALLOWED_FRONTMATTER_KEYS.has(key),
+        true,
+        `${label}/SKILL.md declares unrecognized top-level frontmatter key "${key}"`,
+      )
+      assert.equal(
+        seenKeys.has(key),
+        false,
+        `${label}/SKILL.md declares duplicate top-level frontmatter key "${key}"`,
+      )
+      seenKeys.add(key)
+    }
+
     const skillName = rawField(fm, 'name')
     assert.equal(skillName, name)
     assert.match(skillName, namePattern)
@@ -279,13 +705,48 @@ for (const { name, dir, label, inPlugin } of contractSkills()) {
     const description = descriptionOf(fm)
     assert.equal(description.length >= 1 && description.length <= 1024, true, `description length ${description.length}`)
 
-    const metadata = parseMetadataBlock(fm, `${label}/SKILL.md`)
-    if (metadata !== undefined && metadata.version !== undefined) {
-      assert.match(
-        metadata.version,
-        semverPattern,
-        `${label}/SKILL.md metadata.version "${metadata.version}" must be MAJOR.MINOR.PATCH`,
+    const license = scalarOrBlockField(fm, 'license')
+    if (license !== undefined) {
+      assert.ok(license.length > 0, `${label}/SKILL.md license must not be empty`)
+      assert.equal(
+        PLACEHOLDER_VALUE_RE.test(license),
+        false,
+        `${label}/SKILL.md license must not be a placeholder ("${license}")`,
       )
+      assert.doesNotMatch(
+        license,
+        RESTRICTED_SKILL_LICENSE_RE,
+        `${label}/SKILL.md declares a restricted/copyleft license ("${license}"); keep skills MIT/Apache/BSD-compatible`,
+      )
+    }
+
+    const relSkillPath = relative(root, dir).split(/[\\/]/).join('/')
+    if (vendoredUpstreamSkillPaths.has(relSkillPath)) {
+      const hasLicenseFile = existsSync(join(dir, 'LICENSE')) || existsSync(join(dir, 'LICENSE.md'))
+      assert.equal(
+        license !== undefined || hasLicenseFile,
+        true,
+        `${label} is vendored from an upstream repository and must declare license: or include a LICENSE file`,
+      )
+    }
+
+    const metadata = parseMetadataBlock(fm, `${label}/SKILL.md`)
+    if (metadata !== undefined) {
+      for (const [metaKey, metaVal] of Object.entries(metadata)) {
+        assert.ok(metaVal.trim().length > 0, `${label}/SKILL.md metadata.${metaKey} must not be empty`)
+        assert.equal(
+          PLACEHOLDER_VALUE_RE.test(metaVal.trim()),
+          false,
+          `${label}/SKILL.md metadata.${metaKey} must not be a placeholder ("${metaVal}")`,
+        )
+      }
+      if (metadata.version !== undefined) {
+        assert.match(
+          metadata.version,
+          semverPattern,
+          `${label}/SKILL.md metadata.version "${metadata.version}" must be MAJOR.MINOR.PATCH`,
+        )
+      }
     }
 
     if (inPlugin) {
@@ -315,6 +776,20 @@ for (const { name, dir, label, inPlugin } of contractSkills()) {
       orphanGuides,
       [],
       `${label} has unreachable guides in references/ not linked from SKILL.md: ${orphanGuides.join(', ')}`,
+    )
+
+    const longRefsMissingToc = findLongReferencesMissingToc(dir)
+    assert.deepEqual(
+      longRefsMissingToc,
+      [],
+      `${label} has long multi-section guides (>${LONG_REFERENCE_TOC_LINE_THRESHOLD} lines) in references/ missing a top Table of Contents: ${longRefsMissingToc.join(', ')}`,
+    )
+
+    const securityFindings = auditSkillSecurity(dir)
+    assert.deepEqual(
+      securityFindings,
+      [],
+      `${label} failed static security audit: ${securityFindings.join('; ')}`,
     )
   })
 }
