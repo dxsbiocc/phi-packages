@@ -1,0 +1,6 @@
+##fileformat=VCFv4.2
+##FORMAT=<ID=GT,Number=1,Type=String,Description="GT">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="AD">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	TUMOR_01	NORMAL_01
+chr17	7674220	.	C	T	150	PASS	.	GT:AD	0/1:60,25	0/0:80,0
+chr12	25245350	.	C	A	140	PASS	.	GT:AD	0/1:55,22	0/0:75,0

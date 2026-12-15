@@ -1,0 +1,9 @@
+name	taxonomy_id	taxonomy_lvl	kraken_assigned_reads	added_reads	new_est_reads	fraction_total_reads
+Taxon_01	1000	S	388	10	398	0.1940
+Taxon_02	1001	S	239	10	249	0.1195
+Taxon_03	1002	S	85	10	95	0.0425
+Taxon_04	1003	S	309	10	319	0.1545
+Taxon_05	1004	S	381	10	391	0.1905
+Taxon_06	1005	S	224	10	234	0.1120
+Taxon_07	1006	S	56	10	66	0.0280
+Taxon_08	1007	S	484	10	494	0.2420

@@ -1,0 +1,5 @@
+chrom	pos	ref	alt	gene	consequence	gnomad_af	cadd	revel	clinvar	inheritance	proband_gt	father_gt	mother_gt	dp	gq	case_ac	ctrl_ac	case_an	ctrl_an
+chr17	43094464	G	A	BRCA1	stop_gained	1e-05	38.0	0.92	Pathogenic	de_novo	0/1	0/0	0/0	45	99	5	0	200	200
+chr7	117559590	ATCT	A	CFTR	inframe_deletion	0.012	24.0	0.78	Pathogenic	recessive	1/1	0/1	0/1	50	99	4	1	200	200
+chr1	55516888	C	T	PCSK9	missense_variant	0.0002	26.5	0.81	Likely_pathogenic	dominant	0/1	0/1	0/0	38	95	3	0	200	200
+chr2	179434146	A	G	TTN	synonymous_variant	0.25	4.2	0.08	Benign	dominant	0/1	0/1	0/0	42	99	45	48	200	200

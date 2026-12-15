@@ -1,0 +1,17 @@
+sample_id	group	outcome	os_months	event
+S01	Case	Case	32.9	1
+S02	Case	Case	7.1	1
+S03	Case	Case	17.6	1
+S04	Case	Case	15.4	1
+S05	Case	Case	36.9	1
+S06	Case	Case	34.4	1
+S07	Case	Case	43.5	1
+S08	Case	Case	9.7	1
+S09	Control	Control	23.7	0
+S10	Control	Control	7.3	0
+S11	Control	Control	15.2	0
+S12	Control	Control	27.2	0
+S13	Control	Control	7.1	0
+S14	Control	Control	14.4	0
+S15	Control	Control	33.3	0
+S16	Control	Control	28.9	0

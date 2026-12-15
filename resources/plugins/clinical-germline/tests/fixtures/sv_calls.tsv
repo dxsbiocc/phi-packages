@@ -1,0 +1,3 @@
+chrom	start	end	svtype	gene	af	qual
+chr17	43044295	43125483	DEL	BRCA1	5e-05	120
+chr2	100000	150000	DUP	INTERGENIC	0.08	80

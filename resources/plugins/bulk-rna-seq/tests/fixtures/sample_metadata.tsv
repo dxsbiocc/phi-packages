@@ -1,0 +1,13 @@
+sample_id	group	batch	time	age
+CTRL_1	Control	B1	0	41
+CTRL_2	Control	B1	6	42
+CTRL_3	Control	B1	12	43
+CTRL_4	Control	B2	0	44
+CTRL_5	Control	B2	6	45
+CTRL_6	Control	B2	12	46
+CASE_1	Case	B1	0	43
+CASE_2	Case	B1	6	44
+CASE_3	Case	B1	12	45
+CASE_4	Case	B2	0	46
+CASE_5	Case	B2	6	47
+CASE_6	Case	B2	12	48

@@ -1,0 +1,7 @@
+sample_id	group	batch
+C1	Control	B1
+C2	Control	B1
+C3	Control	B2
+T1	Treated	B1
+T2	Treated	B1
+T3	Treated	B2

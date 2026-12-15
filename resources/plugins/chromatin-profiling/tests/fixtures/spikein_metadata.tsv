@@ -1,0 +1,5 @@
+sample_id	group	spikein_reads
+ctrl_1	Control	10000
+ctrl_2	Control	10500
+treat_1	Treated	5000
+treat_2	Treated	5200

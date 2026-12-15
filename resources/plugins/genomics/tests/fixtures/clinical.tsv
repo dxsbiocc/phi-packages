@@ -1,0 +1,11 @@
+Tumor_Sample_Barcode	group	purity
+TUMOR_01	Responder	0.67
+TUMOR_02	Responder	0.78
+TUMOR_03	Responder	0.7
+TUMOR_04	Responder	0.79
+TUMOR_05	Responder	0.68
+TUMOR_06	NonResponder	0.73
+TUMOR_07	NonResponder	0.47
+TUMOR_08	NonResponder	0.54
+TUMOR_09	NonResponder	0.57
+TUMOR_10	NonResponder	0.48

@@ -1,0 +1,13 @@
+sample_id	group	temperature
+Control_T40	Control	40
+Control_T46	Control	46
+Control_T52	Control	52
+Control_T58	Control	58
+Control_T64	Control	64
+Control_T70	Control	70
+Treated_T40	Treated	40
+Treated_T46	Treated	46
+Treated_T52	Treated	52
+Treated_T58	Treated	58
+Treated_T64	Treated	64
+Treated_T70	Treated	70

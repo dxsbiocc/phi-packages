@@ -1,0 +1,15 @@
+pathway_id	pathway_name	compound_id
+hsa00010	Glycolysis	C00031
+hsa00010	Glycolysis	C00022
+hsa00010	Glycolysis	C00186
+hsa00010	Glycolysis	C00041
+hsa00020	TCA_cycle	C00158
+hsa00020	TCA_cycle	C00042
+hsa00020	TCA_cycle	C00122
+hsa00020	TCA_cycle	C00149
+hsa00020	TCA_cycle	C00022
+hsa00250	Amino_acid_metabolism	C00025
+hsa00250	Amino_acid_metabolism	C00064
+hsa00250	Amino_acid_metabolism	C00041
+hsa00250	Amino_acid_metabolism	C00078
+hsa00250	Amino_acid_metabolism	C00079

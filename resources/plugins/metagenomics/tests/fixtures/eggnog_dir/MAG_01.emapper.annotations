@@ -1,0 +1,7 @@
+#query	seed_ortholog	evalue	score	eggNOG_OGs	max_annot_lvl	COG_category	Description	Preferred_name	GOs	EC	KEGG_ko	KEGG_Pathway
+MAG_01_gene0	orth0	1e-50	200	OG1	Bacteria	C	Enzyme	gene0	-	1.1.1.1	ko:K00001	ko00010
+MAG_01_gene1	orth1	1e-50	200	OG1	Bacteria	C	Enzyme	gene1	-	1.1.1.1	ko:K00002	ko00010
+MAG_01_gene2	orth2	1e-50	200	OG1	Bacteria	C	Enzyme	gene2	-	1.1.1.1	ko:K00010	ko00010
+MAG_01_gene3	orth3	1e-50	200	OG1	Bacteria	C	Enzyme	gene3	-	1.1.1.1	ko:K00134	ko00010
+MAG_01_gene4	orth4	1e-50	200	OG1	Bacteria	C	Enzyme	gene4	-	1.1.1.1	ko:K00844	ko00010
+MAG_01_gene5	orth5	1e-50	200	OG1	Bacteria	C	Enzyme	gene5	-	1.1.1.1	ko:K01623	ko00010
