@@ -324,7 +324,7 @@ def main() -> None:
             "modal_cdr3_len": int(len_mode),
             "len_convergence_p": float(len_conv_p),
             "mean_cdr3_len": round(float(np.mean(lens)), 2),
-            "sd_cdr3_len": round(float(np.std(lens)), 2),
+            "sd_cdr3_len": round(float(np.std(lens, ddof=1)) if len(lens) > 1 else 0.0, 2),
             "target_abundance_sum": round(float(sub_c["duplicate_count"].sum()), 2),
             "example_cdr3s": ";".join(sub_c.sort_values("duplicate_count", ascending=False)["cdr3_aa"].head(5).tolist()),
         })

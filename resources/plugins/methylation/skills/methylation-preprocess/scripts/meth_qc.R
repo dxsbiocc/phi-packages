@@ -106,6 +106,7 @@ if (opts$run_epidish && requireNamespace("EpiDISH", quietly = TRUE)) {
 }
 
 # Dual-panel plot: (1) Beta density distribution, (2) M-value PCA
+set.seed(42L)
 sub_rows <- sample(seq_len(nrow(beta_mat)), min(25000L, nrow(beta_mat)))
 dens_df <- data.frame(
   beta = as.numeric(beta_mat[sub_rows, , drop = FALSE]),

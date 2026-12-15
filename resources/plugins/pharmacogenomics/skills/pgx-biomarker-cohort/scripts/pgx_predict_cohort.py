@@ -156,13 +156,13 @@ def main() -> None:
             f"Only {len(shared_genes)} shared genes between train_expr and clinical_expr (need >= 20)."
         )
 
-    train_aligned = _to_log_scale(train_sub.loc[shared_genes]).fillna(0.0)
-    clin_aligned = _to_log_scale(clin_expr.loc[shared_genes]).fillna(0.0)
+    train_aligned = _to_log_scale(train_sub.loc[shared_genes])
+    clin_aligned = _to_log_scale(clin_expr.loc[shared_genes])
 
-    # Filter non-zero-variance genes across training (and clinical if n >= 3)
-    tr_var = train_aligned.var(axis=1).to_numpy(dtype=float, copy=True)
+    # Filter non-zero-variance genes across training (and clinical if n >= 3), ignoring NaNs
+    tr_var = train_aligned.var(axis=1, skipna=True).fillna(0.0).to_numpy(dtype=float, copy=True)
     if clin_aligned.shape[1] >= 3:
-        cl_var = clin_aligned.var(axis=1).to_numpy(dtype=float, copy=True)
+        cl_var = clin_aligned.var(axis=1, skipna=True).fillna(0.0).to_numpy(dtype=float, copy=True)
         keep_mask = (tr_var > 1e-8) & (cl_var > 1e-8)
     else:
         keep_mask = tr_var > 1e-8
@@ -182,30 +182,61 @@ def main() -> None:
     X_cl_raw = clin_aligned.loc[kept_genes].to_numpy(dtype=float, copy=True).T  # (n_patients, n_genes)
     patients = clin_aligned.columns.tolist()
 
-    # Cross-platform gene-wise empirical Bayes / Z-score harmonization
-    tr_mu = X_tr_raw.mean(axis=0, keepdims=True)
-    tr_sd = X_tr_raw.std(axis=0, ddof=1, keepdims=True)
-    tr_sd = np.where(tr_sd > 1e-12, tr_sd, 1.0)
-    Z_train = (X_tr_raw - tr_mu) / tr_sd
+    def _impute_and_scale_fold(x_fit: np.ndarray, x_apply: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Leak-free per-gene median imputation + Z-score standardization fitted strictly on x_fit."""
+        d = x_fit.shape[1]
+        med = np.zeros(d, dtype=float)
+        for j in range(d):
+            col = x_fit[:, j]
+            ok = col[np.isfinite(col)]
+            if ok.size > 0:
+                med[j] = float(np.median(ok))
+        xf = np.where(np.isfinite(x_fit), x_fit, med)
+        xa = np.where(np.isfinite(x_apply), x_apply, med)
+        mu = xf.mean(axis=0, keepdims=True)
+        sd = xf.std(axis=0, ddof=1 if xf.shape[0] > 1 else 0, keepdims=True)
+        sd = np.where(sd > 1e-12, sd, 1.0)
+        return (xf - mu) / sd, (xa - mu) / sd
 
-    n_clin = X_cl_raw.shape[0]
+    # Impute full training and clinical matrices per-gene using finite medians (never literal 0.0)
+    tr_med = np.zeros(X_tr_raw.shape[1], dtype=float)
+    for j in range(X_tr_raw.shape[1]):
+        ok = X_tr_raw[:, j][np.isfinite(X_tr_raw[:, j])]
+        if ok.size > 0:
+            tr_med[j] = float(np.median(ok))
+    X_tr_imp = np.where(np.isfinite(X_tr_raw), X_tr_raw, tr_med)
+
+    cl_med = tr_med.copy()
+    for j in range(X_cl_raw.shape[1]):
+        ok = X_cl_raw[:, j][np.isfinite(X_cl_raw[:, j])]
+        if ok.size > 0:
+            cl_med[j] = float(np.median(ok))
+    X_cl_imp = np.where(np.isfinite(X_cl_raw), X_cl_raw, cl_med)
+
+    # Cross-platform gene-wise empirical Bayes / Z-score harmonization for final clinical prediction
+    tr_mu = X_tr_imp.mean(axis=0, keepdims=True)
+    tr_sd = X_tr_imp.std(axis=0, ddof=1, keepdims=True)
+    tr_sd = np.where(tr_sd > 1e-12, tr_sd, 1.0)
+    Z_train_full = (X_tr_imp - tr_mu) / tr_sd
+
+    n_clin = X_cl_imp.shape[0]
     if n_clin >= 5:
-        cl_mu = X_cl_raw.mean(axis=0, keepdims=True)
-        cl_sd = X_cl_raw.std(axis=0, ddof=1, keepdims=True)
+        cl_mu = X_cl_imp.mean(axis=0, keepdims=True)
+        cl_sd = X_cl_imp.std(axis=0, ddof=1, keepdims=True)
         cl_sd = np.where(cl_sd > 1e-12, cl_sd, 1.0)
-        Z_clin = (X_cl_raw - cl_mu) / cl_sd
+        Z_clin = (X_cl_imp - cl_mu) / cl_sd
     elif n_clin >= 2:
         # Empirical Bayes shrinkage toward training location/scale for tiny clinical cohorts
         w_eb = float(n_clin) / float(n_clin + 5)
-        cl_mu = w_eb * X_cl_raw.mean(axis=0, keepdims=True) + (1.0 - w_eb) * tr_mu
-        cl_sd = w_eb * X_cl_raw.std(axis=0, ddof=1, keepdims=True) + (1.0 - w_eb) * tr_sd
+        cl_mu = w_eb * X_cl_imp.mean(axis=0, keepdims=True) + (1.0 - w_eb) * tr_mu
+        cl_sd = w_eb * X_cl_imp.std(axis=0, ddof=1, keepdims=True) + (1.0 - w_eb) * tr_sd
         cl_sd = np.where(cl_sd > 1e-12, cl_sd, 1.0)
-        Z_clin = (X_cl_raw - cl_mu) / cl_sd
+        Z_clin = (X_cl_imp - cl_mu) / cl_sd
         warnings.append(
             f"Clinical cohort has only {n_clin} samples; applied empirical-Bayes shrinkage toward training gene moments."
         )
     else:
-        Z_clin = (X_cl_raw - tr_mu) / tr_sd
+        Z_clin = (X_cl_imp - tr_mu) / tr_sd
         warnings.append("Single clinical patient provided; standardized against training cohort moments.")
 
     alphas = np.logspace(-2, 5, 25)
@@ -220,7 +251,7 @@ def main() -> None:
             warnings.append(f"Skipped drug '{drug}': fewer than 5 non-missing training cell lines.")
             continue
 
-        X_d = Z_train[valid]
+        X_d_raw = X_tr_raw[valid]
         y_d = y_series.to_numpy(dtype=float, copy=True)[valid]
         if float(np.std(y_d)) <= 1e-12:
             warnings.append(f"Skipped drug '{drug}': zero response variance in training cohort.")
@@ -229,10 +260,11 @@ def main() -> None:
         n_splits = min(5, n_valid)
         kf = KFold(n_splits=n_splits, shuffle=True, random_state=42)
         oof = np.zeros(n_valid, dtype=float)
-        for tr_idx, va_idx in kf.split(X_d):
+        for tr_idx, va_idx in kf.split(X_d_raw):
+            Z_tr_fold, Z_va_fold = _impute_and_scale_fold(X_d_raw[tr_idx], X_d_raw[va_idx])
             fold_model = RidgeCV(alphas=alphas)
-            fold_model.fit(X_d[tr_idx], y_d[tr_idx])
-            oof[va_idx] = fold_model.predict(X_d[va_idx])
+            fold_model.fit(Z_tr_fold, y_d[tr_idx])
+            oof[va_idx] = fold_model.predict(Z_va_fold)
 
         if float(np.std(oof)) > 1e-12:
             pr = stats.pearsonr(y_d, oof)
@@ -245,7 +277,7 @@ def main() -> None:
         cv_rmse = float(np.sqrt(np.mean((y_d - oof) ** 2)))
 
         full_model = RidgeCV(alphas=alphas)
-        full_model.fit(X_d, y_d)
+        full_model.fit(Z_train_full[valid], y_d)
         pred_clin = full_model.predict(Z_clin)
         pred_dict[str(drug)] = pred_clin
 

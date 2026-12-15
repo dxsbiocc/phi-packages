@@ -64,6 +64,7 @@ for (v in vars) {
   }
 }
 
+set.seed(42L)
 for (cv in cont_vars) {
   x <- df[[cv]][is.finite(df[[cv]])]
   if (length(x) >= 3L) {

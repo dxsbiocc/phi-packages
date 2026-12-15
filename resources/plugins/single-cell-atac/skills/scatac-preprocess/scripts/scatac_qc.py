@@ -104,20 +104,34 @@ def main(
         removed_by: dict[str, int] = {}
         keep = np.ones(cells_before, dtype=bool)
         if "n_fragment" in obs_before.columns:
-            arr = obs_before["n_fragment"].to_numpy(dtype=np.float64)
-            m_low = arr < min_counts
-            m_hi = arr > max_counts
-            removed_by[f"n_fragment<{min_counts}"] = int(m_low.sum())
-            removed_by[f"n_fragment>{max_counts}"] = int(m_hi.sum())
-            keep &= ~(m_low | m_hi)
+            arr = pd.to_numeric(obs_before["n_fragment"], errors="coerce").to_numpy(dtype=np.float64)
+            if np.any(np.isfinite(arr)):
+                m_na = ~np.isfinite(arr)
+                m_low = (~m_na) & (arr < min_counts)
+                m_hi = (~m_na) & (arr > max_counts)
+                if int(m_na.sum()) > 0:
+                    removed_by["n_fragment_missing"] = int(m_na.sum())
+                removed_by[f"n_fragment<{min_counts}"] = int(m_low.sum())
+                removed_by[f"n_fragment>{max_counts}"] = int(m_hi.sum())
+                keep &= ~(m_na | m_low | m_hi)
+            else:
+                warnings.append("n_fragment column contains only non-finite values; skipped fragment count filter.")
         if "tsse" in obs_before.columns:
-            m_tsse = obs_before["tsse"].fillna(0.0).to_numpy(dtype=np.float64) < min_tsse
-            removed_by[f"tsse<{min_tsse}"] = int(m_tsse.sum())
-            keep &= ~m_tsse
+            tsse_arr = pd.to_numeric(obs_before["tsse"], errors="coerce").to_numpy(dtype=np.float64)
+            if np.any(np.isfinite(tsse_arr)):
+                m_tsse = (~np.isfinite(tsse_arr)) | (tsse_arr < min_tsse)
+                removed_by[f"tsse<{min_tsse}"] = int(m_tsse.sum())
+                keep &= ~m_tsse
+            else:
+                warnings.append("tsse column contains only non-finite values; skipped TSSe filter.")
         if "frac_mito" in obs_before.columns:
-            m_mt = obs_before["frac_mito"].fillna(0.0).to_numpy(dtype=np.float64) > max_mito
-            removed_by[f"frac_mito>{max_mito}"] = int(m_mt.sum())
-            keep &= ~m_mt
+            mt_arr = pd.to_numeric(obs_before["frac_mito"], errors="coerce").to_numpy(dtype=np.float64)
+            if np.any(np.isfinite(mt_arr)):
+                m_mt = (~np.isfinite(mt_arr)) | (mt_arr > max_mito)
+                removed_by[f"frac_mito>{max_mito}"] = int(m_mt.sum())
+                keep &= ~m_mt
+            else:
+                warnings.append("frac_mito column contains only non-finite values; skipped mitochondrial filter.")
 
         if int(keep.sum()) == 0:
             raise ValueError("All cells were filtered out; relax min_counts/min_tsse/max_mito.")

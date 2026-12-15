@@ -294,7 +294,7 @@ def main(
                     "chrom": ch,
                     "n_genes": e_i - s_i,
                     "mean_cnv": round(float(np.mean(vals)), 5),
-                    "sd_cnv": round(float(np.std(vals)), 5),
+                    "sd_cnv": round(float(np.std(vals, ddof=1)) if vals.size > 1 else 0.0, 5),
                 }
             )
     chr_df = pd.DataFrame(chr_rows)

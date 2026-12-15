@@ -58,15 +58,23 @@ if (res_type == "kinase_substrates") {
 } else {
   require_pkg("msigdbr")
   sp_name <- switch(sp, human = "Homo sapiens", mouse = "Mus musculus", fail("MSigDB GMT supports human or mouse."))
-  msig <- switch(
+  msig_spec <- switch(
     res_type,
-    hallmark = msigdbr::msigdbr(species = sp_name, category = "H"),
-    reactome = msigdbr::msigdbr(species = sp_name, category = "C2", subcategory = "CP:REACTOME"),
-    go_bp = msigdbr::msigdbr(species = sp_name, category = "C5", subcategory = "GO:BP"),
+    hallmark = list(cat = "H", subcat = NULL),
+    reactome = list(cat = "C2", subcat = "CP:REACTOME"),
+    go_bp = list(cat = "C5", subcat = "GO:BP"),
     fail("resource must be kinase_substrates, hallmark, reactome, or go_bp.")
   )
+  msig <- if ("collection" %in% names(formals(msigdbr::msigdbr))) {
+    msigdbr::msigdbr(species = sp_name, collection = msig_spec$cat, subcollection = msig_spec$subcat)
+  } else {
+    msigdbr::msigdbr(species = sp_name, category = msig_spec$cat, subcategory = msig_spec$subcat)
+  }
   out_gmt <- file.path(opts$output_dir, paste0("msigdb_", res_type, "_", sp, ".gmt"))
-  by_gs <- split(unique(msig$gene_symbol), msig$gs_name)
+  by_gs <- lapply(
+    split(as.character(msig$gene_symbol), as.character(msig$gs_name)),
+    function(x) sort(unique(x[!is.na(x) & nzchar(trimws(x))]))
+  )
   lines <- vapply(names(by_gs), function(nm) paste(c(nm, res_type, by_gs[[nm]]), collapse = "\t"), character(1L))
   writeLines(lines, out_gmt)
   art <- write_artifact(out_gmt, "prot_fetch_db", paste0("MSigDB ", res_type, " GMT"), inputs = character(0))

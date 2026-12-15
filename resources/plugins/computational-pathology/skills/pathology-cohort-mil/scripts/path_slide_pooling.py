@@ -151,7 +151,7 @@ def _pool_embeddings_dir(embeddings_dir: str, min_tiles: int) -> tuple[pd.DataFr
                     rec[f"{name}__std"] = np.nan
                 else:
                     rec[f"{name}__mean"] = round(float(np.mean(col_ok)), 6)
-                    rec[f"{name}__std"] = round(float(np.std(col_ok)), 6)
+                    rec[f"{name}__std"] = round(float(np.std(col_ok, ddof=1)) if col_ok.size > 1 else 0.0, 6)
             rows.append(rec)
 
     if not rows:
@@ -238,7 +238,7 @@ def main(
                     w_ok = w[ok]
                     w_norm = w_ok / float(w_ok.sum())
                     rec[f"{col}__wmean"] = round(float(np.sum(v_ok * w_norm)), 6)
-                    rec[f"{col}__std"] = round(float(np.std(v_ok)), 6)
+                    rec[f"{col}__std"] = round(float(np.std(v_ok, ddof=1)) if v_ok.size > 1 else 0.0, 6)
                     rec[f"{col}__q90"] = round(float(np.percentile(v_ok, 90)), 6)
             elif pooling == "mean_std":
                 for j, col in enumerate(feat_cols):
@@ -249,7 +249,7 @@ def main(
                         rec[f"{col}__std"] = np.nan
                     else:
                         rec[f"{col}__mean"] = round(float(np.mean(v_ok)), 6)
-                        rec[f"{col}__std"] = round(float(np.std(v_ok)), 6)
+                        rec[f"{col}__std"] = round(float(np.std(v_ok, ddof=1)) if v_ok.size > 1 else 0.0, 6)
             else:  # summary_stats
                 for j, col in enumerate(feat_cols):
                     v = mat[:, j]
@@ -260,7 +260,7 @@ def main(
                     else:
                         q25, q50, q75, q90 = np.percentile(v_ok, [25, 50, 75, 90])
                         rec[f"{col}__mean"] = round(float(np.mean(v_ok)), 6)
-                        rec[f"{col}__std"] = round(float(np.std(v_ok)), 6)
+                        rec[f"{col}__std"] = round(float(np.std(v_ok, ddof=1)) if v_ok.size > 1 else 0.0, 6)
                         rec[f"{col}__q25"] = round(float(q25), 6)
                         rec[f"{col}__q50"] = round(float(q50), 6)
                         rec[f"{col}__q75"] = round(float(q75), 6)

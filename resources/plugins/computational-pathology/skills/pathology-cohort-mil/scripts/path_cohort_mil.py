@@ -616,7 +616,7 @@ def main(
     pred_tsv = write_table(pred_df, out_dir / "mil_cv_predictions.tsv")
 
     mean_w = np.mean(fold_weights, axis=0)
-    std_w = np.std(fold_weights, axis=0)
+    std_w = np.std(fold_weights, axis=0, ddof=1) if n_splits > 1 else np.zeros_like(mean_w)
     imp_df = (
         pd.DataFrame(
             {
@@ -655,7 +655,7 @@ def main(
             "oof_auroc": round(auroc, 4) if math.isfinite(auroc) else None,
             "oof_auprc": round(auprc, 4) if math.isfinite(auprc) else None,
             "fold_auroc_mean": round(float(np.mean(valid_faucs)), 4) if valid_faucs else None,
-            "fold_auroc_std": round(float(np.std(valid_faucs)), 4) if valid_faucs else None,
+            "fold_auroc_std": round(float(np.std(valid_faucs, ddof=1)) if len(valid_faucs) > 1 else 0.0, 4) if valid_faucs else None,
             "balanced_accuracy": round(bal_acc, 4),
             "sensitivity": round(sens, 4),
             "specificity": round(spec, 4),

@@ -101,10 +101,39 @@ write_tsv(inp_df, ann_tsv)
 
 # Optional GMT ORA via clusterProfiler::enricher
 ora_tsv <- NULL
+ora_universe_source <- NULL
+n_ora_universe <- NULL
 if (!is.null(opts$gmt) && nzchar(opts$gmt) && file.exists(opts$gmt) && requireNamespace("clusterProfiler", quietly = TRUE)) {
   t2g <- clusterProfiler::read.gmt(opts$gmt)
   target_genes <- unique(inp_df$nearest_gene[!is.na(inp_df$nearest_gene) & inp_df$genomic_context %in% c("Promoter", "GeneBody")])
   univ <- unique(genes_gr$symbol)
+  ora_universe_source <- "gtf_all_genes"
+  if (!is.null(opts$all_tested_table) && nzchar(opts$all_tested_table) && file.exists(opts$all_tested_table)) {
+    bg_df <- read_table(opts$all_tested_table)
+    if (nrow(bg_df) > 0L) {
+      bg_lc <- tolower(colnames(bg_df))
+      bg_ch <- colnames(bg_df)[which(bg_lc %in% c("chrom", "chr", "chromosome"))[1L]]
+      bg_st <- colnames(bg_df)[which(bg_lc %in% c("start", "pos"))[1L]]
+      bg_en <- colnames(bg_df)[which(bg_lc %in% c("end", "stop"))[1L]]
+      if (!is.na(bg_ch) && !is.na(bg_st)) {
+        if (is.na(bg_en)) bg_en <- bg_st
+        bg_gr <- GenomicRanges::GRanges(
+          seqnames = as.character(bg_df[[bg_ch]]),
+          ranges = IRanges::IRanges(start = as.integer(bg_df[[bg_st]]), end = as.integer(bg_df[[bg_en]]))
+        )
+        bg_in_gene <- (S4Vectors::countOverlaps(bg_gr, prom_gr, ignore.strand = TRUE) > 0L) |
+          (S4Vectors::countOverlaps(bg_gr, genes_gr, ignore.strand = TRUE) > 0L)
+        bg_hits <- GenomicRanges::distanceToNearest(bg_gr[bg_in_gene], tss_gr, ignore.strand = TRUE)
+        bg_genes <- unique(genes_gr$symbol[S4Vectors::subjectHits(bg_hits)])
+        bg_genes <- bg_genes[!is.na(bg_genes) & nzchar(bg_genes)]
+        if (length(bg_genes) >= length(target_genes)) {
+          univ <- unique(c(bg_genes, target_genes))
+          ora_universe_source <- "all_tested_table"
+        }
+      }
+    }
+  }
+  n_ora_universe <- length(univ)
   if (length(target_genes) >= 5L) {
     enr <- tryCatch(clusterProfiler::enricher(gene = target_genes, universe = univ, TERM2GENE = t2g, pvalueCutoff = 0.2, qvalueCutoff = 0.2), error = function(e) NULL)
     if (!is.null(enr) && nrow(as.data.frame(enr)) > 0L) {
@@ -137,6 +166,8 @@ emit(list(
   context_counts = as.list(setNames(ctx_tab$Count, ctx_tab$Context)),
   annotated_tsv = normalizePath(ann_tsv, mustWork = FALSE),
   ora_tsv = if (!is.null(ora_tsv)) normalizePath(ora_tsv, mustWork = FALSE) else NULL,
+  ora_universe_source = ora_universe_source,
+  n_ora_universe = n_ora_universe,
   figures = list(normalizePath(fig_path, mustWork = FALSE)),
   artifacts = list(art)
 ))

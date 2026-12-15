@@ -356,7 +356,7 @@ def main(
                 "mean_tf_gene_r": round(float(grp_t["tf_gene_r"].mean()), 4),
                 "mean_p2g_r": round(float(grp_t["p2g_r"].mean()), 4),
                 "mean_triplet_score": round(float(grp_t["triplet_score"].mean()), 4),
-                "activity_sd": round(float(np.std(score_vec)), 4),
+                "activity_sd": round(float(np.std(score_vec, ddof=1)) if score_vec.size > 1 else 0.0, 4),
             }
         )
 

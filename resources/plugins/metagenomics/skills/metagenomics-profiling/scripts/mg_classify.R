@@ -80,12 +80,15 @@ for (lv in levels(y_fac)) {
 oof_prob <- numeric(length(y_fac))
 imp_mat <- matrix(0, nrow = nrow(mat), ncol = n_folds, dimnames = list(rownames(mat), paste0("Fold", seq_len(n_folds))))
 
-# Leak-free in-fold CLR & scaling
+# Leak-free in-fold CLR (pseudocount strictly estimated on training fold and reused on test fold)
 for (k in seq_len(n_folds)) {
   tr <- which(fold_id != k)
   te <- which(fold_id == k)
-  x_tr <- t(clr_transform(mat[, tr, drop = FALSE]))
-  x_te <- t(clr_transform(mat[, te, drop = FALSE]))
+  tr_mat <- mat[, tr, drop = FALSE]
+  pos_tr <- tr_mat[is.finite(tr_mat) & tr_mat > 0]
+  pc_tr <- if (length(pos_tr) > 0L) min(pos_tr) * 0.5 else 1e-6
+  x_tr <- t(clr_transform(tr_mat, pseudocount = pc_tr))
+  x_te <- t(clr_transform(mat[, te, drop = FALSE], pseudocount = pc_tr))
   df_tr <- as.data.frame(x_tr, check.names = TRUE)
   df_te <- as.data.frame(x_te, check.names = TRUE)
   colnames(df_tr) <- paste0("F", seq_len(ncol(df_tr)))

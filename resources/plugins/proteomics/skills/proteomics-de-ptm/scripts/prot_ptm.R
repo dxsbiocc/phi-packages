@@ -121,7 +121,10 @@ if (!is.null(opts$kinase_table) && nzchar(opts$kinase_table) && file.exists(opts
     lfc_map <- setNames(ptm_df$log2fc, ptm_df$site_id)
     mu_all <- mean(ptm_df$log2fc, na.rm = TRUE)
     sd_all <- stats::sd(ptm_df$log2fc, na.rm = TRUE)
-    by_k <- split(unique(as.character(kt[[s_col]])), as.character(kt[[k_col]]))
+    by_k <- lapply(
+      split(as.character(kt[[s_col]]), as.character(kt[[k_col]])),
+      function(x) unique(x[!is.na(x) & nzchar(trimws(x))])
+    )
     k_rows <- lapply(names(by_k), function(kin) {
       subs <- intersect(by_k[[kin]], names(lfc_map))
       m <- length(subs)
