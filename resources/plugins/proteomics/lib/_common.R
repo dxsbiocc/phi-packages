@@ -33,7 +33,7 @@ info <- function(...) cat(paste0("[prot] ", paste0(..., collapse = ""), "\n"), f
 
 emit <- function(obj, exit_code = 0L) {
   if (exists("phikit_emit", mode = "function")) phikit_emit(obj, exit_code = exit_code)
-  else { cat(paste0(jsonlite::toJSON(obj, auto_unbox = TRUE, null = "null", na = "null"), "\n")); quit(save = "no", status = as.integer(exit_code)) }
+  else { cat(paste0(jsonlite::toJSON(obj, auto_unbox = TRUE, null = "null", na = "null", digits = NA), "\n")); quit(save = "no", status = as.integer(exit_code)) }
 }
 
 fail <- function(msg, code = NULL, fix = NULL, details = NULL, exit_code = 1L) {

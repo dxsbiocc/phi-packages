@@ -28,6 +28,8 @@ Run lineage trajectory reconstruction, replicate-level differential expression/a
 | `sc_composition.py` | Composition DA | Replicate-level `logit`/`arcsin` proportion transform + Welch t-test/ANOVA + BH FDR | [Usage](#sc_compositionpy) |
 | `sc_communication.py` | Signaling | CellPhoneDB-style heteromeric ligand-receptor permutation screening | [Usage](#sc_communicationpy) |
 | `sc_regulon.py` | Regulatory | Weighted ULM or rank-based AUCell TF regulon activity | [Usage](#sc_regulonpy) |
+| `sc_perturbation.py` | Perturb-seq | Replicate-aware Mixscape KO/NP classification + E-distance permutation test | [Usage](#sc_perturbationpy) |
+| `sc_cnv.py` | Tumor CNV | Sliding-window chromosomal CNV inference & malignant cell classification | [Usage](#sc_cnvpy) |
 
 ---
 
@@ -116,3 +118,38 @@ python ./scripts/sc_regulon.py \
   --group_by cell_type --method ulm --min_targets 5
 ```
 Verify `regulon_activity_by_group.tsv` and `regulon_heatmap.png`.
+
+---
+
+## `sc_perturbation.py`
+
+### When to Use
+- Analyze pooled CRISPR/Perturb-seq screens: subtract replicate-matched control neighborhoods (Mixscape), separate truly perturbed (`KO`) from escaping (`NP`) cells via control-anchored GMM, and rank perturbation strength via E-distance permutation FDR.
+
+### How to Use
+```bash
+python ./scripts/sc_perturbation.py \
+  --input results/05_clustered.h5ad \
+  --output results/08_perturbation.h5ad \
+  --output_dir results/perturbation \
+  --pert_col perturbation --control NT --split_by replicate
+```
+Verify `perturbation_summary.tsv`, `mixscape_cell_classification.tsv`, and `perturbation_overview.png`.
+
+---
+
+## `sc_cnv.py`
+
+### When to Use
+- Distinguish malignant aneuploid cells from normal diploid cells in tumor scRNA-seq using sliding-window chromosomal expression smoothing anchored on normal `--ref_groups` (e.g. T cells, macrophages, endothelial cells).
+
+### How to Use
+```bash
+python ./scripts/sc_cnv.py \
+  --input results/06_annotated.h5ad \
+  --gene_order references/gene_order.tsv \
+  --output results/08_cnv.h5ad \
+  --output_dir results/cnv \
+  --group_by cell_type --ref_groups T_cell,Macrophage
+```
+Verify `cnv_cell_scores.tsv`, `cnv_group_summary.tsv`, `cnv_chr_summary.tsv`, and `sc_cnv_heatmap.png`.

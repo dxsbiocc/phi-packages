@@ -7,7 +7,8 @@ description: >-
   Xenium, NanoString CosMx, Vizgen MERSCOPE): inspection, spatial QC,
   clustering & spatial graphs, domain markers, marker-panel annotation, NNLS
   spot deconvolution, Moran's I SVGs, neighborhood enrichment, spatial niches &
-  replicate DA, spatial PAGA/DPT trajectory, and niche-stratified L-R signaling.
+  replicate DA, spatial PAGA/DPT trajectory, niche-stratified L-R signaling,
+  and multi-sample cohort condition comparison.
 thinkingLevel: high
 environment: plugin:spatial-transcriptomics
 tools:
@@ -69,7 +70,7 @@ Load only the skill(s) matching the active stage:
 | --- | --- | --- |
 | Multi-Platform Import, QC & Clustering | `spatial-preprocess` | Platform sniffing (`st_inspect`), spatial QC & filtering (`st_qc`), normalization/HVG/PCA/UMAP/Leiden & Squidpy spatial adjacency graph (`st_preprocess`) |
 | Domain Markers, Annotation & Deconvolution | `spatial-domains-annotation` | Domain/cluster markers (`st_markers`), marker-panel or curated annotation (`st_annotate`), scRNA-referenced NNLS spot deconvolution (`st_deconvolve`) |
-| Spatial Statistics, Niches, Trajectory & L-R | `spatial-downstream` | Moran's I SVGs & neighborhood enrichment (`st_spatial`), spatial niche clustering & replicate DA (`st_niche`), spatial PAGA/DPT trajectory (`st_trajectory`), global or niche-stratified L-R communication (`st_communication`) |
+| Spatial Statistics, Niches, Trajectory, L-R & Cohort Compare | `spatial-downstream` | Moran's I SVGs & neighborhood enrichment (`st_spatial`), spatial niche clustering & replicate DA (`st_niche`), spatial PAGA/DPT trajectory (`st_trajectory`), global or niche-stratified L-R communication (`st_communication`), and multi-sample cohort comparison (`st_compare`) |
 
 # Research Scenario Playbooks
 

@@ -26,6 +26,7 @@ Quantify spatial gene autocorrelation, cell-type colocalization, multicellular m
 | `st_niche.py` | Local neighborhood composition niche clustering + optional replicate DA | [Usage](#st_nichepy) |
 | `st_trajectory.py` | PAGA + Diffusion Pseudotime projected onto tissue spatial coordinates | [Usage](#st_trajectorypy) |
 | `st_communication.py` | Global or niche-stratified heteromeric L-R permutation screening | [Usage](#st_communicationpy) |
+| `st_compare.py` | Multi-sample cohort condition comparison (domain DA, domain pseudobulk DE, spatial adjacency shift) | [Usage](#st_comparepy) |
 
 ---
 
@@ -94,3 +95,20 @@ python ./scripts/st_communication.py \
   --group_by domain --stratify_by niche --min_pct 0.1 --n_perms 200
 ```
 Verify `st_lr_interactions.tsv` and `st_lr_hub_heatmap.png`.
+
+---
+
+## `st_compare.py`
+
+### When to Use
+- Compare multi-sample spatial cohorts (`--case` vs `--control`) using biological tissue sections (`--sample_col`) as replicates (avoiding spot pseudoreplication): runs logit-transformed domain composition DA, domain-stratified pseudobulk empirical-Bayes DE, and per-slide spatial adjacency shift testing.
+
+### How to Use
+```bash
+python ./scripts/st_compare.py \
+  --input results/06_niches.h5ad \
+  --output_dir results/condition_compare \
+  --sample_col slide_id --condition_col condition \
+  --group_by domain --case Tumor --control Normal
+```
+Verify `st_domain_composition_da.tsv`, `st_pseudobulk_de.tsv`, `st_adjacency_shift.tsv`, and `st_condition_comparison.png`.

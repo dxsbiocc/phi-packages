@@ -233,3 +233,127 @@ tools:
         type: integer
         default: 20
         description: Top variable TFs shown in heatmap.
+
+  - name: perturbation
+    script: ./scripts/sc_perturbation.py
+    run: [python, ./scripts/sc_perturbation.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Single-cell CRISPR/Perturb-seq analysis (Mixscape + E-distance):
+      replicate-aware local control neighborhood subtraction, regularized LDA +
+      control-anchored 2-component GMM classification (KO vs NP), and
+      Szekely-Rizzo Energy Distance permutation testing with BH FDR.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input normalized .h5ad with perturbation labels in obs.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad storing mixscape_class, mixscape_posterior, and X_pert_sig.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for perturbation_summary.tsv, mixscape_cell_classification.tsv, and perturbation_overview.png.
+      pert_col:
+        type: string
+        default: perturbation
+        description: obs column containing perturbation labels.
+      control:
+        type: string
+        default: NT
+        description: Non-targeting control label in pert_col.
+      split_by:
+        type: string
+        required: false
+        description: Optional replicate/batch obs column for within-batch control subtraction.
+      n_neighbors:
+        type: integer
+        default: 20
+        description: Nearest control neighbors for Mixscape signature subtraction.
+      n_pcs:
+        type: integer
+        default: 20
+        description: Number of PCs for neighbor matching and E-distance.
+      min_cells:
+        type: integer
+        default: 15
+        description: Minimum cells per perturbation to evaluate.
+      posterior_thresh:
+        type: number
+        default: 0.5
+        description: Mixscape posterior probability threshold for KO vs NP.
+      n_perms:
+        type: integer
+        default: 200
+        description: Permutations for E-distance significance test.
+      seed:
+        type: integer
+        default: 42
+        description: Random seed.
+
+  - name: cnv
+    script: ./scripts/sc_cnv.py
+    run: [python, ./scripts/sc_cnv.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Infer chromosomal copy-number variations (inferCNV-style sliding-window
+      expression smoothing against reference normal diploid cells) and classify
+      malignant vs diploid cells via CNV score and top-5% profile correlation.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input normalized .h5ad file.
+      gene_order:
+        type: string
+        format: input-path
+        required: true
+        description: TSV/CSV mapping genes to genomic coordinates (gene, chrom, start).
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional output .h5ad storing obsm['X_cnv'] and obs['cnv_status'].
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for CNV score/summary tables and sc_cnv_heatmap.png.
+      group_by:
+        type: string
+        default: cell_type
+        description: Cell-type or cluster column in adata.obs.
+      ref_groups:
+        type: array
+        items:
+          type: string
+        required: true
+        description: Reference normal diploid cell groups (e.g., T_cell, Macrophage).
+      window_size:
+        type: integer
+        default: 101
+        description: Per-chromosome sliding-window gene count.
+      clip:
+        type: number
+        default: 3.0
+        description: Winsorization clip on centered expression before smoothing.
+      noise_sd:
+        type: number
+        default: 0.15
+        description: Denoising deadzone threshold for heatmap visualization.
+      min_genes_per_chr:
+        type: integer
+        default: 10
+        description: Minimum matched genes required per chromosome.
+      score_quantile:
+        type: number
+        default: 0.95
+        description: Reference-cell quantile threshold for malignant classification.

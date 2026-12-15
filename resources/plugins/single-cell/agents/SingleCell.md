@@ -8,7 +8,8 @@ description: >-
   batch integration, multi-resolution Leiden clustering, marker & condition DGE,
   marker-panel/ingest cell typing, gene-set scoring & ORA, PAGA/DPT trajectory
   inference, pseudobulk DE handoff, replicate composition DA, heteromeric L-R
-  communication, and ULM/AUCell TF regulons.
+  communication, ULM/AUCell TF regulons, Mixscape/E-distance Perturb-seq
+  screens, and chromosomal CNV malignant cell inference.
 thinkingLevel: high
 environment: plugin:single-cell
 tools:
@@ -73,7 +74,7 @@ Load only the skill(s) matching the active stage of the research task:
 | Upstream raw reads & workflow | `scrnaseq-workflow` | Starting from raw `FASTQ`, missing `FASTA`/`GTF`, running `nf-core/workflows/scrnaseq` |
 | Inspect, QC, DimRed, Integration & Clustering | `scrnaseq-preprocess` | Dataset audit, MT/Ribo/HB QC, Scrublet doublets, cell cycle, normalization/HVG/PCA/UMAP, Harmony/ComBat integration, multi-resolution Leiden clustering (NBIS Labs 01–04) |
 | DGE, Cell Typing & Gene Sets | `scrnaseq-annotation-dge` | Cluster markers, pairwise condition DGE, marker-panel / `sc.tl.ingest` / curated cell typing, gene-set module scoring & ORA, `fetch_genesets` (MSigDB/OmniPath resource caching; NBIS Labs 05–06) |
-| Trajectory, Replicate DE/DA, L-R & Regulons | `scrnaseq-downstream` | PAGA/Diffusion Map/DPT trajectories, replicate pseudobulk aggregation, propeller-style composition DA, heteromeric L-R communication, ULM/AUCell TF regulons (NBIS Lab 07 + systems downstream) |
+| Trajectory, Replicate DE/DA, L-R, Regulons, Perturb-seq & CNV | `scrnaseq-downstream` | PAGA/Diffusion Map/DPT trajectories, replicate pseudobulk aggregation, propeller-style composition DA, heteromeric L-R communication, ULM/AUCell TF regulons, Mixscape/E-distance perturbation analysis (`sc_perturbation`), and sliding-window CNV inference (`sc_cnv`) |
 
 # Research Scenario Playbooks
 

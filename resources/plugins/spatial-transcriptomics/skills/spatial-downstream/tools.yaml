@@ -182,3 +182,65 @@ tools:
         type: integer
         default: 42
         description: Random seed.
+
+  - name: compare
+    script: ./scripts/st_compare.py
+    run: [python, ./scripts/st_compare.py]
+    approval: write
+    timeoutSeconds: 1800
+    description: >-
+      Multi-sample / cohort-level spatial condition comparison using tissue
+      sections (--sample_col) as biological replicates: logit-transformed domain
+      composition DA, domain-stratified pseudobulk empirical-Bayes DE, and
+      per-slide spatial adjacency shift testing.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Multi-sample spatial .h5ad file.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for domain DA, pseudobulk DE, adjacency shift tables, and summary plot.
+      sample_col:
+        type: string
+        required: true
+        description: Biological tissue section / slide column in adata.obs.
+      condition_col:
+        type: string
+        required: true
+        description: Experimental condition column in adata.obs.
+      group_by:
+        type: string
+        default: domain
+        description: Spatial domain, niche, or cell-type column in adata.obs.
+      case:
+        type: string
+        required: true
+        description: Target / case condition level.
+      control:
+        type: string
+        required: true
+        description: Reference / control condition level.
+      min_spots:
+        type: integer
+        default: 15
+        description: Minimum spots per (sample, domain) pseudobulk profile.
+      min_replicates:
+        type: integer
+        default: 2
+        description: Minimum biological slides per condition.
+      min_counts:
+        type: integer
+        default: 10
+        description: Minimum total pseudobulk counts per gene within a domain.
+      fdr:
+        type: number
+        default: 0.05
+        description: BH-FDR significance cutoff.
+      log2fc:
+        type: number
+        default: 0.5
+        description: Absolute log2FC cutoff for significant DEGs.

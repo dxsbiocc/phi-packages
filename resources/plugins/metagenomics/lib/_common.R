@@ -34,7 +34,7 @@ info <- function(...) cat(paste0("[mg] ", paste0(..., collapse = ""), "\n"), fil
 emit <- function(obj, exit_code = 0L) {
   if (exists("phikit_emit", mode = "function")) phikit_emit(obj, exit_code = exit_code)
   else {
-    cat(paste0(jsonlite::toJSON(obj, auto_unbox = TRUE, null = "null", na = "null"), "\n"))
+    cat(paste0(jsonlite::toJSON(obj, auto_unbox = TRUE, null = "null", na = "null", digits = NA), "\n"))
     quit(save = "no", status = as.integer(exit_code))
   }
 }
