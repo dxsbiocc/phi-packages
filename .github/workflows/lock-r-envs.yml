@@ -41,7 +41,7 @@ jobs:
           for url in \
             "https://dl.omicsagent.cn/runtimes/r/4.5.3/r-4.5.3-darwin-arm64.tar.gz" \
             "https://dl.omicsagent.cn/runtimes/r/4.5.3/r-4.5.3-win-x64.zip"; do
-            if ! curl -fsI "$url" > /dev/null; then
+            if ! curl -fsIL --retry 3 --retry-delay 2 "$url" > /dev/null; then
               echo "::error::Missing portable R runtime at $url. Run 'Build Env Artifacts (R Runtime & Gapfill)' first and upload artifacts to dl.omicsagent.cn/runtimes/r/4.5.3/."
               exit 1
             fi
@@ -56,14 +56,24 @@ jobs:
 
       - name: Install r-lock.R resolver dependencies
         run: |
-          Rscript -e 'install.packages(c("yaml", "jsonlite", "digest"), repos = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-01")'
+          set -euo pipefail
+          Rscript -e '
+            install.packages(
+              c("yaml", "jsonlite", "digest"),
+              repos = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-01"
+            )
+            missing <- setdiff(c("yaml", "jsonlite", "digest"), rownames(installed.packages()))
+            if (length(missing) > 0) stop("Failed to install resolver dependencies: ", paste(missing, collapse = ", "))
+          '
 
-      - name: Cache phi-r artifact store
-        uses: actions/cache@v4
+      - name: Restore phi-r artifact store cache
+        id: cache-restore
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/phi-r-artifacts
-          key: phi-r-artifacts-4.5.3-${{ hashFiles('resources/**/r.yaml', 'scripts/phi-r/r-lock.R') }}
+          key: phi-r-artifacts-4.5.3-${{ hashFiles('resources/**/r.yaml', 'scripts/phi-r/r-lock.R') }}-${{ github.run_id }}
           restore-keys: |
+            phi-r-artifacts-4.5.3-${{ hashFiles('resources/**/r.yaml', 'scripts/phi-r/r-lock.R') }}-
             phi-r-artifacts-4.5.3-
 
       - name: Resolve r.yaml -> r.lock.json
@@ -74,6 +84,8 @@ jobs:
         run: |
           set -u
           mkdir -p "$ARTIFACT_DIR"
+          TARGET="$(printf '%s' "$TARGET" | xargs)"
+          BEFORE_HASH="$(sha256sum "$ARTIFACT_DIR/known.json" 2>/dev/null | awk '{print $1}' || true)"
 
           if [ "$TARGET" = "all" ]; then
             SPECS=$(find resources/environments resources/plugins -maxdepth 3 -name "r.yaml" | sort)
@@ -90,6 +102,9 @@ jobs:
 
           PASSED=()
           FAILED=()
+          PASSED_LOCKS_FILE="${RUNNER_TEMP}/passed_r_locks.txt"
+          : > "$PASSED_LOCKS_FILE"
+
           for spec in $SPECS; do
             if [ ! -f "$spec" ]; then
               echo "::error::Spec not found: $spec"
@@ -98,19 +113,35 @@ jobs:
             fi
             lock_out="$(dirname "$spec")/r.lock.json"
             echo "=== Resolving $spec -> $lock_out ==="
-            if Rscript scripts/phi-r/r-lock.R "$spec" "$lock_out" "$ARTIFACT_DIR"; then
+            if Rscript scripts/phi-r/r-lock.R "$spec" "$lock_out" "$ARTIFACT_DIR" && \
+               python3 -c 'import json, sys; d = json.load(open(sys.argv[1], encoding="utf-8")); assert d.get("lockVersion", 0) >= 3 and d.get("platforms") and d.get("roots")' "$lock_out"; then
               PASSED+=("$spec")
+              echo "$lock_out" >> "$PASSED_LOCKS_FILE"
             else
-              echo "::error::Failed to resolve $spec"
+              echo "::error::Failed to resolve or validate $spec"
               FAILED+=("$spec")
             fi
           done
+
+          AFTER_HASH="$(sha256sum "$ARTIFACT_DIR/known.json" 2>/dev/null | awk '{print $1}' || true)"
+          if [ -n "$AFTER_HASH" ] && [ "$BEFORE_HASH" != "$AFTER_HASH" ]; then
+            echo "cache_dirty=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "cache_dirty=false" >> "$GITHUB_OUTPUT"
+          fi
 
           {
             echo "## R Lock Resolution Summary"
             echo ""
             echo "- Passed: ${#PASSED[@]}"
             echo "- Failed: ${#FAILED[@]}"
+            if [ "${#PASSED[@]}" -gt 0 ]; then
+              echo ""
+              echo "### Passed specs"
+              for p in "${PASSED[@]}"; do
+                echo "- \`$p\`"
+              done
+            fi
             if [ "${#FAILED[@]}" -gt 0 ]; then
               echo ""
               echo "### Failed specs"
@@ -120,9 +151,15 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-          if [ "${#FAILED[@]}" -gt 0 ]; then
-            exit 1
-          fi
+          echo "passed_count=${#PASSED[@]}" >> "$GITHUB_OUTPUT"
+          echo "failed_count=${#FAILED[@]}" >> "$GITHUB_OUTPUT"
+
+      - name: Save phi-r artifact store cache
+        if: always() && steps.resolve.outputs.cache_dirty == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/phi-r-artifacts
+          key: phi-r-artifacts-4.5.3-${{ hashFiles('resources/**/r.yaml', 'scripts/phi-r/r-lock.R') }}-${{ github.run_id }}
 
       - name: Upload generated r.lock.json manifests
         uses: actions/upload-artifact@v4
@@ -135,10 +172,18 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit and push updated r.lock.json files
-        if: ${{ github.event_name == 'push' || inputs.commit_changes == true }}
+        if: ${{ (github.event_name == 'push' || inputs.commit_changes == true) && fromJSON(steps.resolve.outputs.passed_count || '0') > 0 }}
         run: |
           set -euo pipefail
-          git add resources/environments/*/r.lock.json resources/plugins/*/environments/r.lock.json 2>/dev/null || true
+          PASSED_LOCKS_FILE="${RUNNER_TEMP}/passed_r_locks.txt"
+          if [ ! -s "$PASSED_LOCKS_FILE" ]; then
+            echo "No resolved r.lock.json files to stage."
+            exit 0
+          fi
+          while IFS= read -r lock_file; do
+            [ -f "$lock_file" ] && git add "$lock_file"
+          done < "$PASSED_LOCKS_FILE"
+
           if git diff --cached --quiet; then
             echo "No r.lock.json changes to commit."
             exit 0
@@ -146,4 +191,25 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(phi-r): update r.lock.json manifests [skip ci]"
-          git push
+
+          for attempt in 1 2 3; do
+            if ! git pull --rebase origin "${GITHUB_REF_NAME}"; then
+              git rebase --abort || true
+              echo "::error::git pull --rebase failed due to conflict on ${GITHUB_REF_NAME}."
+              exit 1
+            fi
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Failed to push updated r.lock.json after 3 attempts."
+              exit 1
+            fi
+            sleep 3
+          done
+
+      - name: Fail if any r.yaml spec failed to resolve
+        if: ${{ fromJSON(steps.resolve.outputs.failed_count || '0') > 0 }}
+        run: |
+          echo "::error::${{ steps.resolve.outputs.failed_count }} r.yaml spec(s) failed to resolve (${{ steps.resolve.outputs.passed_count }} succeeded and were committed/uploaded). Check the Job Summary for failed specs."
+          exit 1
