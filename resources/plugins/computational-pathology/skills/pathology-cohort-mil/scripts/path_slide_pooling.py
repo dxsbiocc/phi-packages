@@ -305,7 +305,14 @@ def main(
 
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))
         counts = slide_df["n_tiles_used"].to_numpy(dtype=np.float64)
-        axes[0].hist(counts, bins=min(20, max(1, len(counts))), color="#4F46E5", alpha=0.85)
+        uniq_c = np.unique(counts)
+        if uniq_c.size == 1:
+            c0 = int(round(float(uniq_c[0])))
+            axes[0].bar([c0], [len(counts)], width=0.5, color="#4F46E5", alpha=0.85)
+            axes[0].set_xticks([c0])
+            axes[0].set_xlim(c0 - 1, c0 + 1)
+        else:
+            axes[0].hist(counts, bins=min(20, max(1, int(uniq_c.size))), color="#4F46E5", alpha=0.85)
         axes[0].set_xlabel("Valid Tiles per Slide")
         axes[0].set_ylabel("Slide Count")
         axes[0].set_title("Cohort Tile Yield Distribution")

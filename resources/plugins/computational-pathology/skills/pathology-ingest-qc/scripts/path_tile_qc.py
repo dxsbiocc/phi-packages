@@ -129,10 +129,11 @@ def main(
         if len(tf_vals) > 0:
             axes[0].hist(tf_vals, bins=min(25, max(1, len(tf_vals))), color="#3B82F6", alpha=0.8)
             axes[0].axvline(min_tissue_frac, color="#DC2626", linestyle="--", label=f"min={min_tissue_frac}")
+            axes[0].set_ylim(0, axes[0].get_ylim()[1] * 1.18)
             axes[0].set_xlabel("Tissue Fraction")
             axes[0].set_ylabel("Tile Count")
             axes[0].set_title("Tile Tissue Coverage")
-            axes[0].legend(frameon=False)
+            axes[0].legend(loc="upper center", frameon=False)
         else:
             axes[0].text(0.5, 0.5, "No valid tissue_frac values", ha="center", va="center")
 
@@ -140,10 +141,11 @@ def main(
         if len(bs_vals) > 0:
             axes[1].hist(bs_vals, bins=min(25, max(1, len(bs_vals))), color="#10B981", alpha=0.8)
             axes[1].axvline(min_blur_score, color="#DC2626", linestyle="--", label=f"min={min_blur_score}")
+            axes[1].set_ylim(0, axes[1].get_ylim()[1] * 1.18)
             axes[1].set_xlabel("Blur / Sharpness Score")
             axes[1].set_ylabel("Tile Count")
             axes[1].set_title("Tile Sharpness Distribution")
-            axes[1].legend(frameon=False)
+            axes[1].legend(loc="upper center", frameon=False)
         else:
             axes[1].text(0.5, 0.5, "No valid blur_score values", ha="center", va="center")
 
