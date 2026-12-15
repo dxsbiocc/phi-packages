@@ -1,0 +1,88 @@
+# Tool parameter specifications for pathology-ingest-qc
+skill: pathology-ingest-qc
+environment: plugin:computational-pathology
+
+tools:
+  - name: idc_manifest
+    script: ./scripts/path_idc_manifest.py
+    run: [python, ./scripts/path_idc_manifest.py]
+    approval: write
+    timeoutSeconds: 60
+    description: >-
+      Scan a local IDC download directory (DICOM-SM folders or WSI/OME-TIFF
+      files) and optionally join an IDC metadata table to emit a validated
+      slidesheet.csv ready for local/modules/wsi_tiling.
+    params:
+      input_dir:
+        type: string
+        format: input-path
+        required: true
+        description: Directory containing downloaded IDC DICOM-SM series folders or WSI files.
+      metadata:
+        type: string
+        format: input-path
+        required: false
+        description: Optional IDC metadata CSV/TSV with SeriesInstanceUID or slide_id columns.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output slidesheet CSV path.
+
+  - name: inspect_slide
+    script: ./scripts/path_inspect_slide.py
+    run: [python, ./scripts/path_inspect_slide.py]
+    approval: read
+    timeoutSeconds: 60
+    description: >-
+      Inspect a DICOM-SM series directory, OME-TIFF, pyramidal TIFF/SVS, or
+      standard image to report pyramid dimensions, physical MPP, integer
+      downsample safety, and DICOM PHI tag warnings.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Path to a slide file (.tif/.tiff/.ome.tiff/.svs/.dcm/.png) or DICOM series directory.
+      output:
+        type: string
+        format: project-path
+        required: false
+        description: Optional path to save the JSON inspection report.
+
+  - name: tile_qc
+    script: ./scripts/path_tile_qc.py
+    run: [python, ./scripts/path_tile_qc.py]
+    approval: write
+    timeoutSeconds: 120
+    description: >-
+      Filter a WSI tile table (TSV/CSV/Parquet) from local/modules/wsi_tiling
+      using tissue fraction, blank fraction, sharpness/blur, and stain-shift
+      Z-score thresholds, outputting passed tiles, per-slide summaries, and QC plots.
+    params:
+      input:
+        type: string
+        format: input-path
+        required: true
+        description: Input tile table (.tsv, .csv, or .parquet).
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for QC-filtered tiles, summaries, and diagnostic figure.
+      min_tissue_frac:
+        type: number
+        required: false
+        description: Minimum tissue fraction in [0, 1] required to retain a tile (default 0.30).
+      max_blank_frac:
+        type: number
+        required: false
+        description: Maximum white/blank fraction in [0, 1] allowed (default 0.70).
+      min_blur_score:
+        type: number
+        required: false
+        description: Minimum Laplacian sharpness score required when blur_score is present (default 10.0).
+      max_stain_z:
+        type: number
+        required: false
+        description: Maximum absolute per-slide RGB luminance Z-score before flagging stain outlier (default 3.5).

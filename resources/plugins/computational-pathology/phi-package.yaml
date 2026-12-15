@@ -1,0 +1,20 @@
+schemaVersion: 1
+id: computational-pathology
+type: plugin
+version: 0.1.0
+title: Computational Pathology
+summary: >-
+  Pure-Python computational pathology ingestion, slide/tile QC, coordinate
+  registration, and SpatialData/AnnData bridge plugin (path_) connecting NCI
+  Imaging Data Commons (IDC) whole-slide images with spatial-transcriptomics
+  workflows and containerized Nextflow WSI tiling wrappers.
+toolPrefix: path
+environments:
+  computational-pathology:
+    pyproject: environments/pyproject.toml
+components:
+  agents:
+    - agents/ComputationalPathology.md
+  skills:
+    - skills/pathology-ingest-qc
+    - skills/pathology-spatial-bridge

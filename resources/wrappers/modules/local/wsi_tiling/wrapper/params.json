@@ -1,0 +1,12 @@
+{
+  "slide": null,
+  "slide_id": null,
+  "tile_size_px": 256,
+  "stride_px": null,
+  "level": 0,
+  "mpp": null,
+  "min_tissue_frac": 0.10,
+  "stain_norm": "none",
+  "save_tiles": false,
+  "outdir": "results/wsi_tiling"
+}

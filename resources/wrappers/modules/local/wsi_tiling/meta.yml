@@ -1,0 +1,42 @@
+name: wsi_tiling
+description: >-
+  Tile whole-slide pathology images (OME-TIFF, pyramidal TIFF/SVS, or raster
+  H&E images) at an exact integer pyramid level, compute tissue coverage,
+  Laplacian sharpness, and RGB stain metrics, optionally apply Reinhard stain
+  normalization, and emit pure tabular TSV + JSON outputs (never .h5path).
+keywords:
+  - pathology
+  - wsi
+  - tiling
+  - stain-normalization
+  - spatial-transcriptomics
+tools:
+  - wsi_tiling:
+      description: Pure-Python WSI tiler and QC extractor for Phi computational-pathology workflows
+      licence: ["MIT"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing sample metadata (e.g. [ id:'slide_01' ])
+    - slide:
+        type: file
+        description: Input WSI/OME-TIFF/TIFF/PNG pathology image
+output:
+  - tiles_tsv:
+      - meta:
+          type: map
+      - "*.tiles.tsv":
+          type: file
+          description: Standardized per-tile coordinate and QC table
+  - summary_json:
+      - meta:
+          type: map
+      - "*.tiling_summary.json":
+          type: file
+          description: Slide-level tiling provenance and summary metrics
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+authors:
+  - "@dxsbiocc"

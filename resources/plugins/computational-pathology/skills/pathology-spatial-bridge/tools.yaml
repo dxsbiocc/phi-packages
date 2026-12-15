@@ -1,0 +1,140 @@
+# Tool parameter specifications for pathology-spatial-bridge
+skill: pathology-spatial-bridge
+environment: plugin:computational-pathology
+
+tools:
+  - name: register_coords
+    script: ./scripts/path_register_coords.py
+    run: [python, ./scripts/path_register_coords.py]
+    approval: write
+    timeoutSeconds: 60
+    description: >-
+      Fit a 2D rigid, Umeyama similarity, or 6-DOF affine transform from
+      landmark pairs (src_x, src_y, dst_x, dst_y), audit RMSE and LOOCV RMSE,
+      and optionally map a pathology tile/cell coordinate table into the target
+      spatial coordinate frame.
+    params:
+      landmarks:
+        type: string
+        format: input-path
+        required: true
+        description: CSV/TSV table with columns src_x, src_y, dst_x, dst_y.
+      output_dir:
+        type: string
+        format: project-path
+        required: true
+        description: Output directory for registration_transform.json, residuals, and mapped coords.
+      mode:
+        type: string
+        required: false
+        description: Transform model: rigid, similarity (default), or affine.
+      coords_table:
+        type: string
+        format: input-path
+        required: false
+        description: Optional pathology TSV/CSV/Parquet table to map using the fitted transform.
+      x_col:
+        type: string
+        required: false
+        description: Source X coordinate column in coords_table (default x_um).
+      y_col:
+        type: string
+        required: false
+        description: Source Y coordinate column in coords_table (default y_um).
+
+  - name: tile_aggregate
+    script: ./scripts/path_tile_aggregate.py
+    run: [python, ./scripts/path_tile_aggregate.py]
+    approval: write
+    timeoutSeconds: 120
+    description: >-
+      Aggregate registered pathology tile features (or .npz embeddings) onto
+      spatial transcriptomics spots/bins using radius or kNN neighborhoods with
+      mean, gaussian, or inverse-distance weighting.
+    params:
+      tiles:
+        type: string
+        format: input-path
+        required: true
+        description: Registered tile/cell table (.tsv, .csv, or .parquet) with spatial coordinates.
+      spots:
+        type: string
+        format: input-path
+        required: true
+        description: Target spatial spots table (.tsv/.csv with spot_id, x_um, y_um) or spatial .h5ad.
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output TSV/CSV table of spot-aligned pathology features.
+      embeddings_npz:
+        type: string
+        format: input-path
+        required: false
+        description: Optional .npz file containing tile embeddings ('embeddings' and 'tile_ids').
+      feature_cols:
+        type: string
+        required: false
+        description: Optional comma-separated numeric feature columns from tiles to aggregate.
+      method:
+        type: string
+        required: false
+        description: Neighborhood matching strategy: radius (default) or knn.
+      radius_um:
+        type: number
+        required: false
+        description: Radius in microns when method=radius (default 100.0).
+      k_neighbors:
+        type: integer
+        required: false
+        description: Number of nearest tiles when method=knn (default 4).
+      weighting:
+        type: string
+        required: false
+        description: Aggregation kernel: mean, gaussian (default), or inverse_distance.
+
+  - name: to_anndata
+    script: ./scripts/path_to_anndata.py
+    run: [python, ./scripts/path_to_anndata.py]
+    approval: write
+    timeoutSeconds: 120
+    description: >-
+      Build a spatial-transcriptomics-compatible AnnData (.h5ad) from spot or
+      tile pathology features, or enrich an existing spatial .h5ad with
+      obsm['X_pathology'] and physical-scale provenance.
+    params:
+      features:
+        type: string
+        format: input-path
+        required: true
+        description: Input spot/tile pathology feature table (.tsv, .csv, or .parquet).
+      output:
+        type: string
+        format: project-path
+        required: true
+        description: Output .h5ad file path.
+      base_h5ad:
+        type: string
+        format: input-path
+        required: false
+        description: Optional existing spatial-transcriptomics .h5ad to enrich in place (written to output).
+      id_col:
+        type: string
+        required: false
+        description: Observation ID column name (default spot_id, falls back to tile_id).
+      x_col:
+        type: string
+        required: false
+        description: Spatial X coordinate column (default x_um).
+      y_col:
+        type: string
+        required: false
+        description: Spatial Y coordinate column (default y_um).
+      mpp:
+        type: number
+        required: false
+        description: Physical microns-per-pixel recorded in uns['spatial']['pathology_provenance'].
+      level:
+        type: integer
+        required: false
+        description: Exact integer pyramid level used for tiling (default 0).

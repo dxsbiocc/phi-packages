@@ -1,0 +1,27 @@
+[project]
+name = "phi-env-computational-pathology"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "anndata",
+  "click",
+  "h5py",
+  "matplotlib",
+  "numpy",
+  "pandas",
+  "pillow",
+  "pydicom",
+  "scipy",
+  "tifffile",
+  "wsidicom",
+]
+
+[tool.uv]
+no-build = true
+environments = [
+  "sys_platform == 'win32' and platform_machine == 'AMD64'",
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+find-links = ["https://dl.omicsagent.cn/pypi-gapfill/"]

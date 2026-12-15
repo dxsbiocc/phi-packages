@@ -1,0 +1,72 @@
+# Agent-facing wrapper adapter for the local wsi_tiling module at ../main.nf.
+# Follows docs/contracts/wrapper.md.
+id: local/modules/wsi_tiling
+name: WSI Tissue Tiling & Stain Normalization
+summary: >-
+  Tile whole-slide pathology images (OME-TIFF, pyramidal TIFF/SVS, or raster
+  H&E images) at an exact integer pyramid level with tissue masking, sharpness
+  scoring, and optional Reinhard stain normalization, emitting pure TSV + JSON
+  outputs for downstream computational-pathology and spatial-transcriptomics
+  workflows.
+params:
+  slide:
+    kind: input
+    type: file
+    required: true
+    description: Input pathology slide image (.ome.tiff, .tif, .tiff, .svs, or .png/.jpg).
+  slide_id:
+    kind: option
+    type: string
+    required: false
+    description: Slide identifier used for output prefixes and tile_id keys (defaults to input filename stem).
+  tile_size_px:
+    kind: option
+    type: integer
+    required: false
+    minimum: 32
+    description: Square tile width/height in pixels at the chosen pyramid level (default 256).
+  stride_px:
+    kind: option
+    type: integer
+    required: false
+    minimum: 32
+    description: Tile grid stride in pixels (defaults to tile_size_px for non-overlapping tiles).
+  level:
+    kind: option
+    type: integer
+    required: false
+    minimum: 0
+    description: Exact integer pyramid level to tile (default 0).
+  mpp:
+    kind: option
+    type: number
+    required: false
+    description: Optional physical level-0 microns-per-pixel override when absent from slide headers.
+  min_tissue_frac:
+    kind: option
+    type: number
+    required: false
+    description: Minimum tissue fraction in [0, 1] required to emit a tile (default 0.10).
+  stain_norm:
+    kind: option
+    type: string
+    required: false
+    description: Stain normalization mode (none or reinhard; default none).
+  save_tiles:
+    kind: option
+    type: boolean
+    required: false
+    description: Save emitted PNG tiles to disk alongside tiles.tsv (default false).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for tiles.tsv, tiling_summary.json, and optional PNG tiles.
+outputs:
+  tiles_tsv:
+    type: file
+    path: ${outdir}/${slide_id}.tiles.tsv
+    primary: true
+  summary_json:
+    type: file
+    path: ${outdir}/${slide_id}.tiling_summary.json

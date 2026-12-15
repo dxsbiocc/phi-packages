@@ -10,9 +10,9 @@
   "counts": {
     "standaloneSkills": 22,
     "connectors": 32,
-    "plugins": 24,
+    "plugins": 25,
     "pluginSkills": 91,
-    "wrapperAdapters": 2209,
+    "wrapperAdapters": 2210,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -87,7 +87,8 @@
     "Added pure-stdlib on-demand reference/knowledge fetchers across bulk-rna-seq (0.7.0 rna_fetch_genesets), proteomics (0.4.0 prot_fetch_db), genomics (0.4.0 gen_fetch_signatures), metabolomics (0.4.0 mb_fetch_pathways), and single-cell (1.0.0 sc_fetch_genesets / sc_py_fetch_genesets), and completed R/Python parity in single-cell seurat-workflow (sc_trajectory Diffusion Map/DPT/PAGA + Preset 6, sc_regulon AUCell/ULM + Preset 11) with zero Conda lock changes.",
     "Added local/modules/sra_fastq_fetch (counts.wrapperAdapters 2208 to 2209): resumable multi-mirror SRA/ENA/GEO FASTQ bulk downloader resolving GSE/GSM/PRJNA/SRP/SRX/SRR/ERR/DRR accessions with ENA HTTPS -> AWS S3 ODP -> NCBI prefetch failover, HTTP Range resume, MD5 & gzip integrity checks, 10x --include-technical support, per-run flock locking, idempotent existing_dir reuse, and samplesheet.csv / run_metadata.tsv / download_manifest.json emission; clarified non-overlapping scopes across pysradb, reference_genome_fetch, fastq_download_prefetch_fasterqdump_sratools, fastqdl, and geofetch.",
     "Completed Phase 2 security, preflight, and skill-authoring upgrades (counts.standaloneSkills 19 to 21): added zero-leakage credentials protocol skill (resources/skills/credentials/) and pure-stdlib cross-platform compute resource preflight skill (resources/skills/compute-preflight/, toolPrefix sys, sys_check_resources), refactored resources/skills/skill-creator/SKILL.md to be 100% Phi-native with Rule 1 reuse checks against docs/catalog-graph.json, added preflight and anti-hallucination guardrails across core workflow skills, and added static security boundary assertions in tests/content-boundaries.test.mjs.",
-    "Added NCI Imaging Data Commons (IDC) MCP connector (resources/connectors/imaging-data-commons/, Streamable HTTP https://api.imaging.datacommons.cancer.gov/mcp, auth: none, counts.connectors 31 to 32) and vendored the official upstream imaging-data-commons skill v1.9.0 (https://github.com/ImagingDataCommons/imaging-data-commons-skill, MIT, commit e68606778115947ebb65dfcd963e5a4ea66725d7, counts.standaloneSkills 21 to 22) with phi: { environment: phi:python@1 } for its stdlib check_version.py script."
+    "Added NCI Imaging Data Commons (IDC) MCP connector (resources/connectors/imaging-data-commons/, Streamable HTTP https://api.imaging.datacommons.cancer.gov/mcp, auth: none, counts.connectors 31 to 32) and vendored the official upstream imaging-data-commons skill v1.9.0 (https://github.com/ImagingDataCommons/imaging-data-commons-skill, MIT, commit e68606778115947ebb65dfcd963e5a4ea66725d7, counts.standaloneSkills 21 to 22) with phi: { environment: phi:python@1 } for its stdlib check_version.py script.",
+    "Added computational-pathology Phase 1 plugin (0.1.0, toolPrefix path, agent ComputationalPathology, skills pathology-ingest-qc and pathology-spatial-bridge, 6 pure-Python Click tools) and containerized local/modules/wsi_tiling Nextflow wrapper (counts.plugins 24 to 25, counts.wrapperAdapters 2209 to 2210) bridging imaging-data-commons WSI downloads with spatial-transcriptomics (.h5ad)."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -758,6 +759,19 @@
       "sourceRepository": "https://github.com/ImagingDataCommons/imaging-data-commons-skill",
       "sourceRelease": "v1.9.0",
       "sourceCommit": "e68606778115947ebb65dfcd963e5a4ea66725d7"
+    },
+    {
+      "path": "resources/plugins/computational-pathology/",
+      "kind": "plugin",
+      "license": "MIT",
+      "packageVersion": "0.1.0",
+      "origin": "Authored in phi-packages. Pure-Python computational pathology Phase 1 plugin (toolPrefix path, agent ComputationalPathology, skills pathology-ingest-qc and pathology-spatial-bridge, 6 Click tools: path_idc_manifest, path_inspect_slide, path_tile_qc, path_register_coords, path_tile_aggregate, path_to_anndata) in plugin:computational-pathology (MIT/BSD prebuilt wheels, zero OpenSlide/JDK/PyTorch/GPL dependency), bridging imaging-data-commons whole-slide images with spatial-transcriptomics (.h5ad) and containerized local/modules/wsi_tiling."
+    },
+    {
+      "path": "resources/wrappers/modules/local/wsi_tiling/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "origin": "Authored in phi-packages. Containerized Nextflow WSI tiling and stain-normalization module (id: local/modules/wsi_tiling) enforcing exact integer pyramid downsamples, computing tissue/blank/sharpness/RGB QC metrics, optional Reinhard stain normalization, and emitting pure TSV + JSON outputs (never .h5path)."
     }
   ],
   "iconMigration": {
