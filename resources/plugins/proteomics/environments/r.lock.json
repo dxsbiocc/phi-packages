@@ -1,0 +1,2937 @@
+{
+  "lockVersion": 3,
+  "id": "proteomics",
+  "r": "4.5.3",
+  "bioconductor": "3.22",
+  "roots": ["clusterProfiler", "data.table", "DEqMS", "dplyr", "fgsea", "ggplot2", "ggprism", "ggrepel", "igraph", "impute", "jsonlite", "limma", "msigdbr", "openssl", "optparse", "patchwork", "pheatmap", "ragg", "RColorBrewer", "scales", "stringr", "sva", "tibble", "tidyr"],
+  "repos": {
+    "bioc": {
+      "url": "https://bioconductor.org/packages/3.22/bioc",
+      "mirrors": ["https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/bioc"]
+    },
+    "bioc_ann": {
+      "url": "https://bioconductor.org/packages/3.22/data/annotation",
+      "mirrors": ["https://mirrors.westlake.edu.cn/bioconductor/packages/3.22/data/annotation"]
+    },
+    "cran": {
+      "url": "https://packagemanager.posit.co/cran/2026-12-01",
+      "mirrors": []
+    },
+    "dl": {
+      "url": "https://dl.omicsagent.cn",
+      "mirrors": []
+    },
+    "gapfill": {
+      "url": "https://dl.omicsagent.cn/r-gapfill",
+      "mirrors": []
+    },
+    "github": {
+      "url": "https://codeload.github.com",
+      "mirrors": []
+    }
+  },
+  "platforms": {
+    "darwin-arm64": {
+      "runtime": {
+        "version": "4.5.3",
+        "kind": "portable-tar-gz",
+        "repo": "dl",
+        "path": "runtimes/r/4.5.3/r-4.5.3-darwin-arm64.tar.gz",
+        "sha256": "e42e2da843b5c05a5b5aab5f27b25b254a939277a3c9d78aed1e8c33cc642fa4",
+        "rHome": "R.framework/Versions/4.5-arm64/Resources"
+      },
+      "provided": {
+        "cluster": "2.1.8.2",
+        "codetools": "0.2-20",
+        "lattice": "0.22-9",
+        "MASS": "7.3-65",
+        "Matrix": "1.7-4",
+        "mgcv": "1.9-4",
+        "nlme": "3.1-168",
+        "survival": "3.8-6"
+      },
+      "packages": {
+        "annotate": {
+          "version": "1.88.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/annotate_1.88.0.tgz",
+          "sha256": "73d17451e511b6cf5428cde378587f2dab85bca27040f977f88be54e7176081a",
+          "needsCompilation": false,
+          "depends": ["AnnotationDbi", "Biobase", "BiocGenerics", "DBI", "httr", "XML", "xtable"],
+          "built": "4.5.2"
+        },
+        "AnnotationDbi": {
+          "version": "1.72.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/AnnotationDbi_1.72.0.tgz",
+          "sha256": "eef57aca9595d294bae419566bf5526b410134f4f408d2c18c5ca728f27adc2a",
+          "needsCompilation": false,
+          "depends": ["Biobase", "BiocGenerics", "DBI", "IRanges", "KEGGREST", "RSQLite", "S4Vectors"],
+          "built": "4.5.2"
+        },
+        "ape": {
+          "version": "5.8-1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ape_5.8-1.tgz",
+          "sha256": "4b140d7c9f2d620c5ae8af55ea864cf6a9f946f3d818c5c03eb3c7663cb7336b",
+          "needsCompilation": true,
+          "depends": ["digest", "Rcpp"],
+          "built": "4.5.0"
+        },
+        "aplot": {
+          "version": "0.3.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/aplot_0.3.2.tgz",
+          "sha256": "147c806530c2bd799d2972a5eb0dfd75ec4820c830fd91208146256dffc15c4a",
+          "needsCompilation": false,
+          "depends": ["ggfun", "ggplot2", "ggplotify", "gtable", "magrittr", "patchwork", "pillar", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "askpass": {
+          "version": "1.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/askpass_1.2.1.tgz",
+          "sha256": "cd28dfd095e59727f2619d09a6a85628aa96c519950b678dd9a7c3fe71dce06e",
+          "needsCompilation": true,
+          "depends": ["sys"],
+          "built": "4.5.0"
+        },
+        "assertthat": {
+          "version": "0.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/assertthat_0.2.1.tgz",
+          "sha256": "940d1868226b3a19bd59788a5881f2cf408710246d6f0a52e3acff4a08db9c82",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "babelgene": {
+          "version": "22.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/babelgene_22.9.tgz",
+          "sha256": "411b753e67314a1283c3de2fb4e01e29ac4c8b153cf5d902337aabc3aa54a767",
+          "needsCompilation": false,
+          "depends": ["dplyr", "rlang"],
+          "built": "4.5.0"
+        },
+        "base64enc": {
+          "version": "0.1-6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/base64enc_0.1-6.tgz",
+          "sha256": "ea447760777f6aba8929be22028851fe7ad0a7c47b53d29b4d87f671a2391f54",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "Biobase": {
+          "version": "2.70.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/Biobase_2.70.0.tgz",
+          "sha256": "7d9223090d683dddb3323051426223414b789da8e29b243ac07705ef16415419",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics"],
+          "built": "4.5.3"
+        },
+        "BiocGenerics": {
+          "version": "0.56.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/BiocGenerics_0.56.0.tgz",
+          "sha256": "d0497e7329a5fd1cd712d1270117bc5bac6ceadd3fb7a03cc0151617e9b9970c",
+          "needsCompilation": false,
+          "depends": ["generics"],
+          "built": "4.5.2"
+        },
+        "BiocParallel": {
+          "version": "1.44.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/BiocParallel_1.44.0.tgz",
+          "sha256": "6f4a98e9a9bb457bf369d9e14952c37f546308e884aba6511cb49d46fc3ef2d4",
+          "needsCompilation": true,
+          "depends": ["futile.logger", "snow"],
+          "built": "4.5.1"
+        },
+        "Biostrings": {
+          "version": "2.78.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/Biostrings_2.78.0.tgz",
+          "sha256": "8968643639a4c86ad3e40da00298c9c908644dae951d24c5931f8cef7f097b5c",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics", "crayon", "IRanges", "S4Vectors", "Seqinfo", "XVector"],
+          "built": "4.5.2"
+        },
+        "bit": {
+          "version": "4.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/bit_4.6.0.tgz",
+          "sha256": "0e36d47aab9d2a4139b135e2cf4c983dc91cfb9912b133569dad3c464932eb95",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "bit64": {
+          "version": "4.8.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/bit64_4.8.6.tgz",
+          "sha256": "b613dc111c12adfd93533337428db87b7e603c9faaf60ba4d6ce3ceea3060ae9",
+          "needsCompilation": true,
+          "depends": ["bit"],
+          "built": "4.5.0"
+        },
+        "blob": {
+          "version": "1.3.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/blob_1.3.0.tgz",
+          "sha256": "fd1a7c265d989914ca212745839f2aabbb91b30fcd9f2a7777474f89599e0de2",
+          "needsCompilation": false,
+          "depends": ["rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "bslib": {
+          "version": "0.12.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/bslib_0.12.0.tgz",
+          "sha256": "9cde8021785b3b3485d5d68a83d1cf0c1fb779ab4e9329764179506fd09dfd9d",
+          "needsCompilation": false,
+          "depends": ["base64enc", "cachem", "fastmap", "htmltools", "jquerylib", "jsonlite", "lifecycle", "memoise", "mime", "rlang", "sass"],
+          "built": "4.5.0"
+        },
+        "cachem": {
+          "version": "1.1.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/cachem_1.1.0.tgz",
+          "sha256": "cb46c403bcd278d5a07502f03d7db302fc95248fc9e014518d0d8e5570e887cd",
+          "needsCompilation": true,
+          "depends": ["fastmap", "rlang"],
+          "built": "4.5.0"
+        },
+        "cli": {
+          "version": "3.6.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/cli_3.6.6.tgz",
+          "sha256": "1a799b9acc9bcdfe1b211622ed14e038d3a1d2e4c56268636bb0f3cd37b29259",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "clusterProfiler": {
+          "version": "4.18.4",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/clusterProfiler_4.18.4.tgz",
+          "sha256": "0a227a202f2f4ac2c96397af359cad7374a41f88f063ad100daf89910c9345ed",
+          "needsCompilation": false,
+          "depends": ["AnnotationDbi", "DOSE", "dplyr", "enrichplot", "GO.db", "GOSemSim", "gson", "httr", "igraph", "magrittr", "plyr", "qvalue", "rlang", "tidyr", "yulab.utils"],
+          "built": "4.5.3"
+        },
+        "cowplot": {
+          "version": "1.2.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/cowplot_1.2.0.tgz",
+          "sha256": "f6cf06a0b352c73ba32b1675a06a1660203bc27fe058f79cee077cded77a372a",
+          "needsCompilation": false,
+          "depends": ["ggplot2", "gtable", "rlang", "scales"],
+          "built": "4.5.0"
+        },
+        "crayon": {
+          "version": "1.5.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/crayon_1.5.3.tgz",
+          "sha256": "e0308b7ec63ef0caa251e5e1f8ea87ad6884adfdcdbbf2c9fc1939397031a89e",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "curl": {
+          "version": "8.2.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/curl_8.2.0.tgz",
+          "sha256": "dca7aa42b91018120677d35bc5eac8cf2f3cf94235f96f2a305e305ba0b10e1b",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "data.table": {
+          "version": "1.18.6.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/data.table_1.18.6.1.tgz",
+          "sha256": "329b4c2253a03f584673573421be80287404d85bf9ac00b2905aefb4af21cedc",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "DBI": {
+          "version": "1.4.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/DBI_1.4.0.tgz",
+          "sha256": "83ace497f9c72659271eeb2719077cfa64b160284c6848ff28900b1dee838e23",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "DEqMS": {
+          "version": "1.28.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/DEqMS_1.28.0.tgz",
+          "sha256": "af13e25281c4565c9df382af8648e0ee7d4c16f3a6a3872dd9dd4f9b06f63f29",
+          "needsCompilation": false,
+          "depends": ["dplyr", "ggplot2", "limma", "matrixStats"],
+          "built": "4.5.1"
+        },
+        "digest": {
+          "version": "0.6.39",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/digest_0.6.39.tgz",
+          "sha256": "012c18d2ee4d3c38a25cecaf91c76026627e9ee1902fe7283e547681155bf557",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "DOSE": {
+          "version": "4.4.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/DOSE_4.4.0.tgz",
+          "sha256": "45f9a928428edbe6692c8bce70092de5f99b9b6c2b6368c3f0ad74188637d06f",
+          "needsCompilation": false,
+          "depends": ["AnnotationDbi", "BiocParallel", "fgsea", "ggplot2", "GOSemSim", "qvalue", "reshape2", "yulab.utils"],
+          "built": "4.5.2"
+        },
+        "dplyr": {
+          "version": "1.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/dplyr_1.2.1.tgz",
+          "sha256": "414cca1d565fff9688cbcdfdbee50d12e735de360f78cd5af4a6564bd2a568ac",
+          "needsCompilation": true,
+          "depends": ["cli", "generics", "glue", "lifecycle", "magrittr", "pillar", "R6", "rlang", "tibble", "tidyselect", "vctrs"],
+          "built": "4.5.0"
+        },
+        "edgeR": {
+          "version": "4.8.2",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/edgeR_4.8.2.tgz",
+          "sha256": "e8412ca763ca9d52509e5e825fd9b9f2be67c27e12de6a4545939595156174d4",
+          "needsCompilation": true,
+          "depends": ["limma", "locfit"],
+          "built": "4.5.2"
+        },
+        "enrichplot": {
+          "version": "1.30.5",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/enrichplot_1.30.5.tgz",
+          "sha256": "1c857d44b77e45f78811d60ce2342aa1219df1b0feacd38937e71787f9c134f3",
+          "needsCompilation": false,
+          "depends": ["aplot", "DOSE", "ggfun", "ggnewscale", "ggplot2", "ggrepel", "ggtangle", "ggtree", "GOSemSim", "igraph", "plyr", "purrr", "RColorBrewer", "reshape2", "rlang", "scatterpie", "tidydr", "yulab.utils"],
+          "built": "4.5.2"
+        },
+        "evaluate": {
+          "version": "1.0.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/evaluate_1.0.5.tgz",
+          "sha256": "4c2305efabe60e775e40ad00f96d39dd0e6590dd331074d5348f4c10314c7ca0",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "farver": {
+          "version": "2.1.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/farver_2.1.2.tgz",
+          "sha256": "85076d4216e7c46cd5063b1685e3b153b0db2e32881cc757cec0e6f803c071c5",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fastmap": {
+          "version": "1.2.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/fastmap_1.2.0.tgz",
+          "sha256": "800f52c0195f644048b5c0e1f6cb81d9b03d404a3a4272ddd1c59281ecf58103",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fastmatch": {
+          "version": "1.1-8",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/fastmatch_1.1-8.tgz",
+          "sha256": "27a4ab20da28867bda49b3edaceb7cf9f749e20b14c96c11d524aac70d61db72",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fgsea": {
+          "version": "1.36.2",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/fgsea_1.36.2.tgz",
+          "sha256": "c55a0226cca4ca824277c71947bd87f3372c0f9fbe76a2bfdc3f22ba9bceff0b",
+          "needsCompilation": true,
+          "depends": ["BiocParallel", "cowplot", "data.table", "fastmatch", "ggplot2", "Rcpp", "scales"],
+          "built": "4.5.2"
+        },
+        "fontawesome": {
+          "version": "0.5.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/fontawesome_0.5.3.tgz",
+          "sha256": "075e1f187524f92eae2b957403ee62ae29ffc06352880ef958d91c57975b5f0d",
+          "needsCompilation": false,
+          "depends": ["htmltools", "rlang"],
+          "built": "4.5.0"
+        },
+        "fontBitstreamVera": {
+          "version": "0.1.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/fontBitstreamVera_0.1.1.tgz",
+          "sha256": "9bcc7caec82b59194ca0d1d7b23fc455b039f5189f3c678c8b82a0bb99cc2f92",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fontLiberation": {
+          "version": "0.1.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/fontLiberation_0.1.0.tgz",
+          "sha256": "eea3d727db3cd4477bab45314bd869f9128376319b708262fd06bdcfe721adf0",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fontquiver": {
+          "version": "0.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/fontquiver_0.2.1.tgz",
+          "sha256": "1e2bcf6d356695ced974ea0d2412d08bec6e20a554312b0dcb9b4c2a4905e1ba",
+          "needsCompilation": false,
+          "depends": ["fontBitstreamVera", "fontLiberation"],
+          "built": "4.5.0"
+        },
+        "formatR": {
+          "version": "1.14",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/formatR_1.14.tgz",
+          "sha256": "0d6a0b5bbfa004b7f73fe1f2b575afe9d62d2f1c5b9e2b5e5d6841d1f780f859",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fs": {
+          "version": "2.1.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/fs_2.1.0.tgz",
+          "sha256": "15fbdecc20f65d8c009317b7ca84a7e4b92ae9888068a710fe05156b5693c922",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "futile.logger": {
+          "version": "1.4.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/futile.logger_1.4.9.tgz",
+          "sha256": "412516b13ad0961f36db171e801d56343e95ad8589c641054c5d3a161b62962f",
+          "needsCompilation": false,
+          "depends": ["futile.options", "lambda.r"],
+          "built": "4.5.0"
+        },
+        "futile.options": {
+          "version": "1.0.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/futile.options_1.0.1.tgz",
+          "sha256": "0deef414fa838a7e39a2cf6ebef05b2aa2ed8ac9bf40f465c5a29d9629cc7429",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "gdtools": {
+          "version": "0.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/gdtools_0.6.0.tgz",
+          "sha256": "f6d63466a6e2fd2cc79185a2434a2f64f71e5d9f9fc4372d8ed940c17410c129",
+          "needsCompilation": true,
+          "depends": ["fontquiver", "htmltools", "Rcpp", "systemfonts"],
+          "built": "4.5.0"
+        },
+        "genefilter": {
+          "version": "1.92.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/genefilter_1.92.0.tgz",
+          "sha256": "a44800b830781cd7f0395eaac28aa0186376d6967f1f2544dd515251e6585e9b",
+          "needsCompilation": true,
+          "depends": ["annotate", "AnnotationDbi", "Biobase", "MatrixGenerics"],
+          "built": "4.5.2"
+        },
+        "generics": {
+          "version": "0.1.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/generics_0.1.4.tgz",
+          "sha256": "0520c9f7df4df5065ba5cd8b72c58025a20267a01f29d3b91a154024d52319e7",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "ggforce": {
+          "version": "0.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggforce_0.6.0.tgz",
+          "sha256": "2ec1f6d0ca779dcb2305dccab9ba8ca05bb51f1efe356d012134b05d6db9b8eb",
+          "needsCompilation": true,
+          "depends": ["cli", "ggplot2", "gtable", "lifecycle", "marquee", "polyclip", "rlang", "scales", "tidyselect", "tweenr", "vctrs", "withr"],
+          "built": "4.5.0"
+        },
+        "ggfun": {
+          "version": "0.2.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggfun_0.2.2.tgz",
+          "sha256": "8572889aaa4968d115ea2fb910bac5056cc5e388a2f24eb9f6a6f432f0cc6406",
+          "needsCompilation": false,
+          "depends": ["cli", "dplyr", "ggplot2", "rlang", "scales", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "ggiraph": {
+          "version": "0.9.9",
+          "kind": "binary",
+          "repo": "gapfill",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggiraph_0.9.9.tgz",
+          "sha256": "fca2ef31f1f22456c33f04cc9f5391158f2f7e1990a24db2c37716caee204d5c",
+          "needsCompilation": true,
+          "depends": ["cli", "gdtools", "ggplot2", "htmltools", "htmlwidgets", "purrr", "Rcpp", "rlang", "S7", "systemfonts", "vctrs"],
+          "built": "4.5.2"
+        },
+        "ggnewscale": {
+          "version": "0.5.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggnewscale_0.5.2.tgz",
+          "sha256": "94667970884a04134624e514a3227deda701c8359792d316a05b045f10836158",
+          "needsCompilation": false,
+          "depends": ["ggplot2"],
+          "built": "4.5.0"
+        },
+        "ggplot2": {
+          "version": "4.0.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggplot2_4.0.4.tgz",
+          "sha256": "1952aee37da9fe2216c547ee2508c49394bc5e9d1be1960f045d03d61963e7db",
+          "needsCompilation": false,
+          "depends": ["cli", "gtable", "isoband", "lifecycle", "rlang", "S7", "scales", "vctrs", "withr"],
+          "built": "4.5.0"
+        },
+        "ggplotify": {
+          "version": "0.1.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggplotify_0.1.4.tgz",
+          "sha256": "ee9747636c50eba7dd4c34552583a117bb6e60b2528fe5bbe2391d7565e712d1",
+          "needsCompilation": false,
+          "depends": ["ggplot2", "gridGraphics", "rlang", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "ggprism": {
+          "version": "1.0.7",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggprism_1.0.7.tgz",
+          "sha256": "9c0969525318feb0ccce07d6adafec72b930d14ad1d26a56fd181e2114f03868",
+          "needsCompilation": false,
+          "depends": ["digest", "ggplot2", "glue", "gtable", "rlang", "scales", "tibble"],
+          "built": "4.5.0"
+        },
+        "ggrepel": {
+          "version": "0.9.8",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggrepel_0.9.8.tgz",
+          "sha256": "1bd668051e3d1b2fa87b8fdc3926ab250bbb72f5537c02a126777b6252ebecfd",
+          "needsCompilation": true,
+          "depends": ["ggplot2", "Rcpp", "rlang", "S7", "scales", "withr"],
+          "built": "4.5.0"
+        },
+        "ggtangle": {
+          "version": "0.1.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggtangle_0.1.5.tgz",
+          "sha256": "bbe38636660ebef96983b6d7827750939f6a35ec02e28f1ef014f3efbea7fe29",
+          "needsCompilation": false,
+          "depends": ["ggfun", "ggplot2", "ggrepel", "igraph", "rlang", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "ggtree": {
+          "version": "4.0.5",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ggtree_4.0.5.tgz",
+          "sha256": "28fafe5757aa1d797a34b760aa174d1a2b4a76a5b1b3927627d62e50b961df0f",
+          "needsCompilation": false,
+          "depends": ["ape", "aplot", "cli", "dplyr", "ggfun", "ggiraph", "ggplot2", "magrittr", "purrr", "rlang", "scales", "tidyr", "tidytree", "treeio", "yulab.utils"],
+          "built": "4.5.3"
+        },
+        "glue": {
+          "version": "1.8.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/glue_1.8.1.tgz",
+          "sha256": "74ad2c7d1a733bd74984219b56f6a2a628aacc7bfb56ae29014ec41634b43161",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "GO.db": {
+          "version": "3.22.0",
+          "kind": "source",
+          "repo": "bioc_ann",
+          "path": "src/contrib/GO.db_3.22.0.tar.gz",
+          "sha256": "aec6fae909caaa323fde5cba15aedfc8a63ddfa3b47b0381550834c162a03ed2",
+          "needsCompilation": false,
+          "depends": ["AnnotationDbi"]
+        },
+        "GOSemSim": {
+          "version": "2.36.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/GOSemSim_2.36.0.tgz",
+          "sha256": "7b76aa80fa9f119c08d890592912aa1c10da43a2b6d02c591d9045d2bb5b37dd",
+          "needsCompilation": true,
+          "depends": ["AnnotationDbi", "DBI", "digest", "GO.db", "R.utils", "rlang", "yulab.utils"],
+          "built": "4.5.2"
+        },
+        "gridGraphics": {
+          "version": "0.5-1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/gridGraphics_0.5-1.tgz",
+          "sha256": "665f6840b3fb6e71e10f57243bc460b7f54600a1f01084175c1083feec7700b0",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "gson": {
+          "version": "0.2.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/gson_0.2.2.tgz",
+          "sha256": "b05d09d5be2f8ce2f92a1d118a82ef9a2692433f22d50c537588278d0b030876",
+          "needsCompilation": false,
+          "depends": ["jsonlite", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "gtable": {
+          "version": "0.3.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/gtable_0.3.6.tgz",
+          "sha256": "531b86459a7f754d07ed07012fd906b029050201356f8e3d63f52f19e2ca4231",
+          "needsCompilation": false,
+          "depends": ["cli", "glue", "lifecycle", "rlang"],
+          "built": "4.5.0"
+        },
+        "highr": {
+          "version": "0.12",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/highr_0.12.tgz",
+          "sha256": "3e7aa94d52b24a7f68a62b030b52dbae5756fe6254c8f81036fd8ab4641de7b7",
+          "needsCompilation": false,
+          "depends": ["xfun"],
+          "built": "4.5.0"
+        },
+        "htmltools": {
+          "version": "0.5.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/htmltools_0.5.9.tgz",
+          "sha256": "5ce84ecf37038afedea8d4e541ed2ea24292a99daa96745d00a5ee1c9e4811a7",
+          "needsCompilation": true,
+          "depends": ["base64enc", "digest", "fastmap", "rlang"],
+          "built": "4.5.0"
+        },
+        "htmlwidgets": {
+          "version": "1.6.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/htmlwidgets_1.6.4.tgz",
+          "sha256": "5b8c79e3197a04e582bccedae55b9a80bb3a692b1891a552f76a993ca50d132f",
+          "needsCompilation": false,
+          "depends": ["htmltools", "jsonlite", "knitr", "rmarkdown", "yaml"],
+          "built": "4.5.0"
+        },
+        "httr": {
+          "version": "1.4.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/httr_1.4.9.tgz",
+          "sha256": "793d921825767ea930dcb03977f599d3a799ff8353a3df6b1842868e5ff63289",
+          "needsCompilation": false,
+          "depends": ["curl", "jsonlite", "mime", "openssl", "R6"],
+          "built": "4.5.0"
+        },
+        "igraph": {
+          "version": "2.3.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/igraph_2.3.4.tgz",
+          "sha256": "25f11fa75736e60207a5b83c27e8d7f2a664978eb9b5d36e09cee4c9532ae4ca",
+          "needsCompilation": true,
+          "depends": ["cli", "lifecycle", "magrittr", "pkgconfig", "rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "impute": {
+          "version": "1.84.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/impute_1.84.0.tgz",
+          "sha256": "79f28b0dd23ae9e4fca32f16302810ec93272aac892559ea44fb5fe1cf0f6da1",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.2"
+        },
+        "IRanges": {
+          "version": "2.44.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/IRanges_2.44.0.tgz",
+          "sha256": "6717e21d112841c763014b5ceb760970ed57f0a2f4c4dcd077b17863e7f353c6",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics", "S4Vectors"],
+          "built": "4.5.2"
+        },
+        "isoband": {
+          "version": "0.3.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/isoband_0.3.0.tgz",
+          "sha256": "c14f92bb7ad642f122112344fd49798a432e1b5ea79c178b3057963eef1d8be8",
+          "needsCompilation": true,
+          "depends": ["cli", "rlang"],
+          "built": "4.5.0"
+        },
+        "jpeg": {
+          "version": "0.1-11",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/jpeg_0.1-11.tgz",
+          "sha256": "c933240c00c3b136a18ea7d32007139cc182e5a3059ccbc8c4c50299704460ae",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "jquerylib": {
+          "version": "0.1.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/jquerylib_0.1.4.tgz",
+          "sha256": "31cf71c1dbe719d54e8a4f3a9d58c530e96275a2afe7b6dc74cd38f135635553",
+          "needsCompilation": false,
+          "depends": ["htmltools"],
+          "built": "4.5.0"
+        },
+        "jsonlite": {
+          "version": "2.0.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/jsonlite_2.0.0.tgz",
+          "sha256": "d5aa76a96320ff6a1f9d27124ef32f9ead6ed6850683030b49374f6cbfae2bb2",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "KEGGREST": {
+          "version": "1.50.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/KEGGREST_1.50.0.tgz",
+          "sha256": "b8394642e7ec0288a6d3938cbed809d1f4cb889e87424c1c411093a854f007d2",
+          "needsCompilation": false,
+          "depends": ["Biostrings", "httr", "png"],
+          "built": "4.5.2"
+        },
+        "knitr": {
+          "version": "1.52",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/knitr_1.52.tgz",
+          "sha256": "9ad7c84358c693e7e6999a5cf002c29b563c92d1dfe2f66f267b43ec897e3704",
+          "needsCompilation": false,
+          "depends": ["evaluate", "highr", "xfun", "yaml"],
+          "built": "4.5.0"
+        },
+        "labeling": {
+          "version": "0.4.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/labeling_0.4.3.tgz",
+          "sha256": "cf6bc6d26944bf939e68bfcb4e89a5670addbc369ec13905ccfaafef7403c048",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "lambda.r": {
+          "version": "1.2.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/lambda.r_1.2.6.tgz",
+          "sha256": "a360029cb289a9c514216f171a54ffe82f2579c379aafe2ecd4589b36de4b530",
+          "needsCompilation": false,
+          "depends": ["formatR"],
+          "built": "4.5.0"
+        },
+        "lazyeval": {
+          "version": "0.2.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/lazyeval_0.2.3.tgz",
+          "sha256": "c81f8349655683f2cef0fc1c8f4dae2348bb48b40e8ddf08df7e13a011dffc74",
+          "needsCompilation": true,
+          "depends": ["rlang"],
+          "built": "4.5.0"
+        },
+        "lifecycle": {
+          "version": "1.0.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/lifecycle_1.0.5.tgz",
+          "sha256": "ac45ecda8be50eacbed4aeb11d655632093949f6c7a57780a7bd68930105f8ce",
+          "needsCompilation": false,
+          "depends": ["cli", "rlang"],
+          "built": "4.5.0"
+        },
+        "limma": {
+          "version": "3.66.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/limma_3.66.0.tgz",
+          "sha256": "bf656f141dbb026e176b7879fa02c2c55fdfa01e468da43d420c2f372f66aa24",
+          "needsCompilation": true,
+          "depends": ["statmod"],
+          "built": "4.5.2"
+        },
+        "locfit": {
+          "version": "1.5-9.12",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/locfit_1.5-9.12.tgz",
+          "sha256": "9b744c2c3ccecc43f5e43ce000f040ae8479ee5c9c86ad53d027029f031a79ab",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "magrittr": {
+          "version": "2.0.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/magrittr_2.0.5.tgz",
+          "sha256": "a8715054cf16848c735a29ed838d8cf685e755f514665b2d8c97b9fee0f86ccb",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "marquee": {
+          "version": "1.3.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/marquee_1.3.0.tgz",
+          "sha256": "cd55d1ad79219b550b69dc812deba8a90ee4f8bf18ed3ce7506cc50b4d4ceaeb",
+          "needsCompilation": true,
+          "depends": ["cli", "glue", "jpeg", "lifecycle", "png", "rlang", "S7", "systemfonts", "textshaping", "vctrs"],
+          "built": "4.5.0"
+        },
+        "MatrixGenerics": {
+          "version": "1.22.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/MatrixGenerics_1.22.0.tgz",
+          "sha256": "90a9236d45360b30e0c06304a80b111f9cad0e0091025c78c0aa69de736ed662",
+          "needsCompilation": false,
+          "depends": ["matrixStats"],
+          "built": "4.5.2"
+        },
+        "matrixStats": {
+          "version": "1.5.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/matrixStats_1.5.0.tgz",
+          "sha256": "763f4a263d60efa98cc030e4a3ec629d67b2a75a19383e40cafbabac4754f3c4",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "memoise": {
+          "version": "2.0.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/memoise_2.0.1.tgz",
+          "sha256": "2e7cb63c1af6d947d9b24ee2f6cef018372a0b257e6ab23eec6be2f71d7a666a",
+          "needsCompilation": false,
+          "depends": ["cachem", "rlang"],
+          "built": "4.5.0"
+        },
+        "mime": {
+          "version": "0.13",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/mime_0.13.tgz",
+          "sha256": "c773c93027edaaadf367807c49e2eb4acfa636aa03381464a21fd6da3a2b4533",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "msigdbr": {
+          "version": "26.1.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/msigdbr_26.1.1.tgz",
+          "sha256": "8389be0f4342b87faa2f5dd6746fb8035d9398b32ea402e8eefc9d209d273c89",
+          "needsCompilation": false,
+          "depends": ["assertthat", "babelgene", "curl", "dplyr", "lifecycle", "rlang", "tibble", "tidyselect"],
+          "built": "4.5.0"
+        },
+        "openssl": {
+          "version": "2.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/openssl_2.6.0.tgz",
+          "sha256": "edfba01c4d761a3254c8e967de291821f76341738e0ff6d3bc1637cdb3b50690",
+          "needsCompilation": true,
+          "depends": ["askpass"],
+          "built": "4.5.0"
+        },
+        "optparse": {
+          "version": "1.8.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/optparse_1.8.2.tgz",
+          "sha256": "db4ad0e217637db394366c983c57a5011383a5b4e78fd0ff5c3d67a273fc4aea",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "patchwork": {
+          "version": "1.3.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/patchwork_1.3.2.tgz",
+          "sha256": "ff3a5e6ad20e6f703fd19ed81981d07fd7e6376a8de2f710131365cbc2599418",
+          "needsCompilation": false,
+          "depends": ["cli", "farver", "ggplot2", "gtable", "rlang"],
+          "built": "4.5.0"
+        },
+        "pheatmap": {
+          "version": "1.0.13",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/pheatmap_1.0.13.tgz",
+          "sha256": "ae3f1c0b7762c05fac253c985cfbd9569ace73e02c840efb64ffe574bfed38a9",
+          "needsCompilation": false,
+          "depends": ["gtable", "RColorBrewer", "scales"],
+          "built": "4.5.0"
+        },
+        "pillar": {
+          "version": "1.11.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/pillar_1.11.1.tgz",
+          "sha256": "7c2c6b5be98c629d4b82a36e34a7f08a8f2d5185300ffb066d732fba9996f602",
+          "needsCompilation": false,
+          "depends": ["cli", "glue", "lifecycle", "rlang", "utf8", "vctrs"],
+          "built": "4.5.0"
+        },
+        "pkgconfig": {
+          "version": "2.0.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/pkgconfig_2.0.3.tgz",
+          "sha256": "c8aacacadede978a14b1b6e5b1b875ca01e968f79ddd7e391425078b79ab67c5",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "plyr": {
+          "version": "1.8.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/plyr_1.8.9.tgz",
+          "sha256": "78ab4c9ba28a8e1e4945525ad70a23d67d74d0abcbd619012455a535d2571842",
+          "needsCompilation": true,
+          "depends": ["Rcpp"],
+          "built": "4.5.0"
+        },
+        "png": {
+          "version": "0.1-9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/png_0.1-9.tgz",
+          "sha256": "afd32e077080e4b6492ec8fb0497809a9c2cb1f556c321a187c3ad359fcf9467",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "polyclip": {
+          "version": "1.10-7",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/polyclip_1.10-7.tgz",
+          "sha256": "eff1532167573219f05abbf47c5c9297315385959a86a44c98d3f85de58ad98d",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "purrr": {
+          "version": "1.2.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/purrr_1.2.2.tgz",
+          "sha256": "22d35898e364f4f097a622eb1f4a18e6e2c0c176df6de58e6215acb5d7978a99",
+          "needsCompilation": true,
+          "depends": ["cli", "lifecycle", "magrittr", "rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "qvalue": {
+          "version": "2.42.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/qvalue_2.42.0.tgz",
+          "sha256": "e00d6d596daec226fb17496918cf70d3d5e317f0f864c6263b3857c51407afea",
+          "needsCompilation": false,
+          "depends": ["ggplot2", "reshape2"],
+          "built": "4.5.2"
+        },
+        "R.methodsS3": {
+          "version": "1.8.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/R.methodsS3_1.8.2.tgz",
+          "sha256": "755694b9dcffda2ccf3437a8513bd257ec1bb68171c79c6be6f81c208765fe76",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "R.oo": {
+          "version": "1.27.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/R.oo_1.27.1.tgz",
+          "sha256": "3726d1d0376f9f13058857fdc66081a256e1d3b524048a20102f38e0a636fcb5",
+          "needsCompilation": false,
+          "depends": ["R.methodsS3"],
+          "built": "4.5.0"
+        },
+        "R.utils": {
+          "version": "2.13.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/R.utils_2.13.0.tgz",
+          "sha256": "910565f2387734bcc010c9d1e6c0e154c0aed259d26800d6b2ac2ea0ebb80674",
+          "needsCompilation": false,
+          "depends": ["R.methodsS3", "R.oo"],
+          "built": "4.5.0"
+        },
+        "R6": {
+          "version": "2.6.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/R6_2.6.1.tgz",
+          "sha256": "8cf17fcfd1363ac5145b5746b19209234051e725826c1f23a50c64a0612e1151",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "ragg": {
+          "version": "1.5.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/ragg_1.5.2.tgz",
+          "sha256": "b5211a59c4c4d640505c8715f9e1517b6b8abe6ea257154a8164f532688d011e",
+          "needsCompilation": true,
+          "depends": ["systemfonts", "textshaping"],
+          "built": "4.5.0"
+        },
+        "rappdirs": {
+          "version": "0.3.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/rappdirs_0.3.4.tgz",
+          "sha256": "ce1cbb686e86d8176982ea0ecb4406f2c3659832860d82329586253b4ec57fe3",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "RColorBrewer": {
+          "version": "1.1-3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/RColorBrewer_1.1-3.tgz",
+          "sha256": "00b483bcfdb8da43d915ceb95f7a4d3c190681efe2ae226c3c86971b0bb0c01a",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "Rcpp": {
+          "version": "1.1.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/Rcpp_1.1.2.tgz",
+          "sha256": "a6587c757cde9e662bf9e1cc6059ee8ecfb06e54fdebbad0ec5170a7534db751",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "reshape2": {
+          "version": "1.4.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/reshape2_1.4.5.tgz",
+          "sha256": "df275ae7b51785fc6d1d9a0e93f71da964fdef1fa8ddecec834fe393cbf9b019",
+          "needsCompilation": true,
+          "depends": ["plyr", "Rcpp", "stringr"],
+          "built": "4.5.0"
+        },
+        "rlang": {
+          "version": "1.3.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/rlang_1.3.0.tgz",
+          "sha256": "3562f2c43e3d1be55106bb2386810d94e1dd45fab6d34d0512fb0714aec701de",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "rmarkdown": {
+          "version": "2.32",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/rmarkdown_2.32.tgz",
+          "sha256": "c513b0acaa16d7df87522092c755a4c84f79e1b6befb5c910b04fd9a33a1eee0",
+          "needsCompilation": false,
+          "depends": ["bslib", "evaluate", "fontawesome", "htmltools", "jquerylib", "jsonlite", "knitr", "tinytex", "xfun", "yaml"],
+          "built": "4.5.0"
+        },
+        "RSQLite": {
+          "version": "3.54.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/RSQLite_3.54.1.tgz",
+          "sha256": "17278ca7e9fa72fb7d097953552b915b0aa4ae12dd95070ddc60283ff4b9d8e3",
+          "needsCompilation": true,
+          "depends": ["bit64", "blob", "DBI", "memoise", "rlang"],
+          "built": "4.5.0"
+        },
+        "S4Vectors": {
+          "version": "0.48.1",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/S4Vectors_0.48.1.tgz",
+          "sha256": "cb9ad46c6c1e2d6ffaeaec5dcc9408a2557e14aec557faef873051c87a0caa2e",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics"],
+          "built": "4.5.3"
+        },
+        "S7": {
+          "version": "1.0.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/S7_1.0.0.tgz",
+          "sha256": "9717d17706f535716c0b44eb110366fe709b4e8d52689161e80d2719dc97b792",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "sass": {
+          "version": "0.5.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/sass_0.5.0.tgz",
+          "sha256": "a3fdfdd963aaedbad54b500ab8068f6dcf1ef4084091b69cc81e431738952190",
+          "needsCompilation": true,
+          "depends": ["fs", "htmltools", "R6", "rappdirs", "rlang"],
+          "built": "4.5.0"
+        },
+        "scales": {
+          "version": "1.4.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/scales_1.4.0.tgz",
+          "sha256": "7a9cbdac9a1a2abd2faf646e7ef1ddda085f120a28bef03a67f0240914e30740",
+          "needsCompilation": false,
+          "depends": ["cli", "farver", "glue", "labeling", "lifecycle", "R6", "RColorBrewer", "rlang", "viridisLite"],
+          "built": "4.5.0"
+        },
+        "scatterpie": {
+          "version": "0.2.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/scatterpie_0.2.6.tgz",
+          "sha256": "f7a6088acdba8da93383601a3331f3a21076d6a9be9e23583965a3829ca4470d",
+          "needsCompilation": false,
+          "depends": ["dplyr", "ggforce", "ggfun", "ggplot2", "rlang", "tidyr", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "Seqinfo": {
+          "version": "1.0.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/Seqinfo_1.0.0.tgz",
+          "sha256": "a682381060cd1d1990d7f658064d95d43cf9c50d074a9f08b65b3feac2ec4167",
+          "needsCompilation": false,
+          "depends": ["BiocGenerics", "IRanges", "S4Vectors"],
+          "built": "4.5.2"
+        },
+        "snow": {
+          "version": "0.4-4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/snow_0.4-4.tgz",
+          "sha256": "1b4b40408d2d31ff458b84753aba943884017cae08e76f1be3f5f7705db3ec79",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "statmod": {
+          "version": "1.5.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/statmod_1.5.2.tgz",
+          "sha256": "2bc6b369b3481bf407992feb8c3c32bc1d661ddc3bc9cdde1ac70d7b5b8a328b",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "stringi": {
+          "version": "1.8.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/stringi_1.8.9.tgz",
+          "sha256": "555be4d482add14cfe5b479d15860b58e929db2b976f7eda69dbd2b1b6703fa7",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "stringr": {
+          "version": "1.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/stringr_1.6.0.tgz",
+          "sha256": "7c25086c757dc94a0b00f8f604bd24fc4da101b6a09896fb83dddb05010ddb2b",
+          "needsCompilation": false,
+          "depends": ["cli", "glue", "lifecycle", "magrittr", "rlang", "stringi", "vctrs"],
+          "built": "4.5.0"
+        },
+        "sva": {
+          "version": "3.58.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/sva_3.58.0.tgz",
+          "sha256": "c11ed815ea5b299264dc02f963f720e76d5c4c74334ab387533ffa4da509568d",
+          "needsCompilation": true,
+          "depends": ["BiocParallel", "edgeR", "genefilter", "limma", "matrixStats"],
+          "built": "4.5.1"
+        },
+        "sys": {
+          "version": "3.4.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/sys_3.4.3.tgz",
+          "sha256": "6e3f83f9b755f43faf078aa9e381f9ea2520391bd1710da4abb5c1604aa152ae",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "systemfonts": {
+          "version": "1.3.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/systemfonts_1.3.4.tgz",
+          "sha256": "4f84386560b2aa8b458d2c42bf26e26a8f683b1ee8353776cad51240abe4d840",
+          "needsCompilation": true,
+          "depends": ["base64enc", "jsonlite", "lifecycle"],
+          "built": "4.5.0"
+        },
+        "textshaping": {
+          "version": "1.1.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/textshaping_1.1.0.tgz",
+          "sha256": "30ebaf11ff289f6e3e7261793ed528efd81ef368e1bc665aa459692b06988a55",
+          "needsCompilation": true,
+          "depends": ["lifecycle", "stringi", "systemfonts"],
+          "built": "4.5.0"
+        },
+        "tibble": {
+          "version": "3.3.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/tibble_3.3.1.tgz",
+          "sha256": "eea6bc6e8bc44297226402b9e320da8c1faa7781148a75dc05938389c61f8533",
+          "needsCompilation": true,
+          "depends": ["cli", "lifecycle", "magrittr", "pillar", "pkgconfig", "rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "tidydr": {
+          "version": "0.0.7",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/tidydr_0.0.7.tgz",
+          "sha256": "41f6430fb8d489f141445b108aad24aa30da5be328cd2ea18b2f43f79c6acad4",
+          "needsCompilation": false,
+          "depends": ["ggfun", "ggplot2", "rlang"],
+          "built": "4.5.0"
+        },
+        "tidyr": {
+          "version": "1.3.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/tidyr_1.3.2.tgz",
+          "sha256": "de69782cc0242cd8477ae3d2cb70dab0c21e0733c6e69189e2682cecc3f2da30",
+          "needsCompilation": true,
+          "depends": ["cli", "dplyr", "glue", "lifecycle", "magrittr", "purrr", "rlang", "stringr", "tibble", "tidyselect", "vctrs"],
+          "built": "4.5.0"
+        },
+        "tidyselect": {
+          "version": "1.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/tidyselect_1.2.1.tgz",
+          "sha256": "50485b6548d65673aef199df9ea43f33c0af30128ae4addbb494c7cca2e272ec",
+          "needsCompilation": false,
+          "depends": ["cli", "glue", "lifecycle", "rlang", "vctrs", "withr"],
+          "built": "4.5.0"
+        },
+        "tidytree": {
+          "version": "0.4.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/tidytree_0.4.9.tgz",
+          "sha256": "2f9af656c9ea2786cddcf6def595a54cbbdb8f03df5e4a68bf2c8ad6fc5c239f",
+          "needsCompilation": false,
+          "depends": ["ape", "cli", "dplyr", "lazyeval", "magrittr", "pillar", "rlang", "tibble", "tidyr", "tidyselect", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "tinytex": {
+          "version": "0.62",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/tinytex_0.62.tgz",
+          "sha256": "7700faac379280e505cacc1e6c67acd7af33a5a8f72ed4a2a6a053fd6ee17308",
+          "needsCompilation": false,
+          "depends": ["xfun"],
+          "built": "4.5.0"
+        },
+        "treeio": {
+          "version": "1.34.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/treeio_1.34.0.tgz",
+          "sha256": "860d59c1ccb2dd447b5f6f13882518dd47a3f7f566e31082fa1d8ea44df6fc8c",
+          "needsCompilation": false,
+          "depends": ["ape", "dplyr", "jsonlite", "magrittr", "rlang", "tibble", "tidytree", "yulab.utils"],
+          "built": "4.5.2"
+        },
+        "tweenr": {
+          "version": "2.0.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/tweenr_2.0.3.tgz",
+          "sha256": "0fd3a7bd837a22689bea363a2edc1098ae56d8f83cf3b6e10f3c8bfaf1a9bb68",
+          "needsCompilation": true,
+          "depends": ["farver", "magrittr", "rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "utf8": {
+          "version": "1.2.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/utf8_1.2.6.tgz",
+          "sha256": "3626270499aa7d5e980befdfbd6f9de223eb3723d29c3ae923c98edfaa6ec982",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "vctrs": {
+          "version": "0.7.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/vctrs_0.7.3.tgz",
+          "sha256": "60cd531534c25200736e4a3bbdc76933a46e0b0d5a4207344aa22c8098f0a799",
+          "needsCompilation": true,
+          "depends": ["cli", "glue", "lifecycle", "rlang"],
+          "built": "4.5.0"
+        },
+        "viridisLite": {
+          "version": "0.4.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/viridisLite_0.4.3.tgz",
+          "sha256": "dae0da2012a8e9c9c8cdb47f2d3101a131510cb4e42420a97ba7cd4d4952b3f0",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "withr": {
+          "version": "3.0.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/withr_3.0.3.tgz",
+          "sha256": "365d54cf2c4af13477f0a9c343f9b96e99b41d07b89f032cceadcb09933ce9c4",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "xfun": {
+          "version": "0.63",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/xfun_0.63.tgz",
+          "sha256": "5c9cf34d0a952f8a1d4917e3b27df2e258a14d2c8c0e02cbcde4ef38af2ceabc",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "XML": {
+          "version": "3.99-0.25",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/XML_3.99-0.25.tgz",
+          "sha256": "659c7410d971456d0cf904acc7bde683b176e901cc6828c7a4644d48c70cb3aa",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "xtable": {
+          "version": "1.8-8",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/xtable_1.8-8.tgz",
+          "sha256": "182eb858d8fd05edb653847c34bdebce7847e9bd3deb0b4dbb2182ffaad83b8b",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "XVector": {
+          "version": "0.50.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/XVector_0.50.0.tgz",
+          "sha256": "c98ede0a3daf492098c7388164200300d068e9bb15e055f5f481865d2bd0d3da",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics", "IRanges", "S4Vectors"],
+          "built": "4.5.2"
+        },
+        "yaml": {
+          "version": "2.3.12",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/yaml_2.3.12.tgz",
+          "sha256": "c7cabe00a69c4c5db9d2c52f7d11e65f99cf91f1eb8c8113f468c41ba3bd61d0",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "yulab.utils": {
+          "version": "0.2.7",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/macosx/big-sur-arm64/contrib/4.5/yulab.utils_0.2.7.tgz",
+          "sha256": "8d3f5134c8ae3fb26f8f355f8ca90ffbf1a60545eb6907f4d97e2fc110da6446",
+          "needsCompilation": false,
+          "depends": ["cli", "digest", "fs", "rlang"],
+          "built": "4.5.0"
+        }
+      }
+    },
+    "win-x64": {
+      "runtime": {
+        "version": "4.5.3",
+        "kind": "portable-zip",
+        "repo": "dl",
+        "path": "runtimes/r/4.5.3/r-4.5.3-win-x64.zip",
+        "sha256": "e3912abda2af9a53171aa941442f030f602ae88c70d823f3f10b864a31a7c091",
+        "rHome": "."
+      },
+      "provided": {
+        "cluster": "2.1.8.2",
+        "codetools": "0.2-20",
+        "lattice": "0.22-9",
+        "MASS": "7.3-65",
+        "Matrix": "1.7-4",
+        "mgcv": "1.9-4",
+        "nlme": "3.1-168",
+        "survival": "3.8-6"
+      },
+      "packages": {
+        "annotate": {
+          "version": "1.88.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/annotate_1.88.0.zip",
+          "sha256": "8e3ea3b858731f642ef34795be4a66ea175f93b705e82149c3f45b5132676343",
+          "needsCompilation": false,
+          "depends": ["AnnotationDbi", "Biobase", "BiocGenerics", "DBI", "httr", "XML", "xtable"],
+          "built": "4.5.2"
+        },
+        "AnnotationDbi": {
+          "version": "1.72.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/AnnotationDbi_1.72.0.zip",
+          "sha256": "ec11077fb803545bc15e1dc1eaab88cd149939747dc31c89d7fbd8895fe83c70",
+          "needsCompilation": false,
+          "depends": ["Biobase", "BiocGenerics", "DBI", "IRanges", "KEGGREST", "RSQLite", "S4Vectors"],
+          "built": "4.5.2"
+        },
+        "ape": {
+          "version": "5.8-1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ape_5.8-1.zip",
+          "sha256": "8f26d2227791611ac7241f782d46646bc5845283fe016c9f8384b06ab3e2440b",
+          "needsCompilation": true,
+          "depends": ["digest", "Rcpp"],
+          "built": "4.5.0"
+        },
+        "aplot": {
+          "version": "0.3.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/aplot_0.3.2.zip",
+          "sha256": "2dacc3391e984a45ad2ffa08cadbeba4ae6f5e1073ea70a21749f5f6bab9a278",
+          "needsCompilation": false,
+          "depends": ["ggfun", "ggplot2", "ggplotify", "gtable", "magrittr", "patchwork", "pillar", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "askpass": {
+          "version": "1.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/askpass_1.2.1.zip",
+          "sha256": "37a832ae42cafa00c301ecfd012d4b17afa7b23732fce7955ecae6157146a559",
+          "needsCompilation": true,
+          "depends": ["sys"],
+          "built": "4.5.0"
+        },
+        "assertthat": {
+          "version": "0.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/assertthat_0.2.1.zip",
+          "sha256": "b669a41b454bb79e767d22de44b74b5bc086762ad898c3e33fa116dae1702446",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "babelgene": {
+          "version": "22.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/babelgene_22.9.zip",
+          "sha256": "27c1e900f3333212e9b6c0744c053374c1f9909b3eb5c154609359fa6eb5264b",
+          "needsCompilation": false,
+          "depends": ["dplyr", "rlang"],
+          "built": "4.5.0"
+        },
+        "base64enc": {
+          "version": "0.1-6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/base64enc_0.1-6.zip",
+          "sha256": "6cbe1f24e0a3d31072a26edaca44ca83fd94cbba890e59fb688d33c157279ed9",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "Biobase": {
+          "version": "2.70.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/Biobase_2.70.0.zip",
+          "sha256": "4359e3764b92fd51c154402d48c932bc94cb2702bb862bf5c88c3df1144551fc",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics"],
+          "built": "4.5.3"
+        },
+        "BiocGenerics": {
+          "version": "0.56.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/BiocGenerics_0.56.0.zip",
+          "sha256": "b17311e8220716a728f93d3261750075ba6051ebe8d265953d7901e1fbe6070a",
+          "needsCompilation": false,
+          "depends": ["generics"],
+          "built": "4.5.2"
+        },
+        "BiocParallel": {
+          "version": "1.44.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/BiocParallel_1.44.0.zip",
+          "sha256": "3c5c9e37dc78b05628a1b8b605a52b2beccd823a97a7b13d2d7791627e5e8663",
+          "needsCompilation": true,
+          "depends": ["futile.logger", "snow"],
+          "built": "4.5.2"
+        },
+        "Biostrings": {
+          "version": "2.78.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/Biostrings_2.78.0.zip",
+          "sha256": "74865288934daf42ff3c98ce1fc5010da7ba23acd1b2baf8bb85aa0931728aa9",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics", "crayon", "IRanges", "S4Vectors", "Seqinfo", "XVector"],
+          "built": "4.5.2"
+        },
+        "bit": {
+          "version": "4.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/bit_4.6.0.zip",
+          "sha256": "132570682ab5309cb46e664d9ab770a9c787b3fd6ef695a8a6e9ed255fdf1448",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "bit64": {
+          "version": "4.8.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/bit64_4.8.6.zip",
+          "sha256": "017ff39c1048707b1bee735d9885f8423c7869d9c72afbea8dc7577069f8c829",
+          "needsCompilation": true,
+          "depends": ["bit"],
+          "built": "4.5.0"
+        },
+        "blob": {
+          "version": "1.3.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/blob_1.3.0.zip",
+          "sha256": "7d41f83338567173b416a44806d921e3ca303528422c081cb339db5947553f04",
+          "needsCompilation": false,
+          "depends": ["rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "bslib": {
+          "version": "0.12.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/bslib_0.12.0.zip",
+          "sha256": "c98d4359fabe4a3afecdeb7704089c92979cfcccd3cef927e30802e20032c124",
+          "needsCompilation": false,
+          "depends": ["base64enc", "cachem", "fastmap", "htmltools", "jquerylib", "jsonlite", "lifecycle", "memoise", "mime", "rlang", "sass"],
+          "built": "4.5.0"
+        },
+        "cachem": {
+          "version": "1.1.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/cachem_1.1.0.zip",
+          "sha256": "c5eb0118dae6f5435b44f96c23ce32f2f627719358cbe8d44f0926f811d554b6",
+          "needsCompilation": true,
+          "depends": ["fastmap", "rlang"],
+          "built": "4.5.0"
+        },
+        "cli": {
+          "version": "3.6.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/cli_3.6.6.zip",
+          "sha256": "1a6a70345e093804cd3338e4fc443952b08e7d5e4c78fc3613f4144d98ab3b44",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "clusterProfiler": {
+          "version": "4.18.4",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/clusterProfiler_4.18.4.zip",
+          "sha256": "34ca335493d57d34b8fae6fb63088aa8a807e8decb90814c0151307a091125ed",
+          "needsCompilation": false,
+          "depends": ["AnnotationDbi", "DOSE", "dplyr", "enrichplot", "GO.db", "GOSemSim", "gson", "httr", "igraph", "magrittr", "plyr", "qvalue", "rlang", "tidyr", "yulab.utils"],
+          "built": "4.5.3"
+        },
+        "cowplot": {
+          "version": "1.2.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/cowplot_1.2.0.zip",
+          "sha256": "3fa22622bc7fe1bb123d1de74eff8c68c9996af1f030a5af8d34f7984f21ef64",
+          "needsCompilation": false,
+          "depends": ["ggplot2", "gtable", "rlang", "scales"],
+          "built": "4.5.0"
+        },
+        "crayon": {
+          "version": "1.5.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/crayon_1.5.3.zip",
+          "sha256": "41ee410def72ee336539b454698360f03daeb4db322d42e78fbb9ed88ac92874",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "curl": {
+          "version": "8.2.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/curl_8.2.0.zip",
+          "sha256": "d4ec9e8bbd236de9526eb1ead393c3afbbf1020d08ecf392c3f9ccdb4b926842",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "data.table": {
+          "version": "1.18.6.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/data.table_1.18.6.1.zip",
+          "sha256": "d44b51c5549d1063b76a619fe0486766144b44834fe13fde301744188f93f3ac",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "DBI": {
+          "version": "1.4.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/DBI_1.4.0.zip",
+          "sha256": "3d69142e13ed0312168e7feb6e1a3f06fa9b3aacad0a0d694c4ed35e3736a65d",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "DEqMS": {
+          "version": "1.27.1",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/DEqMS_1.27.1.zip",
+          "sha256": "96c04ed3abf11286d60cc45c6ca4da3b44dd8077e475d52eae6173381536558c",
+          "needsCompilation": false,
+          "depends": ["dplyr", "ggplot2", "limma", "matrixStats"],
+          "built": "4.5.0"
+        },
+        "digest": {
+          "version": "0.6.39",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/digest_0.6.39.zip",
+          "sha256": "8f904f3af5a31b98cf323d098e7b67f51a6968515160d483d7ba9688ead2af37",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "DOSE": {
+          "version": "4.4.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/DOSE_4.4.0.zip",
+          "sha256": "9b0ecc4dd10ebb3a47005bce4856abcbf43460e69f0d21c9db185e7c0b4db555",
+          "needsCompilation": false,
+          "depends": ["AnnotationDbi", "BiocParallel", "fgsea", "ggplot2", "GOSemSim", "qvalue", "reshape2", "yulab.utils"],
+          "built": "4.5.2"
+        },
+        "dplyr": {
+          "version": "1.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/dplyr_1.2.1.zip",
+          "sha256": "c861679ca621d699135c1f47cd82cb765f7f5bbebbb7017fef5b8a35df9f3cf4",
+          "needsCompilation": true,
+          "depends": ["cli", "generics", "glue", "lifecycle", "magrittr", "pillar", "R6", "rlang", "tibble", "tidyselect", "vctrs"],
+          "built": "4.5.0"
+        },
+        "edgeR": {
+          "version": "4.8.2",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/edgeR_4.8.2.zip",
+          "sha256": "10b178b5711df31f4c194469b978f367be2b99abea5554fb67250bf994ede328",
+          "needsCompilation": true,
+          "depends": ["limma", "locfit"],
+          "built": "4.5.2"
+        },
+        "enrichplot": {
+          "version": "1.30.5",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/enrichplot_1.30.5.zip",
+          "sha256": "874e29ba048ca329c8c264142d87228f3e07a16e009bd697d6d2d7f9fe7e2f32",
+          "needsCompilation": false,
+          "depends": ["aplot", "DOSE", "ggfun", "ggnewscale", "ggplot2", "ggrepel", "ggtangle", "ggtree", "GOSemSim", "igraph", "plyr", "purrr", "RColorBrewer", "reshape2", "rlang", "scatterpie", "tidydr", "yulab.utils"],
+          "built": "4.5.2"
+        },
+        "evaluate": {
+          "version": "1.0.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/evaluate_1.0.5.zip",
+          "sha256": "e5cee644b3f2c282e9036fcb8a1faf1cb5141463e50678fd2e2f9f6794bfdebe",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "farver": {
+          "version": "2.1.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/farver_2.1.2.zip",
+          "sha256": "5f0378d6a2c65a329da13b4c1ce1bb67ea499234c5fddc64247676a571ce9e2e",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fastmap": {
+          "version": "1.2.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/fastmap_1.2.0.zip",
+          "sha256": "9f65c65f64271509792ec4bd8fb1c504f168a783f8331259320d4f88b32aca2c",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fastmatch": {
+          "version": "1.1-8",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/fastmatch_1.1-8.zip",
+          "sha256": "4bc592bf26f9afa11d91d4758ca34537886ad944b97742a40577b9801d7ac1fe",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fgsea": {
+          "version": "1.36.2",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/fgsea_1.36.2.zip",
+          "sha256": "bdf189289d7d49cd442eaf67c59622f55dac2121e49c9cd6b6094c661839ebad",
+          "needsCompilation": true,
+          "depends": ["BiocParallel", "cowplot", "data.table", "fastmatch", "ggplot2", "Rcpp", "scales"],
+          "built": "4.5.2"
+        },
+        "fontawesome": {
+          "version": "0.5.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/fontawesome_0.5.3.zip",
+          "sha256": "79eea50dec74cbbfad6cfb62296cafc6b4d28c79076f2d938af676b44177878e",
+          "needsCompilation": false,
+          "depends": ["htmltools", "rlang"],
+          "built": "4.5.0"
+        },
+        "fontBitstreamVera": {
+          "version": "0.1.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/fontBitstreamVera_0.1.1.zip",
+          "sha256": "81d3378dd6facf090de5c76d5eb62f0bf1e27488d518f42c4351767b76690988",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fontLiberation": {
+          "version": "0.1.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/fontLiberation_0.1.0.zip",
+          "sha256": "ea9fa9f151d718d6e6b2309f2fad33e372aae69b2d0a96c0aaa13577763f3a5a",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fontquiver": {
+          "version": "0.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/fontquiver_0.2.1.zip",
+          "sha256": "87fd50b7042147c475e4f43ba5fb54017379159a229c05625f32bab051eec866",
+          "needsCompilation": false,
+          "depends": ["fontBitstreamVera", "fontLiberation"],
+          "built": "4.5.0"
+        },
+        "formatR": {
+          "version": "1.14",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/formatR_1.14.zip",
+          "sha256": "289d8b3b593ba89687dc77595e94463eaa6e3dee86254ba6a2502ca1e31ceda7",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "fs": {
+          "version": "2.1.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/fs_2.1.0.zip",
+          "sha256": "7c06e0c9bb056c6212f1984db5275c11589d84c2e92e4195656a1dd04ad3c4dd",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "futile.logger": {
+          "version": "1.4.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/futile.logger_1.4.9.zip",
+          "sha256": "a01b9002bec5b542c796a37ffd628575ad0bb80b1b84a0cf482e82c97ba7d288",
+          "needsCompilation": false,
+          "depends": ["futile.options", "lambda.r"],
+          "built": "4.5.0"
+        },
+        "futile.options": {
+          "version": "1.0.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/futile.options_1.0.1.zip",
+          "sha256": "f8535f1d02e5daa5c76519e0abe113f450ec5539a502a36e63bd12c48279b6b2",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "gdtools": {
+          "version": "0.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/gdtools_0.6.0.zip",
+          "sha256": "7c0bee8c97acf8a318a432a2c1960d1bd011e94cf56932432687cc50935e8c57",
+          "needsCompilation": true,
+          "depends": ["fontquiver", "htmltools", "Rcpp", "systemfonts"],
+          "built": "4.5.0"
+        },
+        "genefilter": {
+          "version": "1.92.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/genefilter_1.92.0.zip",
+          "sha256": "9d8cc64c4f625123523831524c2dcfedc4267d10a9cc064e11e7f5752420c886",
+          "needsCompilation": true,
+          "depends": ["annotate", "AnnotationDbi", "Biobase", "MatrixGenerics"],
+          "built": "4.5.2"
+        },
+        "generics": {
+          "version": "0.1.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/generics_0.1.4.zip",
+          "sha256": "1e2896baceaec6f19973902b98eceb2f140dbdab77b3b1518257b8e20859b961",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "ggforce": {
+          "version": "0.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggforce_0.6.0.zip",
+          "sha256": "3a5f10c94a3b68adf3359e960e0688480a3bc19449eaf03fa120c95b2edd8bd2",
+          "needsCompilation": true,
+          "depends": ["cli", "ggplot2", "gtable", "lifecycle", "marquee", "polyclip", "rlang", "scales", "tidyselect", "tweenr", "vctrs", "withr"],
+          "built": "4.5.0"
+        },
+        "ggfun": {
+          "version": "0.2.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggfun_0.2.2.zip",
+          "sha256": "0b692f6c876cc88d5dbdac33c87db92a4b6ed6dc93d295fafc4b324d5f397ba7",
+          "needsCompilation": false,
+          "depends": ["cli", "dplyr", "ggplot2", "rlang", "scales", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "ggiraph": {
+          "version": "0.9.8",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggiraph_0.9.8.zip",
+          "sha256": "4a2cbd460f437e8dbb289b93b0dc207ccb33f458adf4cc2b77cfa28ac23f11f8",
+          "needsCompilation": true,
+          "depends": ["cli", "gdtools", "ggplot2", "htmltools", "htmlwidgets", "purrr", "Rcpp", "rlang", "S7", "systemfonts", "vctrs"],
+          "built": "4.5.0"
+        },
+        "ggnewscale": {
+          "version": "0.5.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggnewscale_0.5.2.zip",
+          "sha256": "11f5d39a84ff6fe256b47d95f61dc5365238719d6af714e8ad888ea597373bbd",
+          "needsCompilation": false,
+          "depends": ["ggplot2"],
+          "built": "4.5.0"
+        },
+        "ggplot2": {
+          "version": "4.0.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggplot2_4.0.4.zip",
+          "sha256": "4a11978e411eeb3711641cb51916cbf7047c5787a63dbdb1bdcde80094c71068",
+          "needsCompilation": false,
+          "depends": ["cli", "gtable", "isoband", "lifecycle", "rlang", "S7", "scales", "vctrs", "withr"],
+          "built": "4.5.0"
+        },
+        "ggplotify": {
+          "version": "0.1.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggplotify_0.1.4.zip",
+          "sha256": "467db8302dd3bb94ca44e94aaafcd736e8b003467768c4e0e781304f17237f1c",
+          "needsCompilation": false,
+          "depends": ["ggplot2", "gridGraphics", "rlang", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "ggprism": {
+          "version": "1.0.7",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggprism_1.0.7.zip",
+          "sha256": "9e461e2f6dcd3ddec2029a07b9f79bc31caff8849aaa103bb2c23956f0234e06",
+          "needsCompilation": false,
+          "depends": ["digest", "ggplot2", "glue", "gtable", "rlang", "scales", "tibble"],
+          "built": "4.5.0"
+        },
+        "ggrepel": {
+          "version": "0.9.8",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggrepel_0.9.8.zip",
+          "sha256": "006627e0d04757e43d4bf379f6b1a2021d0962ae07cc00a8c032d1656ab2a252",
+          "needsCompilation": true,
+          "depends": ["ggplot2", "Rcpp", "rlang", "S7", "scales", "withr"],
+          "built": "4.5.0"
+        },
+        "ggtangle": {
+          "version": "0.1.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ggtangle_0.1.5.zip",
+          "sha256": "4ff35b62bafe761f540538857e840301b38e0810ee63feb6d6bf1ebdd9367589",
+          "needsCompilation": false,
+          "depends": ["ggfun", "ggplot2", "ggrepel", "igraph", "rlang", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "ggtree": {
+          "version": "4.0.5",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/ggtree_4.0.5.zip",
+          "sha256": "3df647e92e9bc8de995b672bf36bf3f95bab1bf151abebf54b8cbc686d232261",
+          "needsCompilation": false,
+          "depends": ["ape", "aplot", "cli", "dplyr", "ggfun", "ggiraph", "ggplot2", "magrittr", "purrr", "rlang", "scales", "tidyr", "tidytree", "treeio", "yulab.utils"],
+          "built": "4.5.3"
+        },
+        "glue": {
+          "version": "1.8.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/glue_1.8.1.zip",
+          "sha256": "4c47aeaa91c558a25a5d3586c4f18872224c6a96ed7c0b4d773864e9493b7e4e",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "GO.db": {
+          "version": "3.22.0",
+          "kind": "source",
+          "repo": "bioc_ann",
+          "path": "src/contrib/GO.db_3.22.0.tar.gz",
+          "sha256": "aec6fae909caaa323fde5cba15aedfc8a63ddfa3b47b0381550834c162a03ed2",
+          "needsCompilation": false,
+          "depends": ["AnnotationDbi"]
+        },
+        "GOSemSim": {
+          "version": "2.36.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/GOSemSim_2.36.0.zip",
+          "sha256": "bc6b07a1a0552fa150f549cea037af3fe02a1b9bb60093a771e25a28bbbc551e",
+          "needsCompilation": true,
+          "depends": ["AnnotationDbi", "DBI", "digest", "GO.db", "R.utils", "rlang", "yulab.utils"],
+          "built": "4.5.2"
+        },
+        "gridGraphics": {
+          "version": "0.5-1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/gridGraphics_0.5-1.zip",
+          "sha256": "96dd61799c4015691c0a9568244a354510408482131917369b9f7bf7a34cc01e",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "gson": {
+          "version": "0.2.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/gson_0.2.2.zip",
+          "sha256": "19286fdafe3192d308cd489d0d659936144d5bc7dda42dad10b56ac1b3c17c10",
+          "needsCompilation": false,
+          "depends": ["jsonlite", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "gtable": {
+          "version": "0.3.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/gtable_0.3.6.zip",
+          "sha256": "c0aa86f39ce52b834434ba9f143357b4608e193c041ba7f5c5bbd4799f88c043",
+          "needsCompilation": false,
+          "depends": ["cli", "glue", "lifecycle", "rlang"],
+          "built": "4.5.0"
+        },
+        "highr": {
+          "version": "0.12",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/highr_0.12.zip",
+          "sha256": "d09d6d07e223e7f3ffe3203481aa15add963e0eb84e32376ca9c6c13934626a8",
+          "needsCompilation": false,
+          "depends": ["xfun"],
+          "built": "4.5.0"
+        },
+        "htmltools": {
+          "version": "0.5.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/htmltools_0.5.9.zip",
+          "sha256": "259fd47ba93486f157e2a4fd551cf0fb54035f0690c9b3e309a7adcc2d03c0b5",
+          "needsCompilation": true,
+          "depends": ["base64enc", "digest", "fastmap", "rlang"],
+          "built": "4.5.0"
+        },
+        "htmlwidgets": {
+          "version": "1.6.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/htmlwidgets_1.6.4.zip",
+          "sha256": "6024a40c6ac82dd27be9dd3dcff40a1d345be32a29e79d87554f9b388d9436fe",
+          "needsCompilation": false,
+          "depends": ["htmltools", "jsonlite", "knitr", "rmarkdown", "yaml"],
+          "built": "4.5.0"
+        },
+        "httr": {
+          "version": "1.4.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/httr_1.4.9.zip",
+          "sha256": "9462bc28dff135b7c92b9d03b360fb716389facecd7968f22b826e5eb6d8a378",
+          "needsCompilation": false,
+          "depends": ["curl", "jsonlite", "mime", "openssl", "R6"],
+          "built": "4.5.0"
+        },
+        "igraph": {
+          "version": "2.3.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/igraph_2.3.4.zip",
+          "sha256": "564bacc9f7aa812de19667064bef49bc40ec822e9845c28b14ed05132613e284",
+          "needsCompilation": true,
+          "depends": ["cli", "lifecycle", "magrittr", "pkgconfig", "rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "impute": {
+          "version": "1.84.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/impute_1.84.0.zip",
+          "sha256": "ebd55b7d1eda123590de24387033d50f44743698c30b59d4f59ae2b360c8e658",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.2"
+        },
+        "IRanges": {
+          "version": "2.44.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/IRanges_2.44.0.zip",
+          "sha256": "de6de1675948472c8732fb78d02f824f94c2b5a2e9adec82fb858400fd0b1e65",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics", "S4Vectors"],
+          "built": "4.5.2"
+        },
+        "isoband": {
+          "version": "0.3.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/isoband_0.3.0.zip",
+          "sha256": "e4fc46c089f90b00ae1eae07d645a82e83c5969fb6e424e41b43bd554f4498ff",
+          "needsCompilation": true,
+          "depends": ["cli", "rlang"],
+          "built": "4.5.0"
+        },
+        "jpeg": {
+          "version": "0.1-11",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/jpeg_0.1-11.zip",
+          "sha256": "f7bdd42e32771789053685c6bf184db241e815a42d767f658be3904ce35fa0ef",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "jquerylib": {
+          "version": "0.1.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/jquerylib_0.1.4.zip",
+          "sha256": "887557b79f44582a304b4327577628c706c8a83988baa86cd001719a21202a0c",
+          "needsCompilation": false,
+          "depends": ["htmltools"],
+          "built": "4.5.0"
+        },
+        "jsonlite": {
+          "version": "2.0.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/jsonlite_2.0.0.zip",
+          "sha256": "1f739a7bb1f524013d74cd7154f0bc44ec91f216ace7d435bc01f010464e959c",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "KEGGREST": {
+          "version": "1.50.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/KEGGREST_1.50.0.zip",
+          "sha256": "e0c716a9b1842fa5446f8a59ff3d45a1640ad9255898c2cf9ac4860e1e5bada7",
+          "needsCompilation": false,
+          "depends": ["Biostrings", "httr", "png"],
+          "built": "4.5.2"
+        },
+        "knitr": {
+          "version": "1.52",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/knitr_1.52.zip",
+          "sha256": "af8f6982ccf2312bb90536e87089bc18f5b92b2d86290e1d8978c05a58e02807",
+          "needsCompilation": false,
+          "depends": ["evaluate", "highr", "xfun", "yaml"],
+          "built": "4.5.0"
+        },
+        "labeling": {
+          "version": "0.4.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/labeling_0.4.3.zip",
+          "sha256": "a2723347d74323b8146c7c65d597690332fa58ce18449dda8cfa30afbdda8e50",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "lambda.r": {
+          "version": "1.2.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/lambda.r_1.2.6.zip",
+          "sha256": "98ed189306d33fb1c49615a2f682530cbfb13c5287b19ba9b5fdec87d6dfa9fe",
+          "needsCompilation": false,
+          "depends": ["formatR"],
+          "built": "4.5.0"
+        },
+        "lazyeval": {
+          "version": "0.2.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/lazyeval_0.2.3.zip",
+          "sha256": "85648829eb34aa26f6d756c00bd829483ef1cd862146d14ea96007bb6282b479",
+          "needsCompilation": true,
+          "depends": ["rlang"],
+          "built": "4.5.0"
+        },
+        "lifecycle": {
+          "version": "1.0.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/lifecycle_1.0.5.zip",
+          "sha256": "de11f5b701c436233a6b8c75a9fa1acfefce99811f77eb62040c1b47cee7775f",
+          "needsCompilation": false,
+          "depends": ["cli", "rlang"],
+          "built": "4.5.0"
+        },
+        "limma": {
+          "version": "3.66.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/limma_3.66.0.zip",
+          "sha256": "ae2e78a88050244dd1e04a780092b59621a91d12a9ef358f0b09bbf64e41f5ed",
+          "needsCompilation": true,
+          "depends": ["statmod"],
+          "built": "4.5.2"
+        },
+        "locfit": {
+          "version": "1.5-9.12",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/locfit_1.5-9.12.zip",
+          "sha256": "c2a05dde3df5a682f87863b419dcdea3a6becd8dc275a12e7eced94efbf1d198",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "magrittr": {
+          "version": "2.0.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/magrittr_2.0.5.zip",
+          "sha256": "264ec62d4108fc613d4093b425ac6559c602eff8ea044d3ae4e2236988db2158",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "marquee": {
+          "version": "1.3.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/marquee_1.3.0.zip",
+          "sha256": "033f9c4c5f2c143da51ea651ed571b3bc52c60f665f21614d257f572b74e81dc",
+          "needsCompilation": true,
+          "depends": ["cli", "glue", "jpeg", "lifecycle", "png", "rlang", "S7", "systemfonts", "textshaping", "vctrs"],
+          "built": "4.5.0"
+        },
+        "MatrixGenerics": {
+          "version": "1.22.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/MatrixGenerics_1.22.0.zip",
+          "sha256": "3d71e736e24cd83e3ae7a8061a295ff43c835770cdfcb5f8fd0a5b818b352ce9",
+          "needsCompilation": false,
+          "depends": ["matrixStats"],
+          "built": "4.5.2"
+        },
+        "matrixStats": {
+          "version": "1.5.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/matrixStats_1.5.0.zip",
+          "sha256": "130b9c8a4e619d455540600c14b735d2c201ac6553c317316cd7c20b79d463fd",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "memoise": {
+          "version": "2.0.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/memoise_2.0.1.zip",
+          "sha256": "35c1b47beb70072d7bcce3fb3b90ba4091823c5bf5a3a8f4d850f4bd92a88263",
+          "needsCompilation": false,
+          "depends": ["cachem", "rlang"],
+          "built": "4.5.0"
+        },
+        "mime": {
+          "version": "0.13",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/mime_0.13.zip",
+          "sha256": "7717cba03d0b6ecd050a9cc4bfd0c96da938d78e4260df1d9c44ec982a93f2c6",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "msigdbr": {
+          "version": "26.1.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/msigdbr_26.1.1.zip",
+          "sha256": "5c8de7261819988233427e95bd5c2a9de2d0b1c96dc8dc9bb3828e3c85c84f8d",
+          "needsCompilation": false,
+          "depends": ["assertthat", "babelgene", "curl", "dplyr", "lifecycle", "rlang", "tibble", "tidyselect"],
+          "built": "4.5.0"
+        },
+        "openssl": {
+          "version": "2.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/openssl_2.6.0.zip",
+          "sha256": "d8059917a4d4269a8297cabf663082f6447e37fd27fe8bc38259dda3c7386184",
+          "needsCompilation": true,
+          "depends": ["askpass"],
+          "built": "4.5.0"
+        },
+        "optparse": {
+          "version": "1.8.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/optparse_1.8.2.zip",
+          "sha256": "43f3a792aa586ff987ae4cc3be7d08be4b92cbed9441f9c713ab0c00cfb80bfd",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "patchwork": {
+          "version": "1.3.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/patchwork_1.3.2.zip",
+          "sha256": "32623083edc7322a6fc16e187850dc889c63ac213d88fe8057fcecc5cb72df17",
+          "needsCompilation": false,
+          "depends": ["cli", "farver", "ggplot2", "gtable", "rlang"],
+          "built": "4.5.0"
+        },
+        "pheatmap": {
+          "version": "1.0.13",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/pheatmap_1.0.13.zip",
+          "sha256": "ccec1eb283efe2fd46b8a95049c14120941b8f58050db1d05a53a3cf1ba46c0c",
+          "needsCompilation": false,
+          "depends": ["gtable", "RColorBrewer", "scales"],
+          "built": "4.5.0"
+        },
+        "pillar": {
+          "version": "1.11.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/pillar_1.11.1.zip",
+          "sha256": "42773dfb4774fccd9209a67148e0d00ddae8b8a7225767c89517c131fe977bca",
+          "needsCompilation": false,
+          "depends": ["cli", "glue", "lifecycle", "rlang", "utf8", "vctrs"],
+          "built": "4.5.0"
+        },
+        "pkgconfig": {
+          "version": "2.0.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/pkgconfig_2.0.3.zip",
+          "sha256": "40ccd3f2ebbd1f85a08f399ef2115ab4e18803b4e8862a0a83e8189807bf73af",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "plyr": {
+          "version": "1.8.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/plyr_1.8.9.zip",
+          "sha256": "2fc1880b1c46dde9c1d40ac9a62ff5675a2912809ed29e35f2fbdc4ba58f0e02",
+          "needsCompilation": true,
+          "depends": ["Rcpp"],
+          "built": "4.5.0"
+        },
+        "png": {
+          "version": "0.1-9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/png_0.1-9.zip",
+          "sha256": "323b8a1d2e85573bfff088ab35df628f6613427c00b008d13b32fdf3fbd805e7",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "polyclip": {
+          "version": "1.10-7",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/polyclip_1.10-7.zip",
+          "sha256": "ca0605e32cf390561464a5918283c3016924878dc830b68d8ac2559fc9b9b8b2",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "purrr": {
+          "version": "1.2.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/purrr_1.2.2.zip",
+          "sha256": "21bbedff1f48fc8d91f2e50f04b23d526f0ddb39da3c3be60f48eebc4acb191e",
+          "needsCompilation": true,
+          "depends": ["cli", "lifecycle", "magrittr", "rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "qvalue": {
+          "version": "2.42.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/qvalue_2.42.0.zip",
+          "sha256": "3065f2d61a58650c5c2cd03a854db07f345d57126e020babdfa81aa6369af2d0",
+          "needsCompilation": false,
+          "depends": ["ggplot2", "reshape2"],
+          "built": "4.5.2"
+        },
+        "R.methodsS3": {
+          "version": "1.8.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/R.methodsS3_1.8.2.zip",
+          "sha256": "4144519c4a370737087a21d3f3f549147c3111b08a69933047cc28f9e26e2260",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "R.oo": {
+          "version": "1.27.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/R.oo_1.27.1.zip",
+          "sha256": "f2acc0aed010b8b361c794b6a61680ea93b6acebb631d70d6979f6b87a74ba8a",
+          "needsCompilation": false,
+          "depends": ["R.methodsS3"],
+          "built": "4.5.0"
+        },
+        "R.utils": {
+          "version": "2.13.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/R.utils_2.13.0.zip",
+          "sha256": "7de79608717e28351833bdb333c2ef5ba9680197617a2748671777eae00681ed",
+          "needsCompilation": false,
+          "depends": ["R.methodsS3", "R.oo"],
+          "built": "4.5.0"
+        },
+        "R6": {
+          "version": "2.6.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/R6_2.6.1.zip",
+          "sha256": "653177a6caafbd9a754360b277405f894f0f2fede5ccec5df86690ee5956495a",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "ragg": {
+          "version": "1.5.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/ragg_1.5.2.zip",
+          "sha256": "b6ab789e5bd43be0c64d1647e27f7c0a4ace52cf19f9d00ff58714a05b2bfe04",
+          "needsCompilation": true,
+          "depends": ["systemfonts", "textshaping"],
+          "built": "4.5.0"
+        },
+        "rappdirs": {
+          "version": "0.3.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/rappdirs_0.3.4.zip",
+          "sha256": "6f2903cc049a24674aa098047a3cd512029fd1feb6bcd23c45fdd2ea5927fcf9",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "RColorBrewer": {
+          "version": "1.1-3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/RColorBrewer_1.1-3.zip",
+          "sha256": "947614aaf83eb52c4771a2179aeba5f87660843890fdb24083a541a9bebac20a",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "Rcpp": {
+          "version": "1.1.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/Rcpp_1.1.2.zip",
+          "sha256": "e6a77282739e824059896e3ecb64885cbcf6099ade5315650a64dbc55605a1c5",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "reshape2": {
+          "version": "1.4.5",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/reshape2_1.4.5.zip",
+          "sha256": "dc6bd559d0df45906f798c9be7dafd7d7539861b867f57f75659bd17efb6ec38",
+          "needsCompilation": true,
+          "depends": ["plyr", "Rcpp", "stringr"],
+          "built": "4.5.0"
+        },
+        "rlang": {
+          "version": "1.3.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/rlang_1.3.0.zip",
+          "sha256": "cc9fd3a4f8d7da7312ed39e0e332a784877349c201983cb40ce5fbb3e1e2e867",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "rmarkdown": {
+          "version": "2.32",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/rmarkdown_2.32.zip",
+          "sha256": "4c1394a1c5e6b1be2dcf6cae715b0a712c4cf00dbe9dae36b9ca6e082d1091f0",
+          "needsCompilation": false,
+          "depends": ["bslib", "evaluate", "fontawesome", "htmltools", "jquerylib", "jsonlite", "knitr", "tinytex", "xfun", "yaml"],
+          "built": "4.5.0"
+        },
+        "RSQLite": {
+          "version": "3.54.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/RSQLite_3.54.1.zip",
+          "sha256": "d04fa9131155a4df60b61f24600861875ac876ef33f9f57bd62dbc8ef62973c9",
+          "needsCompilation": true,
+          "depends": ["bit64", "blob", "DBI", "memoise", "rlang"],
+          "built": "4.5.0"
+        },
+        "S4Vectors": {
+          "version": "0.48.1",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/S4Vectors_0.48.1.zip",
+          "sha256": "7b48fa22300ba0b4ef82feded1207750dcb312c1d8475f95c1b8376622cd21d0",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics"],
+          "built": "4.5.3"
+        },
+        "S7": {
+          "version": "1.0.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/S7_1.0.0.zip",
+          "sha256": "9e2becc41e3abaaf90f2c354ab1f0f4af870d284ae96b9955f339bc0a5d6b57a",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "sass": {
+          "version": "0.5.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/sass_0.5.0.zip",
+          "sha256": "d29bb1e3c7848237e357556f01e30a2b8f0f9c2901b6ab88349582b2192ade76",
+          "needsCompilation": true,
+          "depends": ["fs", "htmltools", "R6", "rappdirs", "rlang"],
+          "built": "4.5.0"
+        },
+        "scales": {
+          "version": "1.4.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/scales_1.4.0.zip",
+          "sha256": "d935a19a253384894e2642dad2104d4361be77b2dbfb4cfe9bc83bb2a359454e",
+          "needsCompilation": false,
+          "depends": ["cli", "farver", "glue", "labeling", "lifecycle", "R6", "RColorBrewer", "rlang", "viridisLite"],
+          "built": "4.5.0"
+        },
+        "scatterpie": {
+          "version": "0.2.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/scatterpie_0.2.6.zip",
+          "sha256": "d45afa4517dca5695c045266cc0570144f18e47f003618e6ca859fea55f318c0",
+          "needsCompilation": false,
+          "depends": ["dplyr", "ggforce", "ggfun", "ggplot2", "rlang", "tidyr", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "Seqinfo": {
+          "version": "1.0.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/Seqinfo_1.0.0.zip",
+          "sha256": "83c89bb9d0bebe7e96143147539cf961f43cd562d14962eed32dcaf6fdd7642f",
+          "needsCompilation": false,
+          "depends": ["BiocGenerics", "IRanges", "S4Vectors"],
+          "built": "4.5.2"
+        },
+        "snow": {
+          "version": "0.4-4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/snow_0.4-4.zip",
+          "sha256": "4174bbcbdcab999ff16f7ab9f304a32814ec81e9e3c74fc2062d633e717ae242",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "statmod": {
+          "version": "1.5.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/statmod_1.5.2.zip",
+          "sha256": "0182c642ef259b6bc03b50b681da70e2f84dd7b111e7fb7ab1275889fcb7a766",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "stringi": {
+          "version": "1.8.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/stringi_1.8.9.zip",
+          "sha256": "6f5a06d5d6110569f52ff5741c43adabed2120cb430e60c8c483aab5e9926f15",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "stringr": {
+          "version": "1.6.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/stringr_1.6.0.zip",
+          "sha256": "59d7f53514ba55dc0e0c6d96a33a195fb7d7d306c3463c6b23fdba6edd20c2be",
+          "needsCompilation": false,
+          "depends": ["cli", "glue", "lifecycle", "magrittr", "rlang", "stringi", "vctrs"],
+          "built": "4.5.0"
+        },
+        "sva": {
+          "version": "3.58.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/sva_3.58.0.zip",
+          "sha256": "3db9ac0bee3b158f3d9619052cae0cc238406225266e4c182f97bbbd121c14c0",
+          "needsCompilation": true,
+          "depends": ["BiocParallel", "edgeR", "genefilter", "limma", "matrixStats"],
+          "built": "4.5.2"
+        },
+        "sys": {
+          "version": "3.4.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/sys_3.4.3.zip",
+          "sha256": "6ae5d8f88457f68c0f8252b74ae63e314950b34963848923a42fe8f721f3ba73",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "systemfonts": {
+          "version": "1.3.4",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/systemfonts_1.3.4.zip",
+          "sha256": "6e643d39d6f0912ed3cf703c28c3cf74016b6564569050a460c5e23345295d0b",
+          "needsCompilation": true,
+          "depends": ["base64enc", "jsonlite", "lifecycle"],
+          "built": "4.5.0"
+        },
+        "textshaping": {
+          "version": "1.1.0",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/textshaping_1.1.0.zip",
+          "sha256": "00f0e45efbba36d381362d3a94197d5dce400fb46687bbfa9303eced024584e8",
+          "needsCompilation": true,
+          "depends": ["lifecycle", "stringi", "systemfonts"],
+          "built": "4.5.0"
+        },
+        "tibble": {
+          "version": "3.3.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/tibble_3.3.1.zip",
+          "sha256": "9f1b2d7c04023439679711fce974204ecddbca54e7c5d20bbc8e558a889dc69b",
+          "needsCompilation": true,
+          "depends": ["cli", "lifecycle", "magrittr", "pillar", "pkgconfig", "rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "tidydr": {
+          "version": "0.0.7",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/tidydr_0.0.7.zip",
+          "sha256": "b0c1aca7143c87c41547b5a91305ad9ac9e0470873946dec1ea38637b725dd21",
+          "needsCompilation": false,
+          "depends": ["ggfun", "ggplot2", "rlang"],
+          "built": "4.5.0"
+        },
+        "tidyr": {
+          "version": "1.3.2",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/tidyr_1.3.2.zip",
+          "sha256": "baf6523f75d4049d143c6f999e93ef2dae14db4295b79af5d299a648f115c098",
+          "needsCompilation": true,
+          "depends": ["cli", "dplyr", "glue", "lifecycle", "magrittr", "purrr", "rlang", "stringr", "tibble", "tidyselect", "vctrs"],
+          "built": "4.5.0"
+        },
+        "tidyselect": {
+          "version": "1.2.1",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/tidyselect_1.2.1.zip",
+          "sha256": "63e8269d72c9742804261345099cf51691d4a5a9242ba02152d9097ce9936b93",
+          "needsCompilation": false,
+          "depends": ["cli", "glue", "lifecycle", "rlang", "vctrs", "withr"],
+          "built": "4.5.0"
+        },
+        "tidytree": {
+          "version": "0.4.9",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/tidytree_0.4.9.zip",
+          "sha256": "349cb784255f8730f15090dc636a9e0d980dbdae43747e181b9e5472f35675d6",
+          "needsCompilation": false,
+          "depends": ["ape", "cli", "dplyr", "lazyeval", "magrittr", "pillar", "rlang", "tibble", "tidyr", "tidyselect", "yulab.utils"],
+          "built": "4.5.0"
+        },
+        "tinytex": {
+          "version": "0.62",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/tinytex_0.62.zip",
+          "sha256": "e3475bd2135d374bd096f573acaada7388ed076165fd41fc40a6d6a39fe3fe59",
+          "needsCompilation": false,
+          "depends": ["xfun"],
+          "built": "4.5.0"
+        },
+        "treeio": {
+          "version": "1.34.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/treeio_1.34.0.zip",
+          "sha256": "6ace7447a019e78b66c43aa5ea843f4e82c35334fc599e61d3a53027b596d03b",
+          "needsCompilation": false,
+          "depends": ["ape", "dplyr", "jsonlite", "magrittr", "rlang", "tibble", "tidytree", "yulab.utils"],
+          "built": "4.5.2"
+        },
+        "tweenr": {
+          "version": "2.0.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/tweenr_2.0.3.zip",
+          "sha256": "67c4f43f465197b7280bc7a85ff102aad57a4a4064722a9df7475ffe62dc1b4c",
+          "needsCompilation": true,
+          "depends": ["farver", "magrittr", "rlang", "vctrs"],
+          "built": "4.5.0"
+        },
+        "utf8": {
+          "version": "1.2.6",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/utf8_1.2.6.zip",
+          "sha256": "31f27a7e79c165aaa5eff7283729cdb451d22b4c810df35377ea10c7d8fad235",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "vctrs": {
+          "version": "0.7.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/vctrs_0.7.3.zip",
+          "sha256": "eaeeae8c9a250f248b9ab41fb3ceba45a3a138c83f2a796c8e999d09646aafc8",
+          "needsCompilation": true,
+          "depends": ["cli", "glue", "lifecycle", "rlang"],
+          "built": "4.5.0"
+        },
+        "viridisLite": {
+          "version": "0.4.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/viridisLite_0.4.3.zip",
+          "sha256": "82ece54fbbe9d2bf7e9a0a3f2bf81ed3fd99f6372c55760e99e515074ad6bbad",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "withr": {
+          "version": "3.0.3",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/withr_3.0.3.zip",
+          "sha256": "3dcdf94f6146733def0bec13842abdcbdbf55c9818dbfa1bb751d63e2d4f5107",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "xfun": {
+          "version": "0.63",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/xfun_0.63.zip",
+          "sha256": "eb9712dcec906e40b7ce9ec04368dcd654f959be0cfe6b7b82d0988f251b9072",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "XML": {
+          "version": "3.99-0.25",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/XML_3.99-0.25.zip",
+          "sha256": "e04a9161fbf1f19a9acc542eb17422be3ca84a9be7e3ad3c544ce12095c1075f",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "xtable": {
+          "version": "1.8-8",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/xtable_1.8-8.zip",
+          "sha256": "6ea07b9e8cab2688e5fe71a06ca1f5758b98ea244152d7558fb9fb461a345c89",
+          "needsCompilation": false,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "XVector": {
+          "version": "0.50.0",
+          "kind": "binary",
+          "repo": "bioc",
+          "path": "bin/windows/contrib/4.5/XVector_0.50.0.zip",
+          "sha256": "98561702f300152808dd7cfffcb634af78295e923618773b51dbad9bfc422714",
+          "needsCompilation": true,
+          "depends": ["BiocGenerics", "IRanges", "S4Vectors"],
+          "built": "4.5.2"
+        },
+        "yaml": {
+          "version": "2.3.12",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/yaml_2.3.12.zip",
+          "sha256": "188542b0c363577da338aa387f72be362abc762c0a8e02f38bb78c4cbb1121aa",
+          "needsCompilation": true,
+          "depends": [],
+          "built": "4.5.0"
+        },
+        "yulab.utils": {
+          "version": "0.2.7",
+          "kind": "binary",
+          "repo": "cran",
+          "path": "bin/windows/contrib/4.5/yulab.utils_0.2.7.zip",
+          "sha256": "828a1cc47cfdf9b9471b76edda640a27afaf250db9be6a1f75253620cf0b0608",
+          "needsCompilation": false,
+          "depends": ["cli", "digest", "fs", "rlang"],
+          "built": "4.5.0"
+        }
+      }
+    }
+  }
+}
