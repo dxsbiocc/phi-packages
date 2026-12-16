@@ -31,34 +31,25 @@ jobs:
       - name: Install lightweight scientific Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pandas scipy scikit-learn matplotlib pyyaml jsonschema
+          pip install numpy pandas scipy scikit-learn matplotlib pyyaml jsonschema pytest
       - name: Run Python plugin end-to-end and regression tests
         env:
           MPLBACKEND: Agg
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python tests/test_bridging_tools.py -v
           python tests/test_biomni_eval_benchmark.py -v
-          python tests/test_bulk_rnaseq_plugin.py -v
-          python tests/test_chromatin_and_scatac_plugins.py -v
           python tests/test_clinical_germline_plugin.py -v
-          python tests/test_clinical_plugin.py -v
           python tests/test_crispr_plugin.py -v
           python tests/test_drug_discovery_plugin.py -v
-          python tests/test_genomics_plugin.py -v
           python tests/test_immunoinformatics_plugin.py -v
-          python tests/test_metabolomics_plugin.py -v
-          python tests/test_metagenomics_enhancements.py -v
-          python tests/test_metagenomics_plugin.py -v
           python tests/test_molecular_cloning_plugin.py -v
           python tests/test_mr_pgx_and_rnaseq_v3.py -v
-          python tests/test_multiomics_and_methylation_plugins.py -v
           python tests/test_p3b_wrappers.py -v
           python tests/test_protein_design_composites.py -v
           python tests/test_protein_design_extra_modules.py -v
           python tests/test_protein_design_plugin.py -v
           python tests/test_protein_design_protenix_chai1.py -v
           python tests/test_protein_design_wrappers.py -v
-          python tests/test_proteomics_plugin.py -v
           python tests/test_reference_genome_fetch_wrapper.py -v
           python tests/test_single_cell_and_literature_plugins.py -v
           python tests/test_statistical_genetics_plugin.py -v
@@ -69,6 +60,15 @@ jobs:
           python tests/test_artifact_schema.py -v
           python tests/test_phikit.py -v
           python tests/benchmarks/phi_bench/run_phi_bench.py
+          pytest resources/plugins/literature-library/tests/ -q
+      - name: Run per-plugin Python script test suites
+        env:
+          MPLBACKEND: Agg
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          for plugin in clinical-germline crispr drug-discovery immunoinformatics mendelian-randomization molecular-cloning pharmacogenomics statistical-genetics wetlab-assay; do
+            python -B "resources/plugins/${plugin}/tests/test_scripts.py" -v
+          done
 
   chem-plugin-tests:
     runs-on: ubuntu-latest
@@ -86,6 +86,17 @@ jobs:
         run: |
           micromamba activate phi-chem-ci
           python tests/test_drug_discovery_plugin.py -v
+
+  protein-design-plugin-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Run protein-design uv environment tests
+        env:
+          MPLBACKEND: Agg
+        run: |
+          uv run --project resources/plugins/protein-design/environments python tests/test_protein_design_plugin.py -v
 
   scanpy-plugin-tests:
     runs-on: ubuntu-latest

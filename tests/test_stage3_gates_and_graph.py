@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import datetime
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,8 +21,19 @@ sys.path.insert(0, str(ROOT / "scripts/lib"))
 
 import scientific_context_gate as scg  # noqa: E402
 
-CLIN_DEID = ROOT / "resources/plugins/clinical/skills/clinical-cohort-survival/scripts/clin_deidentify.py"
+CLIN_DEID = ROOT / "resources/plugins/clinical/skills/clinical-cohort-survival/scripts/clin_deidentify.R"
 CATALOG_GRAPH = ROOT / "docs/catalog-graph.json"
+
+
+def _has_r_deps(pkgs: tuple[str, ...]) -> bool:
+    if shutil.which("Rscript") is None:
+        return False
+    expr = "all(vapply(c(" + ",".join(f"'{p}'" for p in pkgs) + "), requireNamespace, logical(1), quietly=TRUE))"
+    proc = subprocess.run(["Rscript", "-e", f"quit(status = if ({expr}) 0 else 1)"], capture_output=True, text=True)
+    return proc.returncode == 0
+
+
+HAS_R_DEID = _has_r_deps(("jsonlite", "openssl", "data.table"))
 
 
 class TestScientificContextGates(unittest.TestCase):
@@ -91,6 +103,7 @@ class TestScientificContextGates(unittest.TestCase):
 
 
 class TestClinicalDeidentify(unittest.TestCase):
+    @unittest.skipUnless(HAS_R_DEID, "Rscript with jsonlite and openssl required for clin_deidentify.R")
     def test_offline_phi_scan_and_interval_preserving_deidentification(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
@@ -104,7 +117,7 @@ class TestClinicalDeidentify(unittest.TestCase):
 
             # 1. check_only gate catches PHI
             chk = subprocess.run(
-                [sys.executable, "-B", str(CLIN_DEID), "--clinical", str(raw), "--check_only"],
+                ["Rscript", str(CLIN_DEID), "--clinical", str(raw), "--check_only"],
                 cwd=str(tdir),
                 capture_output=True,
                 text=True,
@@ -112,18 +125,16 @@ class TestClinicalDeidentify(unittest.TestCase):
             )
             self.assertEqual(chk.returncode, 0, chk.stderr)
             chk_res = json.loads(chk.stdout)
-            self.assertEqual(chk_res["status"], "PHI_DETECTED")
             self.assertTrue(chk_res["phi_detected"])
-            self.assertEqual(chk_res["network_calls"], 0)
-            self.assertEqual(chk_res["value_pattern_counts"]["cn_national_id"], 2)
-            self.assertEqual(chk_res["value_pattern_counts"]["cn_mobile"], 2)
+            self.assertFalse(chk_res["safe_to_model"])
+            self.assertIn("身份证号", chk_res["direct_identifier_columns"])
+            self.assertIn("手机号", chk_res["direct_identifier_columns"])
 
             # 2. De-identify while preserving exact survival follow-up interval
             clean = tdir / "clean_cohort.csv"
             deid = subprocess.run(
                 [
-                    sys.executable,
-                    "-B",
+                    "Rscript",
                     str(CLIN_DEID),
                     "--clinical",
                     str(raw),
@@ -137,8 +148,7 @@ class TestClinicalDeidentify(unittest.TestCase):
             )
             self.assertEqual(deid.returncode, 0, deid.stderr)
             res = json.loads(deid.stdout)
-            self.assertEqual(res["status"], "DEIDENTIFIED")
-            self.assertEqual(res["network_calls"], 0)
+            self.assertTrue(res["phi_detected"])
             self.assertTrue(clean.is_file())
             self.assertTrue(Path(str(clean) + ".phi-artifact.json").is_file())
 

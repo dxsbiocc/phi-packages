@@ -16,8 +16,8 @@ def write_tsv(rel: str, header: list[str], rows: list[list[object]]) -> None:
 
 def main() -> None:
     rng = random.Random(42)
-    # Locus sumstats (10 SNPs) + LD matrix
-    snps = [f"rs{20000+i}" for i in range(1, 11)]
+    # Locus sumstats (25 SNPs) + LD matrix
+    snps = [f"rs{20000+i}" for i in range(1, 26)]
     locus_rows = []
     for i, s in enumerate(snps):
         b = 0.25 if i == 3 else (0.18 if i == 4 else round(rng.gauss(0, 0.03), 4))
@@ -28,16 +28,17 @@ def main() -> None:
     write_tsv("cohort2_sumstats.tsv", ["SNP","CHR","BP","A1","A2","EAF","BETA","SE","P","N","INFO"],
               [[r[0],r[1],r[2],r[3],r[4],r[5], round(r[6]*0.95+0.005,4), r[7], r[8], 40000, 0.97] for r in locus_rows])
     # Identity-dominant Toeplitz LD matrix
-    ld_rows = [[s] + [round(0.75 ** abs(i - j), 4) for j in range(10)] for i, s in enumerate(snps)]
+    ld_rows = [[s] + [round(0.75 ** abs(i - j), 4) for j in range(len(snps))] for i, s in enumerate(snps)]
     write_tsv("ld_matrix.tsv", ["SNP"] + snps, ld_rows)
     # LDSC scores
     write_tsv("ld_scores.tsv", ["SNP","CHR","BP","L2"], [[s, 1, 1000000 + i*5000, round(rng.uniform(5.0, 25.0), 3)] for i, s in enumerate(snps)])
     # TWAS weights
     write_tsv("twas_weights.tsv", ["GENE","SNP","A1","A2","WEIGHT"],
               [["PCSK9", snps[i], "A", "G", round(0.3 if i == 3 else rng.gauss(0, 0.08), 4)] for i in range(6)])
-    # PRS cohort & genotype dosages
-    geno_rows = [[f"ID{i:03d}"] + [rng.choice([0, 1, 2]) for _ in snps] for i in range(1, 61)]
-    write_tsv("genotypes.tsv", ["IID"] + snps, geno_rows)
+    # PRS cohort & genotype dosages (SNPs x samples with SNP, A1, A2 columns)
+    sample_ids = [f"ID{i:03d}" for i in range(1, 61)]
+    geno_rows = [[s, "A", "G"] + [rng.choice([0, 1, 2]) for _ in sample_ids] for s in snps]
+    write_tsv("genotypes.tsv", ["SNP", "A1", "A2"] + sample_ids, geno_rows)
     coh_rows = []
     for i in range(1, 61):
         prs = round(rng.gauss(0, 1), 4)

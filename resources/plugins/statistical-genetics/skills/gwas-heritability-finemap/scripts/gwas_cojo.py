@@ -17,6 +17,7 @@ Modes:
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
@@ -382,6 +383,20 @@ def main() -> None:
     print(f"Independent signals selected: {len(selected)} | Joint variance explained R²={r2_joint:.4f}")
     if selected:
         print("Selected SNPs:", ", ".join(df["SNP"].iloc[selected].tolist()))
+    summary_payload = {
+        "mode": args.mode,
+        "n_snps": int(len(df)),
+        "var_y": round(float(var_y), 6),
+        "n_selected": int(len(selected)),
+        "selected_snps": df["SNP"].iloc[selected].tolist() if selected else [],
+        "r2_joint": round(float(r2_joint), 6),
+        "outputs": {
+            "selected_joint_tsv": str(out_dir / "cojo_selected_joint.tsv"),
+            "conditional_tsv": str(out_dir / "cojo_conditional.tsv"),
+            "figure": str(out_dir / "cojo_locus_overview.png"),
+        },
+    }
+    print(json.dumps(summary_payload, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

@@ -104,23 +104,58 @@ def _discover_plugin_scripts() -> list[str]:
     )
     return [p.relative_to(PLUGIN_DIR).as_posix() for p in found]
 
+def _make_bam_sheet(out_dir: Path) -> None:
+    bam_dir = out_dir / "bams"
+    bam_dir.mkdir(parents=True, exist_ok=True)
+    r_code = (
+        f"bd <- {str(bam_dir)!r}; fx <- {str(FIXTURES)!r}; "
+        "samples <- data.frame("
+        "  SampleID = c('ctrl_1','ctrl_2','treat_1','treat_2'), "
+        "  Condition = c('Control','Control','Treated','Treated'), "
+        "  Replicate = c(1L,2L,1L,2L), "
+        "  mult = c(1L,1L,3L,3L), stringsAsFactors = FALSE); "
+        "bams <- character(nrow(samples)); "
+        "for (k in seq_len(nrow(samples))) { "
+        "  set.seed(100L + k); sid <- samples$SampleID[k]; m <- samples$mult[k]; "
+        "  sam <- file.path(bd, paste0(sid, '.sam')); "
+        "  hdr <- c('@HD\tVN:1.6\tSO:coordinate', '@SQ\tSN:chr1\tLN:200000'); "
+        "  reads <- unlist(lapply(0:24, function(i) { "
+        "    base_n <- if (i < 10) 6L * m else 6L; "
+        "    n_r <- max(2L, base_n + sample(-3L:6L, 1L) + (i %% 5L) * 2L); "
+        "    pos <- 10100L + i * 5000L; "
+        "    sprintf('r%s_%d_%d\t0\tchr1\t%d\t60\t50M\t*\t0\t0\t%s\t%s', sid, i, seq_len(n_r), pos + (seq_len(n_r)-1L)*5L, strrep('A',50), strrep('I',50)) "
+        "  })); "
+        "  writeLines(c(hdr, reads), sam); "
+        "  bams[k] <- Rsamtools::asBam(sam, destination = file.path(bd, sid), overwrite = TRUE, indexDestination = TRUE); "
+        "}; "
+        "ss <- data.frame(SampleID = samples$SampleID, Condition = samples$Condition, Replicate = samples$Replicate, "
+        "  bamReads = bams, Peaks = file.path(fx, paste0(samples$SampleID, '.narrowPeak')), PeakCaller = 'narrow', stringsAsFactors = FALSE); "
+        "write.table(ss, file.path(bd, 'sample_sheet_bam.tsv'), sep = '\t', row.names = FALSE, quote = FALSE)"
+    )
+    subprocess.run([_detect_rscript(), "-e", r_code], check=True, capture_output=True)
+
+
 SCRIPT_CASES = [
     {"script": "skills/chromatin-preprocess/scripts/chip_inspect.R", "deps": ["optparse", "GenomicRanges", "jsonlite", "data.table"],
-     "args": lambda o: ["--input", str(FIXTURES / "sample_sheet.tsv"), "--output", str(o / "inspect.json")]},
-    {"script": "skills/chromatin-preprocess/scripts/chip_qc.R", "deps": ["optparse", "GenomicRanges", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--sample_sheet", str(FIXTURES / "sample_sheet.tsv"), "--output", str(o / "qc.tsv"), "--figures_dir", str(o)]},
+     "args": lambda o: ["--input", str(FIXTURES / "peak_counts.tsv"), "--output", str(o / "inspect.json")]},
+    {"script": "skills/chromatin-preprocess/scripts/chip_qc.R", "deps": ["optparse", "GenomicRanges", "Rsamtools", "ggplot2", "jsonlite", "data.table"],
+     "prep": lambda py, o: _make_bam_sheet(o),
+     "args": lambda o: ["--input", str(o / "bams"), "--sample_sheet", str(o / "bams/sample_sheet_bam.tsv"), "--output", str(o / "qc.tsv"), "--figures_dir", str(o)]},
     {"script": "skills/chromatin-preprocess/scripts/chip_consensus.R", "deps": ["optparse", "GenomicRanges", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--sample_sheet", str(FIXTURES / "sample_sheet.tsv"), "--output", str(o / "consensus.bed"), "--figures_dir", str(o)]},
-    {"script": "skills/chromatin-preprocess/scripts/chip_count.R", "deps": ["optparse", "GenomicRanges", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--sample_sheet", str(FIXTURES / "sample_sheet.tsv"), "--peaks", str(FIXTURES / "ctrl_1.narrowPeak"), "--output", str(o / "counts.tsv"), "--figures_dir", str(o)]},
-    {"script": "skills/chromatin-diff-annotation/scripts/chip_diff.R", "deps": ["optparse", "edgeR", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--input", str(FIXTURES / "peak_counts.tsv"), "--sample_sheet", str(FIXTURES / "sample_sheet.tsv"), "--output", str(o / "diff.tsv"), "--figures_dir", str(o)]},
+     "args": lambda o: ["--input", str(FIXTURES), "--sample_sheet", str(FIXTURES / "sample_sheet.tsv"), "--output", str(o / "consensus.bed"), "--figures_dir", str(o)]},
+    {"script": "skills/chromatin-preprocess/scripts/chip_count.R", "deps": ["optparse", "GenomicRanges", "Rsamtools", "ggplot2", "jsonlite", "data.table"],
+     "prep": lambda py, o: _make_bam_sheet(o),
+     "args": lambda o: ["--input", str(o / "bams"), "--sample_sheet", str(o / "bams/sample_sheet_bam.tsv"), "--peaks", str(FIXTURES / "ctrl_1.narrowPeak"), "--output", str(o / "counts.tsv"), "--figures_dir", str(o)]},
+    {"script": "skills/chromatin-diff-annotation/scripts/chip_diff.R", "deps": ["optparse", "DiffBind", "edgeR", "ggplot2", "jsonlite", "data.table"],
+     "prep": lambda py, o: _make_bam_sheet(o),
+     "args": lambda o: ["--input", str(o / "bams"), "--sample_sheet", str(o / "bams/sample_sheet_bam.tsv"), "--method", "edger", "--output", str(o / "diff.tsv"), "--figures_dir", str(o)]},
     {"script": "skills/chromatin-diff-annotation/scripts/chip_spikein_diff.R", "deps": ["optparse", "edgeR", "ggplot2", "ggrepel", "patchwork", "jsonlite", "data.table"],
-     "args": lambda o: ["--counts", str(FIXTURES / "peak_counts.tsv"), "--metadata", str(FIXTURES / "spikein_metadata.tsv"), "--case", "Treated", "--control", "Control", "--output_dir", str(o)]},
+     "args": lambda o: ["--counts", str(FIXTURES / "peak_counts.tsv"), "--metadata", str(FIXTURES / "spikein_metadata.tsv"), "--sample_col", "sample_id", "--group_col", "group", "--case", "Treated", "--control", "Control", "--output_dir", str(o)]},
     {"script": "skills/chromatin-diff-annotation/scripts/chip_annotate.R", "deps": ["optparse", "GenomicRanges", "rtracklayer", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--peaks", str(FIXTURES / "ctrl_1.narrowPeak"), "--gtf", str(FIXTURES / "genes.gtf"), "--output", str(o / "annotated.tsv"), "--figures_dir", str(o)]},
-    {"script": "skills/chromatin-diff-annotation/scripts/chip_visualize.R", "deps": ["optparse", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--counts", str(FIXTURES / "peak_counts.tsv"), "--sample_sheet", str(FIXTURES / "sample_sheet.tsv"), "--output", str(o / "viz.json"), "--figures_dir", str(o)]},
+     "args": lambda o: ["--input", str(FIXTURES / "ctrl_1.narrowPeak"), "--gtf", str(FIXTURES / "genes.gtf"), "--output", str(o / "annotated.tsv"), "--figures_dir", str(o)]},
+    {"script": "skills/chromatin-diff-annotation/scripts/chip_visualize.R", "deps": ["optparse", "Rsamtools", "ggplot2", "jsonlite", "data.table"],
+     "prep": lambda py, o: _make_bam_sheet(o),
+     "args": lambda o: ["--input", str(o / "bams"), "--sample_sheet", str(o / "bams/sample_sheet_bam.tsv"), "--output", str(o / "viz.json"), "--figures_dir", str(o)]},
     {"script": "skills/chromatin-regulatory/scripts/chip_motif.R", "deps": ["optparse", "Biostrings", "ggplot2", "jsonlite", "data.table"],
      "args": lambda o: ["--input", str(FIXTURES / "ctrl_1.narrowPeak"), "--fasta", str(FIXTURES / "ref_chr1.fa"), "--motif_output", str(o / "motifs.tsv"), "--figures_dir", str(o)]},
     {"script": "skills/chromatin-regulatory/scripts/chip_super_enhancer.R", "deps": ["optparse", "GenomicRanges", "ggplot2", "jsonlite", "data.table"],
@@ -175,8 +210,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

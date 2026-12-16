@@ -34,8 +34,8 @@ def main() -> None:
         mvmr_rows.append([rsid, bx, sex, bx2, sex, by, sey])
     write_tsv("exposure_gwas.tsv", ["SNP","CHR","BP","EA","OA","EAF","BETA","SE","P","N"], exp_rows)
     write_tsv("outcome_gwas.tsv", ["SNP","CHR","BP","EA","OA","EAF","BETA","SE","P","N"], out_rows)
-    write_tsv("harmonized_mr.tsv", ["SNP","CHR","BP","EA","OA","EAF","beta_exposure","se_exposure","p_exposure","beta_outcome","se_outcome","p_outcome","n_exposure","n_outcome"], harm_rows)
-    write_tsv("mvmr_input.tsv", ["SNP","beta_LDL","se_LDL","beta_HDL","se_HDL","beta_outcome","se_outcome"], mvmr_rows)
+    write_tsv("harmonized_mr.tsv", ["SNP","CHR","BP","EA","OA","EAF","beta_exp","se_exp","p_exp","beta_out","se_out","p_out","n_exp","n_out"], harm_rows)
+    write_tsv("mvmr_input.tsv", ["SNP","beta_LDL","se_LDL","beta_HDL","se_HDL","beta_out","se_out"], mvmr_rows)
     write_tsv("mediation_input.tsv", ["step","beta","se"], [["total",0.45,0.06],["xm",0.50,0.05],["my",0.35,0.05]])
 
 if __name__ == "__main__":

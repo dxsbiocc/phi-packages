@@ -93,7 +93,7 @@ def main(
         peak_bins = np.zeros(adata.n_vars, dtype=int)
     else:
         try:
-            peak_bins = pd.qcut(np.log1p(peak_totals), q=n_bins, labels=False, duplicates="drop").to_numpy()
+            peak_bins = np.asarray(pd.qcut(np.log1p(peak_totals), q=n_bins, labels=False, duplicates="drop"))
         except ValueError:
             peak_bins = np.zeros(adata.n_vars, dtype=int)
     bin_to_peaks = {int(b): np.flatnonzero(peak_bins == b) for b in np.unique(peak_bins)}

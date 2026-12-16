@@ -57,13 +57,11 @@ class TestPluginManifestsAndOfflineCompilation(unittest.TestCase):
         self.assertIn("id: mendelian-randomization", manifest)
         self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: mr", manifest)
-        for s in ("mr-workflow", "mr-preprocess", "mr-causal-estimation", "mr-colocalization"):
+        for s in ("mr-preprocess", "mr-causal-estimation", "mr-colocalization"):
             self.assertIn(f"- skills/{s}", manifest)
         self.assertTrue((MR_DIR / "environments" / "pyproject.toml").is_file())
         self.assertTrue((MR_DIR / "environments" / "uv.lock").is_file())
         self.assertTrue((MR_DIR / "lib" / "_common.py").is_file())
-        self.assertTrue((MR_DIR / "skills" / "mr-workflow" / "references" / "analysis-playbook.md").is_file())
-        self.assertFalse((MR_DIR / "skills" / "mr-workflow" / "scripts").exists())
         for s in ("mr-preprocess", "mr-causal-estimation", "mr-colocalization"):
             sdir = MR_DIR / "skills" / s
             self.assertTrue((sdir / "tools.yaml").is_file())
@@ -75,13 +73,11 @@ class TestPluginManifestsAndOfflineCompilation(unittest.TestCase):
         self.assertIn("id: pharmacogenomics", manifest)
         self.assertIn("version: 1.0.0", manifest)
         self.assertIn("toolPrefix: pgx", manifest)
-        for s in ("pgx-workflow", "pgx-preprocess-curves", "pgx-synergy", "pgx-biomarker-cohort"):
+        for s in ("pgx-preprocess-curves", "pgx-synergy", "pgx-biomarker-cohort"):
             self.assertIn(f"- skills/{s}", manifest)
         self.assertTrue((PGX_DIR / "environments" / "pyproject.toml").is_file())
         self.assertTrue((PGX_DIR / "environments" / "uv.lock").is_file())
         self.assertTrue((PGX_DIR / "lib" / "_common.py").is_file())
-        self.assertTrue((PGX_DIR / "skills" / "pgx-workflow" / "references" / "analysis-playbook.md").is_file())
-        self.assertFalse((PGX_DIR / "skills" / "pgx-workflow" / "scripts").exists())
         for s in ("pgx-preprocess-curves", "pgx-synergy", "pgx-biomarker-cohort"):
             sdir = PGX_DIR / "skills" / s
             self.assertTrue((sdir / "tools.yaml").is_file())

@@ -29,8 +29,8 @@ function countWrapperAdapters(dir) {
 
 test('READMEs and SOURCE.json counts stay synchronized with repository directories', () => {
   const provenance = JSON.parse(readFileSync(join(root, 'SOURCE.json'), 'utf8'))
-  const readmeZh = readFileSync(join(root, 'README.md'), 'utf8')
-  const readmeEn = readFileSync(join(root, 'README.en.md'), 'utf8')
+  const readmeEn = readFileSync(join(root, 'README.md'), 'utf8')
+  const readmeZh = readFileSync(join(root, 'README.zh-CN.md'), 'utf8')
 
   const skills = listSubdirs(join(root, 'resources/skills')).length
   const connectors = listSubdirs(join(root, 'resources/connectors')).length
@@ -47,12 +47,13 @@ test('READMEs and SOURCE.json counts stay synchronized with repository directori
   assert.equal(provenance.counts.pluginSkills, pluginSkills)
   assert.equal(provenance.counts.wrapperAdapters, wrappers)
 
-  assert.match(readmeZh, new RegExp(`\\| MCP connector 定义 \\| ${connectors} \\|`))
-  assert.match(readmeZh, new RegExp(`\\| Phi 复合插件 \\| ${plugins.length} \\|`))
-  assert.match(readmeZh, new RegExp(`\\| Wrapper 适配器 \\| ${wrappers} \\|`))
+  const wrappersRe = wrappers.toLocaleString('en-US').replace(/,/g, ',?')
   assert.match(readmeEn, new RegExp(`\\| MCP connector definitions \\| ${connectors} \\|`))
   assert.match(readmeEn, new RegExp(`\\| Composite Phi plugins \\| ${plugins.length} \\|`))
-  assert.match(readmeEn, new RegExp(`\\| Wrapper adapters \\| ${wrappers} \\|`))
+  assert.match(readmeEn, new RegExp(`\\| (?:Nextflow )?[Ww]rapper adapters \\| ${wrappersRe} \\|`))
+  assert.match(readmeZh, new RegExp(`\\| MCP [Cc]onnector 定义 \\| ${connectors} \\|`))
+  assert.match(readmeZh, new RegExp(`\\| Phi 复合(?:领域)?插件 \\| ${plugins.length} \\|`))
+  assert.match(readmeZh, new RegExp(`\\| (?:Nextflow )?Wrapper 适配器 \\| ${wrappersRe} \\|`))
 
   const addedByPath = new Map((provenance.addedContent ?? []).map(item => [item.path.replace(/\/$/, ''), item]))
   for (const plugin of plugins) {

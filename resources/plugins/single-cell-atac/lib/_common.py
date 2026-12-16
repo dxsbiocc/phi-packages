@@ -343,6 +343,12 @@ def obs_to_pandas(adata: Any):
         return obs.copy()
     if hasattr(obs, "to_pandas"):
         return obs.to_pandas()
+    if not hasattr(obs, "columns"):
+        obs = obs[:]
+        if isinstance(obs, pd.DataFrame):
+            return obs.copy()
+        if hasattr(obs, "to_pandas"):
+            return obs.to_pandas()
     return pd.DataFrame({str(c): list(obs[c]) for c in obs.columns})
 
 

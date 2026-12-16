@@ -128,7 +128,7 @@ SCRIPT_CASES = [
     {"script": "skills/spatial-preprocess/scripts/st_preprocess.py", "deps": ["click", "anndata", "scanpy", "numpy", "pandas", "matplotlib"],
      "prep": lambda py, o: _make_st_h5ad(py, o / "st.h5ad"), "args": lambda o: ["--input", str(o / "st.h5ad"), "--output", str(o / "prep.h5ad"), "--output_dir", str(o), "--n_pcs", "8", "--n_top_genes", "20"]},
     {"script": "skills/spatial-domains-annotation/scripts/st_annotate.py", "deps": ["click", "anndata", "scanpy", "numpy", "pandas", "matplotlib"],
-     "prep": lambda py, o: _make_st_h5ad(py, o / "st.h5ad"), "args": lambda o: ["--input", str(o / "st.h5ad"), "--group_by", "leiden", "--output_dir", str(o)]},
+     "prep": lambda py, o: _make_st_h5ad(py, o / "st.h5ad"), "args": lambda o: ["--input", str(o / "st.h5ad"), "--group_by", "leiden", "--mapping", "0=Tumor,1=Stroma", "--output_dir", str(o)]},
     {"script": "skills/spatial-domains-annotation/scripts/st_deconvolve.py", "deps": ["click", "anndata", "numpy", "pandas", "scipy", "matplotlib"],
      "prep": lambda py, o: (_make_st_h5ad(py, o / "st.h5ad"), _make_st_h5ad(py, o / "ref.h5ad")),
      "args": lambda o: ["--input", str(o / "st.h5ad"), "--reference", str(o / "ref.h5ad"), "--ref_label_col", "domain", "--output_dir", str(o)]},
@@ -143,7 +143,8 @@ SCRIPT_CASES = [
     {"script": "skills/spatial-downstream/scripts/st_spatial.py", "deps": ["click", "anndata", "numpy", "pandas", "scipy", "matplotlib"],
      "prep": lambda py, o: _make_st_h5ad(py, o / "st.h5ad"), "args": lambda o: ["--input", str(o / "st.h5ad"), "--group_by", "domain", "--n_perms", "50", "--output_dir", str(o)]},
     {"script": "skills/spatial-downstream/scripts/st_trajectory.py", "deps": ["click", "anndata", "scanpy", "numpy", "pandas", "scipy", "matplotlib"],
-     "prep": lambda py, o: _make_st_h5ad(py, o / "st.h5ad"), "args": lambda o: ["--input", str(o / "st.h5ad"), "--group_by", "domain", "--root_cluster", "Tumor", "--output_dir", str(o)]},
+     "prep": lambda py, o: (_make_st_h5ad(py, o / "st.h5ad"), subprocess.run([py, "-c", f"import scanpy as sc; a=sc.read_h5ad({str(o/'st.h5ad')!r}); sc.pp.neighbors(a, use_rep='X_pca', n_neighbors=8); a.write_h5ad({str(o/'st.h5ad')!r})"], check=True)),
+     "args": lambda o: ["--input", str(o / "st.h5ad"), "--group_by", "domain", "--root_cluster", "Tumor", "--output_dir", str(o)]},
 ]
 
 
@@ -194,8 +195,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

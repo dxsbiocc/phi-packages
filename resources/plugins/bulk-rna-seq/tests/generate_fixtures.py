@@ -122,6 +122,10 @@ def main() -> None:
     # Minimal GEO series matrix + platform table
     geo_mat = [
         "!Series_title\t\"Test GEO Series\"",
+        "!Series_geo_accession\t\"GSE99999\"",
+        "!Series_summary\t\"Synthetic GEO series matrix for testing\"",
+        "!Series_contact_name\t\"Test,,Author\"",
+        "!Series_platform_id\t\"GPL999\"",
         "!Sample_geo_accession\t\"GSM1\"\t\"GSM2\"\t\"GSM3\"\t\"GSM4\"",
         "!Sample_title\t\"Ctrl_1\"\t\"Ctrl_2\"\t\"Case_1\"\t\"Case_2\"",
         "!series_matrix_table_begin",

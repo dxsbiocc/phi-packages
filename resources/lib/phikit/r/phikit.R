@@ -45,7 +45,7 @@ phikit_file_sha256 <- function(path, max_bytes = NULL) {
   if (requireNamespace("openssl", quietly = TRUE)) {
     con <- file(path, open = "rb")
     on.exit(close(con), add = TRUE)
-    digest_hex <- as.character(openssl::sha256(con))
+    digest_hex <- paste0(unclass(as.character(openssl::sha256(con))), collapse = "")
   } else if (requireNamespace("digest", quietly = TRUE)) {
     digest_hex <- digest::digest(file = path, algo = "sha256", serialize = FALSE)
   }
@@ -62,6 +62,8 @@ phikit_artifact_meta <- function(path) {
     pdf = list(kind = "figure", mediaType = "application/pdf", format = "pdf"),
     svg = list(kind = "figure", mediaType = "image/svg+xml", format = "svg"),
     tsv = list(kind = "table", mediaType = "text/tab-separated-values"),
+    maf = list(kind = "table", mediaType = "text/tab-separated-values"),
+    gmt = list(kind = "table", mediaType = "text/tab-separated-values"),
     csv = list(kind = "table", mediaType = "text/csv"),
     html = list(kind = "report", mediaType = "text/html"),
     htm = list(kind = "report", mediaType = "text/html"),

@@ -489,19 +489,19 @@ def main() -> None:
                 X_sub = np.column_stack([cov_sub, is_tgt]) if cov_sub.shape[1] > 0 else is_tgt[:, None]
                 fit_s = _fit_cox(X_sub, t_sub, y_sub)
                 b_s, se_s = float(fit_s["beta"][-1]), float(fit_s["se"][-1])
-                est_val = math.exp(b_s)
-                ci_lo = math.exp(b_s - 1.959963984540054 * se_s)
-                ci_hi = math.exp(b_s + 1.959963984540054 * se_s)
-                pval = float(max(2.0 * stats.norm.sf(abs(b_s / se_s)), 1e-300))
+                est_val = math.exp(max(min(b_s, 700.0), -700.0))
+                ci_lo = math.exp(max(min(b_s - 1.959963984540054 * se_s, 700.0), -700.0))
+                ci_hi = math.exp(max(min(b_s + 1.959963984540054 * se_s, 700.0), -700.0))
+                pval = float(max(2.0 * stats.norm.sf(abs(b_s / se_s)), 1e-300)) if se_s > 0 else 1.0
             elif mode == "binary":
                 ones_s = np.ones((len(y_sub), 1), dtype=float)
                 X_sub = np.column_stack([ones_s, cov_sub, is_tgt]) if cov_sub.shape[1] > 0 else np.column_stack([ones_s, is_tgt])
                 fit_s = _fit_logistic(X_sub, y_sub)
                 b_s, se_s = float(fit_s["beta"][-1]), float(fit_s["se"][-1])
-                est_val = math.exp(b_s)
-                ci_lo = math.exp(b_s - 1.959963984540054 * se_s)
-                ci_hi = math.exp(b_s + 1.959963984540054 * se_s)
-                pval = float(max(2.0 * stats.norm.sf(abs(b_s / se_s)), 1e-300))
+                est_val = math.exp(max(min(b_s, 700.0), -700.0))
+                ci_lo = math.exp(max(min(b_s - 1.959963984540054 * se_s, 700.0), -700.0))
+                ci_hi = math.exp(max(min(b_s + 1.959963984540054 * se_s, 700.0), -700.0))
+                pval = float(max(2.0 * stats.norm.sf(abs(b_s / se_s)), 1e-300)) if se_s > 0 else 1.0
             else:
                 ones_s = np.ones((len(y_sub), 1), dtype=float)
                 X_sub = np.column_stack([ones_s, cov_sub, is_tgt]) if cov_sub.shape[1] > 0 else np.column_stack([ones_s, is_tgt])

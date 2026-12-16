@@ -55,7 +55,7 @@ if (!is.null(opts$seg) && nzchar(opts$seg) && file.exists(opts$seg) && all(c("Ch
                                      ranges = IRanges::IRanges(start = as.integer(df$Start_Position[m_idx]), width = 1L))
         g2 <- GenomicRanges::GRanges(seqnames = as.character(s_sub[[c_i]]),
                                      ranges = IRanges::IRanges(start = as.integer(s_sub[[st_i]]), end = as.integer(s_sub[[en_i]])))
-        df$.in_cnv[m_idx] <- S4Vectors::countOverlaps(g1, g2) > 0L
+        df$.in_cnv[m_idx] <- GenomicRanges::countOverlaps(g1, g2) > 0L
       }
     }
   }

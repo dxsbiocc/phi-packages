@@ -504,8 +504,8 @@ function auditSkillSecurity(skillDir) {
 
 test('README skill counts match standalone skill directories', () => {
   const count = skillNames().length
-  assert.match(readFileSync(join(root, 'README.md'), 'utf8'), new RegExp(`\\| 独立 skills \\| ${count} \\|`))
-  assert.match(readFileSync(join(root, 'README.en.md'), 'utf8'), new RegExp(`\\| Standalone skills \\| ${count} \\|`))
+  assert.match(readFileSync(join(root, 'README.md'), 'utf8'), new RegExp(`\\| Standalone skills \\| ${count} \\|`))
+  assert.match(readFileSync(join(root, 'README.zh-CN.md'), 'utf8'), new RegExp(`\\| 独立 [Ss]kills \\| ${count} \\|`))
 })
 
 test('README plugin skill counts match plugin skill directories', () => {
@@ -516,8 +516,8 @@ test('README plugin skill counts match plugin skill directories', () => {
     if (!existsSync(skills)) continue
     count += readdirSync(skills).filter(name => existsSync(join(skills, name, 'SKILL.md'))).length
   }
-  assert.match(readFileSync(join(root, 'README.md'), 'utf8'), new RegExp(`\\| 插件内 skills \\| ${count} \\|`))
-  assert.match(readFileSync(join(root, 'README.en.md'), 'utf8'), new RegExp(`\\| Skills within plugins \\| ${count} \\|`))
+  assert.match(readFileSync(join(root, 'README.md'), 'utf8'), new RegExp(`\\| Skills (?:within|bundled within) plugins \\| ${count} \\|`))
+  assert.match(readFileSync(join(root, 'README.zh-CN.md'), 'utf8'), new RegExp(`\\| 插件内置? [Ss]kills \\| ${count} \\|`))
 })
 
 test('single-cell is pure Python (4 focused skills with click scripts and lib/_common.py, no seurat-workflow)', () => {

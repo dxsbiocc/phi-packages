@@ -112,11 +112,11 @@ SCRIPT_CASES = [
     {"script": "skills/proteomics-preprocess/scripts/prot_rollup.R", "deps": ["optparse", "jsonlite", "data.table"],
      "args": lambda o: ["--input", str(FIXTURES / "peptide_matrix.tsv"), "--peptide_col", "peptide", "--protein_col", "protein", "--output_dir", str(o)]},
     {"script": "skills/proteomics-de-ptm/scripts/prot_de.R", "deps": ["optparse", "limma", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--input", str(FIXTURES / "protein_matrix.tsv"), "--metadata", str(FIXTURES / "metadata.tsv"), "--id_col", "protein", "--case", "Treated", "--control", "Control", "--output_dir", str(o)]},
+     "args": lambda o: ["--input", str(FIXTURES / "protein_matrix.tsv"), "--metadata", str(FIXTURES / "metadata.tsv"), "--id_col", "protein", "--group_col", "group", "--case", "Treated", "--control", "Control", "--output_dir", str(o)]},
     {"script": "skills/proteomics-de-ptm/scripts/prot_ptm.R", "deps": ["optparse", "limma", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--ptm_matrix", str(FIXTURES / "ptm_sites.tsv"), "--metadata", str(FIXTURES / "metadata.tsv"), "--kinase_table", str(FIXTURES / "kinase_substrates.tsv"), "--case", "Treated", "--control", "Control", "--output_dir", str(o)]},
+     "args": lambda o: ["--ptm_matrix", str(FIXTURES / "ptm_sites.tsv"), "--metadata", str(FIXTURES / "metadata.tsv"), "--group_col", "group", "--kinase_table", str(FIXTURES / "kinase_substrates.tsv"), "--case", "Treated", "--control", "Control", "--output_dir", str(o)]},
     {"script": "skills/proteomics-de-ptm/scripts/prot_tpp_stability.R", "deps": ["optparse", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--input", str(FIXTURES / "tpp_matrix.tsv"), "--metadata", str(FIXTURES / "tpp_metadata.tsv"), "--id_col", "protein", "--case", "Treated", "--control", "Control", "--output_dir", str(o)]},
+     "args": lambda o: ["--input", str(FIXTURES / "tpp_matrix.tsv"), "--metadata", str(FIXTURES / "tpp_metadata.tsv"), "--id_col", "protein", "--group_col", "group", "--case", "Treated", "--control", "Control", "--output_dir", str(o)]},
     {"script": "skills/proteomics-enrichment-network/scripts/prot_enrichment.R", "deps": ["optparse", "fgsea", "ggplot2", "jsonlite", "data.table"],
      "args": lambda o: ["--de_table", str(FIXTURES / "de_results.tsv"), "--gmt", str(FIXTURES / "pathways.gmt"), "--min_set_size", "3", "--output_dir", str(o)]},
     {"script": "skills/proteomics-enrichment-network/scripts/prot_fetch_db.R", "deps": ["optparse", "msigdbr", "jsonlite"],
@@ -173,8 +173,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

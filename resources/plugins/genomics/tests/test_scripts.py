@@ -118,7 +118,7 @@ SCRIPT_CASES = [
     {"script": "skills/genomics-evolution-pathways/scripts/gen_interactions.R", "deps": ["optparse", "ggplot2", "jsonlite", "data.table"],
      "args": lambda o: ["--maf", str(FIXTURES / "somatic.maf"), "--clinical", str(FIXTURES / "clinical.tsv"), "--group_col", "group", "--case", "Responder", "--control", "NonResponder", "--output_dir", str(o)]},
     {"script": "skills/genomics-evolution-pathways/scripts/gen_tmb_ith.R", "deps": ["optparse", "ggplot2", "jsonlite", "data.table"],
-     "args": lambda o: ["--maf", str(FIXTURES / "somatic.maf"), "--clinical", str(FIXTURES / "clinical.tsv"), "--seg", str(FIXTURES / "segments.seg"), "--group_col", "group", "--output_dir", str(o)]},
+     "args": lambda o: ["--maf", str(FIXTURES / "somatic.maf"), "--clinical", str(FIXTURES / "clinical.tsv"), "--seg", str(FIXTURES / "segments.seg"), "--capture_size_mb", "38", "--group_col", "group", "--output_dir", str(o)]},
     {"script": "skills/genomics-signatures-cnv/scripts/gen_cnv.R", "deps": ["optparse", "ggplot2", "jsonlite", "data.table"],
      "args": lambda o: ["--seg", str(FIXTURES / "segments.seg"), "--clinical", str(FIXTURES / "clinical.tsv"), "--group_col", "group", "--output_dir", str(o)]},
     {"script": "skills/genomics-signatures-cnv/scripts/gen_fetch_signatures.R", "deps": ["optparse", "jsonlite"], "requires_network": True,
@@ -177,8 +177,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

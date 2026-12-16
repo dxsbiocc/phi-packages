@@ -6,6 +6,7 @@ import importlib.util
 import json
 import math
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,17 @@ HAS_SCIPY_STACK = all(
 )
 
 
+def _has_r_deps(pkgs: tuple[str, ...]) -> bool:
+    if shutil.which("Rscript") is None:
+        return False
+    expr = "all(vapply(c(" + ",".join(f"'{p}'" for p in pkgs) + "), requireNamespace, logical(1), quietly=TRUE))"
+    proc = subprocess.run(["Rscript", "-e", f"quit(status = if ({expr}) 0 else 1)"], capture_output=True, text=True)
+    return proc.returncode == 0
+
+
+HAS_R_GENOMICS = _has_r_deps(("optparse", "jsonlite", "openssl", "data.table", "ggplot2"))
+
+
 
 def _plugin_script(plugin: str, script_name: str) -> Path:
     hits = list((PLUGINS_DIR / plugin / "skills").glob(f"*/scripts/{script_name}"))
@@ -29,8 +41,9 @@ def _plugin_script(plugin: str, script_name: str) -> Path:
 
 
 def _run_json(script_path: Path, args: list[str], cwd: Path) -> dict:
+    cmd = ["Rscript", str(script_path), *args] if script_path.suffix == ".R" else [sys.executable, "-B", str(script_path), *args]
     proc = subprocess.run(
-        [sys.executable, "-B", str(script_path), *args],
+        cmd,
         cwd=str(cwd),
         capture_output=True,
         text=True,
@@ -262,6 +275,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             self.assertEqual(step4["compound_hits"][0]["gene"], "PAH")
             self.assertEqual(step4["compound_hits"][0]["compound_mechanism"], "trans_snv_plus_del_compound_het")
 
+    @unittest.skipUnless(HAS_R_GENOMICS, "Rscript with jsonlite/openssl/data.table/ggplot2 required for genomics R scripts")
     def test_chain_3_cancer_genomics_to_immunoinformatics(self) -> None:
         """Biomni-Eval Chain 3: genomics (gen_hrd_msi + gen_clonality) -> immunoinformatics (imm_hla_summary + imm_neoantigen_prioritize)."""
         import pandas as pd
@@ -293,7 +307,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             ).to_csv(msi_path, sep="\t", index=False)
 
             hrd_res = _run_json(
-                gen_sig_scripts / "gen_hrd_msi.py",
+                gen_sig_scripts / "gen_hrd_msi.R",
                 [
                     "--segments", str(seg_path),
                     "--msi_table", str(msi_path),
@@ -321,7 +335,7 @@ class TestBiomniEvalBenchmarks(unittest.TestCase):
             ).to_csv(maf_path, sep="\t", index=False)
 
             clon_res = _run_json(
-                gen_evo_scripts / "gen_clonality.py",
+                gen_evo_scripts / "gen_clonality.R",
                 [
                     "--maf", str(maf_path),
                     "--purity_table", str(pur_path),

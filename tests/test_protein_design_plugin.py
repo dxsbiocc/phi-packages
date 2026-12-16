@@ -4,12 +4,15 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+HAS_BIOTITE = importlib.util.find_spec("biotite") is not None
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_DIR = REPO_ROOT / "resources" / "plugins" / "protein-design"
@@ -46,18 +49,18 @@ class TestProteinDesignPluginContract(unittest.TestCase):
 
         manifest = (PLUGIN_DIR / "phi-package.yaml").read_text(encoding="utf-8")
         self.assertIn("id: protein-design", manifest)
-        self.assertIn("version: 1.0.0", manifest)
+        self.assertIn("version: 2.0.0", manifest)
         self.assertIn("toolPrefix: pd", manifest)
         for skill in ("protein-design-workflow", "structure-input-prep", "design-evaluation"):
             self.assertIn(f"skills/{skill}", manifest)
             self.assertTrue((PLUGIN_DIR / "skills" / skill / "SKILL.md").is_file())
         eval_skill = (PLUGIN_DIR / "skills" / "design-evaluation" / "tools.yaml").read_text(encoding="utf-8")
         self.assertIn("  - name: developability_audit", eval_skill)
-        self.assertIn("    output: ./schemas/developability-audit-result.json", eval_skill)
-        self.assertTrue((PLUGIN_DIR / "skills" / "design-evaluation" / "schemas" / "developability-audit-result.json").is_file())
+        self.assertIn("    script: ./scripts/developability_audit.py", eval_skill)
 
 
 class TestProteinDesignPluginScripts(unittest.TestCase):
+    @unittest.skipUnless(HAS_BIOTITE, "biotite required (run via protein-design uv environment)")
     def test_inspect_structure_and_validate_rfd3_spec(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
@@ -71,7 +74,7 @@ class TestProteinDesignPluginScripts(unittest.TestCase):
                 check=True,
             )
             info = json.loads(proc.stdout)
-            self.assertEqual(info["num_chains"], 2)
+            self.assertEqual(info["n_protein_chains"], 2)
             chain_a = next(c for c in info["chains"] if c["chain_id"] == "A")
             self.assertEqual(chain_a["gaps"], ["3-4"])
             self.assertEqual(chain_a["sequence"], "AGS")
@@ -117,6 +120,7 @@ class TestProteinDesignPluginScripts(unittest.TestCase):
             self.assertFalse(bad_res["valid"])
             self.assertGreaterEqual(len(bad_res["errors"]), 2)
 
+    @unittest.skipUnless(HAS_BIOTITE, "biotite required (run via protein-design uv environment)")
     def test_funnel_report(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
@@ -161,15 +165,15 @@ class TestProteinDesignPluginScripts(unittest.TestCase):
                 check=True,
             )
             rep = json.loads(proc.stdout)
-            self.assertEqual(rep["total_designs"], 4)
-            self.assertEqual(rep["passed_filter"], 3)
-            self.assertEqual(rep["selected_designs"], 2)
-            self.assertAlmostEqual(rep["pass_rate"], 0.75, places=3)
-            self.assertEqual(rep["unique_parents_total"], 3)
-            self.assertEqual(rep["unique_parents_selected"], 2)
+            self.assertEqual(rep["funnel"]["total"], 4)
+            self.assertEqual(rep["funnel"]["passed"], 3)
+            self.assertEqual(rep["funnel"]["selected"], 2)
+            self.assertAlmostEqual(rep["funnel"]["pass_rate"], 0.75, places=3)
+            self.assertEqual(rep["funnel"]["unique_parents_total"], 3)
+            self.assertEqual(rep["funnel"]["unique_parents_selected"], 2)
             self.assertEqual(len(rep["top_candidates"]), 2)
             self.assertEqual(rep["top_candidates"][0]["design_id"], "d3")
-            self.assertIn("iptm", rep["metric_quantiles_all"])
+            self.assertIn("iptm", rep["metrics_all"])
 
     def test_developability_audit_fasta_and_tsv(self) -> None:
         # Clean soluble binder: acidic/balanced pI far from 7.4, has Trp & Tyr, even Cys (0), no NG/DG/NXST

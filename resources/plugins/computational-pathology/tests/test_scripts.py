@@ -130,12 +130,17 @@ SCRIPT_CASES = [
         "script": "skills/pathology-ingest-qc/scripts/path_inspect_slide.py",
         "deps": ["click", "PIL", "numpy", "tifffile"],
         "prep": lambda py, o: subprocess.run([py, "-c", f"import numpy as np, tifffile; tifffile.imwrite({str(o/'sample.tif')!r}, np.full((64,64,3), 200, dtype=np.uint8))"], check=True),
-        "args": lambda o: ["--input", str(o / "sample.tif"), "--mpp", "0.5", "--output", str(o / "slide_info.json")],
+        "args": lambda o: ["--input", str(o / "sample.tif"), "--output", str(o / "slide_info.json")],
     },
     {
         "script": "skills/pathology-ingest-qc/scripts/path_idc_manifest.py",
         "deps": ["click", "pandas", "pydicom"],
-        "args": lambda o: ["--input-dir", str(FIXTURES / "idc_cohort"), "--output", str(o / "idc_manifest.tsv")],
+        "prep": lambda py, o: subprocess.run([py, "-c",
+            f"from pathlib import Path; import numpy as np, tifffile; "
+            f"d=Path({str(o/'idc_cohort')!r}); d.mkdir(exist_ok=True); "
+            f"tifffile.imwrite(d/'SL01.tif', np.full((64,64,3), 200, dtype=np.uint8))"
+        ], check=True),
+        "args": lambda o: ["--input-dir", str(o / "idc_cohort"), "--output", str(o / "idc_manifest.tsv")],
     },
     {
         "script": "skills/pathology-morphology-features/scripts/path_extract_tile_features.py",
@@ -144,7 +149,7 @@ SCRIPT_CASES = [
             f"from pathlib import Path; from PIL import Image; import numpy as np; "
             f"d=Path({str(o/'tiles')!r}); d.mkdir(exist_ok=True); "
             f"[Image.fromarray(np.full((64,64,3), 180+i*5, dtype=np.uint8)).save(d/f'SL01_t{{i}}.png') for i in range(4)]; "
-            f"(d/'tiles_index.tsv').write_text('tile_id\\tslide_id\\tpath\\n' + '\\n'.join(f'T{{i}}\\tSL01\\t{{d}}/SL01_t{{i}}.png' for i in range(4)) + '\\n')"
+            f"(d/'tiles_index.tsv').write_text('tile_id\\tslide_id\\ttile_path\\n' + '\\n'.join(f'T{{i}}\\tSL01\\t{{d}}/SL01_t{{i}}.png' for i in range(4)) + '\\n')"
         ], check=True),
         "args": lambda o: ["--tiles", str(o / "tiles/tiles_index.tsv"), "--output-dir", str(o)],
     },
@@ -166,7 +171,7 @@ SCRIPT_CASES = [
     {
         "script": "skills/pathology-spatial-bridge/scripts/path_to_anndata.py",
         "deps": ["click", "numpy", "pandas", "anndata"],
-        "args": lambda o: ["--features", str(FIXTURES / "tile_features.tsv"), "--level", "tile", "--output", str(o / "tiles.h5ad")],
+        "args": lambda o: ["--features", str(FIXTURES / "tile_features.tsv"), "--level", "0", "--output", str(o / "tiles.h5ad")],
     },
 ]
 
@@ -232,8 +237,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

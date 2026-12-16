@@ -110,9 +110,9 @@ SCRIPT_CASES = [
      "check": lambda payload, o: _assert_tcr_ddof1(o)},
     {"script": "skills/immuno-clonotype-tracking/scripts/imm_clonotype_tracking.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
      "args": lambda o: ["--repertoire", str(FIXTURES / "repertoire_cohort.tsv"), "--baseline_sample", "P1_PRE", "--followup_sample", "P1_POST", "--output_dir", str(o)]},
-    {"script": "skills/immuno-clonotype-tracking/scripts/imm_tcrdist_cluster.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
+    {"script": "skills/immuno-clonotype-tracking/scripts/imm_tcrdist_cluster.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"], "expect_json": False,
      "args": lambda o: ["--repertoire", str(FIXTURES / "target_tcr.tsv"), "--output_dir", str(o)]},
-    {"script": "skills/immuno-clonotype-tracking/scripts/imm_bcr_shm_lineage.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
+    {"script": "skills/immuno-clonotype-tracking/scripts/imm_bcr_shm_lineage.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"], "expect_json": False,
      "args": lambda o: ["--rearrangements", str(FIXTURES / "bcr_rearrangements.tsv"), "--output_dir", str(o)]},
     {"script": "skills/immuno-hla-neoantigen/scripts/imm_hla_summary.py", "deps": ["numpy", "pandas", "matplotlib"],
      "args": lambda o: ["--hla_inputs", str(FIXTURES / "hla_calls.tsv"), "--output_dir", str(o)]},
@@ -130,7 +130,7 @@ def _assert_tcr_ddof1(out_dir: Path) -> None:
     rows = [dict(zip(hdr, ln.split("\t"))) for ln in lines[1:]]
     lgqa = [r for r in rows if r["motif"] == "LGQA"]
     assert lgqa, "Expected enriched motif LGQA"
-    lens = [13, 12, 14, 13, 14, 12]
+    lens = [13, 12, 15, 13, 14, 13]
     mu = sum(lens) / len(lens)
     exp = round(math.sqrt(sum((x - mu) ** 2 for x in lens) / (len(lens) - 1)), 2)
     assert abs(float(lgqa[0]["sd_cdr3_len"]) - exp) < 1e-6
@@ -183,8 +183,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

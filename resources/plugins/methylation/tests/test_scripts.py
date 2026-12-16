@@ -108,11 +108,18 @@ SCRIPT_CASES = [
     {"script": "skills/methylation-preprocess/scripts/meth_inspect.R", "deps": ["optparse", "jsonlite", "data.table"],
      "args": lambda o: ["--input", str(FIXTURES / "beta_matrix.tsv"), "--metadata", str(FIXTURES / "sample_metadata.tsv"), "--group_col", "group"]},
     {"script": "skills/methylation-preprocess/scripts/meth_merge.R", "deps": ["optparse", "jsonlite", "data.table"],
-     "args": lambda o: ["--inputs", str(FIXTURES / "beta_matrix.tsv"), "--output_dir", str(o)]},
+     "prep": lambda py, o: [
+         (o / f"S{s}.bismark.cov").write_text(
+             "\n".join(f"chr1\t{1000+i*100}\t{1000+i*100}\t{50+s*5}\t{10+s}\t{10-s}" for i in range(1, 16)) + "\n",
+             encoding="utf-8",
+         )
+         for s in (1, 2, 3)
+     ],
+     "args": lambda o: ["--inputs", f"{o/'S1.bismark.cov'},{o/'S2.bismark.cov'},{o/'S3.bismark.cov'}", "--output_dir", str(o)]},
     {"script": "skills/methylation-preprocess/scripts/meth_qc.R", "deps": ["optparse", "ggplot2", "patchwork", "jsonlite", "data.table"],
      "args": lambda o: ["--matrix", str(FIXTURES / "beta_matrix.tsv"), "--metadata", str(FIXTURES / "sample_metadata.tsv"), "--group_col", "group", "--shape_col", "batch", "--output_dir", str(o)]},
     {"script": "skills/methylation-dmr/scripts/meth_ewas.R", "deps": ["optparse", "limma", "ggplot2", "ggrepel", "jsonlite", "data.table"],
-     "args": lambda o: ["--matrix", str(FIXTURES / "beta_matrix.tsv"), "--metadata", str(FIXTURES / "sample_metadata.tsv"), "--group_col", "group", "--case", "Tumor", "--control", "Control", "--probe_coords", str(FIXTURES / "probe_coords.tsv"), "--output_dir", str(o)]},
+     "args": lambda o: ["--matrix", str(FIXTURES / "beta_matrix.tsv"), "--metadata", str(FIXTURES / "sample_metadata.tsv"), "--trait_col", "group", "--case", "Tumor", "--control", "Control", "--probe_coords", str(FIXTURES / "probe_coords.tsv"), "--output_dir", str(o)]},
     {"script": "skills/methylation-dmr/scripts/meth_dmr.R", "deps": ["optparse", "limma", "ggplot2", "jsonlite", "data.table"],
      "args": lambda o: ["--matrix", str(FIXTURES / "beta_matrix.tsv"), "--metadata", str(FIXTURES / "sample_metadata.tsv"), "--group_col", "group", "--case", "Tumor", "--control", "Control", "--probe_coords", str(FIXTURES / "probe_coords.tsv"), "--output_dir", str(o)]},
     {"script": "skills/methylation-dmr/scripts/meth_clock.R", "deps": ["optparse", "ggplot2", "jsonlite", "data.table"],
@@ -177,8 +184,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

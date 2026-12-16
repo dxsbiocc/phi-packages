@@ -42,11 +42,10 @@ def _run_json(cmd: list[str]) -> dict:
 
 
 class TestSpatialPlugin(unittest.TestCase):
-    def test_01_four_skill_structure_and_click_syntax(self) -> None:
+    def test_01_skill_structure_and_click_syntax(self) -> None:
         self.assertTrue((ST_PLUGIN / "environments" / "pyproject.toml").is_file())
         self.assertTrue((ST_LIB / "_common.py").is_file())
         self.assertTrue((ST_LIB / "readers" / "__init__.py").is_file())
-        self.assertTrue((ST_SKILLS / "spatial-workflow" / "SKILL.md").is_file())
         ast.parse((ST_LIB / "_common.py").read_text(encoding="utf-8"), filename="_common.py")
 
         for skill, scripts in SKILL_SCRIPTS.items():

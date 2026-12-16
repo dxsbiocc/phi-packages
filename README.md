@@ -1,107 +1,145 @@
 # Phi Packages
 
-**中文** | [English](README.en.md)
+**English** | [简体中文](README.zh-CN.md)
 
-Phi 的独立公开内容仓库，保存可安装领域能力的源码。
+[Website](https://phi.omicsagent.cn) · [Registry Index](https://phi.omicsagent.cn/api/registry/index.json) · [Phi Application](https://github.com/dxsbiocc/phi) · [License (MIT)](LICENSE)
 
-## 当前内容
+## About
 
-| 内容 | 数量 |
+**Phi Packages** is the official public content repository for **[Phi](https://phi.omicsagent.cn)**—an AI-native bioinformatics and biomedical research workbench. It maintains the versioned source code, package contracts, vector icons, and verification suites for Phi's installable domain plugins, standalone skills, Model Context Protocol (MCP) connectors, self-hosted omics MCP servers, and Nextflow workflow wrappers.
+
+Learn more, download the desktop application, or browse the live catalog at **[phi.omicsagent.cn](https://phi.omicsagent.cn)**.
+
+## Repository Inventory
+
+| Category | Count |
 | --- | ---: |
-| 独立 skills | 22 |
-| MCP connector 定义 | 32 |
-| Phi 复合插件 | 25 |
-| 插件内 skills | 83 |
-| Wrapper 适配器 | 2213 |
+| Composite Phi plugins | 25 |
+| Skills bundled within plugins | 83 |
+| Standalone skills | 22 |
+| MCP connector definitions | 32 |
+| Self-hosted omics & biomedical MCP servers | 15 |
+| Nextflow wrapper adapters | 2,213 |
 
-### 六大领域能力总览
+Each installable package is versioned independently; repository commits and releases do not require lockstep version bumps across packages.
 
-| 领域 | 复合插件（Plugins） | 对应组学 MCP 服务 | 核心 Skills / Wrappers 能力 |
-| --- | --- | --- | --- |
-| 转录组与单细胞 | `bulk-rna-seq`, `single-cell`, `spatial-transcriptomics` | `transcriptomics`, `omics-sniffer` | 差异表达、scRNA-seq 聚类/注释、空间转录组分析与 nf-core 流程 |
-| 基因组与表观调控 | `genomics`, `single-cell-atac`, `chromatin-profiling`, `methylation`, `statistical-genetics` | `epigenomics`, `clinical-variants`, `gene-pathway` | 变异注释、ENCODE cCRE/保守性/JASPAR motif、ATAC/ChIP-seq、甲基化与 GWAS |
-| 蛋白结构与多组学 | `proteomics`, `protein-design`, `metabolomics`, `multi-omics` | `protein-structure`, `proteomics`, `metabolomics` | UniProt/AlphaFold DB、Foldseek 3D 结构同源检索、蛋白/代谢组定量与多组学整合 |
-| 药物发现与临床转化 | `drug-discovery`, `pharmacogenomics`, `clinical`, `clinical-germline`, `mendelian-randomization` | `drug-chemistry`, `pharmacogenomics`, `cancer-omics`, `clinical-trials` | ChEMBL/PubChem、药物基因组、肿瘤组学、临床试验检索与孟德尔随机化 |
-| 免疫、微生物与湿实验 | `immunoinformatics`, `metagenomics`, `crispr`, `molecular-cloning`, `wetlab-assay` | `omics-sniffer`, `gene-pathway` | 免疫组库与表位分析、宏基因组、CRISPR 筛选、分子克隆与实验设计 |
-| 文献、可视化与平台治理 | `literature-library`, `visualization` | `literature`, `pubmed`, `biorxiv` | 跨库文献与预印本检索、出版级科研绘图、`compute-preflight` 与 `credentials` 安全护栏 |
+## Domain Plugins
 
-### 跨插件端到端工作流矩阵
+All 25 composite plugins under `resources/plugins/` ship with standardized vector icons, domain-specific skills, execution scripts, and curated reference materials.
 
-| 研究场景 | 串联插件 / MCP 链路 | 典型产出 |
+### Transcriptomics, Single-Cell & Spatial
+
+| Icon | Plugin | Paired MCP Servers | Core Capabilities |
+| :---: | --- | --- | --- |
+| <img src="resources/plugins/bulk-rna-seq/icon.svg" width="22" height="22" alt="bulk-rna-seq" /> | [`bulk-rna-seq`](resources/plugins/bulk-rna-seq) | `transcriptomics`, `omics-sniffer` | Differential expression, batch correction, GSEA/ORA, WGCNA, regulon & TME deconvolution |
+| <img src="resources/plugins/single-cell/icon.svg" width="22" height="22" alt="single-cell" /> | [`single-cell`](resources/plugins/single-cell) | `transcriptomics`, `omics-sniffer` | scRNA-seq QC, integration, clustering, annotation, trajectory & cell-cell communication |
+| <img src="resources/plugins/spatial-transcriptomics/icon.svg" width="22" height="22" alt="spatial-transcriptomics" /> | [`spatial-transcriptomics`](resources/plugins/spatial-transcriptomics) | `transcriptomics`, `omics-sniffer` | Spatial domains, SVG detection, deconvolution, ligand-receptor & neighborhood analysis |
+| <img src="resources/plugins/computational-pathology/icon.svg" width="22" height="22" alt="computational-pathology" /> | [`computational-pathology`](resources/plugins/computational-pathology) | `cancer-omics`, `omics-sniffer` | WSI QC & tiling, slide-level pooling, patient-stratified MIL & H&E-spatial registration |
+
+### Genomics & Epigenomic Regulation
+
+| Icon | Plugin | Paired MCP Servers | Core Capabilities |
+| :---: | --- | --- | --- |
+| <img src="resources/plugins/genomics/icon.svg" width="22" height="22" alt="genomics" /> | [`genomics`](resources/plugins/genomics) | `clinical-variants`, `cancer-omics` | Somatic variant & MAF analysis, mutational signatures, CNV, TMB & survival stratification |
+| <img src="resources/plugins/single-cell-atac/icon.svg" width="22" height="22" alt="single-cell-atac" /> | [`single-cell-atac`](resources/plugins/single-cell-atac) | `epigenomics`, `transcriptomics` | scATAC-seq QC, LSI/UMAP, peak calling, motif enrichment, footprinting & gene activity |
+| <img src="resources/plugins/chromatin-profiling/icon.svg" width="22" height="22" alt="chromatin-profiling" /> | [`chromatin-profiling`](resources/plugins/chromatin-profiling) | `epigenomics`, `gene-pathway` | ChIP-seq / CUT&Tag peak QC, spike-in normalization, differential binding & motif discovery |
+| <img src="resources/plugins/methylation/icon.svg" width="22" height="22" alt="methylation" /> | [`methylation`](resources/plugins/methylation) | `epigenomics`, `gene-pathway` | Array/BS-seq QC, DMP/DMR detection, epigenetic clocks, deconvolution & pathway annotation |
+| <img src="resources/plugins/statistical-genetics/icon.svg" width="22" height="22" alt="statistical-genetics" /> | [`statistical-genetics`](resources/plugins/statistical-genetics) | `epigenomics`, `clinical-variants` | GWAS QC & meta-analysis, LD clumping, fine-mapping, colocalization, LDSC & PRS |
+
+### Proteomics, Structure & Multi-Omics
+
+| Icon | Plugin | Paired MCP Servers | Core Capabilities |
+| :---: | --- | --- | --- |
+| <img src="resources/plugins/proteomics/icon.svg" width="22" height="22" alt="proteomics" /> | [`proteomics`](resources/plugins/proteomics) | `proteomics`, `protein-structure` | DIA/TMT quantification, imputation, differential abundance, PTM/kinase & PPI analysis |
+| <img src="resources/plugins/protein-design/icon.svg" width="22" height="22" alt="protein-design" /> | [`protein-design`](resources/plugins/protein-design) | `protein-structure` | UniProt/AlphaFold DB & Foldseek 3D homology search, binder design & structure evaluation |
+| <img src="resources/plugins/metabolomics/icon.svg" width="22" height="22" alt="metabolomics" /> | [`metabolomics`](resources/plugins/metabolomics) | `metabolomics`, `gene-pathway` | LC-MS QC, QC-RLSC drift correction, MS2 matching, isotope tracing & pathway enrichment |
+| <img src="resources/plugins/multi-omics/icon.svg" width="22" height="22" alt="multi-omics" /> | [`multi-omics`](resources/plugins/multi-omics) | `transcriptomics`, `proteomics`, `metabolomics` | MOFA/DIABLO integration, cross-omics correlation, SNF subtyping & consensus clustering |
+
+### Drug Discovery & Clinical Translation
+
+| Icon | Plugin | Paired MCP Servers | Core Capabilities |
+| :---: | --- | --- | --- |
+| <img src="resources/plugins/drug-discovery/icon.svg" width="22" height="22" alt="drug-discovery" /> | [`drug-discovery`](resources/plugins/drug-discovery) | `drug-chemistry`, `protein-structure` | ADMET filtering, scaffold/MMP analysis, docking rescoring, QSAR & hit prioritization |
+| <img src="resources/plugins/pharmacogenomics/icon.svg" width="22" height="22" alt="pharmacogenomics" /> | [`pharmacogenomics`](resources/plugins/pharmacogenomics) | `pharmacogenomics`, `cancer-omics` | Dose-response modeling, drug sensitivity biomarkers, synergy scoring & leak-free CV |
+| <img src="resources/plugins/clinical/icon.svg" width="22" height="22" alt="clinical" /> | [`clinical`](resources/plugins/clinical) | `clinical-trials`, `cancer-omics` | Survival/competing-risk modeling, PSM/IPTW, meta-analysis, RCS, nomograms & sample size |
+| <img src="resources/plugins/clinical-germline/icon.svg" width="22" height="22" alt="clinical-germline" /> | [`clinical-germline`](resources/plugins/clinical-germline) | `clinical-variants`, `pharmacogenomics` | ACMG/AMP classification, trio segregation, SV/CNV interpretation & PGx star-allele calling |
+| <img src="resources/plugins/mendelian-randomization/icon.svg" width="22" height="22" alt="mendelian-randomization" /> | [`mendelian-randomization`](resources/plugins/mendelian-randomization) | `epigenomics`, `clinical-variants` | Instrument harmonization, IVW/Egger/MR-PRESSO, MVMR, Steiger filtering & mediation MR |
+
+### Immunology, Microbiome & Wet-Lab
+
+| Icon | Plugin | Paired MCP Servers | Core Capabilities |
+| :---: | --- | --- | --- |
+| <img src="resources/plugins/immunoinformatics/icon.svg" width="22" height="22" alt="immunoinformatics" /> | [`immunoinformatics`](resources/plugins/immunoinformatics) | `omics-sniffer`, `gene-pathway` | TCR/BCR repertoire diversity, motif enrichment, HLA typing & neoantigen prioritization |
+| <img src="resources/plugins/metagenomics/icon.svg" width="22" height="22" alt="metagenomics" /> | [`metagenomics`](resources/plugins/metagenomics) | `omics-sniffer`, `gene-pathway` | Decontamination, alpha/beta/UniFrac diversity, compositional DA, MAG QC & AMR traits |
+| <img src="resources/plugins/crispr/icon.svg" width="22" height="22" alt="crispr" /> | [`crispr`](resources/plugins/crispr) | `gene-pathway` | sgRNA library design, off-target scoring, screen QC/essentiality, editing & GI analysis |
+| <img src="resources/plugins/molecular-cloning/icon.svg" width="22" height="22" alt="molecular-cloning" /> | [`molecular-cloning`](resources/plugins/molecular-cloning) | `gene-pathway` | Primer/Golden Gate/Gibson design, restriction mapping, codon optimization & Sanger QC |
+| <img src="resources/plugins/wetlab-assay/icon.svg" width="22" height="22" alt="wetlab-assay" /> | [`wetlab-assay`](resources/plugins/wetlab-assay) | `gene-pathway` | qPCR ΔΔCt, ELISA 4PL/5PL standard curves, enzyme kinetics, plate QC & assay power |
+
+### Literature, Visualization & Runtime Guardrails
+
+| Icon | Plugin | Paired MCP Servers | Core Capabilities |
+| :---: | --- | --- | --- |
+| <img src="resources/plugins/literature-library/icon.svg" width="22" height="22" alt="literature-library" /> | [`literature-library`](resources/plugins/literature-library) | `literature`, `pubmed`, `biorxiv` | Multi-database literature/preprint retrieval, citation synthesis & local library indexing |
+| <img src="resources/plugins/visualization/icon.svg" width="22" height="22" alt="visualization" /> | [`visualization`](resources/plugins/visualization) | — | Publication-grade scientific figures, multi-panel layouts & journal-compliant palettes |
+
+## Cross-Plugin End-to-End Workflows
+
+| Research Scenario | Chained Plugins / MCP Servers | Typical Deliverables |
 | --- | --- | --- |
-| 非编码 GWAS 位点到靶基因与调控机制 | `statistical-genetics` → `epigenomics`（cCRE / phyloP / JASPAR）→ `gene-pathway` → `visualization` | 候选增强子、受扰动 TF motif 列表与出版级位点轨图 |
-| 未知蛋白功能与 3D 结构同源挖掘 | `protein-structure`（UniProt / AlphaFold DB / Foldseek 9 库）→ `protein-design` → `drug-chemistry` | 3D 结构同源命中表、功能域注释与候选配体清单 |
-| 肿瘤队列多组学与药物敏感性分层 | `cancer-omics` + `bulk-rna-seq` → `pharmacogenomics` → `clinical-trials` → `visualization` | 分子分型队列、药物基因组证据与在研临床试验对照表 |
-| 单细胞免疫亚群跨组织验证与文献综述 | `omics-sniffer` → `single-cell` → `immunoinformatics` → `literature-library`（PubMed / bioRxiv） | 跨数据集细胞注释结果、标志基因富集与溯源文献综述 |
+| Non-coding GWAS locus to regulatory mechanism | `statistical-genetics` → `epigenomics` (cCRE / phyloP / JASPAR) → `gene-pathway` → `visualization` | Candidate enhancers, disrupted TF motifs, and publication-grade locus figures |
+| 3D structural homology & remote function discovery | `protein-structure` (UniProt / AlphaFold DB / Foldseek) → `protein-design` → `drug-chemistry` | Structural homology hits, domain annotations, and candidate ligand lists |
+| Cancer cohort stratification & drug sensitivity | `cancer-omics` + `bulk-rna-seq` + `computational-pathology` → `pharmacogenomics` → `clinical-trials` → `visualization` | Stratified molecular/histology cohorts, PGx evidence, and active clinical trial tables |
+| Cross-tissue single-cell immune validation | `omics-sniffer` → `single-cell` → `immunoinformatics` → `literature-library` (PubMed / bioRxiv) | Cross-dataset cell annotations, marker enrichment, and provenance-backed literature synthesis |
+
+## Repository Structure
 
 ```text
 resources/
-  skills/                独立技能、参考资料和脚本
-  connectors/            MCP 连接器声明
-  plugins/               Visualization、literature-library、single-cell、single-cell-atac、chromatin-profiling、metagenomics、spatial-transcriptomics、metabolomics、protein-design、bulk-rna-seq、proteomics、genomics、clinical、multi-omics、methylation、mendelian-randomization、pharmacogenomics、crispr、molecular-cloning、wetlab-assay、immunoinformatics、drug-discovery、statistical-genetics 与 clinical-germline 插件及其组件
-  wrappers/              Nextflow module、subworkflow、workflow 和适配器
+  plugins/               25 composite domain plugins (skills, scripts, icons, and per-plugin tests/)
+  skills/                22 standalone skills, references, and scripts
+  connectors/            32 MCP connector manifests and icons
+  wrappers/              2,213 Nextflow module, subworkflow, and workflow adapters
+mcp-servers/             15 self-hosted read-only biomedical & omics MCP servers + HTTPS gateway
+data-pipelines/          Offline Parquet snapshot builders for Omics Sniffer and Pharmacogenomics
 docs/
-  contracts/             Phi 内容契约参考快照
-  design/                内容分发、运行环境和 wrapper 设计
-  decisions/             已记录的分发决策
-  roadmap/               内容分发实施计划参考
-SOURCE.json              导入来源、版本、范围和排除项
+  contracts/             Reference snapshots of Phi package, skill, and wrapper contracts
+  design/                Content distribution, runtime, and wrapper architecture documents
+  decisions/             Recorded distribution decisions
+  roadmap/               Content distribution implementation plans
+SOURCE.json              Import provenance, version, scope, and exclusions
 ```
 
-每个可安装包独立管理版本；仓库的提交或发布版本不要求所有内容包同步升级。
+## Self-Hosted Omics MCP Servers
 
-## 与 Phi 主程序的关系
+`mcp-servers/` contains 15 self-hosted, read-only biomedical and omics MCP servers: transcriptomics & single-cell, cancer omics, epigenomics, proteomics, metabolomics, pharmacogenomics, unified literature, PubMed, bioRxiv & medRxiv, Clinical Trials, clinical variants, protein structure, gene & pathway, drug chemistry, and the cross-repository Omics Sniffer catalog.
 
-主程序仓库：[dxsbiocc/phi](https://github.com/dxsbiocc/phi)。
+All 15 services are exposed under `https://phi.omicsagent.cn/{transcriptomics,cancer,epigenomics,proteomics,metabolomics,pharmacogenomics,literature,pubmed,biorxiv,clinical-trials,variants,structures,pathways,chemistry,omics-sniffer}/mcp` with corresponding connector manifests under `resources/connectors/`. Omics Sniffer and Pharmacogenomics strictly separate code from data by reading read-only Parquet snapshots generated by `data-pipelines/omics-sniffer` and `data-pipelines/pharmacogenomics`. See [mcp-servers/README.md](mcp-servers/README.md) and [data-pipelines/omics-sniffer/README.md](data-pipelines/omics-sniffer/README.md) for local stdio/HTTP, Docker deployment, and Parquet synchronization instructions.
 
-这次导入是当前受 Git 跟踪文件的工作区快照，来源提交及纳入的未提交内容见
-[SOURCE.json](SOURCE.json)。Phi 中可安装的领域内容默认从官网 `phi-site` 提供的标准在线注册表获取。
+## Relationship to the Phi Application
 
-官方软件源 API：`https://phi.omicsagent.cn/api/registry/`（[index.json](https://phi.omicsagent.cn/api/registry/index.json)）。
-浏览目录时获取索引、图标和 connector 元数据；点击安装后才下载对应归档（按 `sha256` 校验）与必要依赖，
-并安装到 `~/.phi` 的受管理路径。
-构建、校验与安装位置见[发布说明](docs/publishing.md)。
-核心运行时代码、安装器、校验器及应用界面留在 Phi 主仓库。
+- **Application repository**: [dxsbiocc/phi](https://github.com/dxsbiocc/phi)
+- **Official website**: [phi.omicsagent.cn](https://phi.omicsagent.cn)
+- **Official registry API**: `https://phi.omicsagent.cn/api/registry/` ([index.json](https://phi.omicsagent.cn/api/registry/index.json))
 
-Phi 官方共享环境和应用级色板由主程序提供，本仓库不复制其核心定义。
-插件自身运行所需的资源仍随插件保存；`docs/` 中的契约和设计为参考快照，
-仍以 Phi 主仓库中的定义为准。
-运行时二进制、环境安装目录、账户凭据及运行产物未导入。
+Catalog browsing fetches the registry index, icons, and connector metadata; installing a package downloads SHA-256-verified archives and required dependencies into managed paths under `~/.phi`. Core runtime code, installers, validators, shared environments, application-level palettes, and the desktop UI remain in the Phi application repository. See [docs/publishing.md](docs/publishing.md) for registry build scripts and installation paths, and [SOURCE.json](SOURCE.json) for import provenance.
 
-## 分发边界
+## Distribution Boundaries & Third-Party Content
 
-本仓库只保存 skill、connector、插件、wrapper 及它们自身必需的资源。
-应用级 `resources/palettes/` 和核心 `resources/runtime/` 不属于内容分发范围。
-差异表达 wrapper 的旧本地镜像目录已移除，其依赖迁移说明见
-[差异表达依赖](resources/wrappers/modules/local/differential-expression/README.md)。
+- **Scope**: This repository distributes only skills, connectors, plugins, wrappers, and their package-local assets. Application-level `resources/palettes/` and core `resources/runtime/` are excluded. Run boundary verification with `node --test tests/content-boundaries.test.mjs`.
+- **Differential-expression wrappers**: The legacy local image directory has been removed; see [differential-expression dependencies](resources/wrappers/modules/local/differential-expression/README.md).
+- **Exclusions**: `resources/plugins/office/` is omitted from public distribution because `skills/xlsx/LICENSE.txt` and `skills/pptx/LICENSE.txt` carry proprietary redistribution restrictions (`skills/pdf/LICENSE.txt` is Apache 2.0). `resources/skills/create-wrapper/` remains in Phi as a built-in engine skill.
+- **Licensing**: Original content authored for this project is licensed under the [MIT License](LICENSE). Imported upstream content (such as nf-core modules and third-party color palettes documented in [NOTICE.md](resources/plugins/visualization/skills/omics-visualization/references/palettes/NOTICE.md)) retains its original licenses, citations, and provenance recorded in [SOURCE.json](SOURCE.json).
 
-边界检查：`node --test tests/content-boundaries.test.mjs`。
+## Content Conventions & Verification
 
-## 导入边界与第三方内容
+- Package manifests conform to the [Package contract](docs/contracts/package.md); standalone skills in `resources/skills/<name>/SKILL.md` conform to the [Skill contract](docs/contracts/skill.md) with directory name matching frontmatter `name`.
+- Wrappers retain their include targets, helper files, and test data alongside adapters.
+- Package-local `icon.svg`, `icon.png`, `icon.webp`, `icon.jpg`, or `icon.jpeg` files travel with packages; see [docs/content-icons.md](docs/content-icons.md) for icon conventions and brand attribution.
+- Do not commit secrets, account credentials, installed environments, or Nextflow run outputs.
+- Verify repository contracts and portability with:
 
-- `resources/plugins/office/` 暂未导入：其中 `skills/xlsx/LICENSE.txt`、`skills/pptx/LICENSE.txt`
-  保留了限制复制和第三方分发的专有许可声明，因此本次未公开分发现有完整 Office 包。
-  `skills/pdf/LICENSE.txt` 是 Apache 2.0；整包排除不表示每个组件采用相同许可。
-  获得相应授权或替换受限组件后，才能把完整包纳入本次公开分发范围。
-  本机已安装的 Office 仍显示在 Phi 的“全部插件”和“已安装”列表中。
-- `resources/skills/create-wrapper/` 留在 Phi：它属于引擎内置创作技能。
-- 保留已导入文件原有的许可证、引用、作者和上游来源记录。本仓库包含 nf-core 等上游内容；
-  导入不改变其原有许可条件。
-- 本仓库中由本项目原创的内容采用 [MIT 许可证](LICENSE)。上述导入的第三方内容不在其内，
-  仍按各自原有的许可证和 [SOURCE.json](SOURCE.json) 记录的来源使用。科研绘图插件的配色目录
-  就是其中一例，见[配色来源声明](resources/plugins/visualization/skills/omics-visualization/references/palettes/NOTICE.md)。
+```bash
+node --test tests/contracts.test.mjs tests/skills.test.mjs tests/plugin-portability.test.mjs tests/content-boundaries.test.mjs
+```
 
-完整边界见 [SOURCE.json](SOURCE.json)，初始快照的检查结果见 [VALIDATION.md](VALIDATION.md)。
-
-## 内容约定
-
-- 尽量沿用现有目录布局及内容格式；包清单遵循 [Package contract](docs/contracts/package.md)。
-- 独立 skill 放在 `resources/skills/<name>/`。`SKILL.md` 遵循 [Skill contract](docs/contracts/skill.md)，目录名等于 frontmatter 的 `name`。
-- Wrapper 保留其 include 目标、辅助文件和测试数据，避免只复制适配器造成依赖丢失。
-- 修改插件时同时核对组件引用；本地 MCP 服务仍在用户机器的受管理环境中运行。
-- 不提交密钥、账户配置、环境安装目录或 Nextflow 运行结果。
-- 包自身的默认 `icon.svg`、`icon.png`、`icon.webp`、`icon.jpg` 或 `icon.jpeg` 随内容分发；约定与现有品牌图标来源见 [内容图标](docs/content-icons.md)。
-
-## 组学 MCP 服务
-
-`mcp-servers/` 是十五个自建的只读生物医学与组学 MCP 服务（转录组与单细胞、癌症组学、表观基因组、蛋白质组、代谢组、药物基因组、统一文献、PubMed、bioRxiv/medRxiv、Clinical Trials、临床变异、蛋白质结构、基因与通路、药物化学，以及跨源公开组学检索引擎 Omics Sniffer），全部十五个服务的公开 HTTPS 网关路径在 `https://phi.omicsagent.cn/{transcriptomics,cancer,epigenomics,proteomics,metabolomics,pharmacogenomics,literature,pubmed,biorxiv,clinical-trials,variants,structures,pathways,chemistry,omics-sniffer}/mcp`，均已在 `resources/connectors/` 配齐英文连接器定义（connector 计数为 32）。Omics Sniffer 与药物基因组服务均严格采用代码与数据分离设计，分别读取 `data-pipelines/omics-sniffer` 与 `data-pipelines/pharmacogenomics` 产出的只读 Parquet 快照。本地 stdio/HTTP、Docker 联合编排与自动同步见 [mcp-servers/README.md](mcp-servers/README.md) 与 [data-pipelines/omics-sniffer/README.md](data-pipelines/omics-sniffer/README.md)。
+See [VALIDATION.md](VALIDATION.md) for initial snapshot validation records.

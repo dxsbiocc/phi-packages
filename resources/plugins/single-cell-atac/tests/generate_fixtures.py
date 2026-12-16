@@ -21,7 +21,7 @@ def main() -> None:
               [[f"chr1:{10000+i*2000}-{10500+i*2000}", "STAT1", 12.5] for i in range(1, 9)])
     write_tsv("gene_tss.tsv", ["gene","chrom","tss"],
               [[f"TG{i}", "chr1", 10200 + i * 2000] for i in range(1, 9)])
-    write_tsv("marker_peaks.tsv", ["peak","cluster","log2fc","fdr"],
+    write_tsv("marker_peaks.tsv", ["region","group","log2fc","fdr"],
               [[f"chr1:{10000+i*2000}-{10500+i*2000}", "C0", 2.1, 0.001] for i in range(1, 9)])
     (FX / "chrom_sizes.tsv").write_text("chr1\t200000\n", encoding="utf-8")
     (FX / "ref_chr1.fa").write_text(">chr1\n" + ("ACGTTTCCGGGAAACTGATG" * 2000) + "\n", encoding="utf-8")

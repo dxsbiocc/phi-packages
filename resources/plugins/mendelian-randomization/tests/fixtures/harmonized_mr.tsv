@@ -1,4 +1,4 @@
-SNP	CHR	BP	EA	OA	EAF	beta_exposure	se_exposure	p_exposure	beta_outcome	se_outcome	p_outcome	n_exposure	n_outcome
+SNP	CHR	BP	EA	OA	EAF	beta_exp	se_exp	p_exp	beta_out	se_out	p_out	n_exp	n_out
 rs100001	1	1250000	A	G	0.353	0.1639	0.0122	1.00e-12	0.0721	0.0254	4.531e-03	100000	120000
 rs100002	1	1500000	A	G	0.216	0.1087	0.0154	1.00e-12	0.0594	0.0183	1.171e-03	100000	120000
 rs100003	1	1750000	A	G	0.327	0.1027	0.0136	1.00e-12	0.0351	0.0202	8.228e-02	100000	120000

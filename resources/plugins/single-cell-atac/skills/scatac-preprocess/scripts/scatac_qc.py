@@ -89,7 +89,7 @@ def main(
 
         # Compute TSSe if fragments exist and tsse is missing
         has_frags = "fragment_paired" in adata.obsm or "fragment_single" in adata.obsm
-        if has_frags and "tsse" not in adata.obs.columns:
+        if has_frags and "tsse" not in list(obs_to_pandas(adata).columns):
             gene_anno = gtf if (gtf and Path(gtf).is_file()) else getattr(snap.genome, genome, None)
             if gene_anno is not None:
                 info("Computing TSS enrichment (TSSe)")

@@ -229,7 +229,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/rnaseq-downstream/scripts/rna_coexpression.R",
-        "deps": ["jsonlite", "data.table", "WGCNA", "ggplot2", "pheatmap"],
+        "deps": ["jsonlite", "data.table", "impute", "WGCNA", "ggplot2", "pheatmap"],
         "args": lambda out: [
             "--input", str(FIXTURES / "expr_matrix.tsv"),
             "--metadata", str(FIXTURES / "sample_metadata.tsv"),
@@ -335,8 +335,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

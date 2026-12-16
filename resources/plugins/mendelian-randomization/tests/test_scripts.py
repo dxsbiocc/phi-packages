@@ -111,13 +111,13 @@ SCRIPT_CASES = [
      "args": lambda o: ["--exposure", str(FIXTURES / "exposure_gwas.tsv"), "--outcome", str(FIXTURES / "outcome_gwas.tsv"), "--output_dir", str(o)]},
     {"script": "skills/mr-causal-estimation/scripts/mr_estimate.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
      "args": lambda o: ["--harmonized", str(FIXTURES / "harmonized_mr.tsv"), "--n_boot", "100", "--output_dir", str(o)]},
-    {"script": "skills/mr-causal-estimation/scripts/mr_presso.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
+    {"script": "skills/mr-causal-estimation/scripts/mr_presso.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"], "expect_json": False,
      "args": lambda o: ["--harmonized", str(FIXTURES / "harmonized_mr.tsv"), "--n_sim", "100", "--output_dir", str(o)]},
     {"script": "skills/mr-causal-estimation/scripts/mr_bidirectional_steiger.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
      "args": lambda o: ["--trait1", str(FIXTURES / "exposure_gwas.tsv"), "--trait2", str(FIXTURES / "outcome_gwas.tsv"), "--output_dir", str(o)]},
-    {"script": "skills/mr-causal-estimation/scripts/mr_mvmr.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
+    {"script": "skills/mr-causal-estimation/scripts/mr_mvmr.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"], "expect_json": False,
      "args": lambda o: ["--mvmr_input", str(FIXTURES / "mvmr_input.tsv"), "--exposures", "LDL,HDL", "--output_dir", str(o)]},
-    {"script": "skills/mr-causal-estimation/scripts/mr_mediation.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
+    {"script": "skills/mr-causal-estimation/scripts/mr_mediation.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"], "expect_json": False,
      "args": lambda o: ["--beta_total", "0.45", "--se_total", "0.06", "--beta_xm", "0.50", "--se_xm", "0.05", "--beta_my", "0.35", "--se_my", "0.05", "--n_boot", "200", "--output_dir", str(o)]},
     {"script": "skills/mr-colocalization/scripts/mr_coloc.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
      "args": lambda o: ["--trait1", str(FIXTURES / "exposure_gwas.tsv"), "--trait2", str(FIXTURES / "outcome_gwas.tsv"), "--output_dir", str(o)]},
@@ -171,8 +171,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

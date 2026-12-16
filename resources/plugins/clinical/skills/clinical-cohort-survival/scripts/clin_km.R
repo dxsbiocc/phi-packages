@@ -171,7 +171,25 @@ gp <- survminer::ggsurvplot(
 
 fig_path <- file.path(opts$output_dir, "km_curve.png")
 open_png_device(fig_path, width = 8.0, height = 6.8, res = 300)
-print(gp, newpage = FALSE)
+km_rendered <- tryCatch({
+  print(gp, newpage = FALSE)
+  TRUE
+}, error = function(e) {
+  # Fallback for ggplot2 >= 4.0 + survminer ribbon aesthetic incompatibility
+  p_fb <- ggplot2::ggplot(curves_df, ggplot2::aes(x = time, y = surv, color = stratum, fill = stratum)) +
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = ci_low, ymax = ci_high), alpha = 0.16, color = NA) +
+    ggplot2::geom_step(linewidth = 0.9) +
+    ggplot2::scale_color_manual(values = pal, name = strata_label) +
+    ggplot2::scale_fill_manual(values = pal, name = strata_label) +
+    ggplot2::labs(
+      x = paste0("Time (", t_lbl, ")"),
+      y = "Survival Probability",
+      title = paste0("Kaplan-Meier Survival by ", strata_label)
+    ) +
+    theme_phi(base_size = 11)
+  print(p_fb)
+  FALSE
+})
 grDevices::dev.off()
 
 art1 <- write_artifact(sum_tsv, "clin_km", "Kaplan-Meier Summary Table", inputs = opts$clinical,

@@ -119,8 +119,9 @@ SCRIPT_CASES = [
      "args": lambda o: ["--compounds", str(FIXTURES / "compounds.tsv"), "--potency_col", "pIC50", "--potency_scale", "pIC50", "--output_dir", str(o)]},
     {"script": "skills/chem-sar-docking/scripts/chem_scaffold_mmp.py", "deps": ["rdkit", "pandas", "numpy", "matplotlib"],
      "args": lambda o: ["--compounds", str(FIXTURES / "compounds.tsv"), "--potency_col", "pIC50", "--potency_scale", "pIC50", "--output_dir", str(o)]},
-    {"script": "skills/chem-sar-docking/scripts/chem_rgroup_freewilson.py", "deps": ["rdkit", "pandas", "numpy", "matplotlib"],
-     "args": lambda o: ["--compounds", str(FIXTURES / "compounds.tsv"), "--potency_col", "pIC50", "--potency_scale", "pIC50", "--core_smarts", "O=C(Nc1ccccc1)c1ccccc1", "--output_dir", str(o)]},
+    {"script": "skills/chem-sar-docking/scripts/chem_rgroup_freewilson.py", "deps": ["rdkit", "pandas", "numpy", "matplotlib"], "expect_json": False,
+     "args": lambda o: ["--compounds", str(FIXTURES / "compounds.tsv"), "--potency_col", "pIC50", "--potency_scale", "pIC50", "--core_smarts", "O=C(Nc1ccccc1)c1ccccc1", "--output_dir", str(o)],
+     "check": lambda payload, o: (_ for _ in ()).throw(AssertionError("no outputs")) if not any(p.is_file() and p.stat().st_size > 0 for p in o.rglob("*")) else None},
 ]
 
 
@@ -171,8 +172,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

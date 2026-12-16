@@ -34,10 +34,10 @@ def main() -> None:
     write_tsv("somatic.maf", maf_hdr, maf_rows)
     write_tsv("clinical.tsv", ["Tumor_Sample_Barcode","group","purity"],
               [[f"TUMOR_{si:02d}", "Responder" if si <= 5 else "NonResponder", round(rng.uniform(0.45, 0.85), 2)] for si in range(1, 11)])
-    # CNV segments
-    seg_rows = [[f"TUMOR_{si:02d}", "chr17", 1000000, 20000000, 500, -0.65 if si <= 5 else 0.05] for si in range(1, 11)] + \
-               [[f"TUMOR_{si:02d}", "chr8", 10000000, 45000000, 800, 0.85 if si >= 5 else 0.1] for si in range(1, 11)]
-    write_tsv("segments.seg", ["Sample","Chromosome","Start","End","Num_Probes","Segment_Mean"], seg_rows)
+    # CNV segments (with allele-specific nMajor/nMinor for HRD scoring)
+    seg_rows = [[f"TUMOR_{si:02d}", "chr17", 1000000, 20000000, 500, -0.65 if si <= 5 else 0.05, 1, 0 if si <= 5 else 1] for si in range(1, 11)] + \
+               [[f"TUMOR_{si:02d}", "chr8", 10000000, 45000000, 800, 0.85 if si >= 5 else 0.1, 3 if si >= 5 else 1, 1] for si in range(1, 11)]
+    write_tsv("segments.seg", ["Sample","Chromosome","Start","End","Num_Probes","Segment_Mean","nMajor","nMinor"], seg_rows)
     # Somatic VCF
     vcf = [
         "##fileformat=VCFv4.2",

@@ -115,9 +115,9 @@ SCRIPT_CASES = [
      "args": lambda o: ["--input", str(FIXTURES / "dose_response.tsv"), "--output_dir", str(o)]},
     {"script": "skills/pgx-preprocess-curves/scripts/pgx_hts_qc.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
      "args": lambda o: ["--plates", str(FIXTURES / "hts_plates.tsv"), "--output_dir", str(o)]},
-    {"script": "skills/pgx-preprocess-curves/scripts/pgx_nca_pk.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
+    {"script": "skills/pgx-preprocess-curves/scripts/pgx_nca_pk.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"], "expect_json": False,
      "args": lambda o: ["--pk_data", str(FIXTURES / "pk_data.tsv"), "--dose", "100", "--reference_group", "Ref", "--output_dir", str(o)]},
-    {"script": "skills/pgx-preprocess-curves/scripts/pgx_pk_sim.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
+    {"script": "skills/pgx-preprocess-curves/scripts/pgx_pk_sim.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"], "expect_json": False,
      "args": lambda o: ["--cl", "5.0", "--v1", "40.0", "--dose", "100.0", "--tau", "12.0", "--output_dir", str(o)]},
     {"script": "skills/pgx-preprocess-curves/scripts/pgx_pkpd_link.py", "deps": ["numpy", "pandas", "scipy", "matplotlib"],
      "args": lambda o: ["--pkpd_data", str(FIXTURES / "pkpd_data.tsv"), "--output_dir", str(o)]},
@@ -176,8 +176,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

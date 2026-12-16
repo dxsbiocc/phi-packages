@@ -1,4 +1,8 @@
 !Series_title	"Test GEO Series"
+!Series_geo_accession	"GSE99999"
+!Series_summary	"Synthetic GEO series matrix for testing"
+!Series_contact_name	"Test,,Author"
+!Series_platform_id	"GPL999"
 !Sample_geo_accession	"GSM1"	"GSM2"	"GSM3"	"GSM4"
 !Sample_title	"Ctrl_1"	"Ctrl_2"	"Case_1"	"Case_2"
 !series_matrix_table_begin

@@ -73,7 +73,7 @@ def main(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     with open_snap(out_p, backed="r+") as adata:
-        if batch_key not in adata.obs.columns:
+        if batch_key not in list(obs_to_pandas(adata).columns):
             raise ValueError(f"batch_key '{batch_key}' not in adata.obs.")
         if "X_spectral" not in adata.obsm:
             raise ValueError("X_spectral missing; run scatac_preprocess first.")
@@ -91,7 +91,17 @@ def main(
         with redirect_to_stderr():
             if method == "harmony":
                 info(f"Running SnapATAC2 Harmony on '{batch_key}'")
-                snap.pp.harmony(adata, batch=batch_key, use_rep="X_spectral", key_added="X_spectral_integrated")
+                try:
+                    snap.pp.harmony(adata, batch=batch_key, use_rep="X_spectral", key_added="X_spectral_integrated")
+                except RuntimeError as exc:
+                    if "dimension cannot be changed" not in str(exc):
+                        raise
+                    import harmonypy as hm
+                    ho = hm.run_harmony(x_before, obs_df, batch_key, random_state=seed)
+                    z_corr = np.asarray(ho.Z_corr, dtype=np.float64)
+                    if z_corr.shape[0] != adata.n_obs and z_corr.shape[1] == adata.n_obs:
+                        z_corr = z_corr.T
+                    adata.obsm["X_spectral_integrated"] = z_corr
             else:
                 info(f"Running SnapATAC2 MNN on '{batch_key}'")
                 snap.pp.mnn_correct(adata, batch=batch_key, use_rep="X_spectral", key_added="X_spectral_integrated")

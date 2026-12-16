@@ -37,7 +37,7 @@ def main() -> None:
         for t in range(0, 151, 5):
             val = req * (1.0 - math.exp(-kobs * t)) if t <= 60 else r60 * math.exp(-kd * (t - 60.0))
             spr_rows.append([t, conc_nm, round(val + rng.gauss(0, 0.3), 3)])
-    write_tsv("spr_sensorgrams.tsv", ["time_s","conc_nM","response_ru"], spr_rows)
+    write_tsv("spr_sensorgrams.tsv", ["time_s","conc_nM","response"], spr_rows)
     write_tsv("growth_curve.tsv", ["time","condition","replicate","od600"],
               [[t, cond, f"R{rep}", round(0.05 + 1.15/(1.0+math.exp(-mu*(t-(8.0 if cond=="WT" else 13.0))))+rng.gauss(0,0.01), 4)]
                for cond, mu in [("WT", 0.45), ("Drug_1uM", 0.22)] for rep in (1,2,3) for t in [0,2,4,6,8,10,12,16,20,24]])

@@ -9,6 +9,8 @@
   file.path(dirname(dirname(dirname(sd))), "lib", "_common.R")
 }
 source(.find_common())
+require_pkg("survival")
+suppressPackageStartupMessages(library(survival))
 require_pkg("timeROC")
 require_pkg("ggplot2")
 
@@ -79,9 +81,9 @@ for (sc in all_scores) {
       auc = round(auc_v, 4),
       ci_low = if (is.finite(lo)) round(lo, 4) else NA_real_,
       ci_high = if (is.finite(hi)) round(hi, 4) else NA_real_,
-      n_cases = as.integer(tr$Stats[j, "Cases"]),
-      n_survivors = as.integer(tr$Stats[j, "Survivors"]),
-      n_censored = as.integer(tr$Stats[j, "Censored"]),
+      n_cases = as.integer(tr$Stats[j, grep("^case", colnames(tr$Stats), ignore.case = TRUE)[[1L]]]),
+      n_survivors = as.integer(tr$Stats[j, grep("^surviv", colnames(tr$Stats), ignore.case = TRUE)[[1L]]]),
+      n_censored = as.integer(tr$Stats[j, grep("^censor", colnames(tr$Stats), ignore.case = TRUE)[[1L]]]),
       stringsAsFactors = FALSE
     )
     if (sc == opts$score_col) {

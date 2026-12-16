@@ -13,7 +13,7 @@ import pandas as pd
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _LIB_DIR = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", "..", "lib"))
 sys.path.insert(0, _LIB_DIR if os.path.isfile(os.path.join(_LIB_DIR, "_common.py")) else _SCRIPT_DIR)
-from _common import emit, handle_errors, info, open_snap, redirect_to_stderr
+from _common import emit, handle_errors, info, obs_to_pandas, open_snap, redirect_to_stderr
 
 
 @click.command()
@@ -35,7 +35,7 @@ def main(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     with open_snap(input_path, backed="r") as adata:
-        if group_by not in adata.obs.columns:
+        if group_by not in list(obs_to_pandas(adata).columns):
             raise ValueError(f"group_by '{group_by}' not in adata.obs.")
         if adata.n_vars == 0:
             raise ValueError("Input .h5ad has 0 features; run scatac_preprocess or scatac_peaks first.")

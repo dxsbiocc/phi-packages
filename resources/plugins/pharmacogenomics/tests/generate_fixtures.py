@@ -51,7 +51,9 @@ def main() -> None:
                for grp in ("Ref", "Test") for s in range(1, 5) for t in [0.25, 0.5, 1, 2, 4, 8, 12, 24]]
     write_tsv("pk_data.tsv", ["subject_id","group","time","conc"], pk_rows)
     # PKPD link
-    write_tsv("pkpd_data.tsv", ["conc","effect"], [[c, round(5.0 + 90.0 * (c**1.3) / (15.0**1.3 + c**1.3) + rng.gauss(0, 1.2), 3)] for c in [0.1,0.5,1,3,10,30,100,300]])
+    write_tsv("pkpd_data.tsv", ["time","conc","effect"],
+              [[t, c, round(5.0 + 90.0 * (c**1.3) / (15.0**1.3 + c**1.3) + rng.gauss(0, 1.2), 3)]
+               for t, c in zip([0.5,1,2,4,6,8,12,24], [0.1,0.5,1,3,10,30,100,300])])
     # Synergy 5x5 matrix
     syn_rows = [["CL01", da, db, round(max(1.0, 100.0 / (1.0 + (da/2.0 + db/3.0 + 0.5*da*db))), 2)]
                 for da in [0.0, 0.5, 1.0, 2.0, 4.0] for db in [0.0, 0.5, 1.0, 2.0, 4.0]]

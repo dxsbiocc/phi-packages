@@ -764,7 +764,7 @@
       "path": "resources/plugins/computational-pathology/",
       "kind": "plugin",
       "license": "MIT",
-      "packageVersion": "0.2.0",
+      "packageVersion": "0.3.0",
       "origin": "Authored in phi-packages. Pure-Python computational pathology Phase 1 plugin (toolPrefix path, agent ComputationalPathology, skills pathology-ingest-qc and pathology-spatial-bridge, 6 Click tools: path_idc_manifest, path_inspect_slide, path_tile_qc, path_register_coords, path_tile_aggregate, path_to_anndata) in plugin:computational-pathology (MIT/BSD prebuilt wheels, zero OpenSlide/JDK/PyTorch/GPL dependency), bridging imaging-data-commons whole-slide images with spatial-transcriptomics (.h5ad) and containerized local/modules/wsi_tiling."
     },
     {

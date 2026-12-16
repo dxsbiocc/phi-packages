@@ -1,5 +1,5 @@
-sample_id	condition	peaks
-ctrl_1	Control	/Users/dengxsh/Downloads/Work/App/phi-packages/resources/plugins/chromatin-profiling/tests/fixtures/ctrl_1.narrowPeak
-ctrl_2	Control	/Users/dengxsh/Downloads/Work/App/phi-packages/resources/plugins/chromatin-profiling/tests/fixtures/ctrl_2.narrowPeak
-treat_1	Treated	/Users/dengxsh/Downloads/Work/App/phi-packages/resources/plugins/chromatin-profiling/tests/fixtures/treat_1.narrowPeak
-treat_2	Treated	/Users/dengxsh/Downloads/Work/App/phi-packages/resources/plugins/chromatin-profiling/tests/fixtures/treat_2.narrowPeak
+SampleID	Condition	Replicate	Peaks	PeakCaller
+ctrl_1	Control	1	/Users/dengxsh/Downloads/Work/App/phi-packages/resources/plugins/chromatin-profiling/tests/fixtures/ctrl_1.narrowPeak	narrow
+ctrl_2	Control	2	/Users/dengxsh/Downloads/Work/App/phi-packages/resources/plugins/chromatin-profiling/tests/fixtures/ctrl_2.narrowPeak	narrow
+treat_1	Treated	1	/Users/dengxsh/Downloads/Work/App/phi-packages/resources/plugins/chromatin-profiling/tests/fixtures/treat_1.narrowPeak	narrow
+treat_2	Treated	2	/Users/dengxsh/Downloads/Work/App/phi-packages/resources/plugins/chromatin-profiling/tests/fixtures/treat_2.narrowPeak	narrow

@@ -72,8 +72,8 @@ if (length(nearest_hits) > 0L) {
   signed_dist[qh] <- (q_mid - t_pos) * st_sgn
 }
 
-in_prom <- S4Vectors::countOverlaps(q_gr, prom_gr, ignore.strand = TRUE) > 0L
-in_body <- S4Vectors::countOverlaps(q_gr, genes_gr, ignore.strand = TRUE) > 0L
+in_prom <- GenomicRanges::countOverlaps(q_gr, prom_gr, ignore.strand = TRUE) > 0L
+in_body <- GenomicRanges::countOverlaps(q_gr, genes_gr, ignore.strand = TRUE) > 0L
 genomic_context <- ifelse(in_prom, "Promoter",
                    ifelse(in_body, "GeneBody",
                    ifelse(!is.na(signed_dist) & signed_dist > 0 & signed_dist <= 2000L, "Downstream", "Distal_Intergenic")))
@@ -121,8 +121,8 @@ if (!is.null(opts$gmt) && nzchar(opts$gmt) && file.exists(opts$gmt) && requireNa
           seqnames = as.character(bg_df[[bg_ch]]),
           ranges = IRanges::IRanges(start = as.integer(bg_df[[bg_st]]), end = as.integer(bg_df[[bg_en]]))
         )
-        bg_in_gene <- (S4Vectors::countOverlaps(bg_gr, prom_gr, ignore.strand = TRUE) > 0L) |
-          (S4Vectors::countOverlaps(bg_gr, genes_gr, ignore.strand = TRUE) > 0L)
+        bg_in_gene <- (GenomicRanges::countOverlaps(bg_gr, prom_gr, ignore.strand = TRUE) > 0L) |
+          (GenomicRanges::countOverlaps(bg_gr, genes_gr, ignore.strand = TRUE) > 0L)
         bg_hits <- GenomicRanges::distanceToNearest(bg_gr[bg_in_gene], tss_gr, ignore.strand = TRUE)
         bg_genes <- unique(genes_gr$symbol[S4Vectors::subjectHits(bg_hits)])
         bg_genes <- bg_genes[!is.na(bg_genes) & nzchar(bg_genes)]

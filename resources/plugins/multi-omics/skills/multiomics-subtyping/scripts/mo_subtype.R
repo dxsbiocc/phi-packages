@@ -105,7 +105,9 @@ eig_est <- tryCatch(SNFtool::estimateNumberOfClustersGivenGraph(W, NUMC = cand_k
 # Distance matrix derived from fused similarity for silhouette & MDS embedding
 W_norm <- W / max(W)
 diag(W_norm) <- 1
-D_fused <- as.dist(pmax(0, 1 - W_norm))
+D_mat <- 1 - W_norm
+D_mat[D_mat < 0] <- 0
+D_fused <- as.dist(D_mat)
 
 sil_scores <- vapply(cand_ks, function(k) {
   cl <- SNFtool::spectralClustering(W, K = k)

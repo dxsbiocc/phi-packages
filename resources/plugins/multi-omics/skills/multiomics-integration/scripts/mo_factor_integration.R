@@ -139,15 +139,28 @@ load_rows <- list()
 for (k in seq_len(ncp)) {
   fk_nm <- paste0("Factor", k)
   for (nm in mod_names) {
-    sub_idx <- feat_origin$modality == nm
+    sub_idx <- which(feat_origin$modality == nm)
+    if (length(sub_idx) == 0L) next
     cids <- feat_origin$col_id[sub_idx]
-    vals <- load_mat[cids, fk_nm]
+    if (all(cids %in% rownames(load_mat))) {
+      vals <- load_mat[cids, fk_nm]
+      feats_k <- feat_origin$feature[sub_idx]
+    } else if (nrow(load_mat) == nrow(feat_origin)) {
+      vals <- load_mat[sub_idx, fk_nm]
+      feats_k <- feat_origin$feature[sub_idx]
+    } else {
+      cids_m <- make.names(cids)
+      keep <- cids_m %in% rownames(load_mat)
+      if (!any(keep)) next
+      vals <- load_mat[cids_m[keep], fk_nm]
+      feats_k <- feat_origin$feature[sub_idx][keep]
+    }
     ord <- order(abs(vals), decreasing = TRUE)
     top_i <- head(ord, as.integer(opts$top_loadings))
     load_rows[[length(load_rows) + 1L]] <- data.frame(
       factor = fk_nm,
       modality = nm,
-      feature = feat_origin$feature[sub_idx][top_i],
+      feature = feats_k[top_i],
       loading = round(vals[top_i], 5),
       stringsAsFactors = FALSE
     )

@@ -104,6 +104,29 @@ def _discover_plugin_scripts() -> list[str]:
     )
     return [p.relative_to(PLUGIN_DIR).as_posix() for p in found]
 
+def _make_mofa_hdf5(dest: Path) -> None:
+    r_code = (
+        f"h5 <- {str(dest)!r}; "
+        "rhdf5::h5createFile(h5); "
+        "for (g in c('views','groups','features','samples','expectations','expectations/Z','expectations/W',"
+        "'variance_explained','variance_explained/r2_per_factor','variance_explained/r2_total','model_options','training_options','data_options')) rhdf5::h5createGroup(h5, g); "
+        "sids <- sprintf('S%02d', 1:16); "
+        "rhdf5::h5write(c('RNA','Prot'), h5, 'views/views'); "
+        "rhdf5::h5write('group1', h5, 'groups/groups'); "
+        "rhdf5::h5write(sprintf('GENE%02d', 1:15), h5, 'features/RNA'); "
+        "rhdf5::h5write(sprintf('PROT%02d', 1:12), h5, 'features/Prot'); "
+        "rhdf5::h5write(sids, h5, 'samples/group1'); "
+        "set.seed(42); "
+        "rhdf5::h5write(matrix(rnorm(48), nrow=16, ncol=3), h5, 'expectations/Z/group1'); "
+        "rhdf5::h5write(matrix(rnorm(45), nrow=15, ncol=3), h5, 'expectations/W/RNA'); "
+        "rhdf5::h5write(matrix(rnorm(36), nrow=12, ncol=3), h5, 'expectations/W/Prot'); "
+        "rhdf5::h5write(matrix(c(25,12,5,18,10,4), nrow=3, ncol=2), h5, 'variance_explained/r2_per_factor/group1'); "
+        "rhdf5::h5write(c(42,32), h5, 'variance_explained/r2_total/group1'); "
+        "rhdf5::h5write(c('gaussian','gaussian'), h5, 'model_options/likelihoods')"
+    )
+    subprocess.run([_detect_rscript(), "-e", r_code], check=True, capture_output=True)
+
+
 SCRIPT_CASES = [
     {"script": "skills/multiomics-preprocess/scripts/mo_inspect.R", "deps": ["optparse", "jsonlite", "data.table"],
      "args": lambda o: ["--matrices", f"rna={FIXTURES / 'rna_matrix.tsv'},prot={FIXTURES / 'prot_matrix.tsv'}", "--metadata", str(FIXTURES / "metadata.tsv"), "--group_col", "group", "--output_dir", str(o)]},
@@ -115,8 +138,9 @@ SCRIPT_CASES = [
      "args": lambda o: ["--matrices", f"rna={FIXTURES / 'rna_matrix.tsv'},prot={FIXTURES / 'prot_matrix.tsv'}", "--metadata", str(FIXTURES / "metadata.tsv"), "--group_col", "group", "--output_dir", str(o)]},
     {"script": "skills/multiomics-integration/scripts/mo_fusion_eval.R", "deps": ["optparse", "glmnet", "pROC", "ggplot2", "patchwork", "jsonlite", "data.table"],
      "args": lambda o: ["--matrices", f"rna={FIXTURES / 'rna_matrix.tsv'},prot={FIXTURES / 'prot_matrix.tsv'}", "--metadata", str(FIXTURES / "metadata.tsv"), "--outcome_col", "outcome", "--positive_class", "Case", "--folds", "4", "--repeats", "2", "--output_dir", str(o)]},
-    {"script": "skills/multiomics-integration/scripts/mo_mofa_downstream.R", "deps": ["optparse", "MOFA2", "ggplot2", "patchwork", "jsonlite", "data.table"],
-     "args": lambda o: ["--model_hdf5", str(o / "model.hdf5"), "--metadata", str(FIXTURES / "metadata.tsv"), "--output_dir", str(o)]},
+    {"script": "skills/multiomics-integration/scripts/mo_mofa_downstream.R", "deps": ["optparse", "MOFA2", "rhdf5", "ggplot2", "patchwork", "jsonlite", "data.table"],
+     "prep": lambda py, o: _make_mofa_hdf5(o / "model.hdf5"),
+     "args": lambda o: ["--model_hdf5", str(o / "model.hdf5"), "--metadata", str(FIXTURES / "metadata.tsv"), "--sample_col", "sample_id", "--output_dir", str(o)]},
     {"script": "skills/multiomics-integration/scripts/mo_pair_assoc.R", "deps": ["optparse", "igraph", "vegan", "ggplot2", "patchwork", "jsonlite", "data.table"],
      "args": lambda o: ["--matrix_x", str(FIXTURES / "rna_matrix.tsv"), "--matrix_y", str(FIXTURES / "prot_matrix.tsv"), "--metadata", str(FIXTURES / "metadata.tsv"), "--group_col", "group", "--output_dir", str(o)]},
     {"script": "skills/multiomics-integration/scripts/mo_pathway_integration.R", "deps": ["optparse", "fgsea", "ggplot2", "jsonlite", "data.table"],
@@ -173,8 +197,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

@@ -114,7 +114,7 @@ def main(
                 if rna_reference:
                     info(f"Transferring labels from scRNA reference {rna_reference}")
                     ref = load_in_memory_adata(rna_reference)
-                    if ref_label_col not in ref.obs.columns:
+                    if ref_label_col not in list(obs_to_pandas(ref).columns):
                         raise ValueError(f"ref_label_col '{ref_label_col}' not in scRNA reference obs.")
                     shared = ga.var_names.intersection(ref.var_names)
                     if len(shared) < 20:

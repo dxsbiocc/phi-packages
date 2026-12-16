@@ -112,6 +112,7 @@ def configure_matplotlib() -> None:
 
     matplotlib.use("Agg", force=True)
     import matplotlib.pyplot as plt
+    import pandas as pd
 
     plt.rcParams.update(
         {
@@ -127,6 +128,7 @@ def configure_matplotlib() -> None:
 
 def save_fig(fig: Any, path: str | Path) -> str:
     import matplotlib.pyplot as plt
+    import pandas as pd
 
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -366,11 +368,12 @@ def get_expression_matrix(adata: Any, layer: str | None = None) -> tuple[Any, st
 def plot_spatial_scatter(adata: Any, color_col: str, out_path: Path, title: str | None = None) -> str:
     """Clean, image-independent spatial coordinate scatter plot (works for Visium, Stereo-seq, Xenium, etc.)."""
     import matplotlib.pyplot as plt
+    import pandas as pd
 
     coords = np.asarray(adata.obsm["spatial"], dtype=np.float64)
     vals = adata.obs[color_col]
     fig, ax = plt.subplots(figsize=(6.2, 5.6))
-    if np.issubdtype(vals.dtype, np.number):
+    if pd.api.types.is_numeric_dtype(vals):
         pts = ax.scatter(coords[:, 0], coords[:, 1], c=vals.to_numpy(dtype=np.float64), cmap="viridis", s=10, edgecolors="none")
         fig.colorbar(pts, ax=ax, label=color_col)
     else:

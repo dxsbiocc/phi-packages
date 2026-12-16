@@ -119,11 +119,21 @@ def _make_atac_h5ad(py_bin: str, dest: Path, mode: str = "standard") -> None:
             "obs = pd.DataFrame({'cell_type': ['Mono']*25 + ['Tcell']*25}, index=[f'A{i}' for i in range(50)]); "
             f"ad.AnnData(X=X, obs=obs, var=pd.DataFrame(index=genes)).write_h5ad({str(dest)!r})"
         )
+    elif mode == "fragments":
+        code = (
+            "import gzip, snapatac2 as snap; from pathlib import Path; "
+            f"dest = Path({str(dest)!r}); fg = dest.parent / 'frags.tsv.gz'; "
+            "fh = gzip.open(fg, 'wt'); "
+            "[fh.write(f'chr1\\t{10000+p*2000+(b%5)*10}\\t{10150+p*2000+(b%5)*10}\\tCELL_{b:02d}\\t1\\n') for b in range(20) for p in range(5)]; "
+            "fh.close(); "
+            "a = snap.pp.import_fragments(fg, chrom_sizes={'chr1': 200000}, file=dest, min_num_fragments=1, sorted_by_barcode=False); "
+            "a.obs['cell_type'] = ['Mono']*10 + ['Tcell']*10; a.obs['leiden'] = ['0']*10 + ['1']*10; a.close()"
+        )
     else:
         code = (
-            "import anndata as ad, numpy as np, pandas as pd; rng = np.random.default_rng(42); "
+            "import anndata as ad, numpy as np, pandas as pd, scipy.sparse as sp; rng = np.random.default_rng(42); "
             "peaks = [f'chr1:{10000+i*2000}-{10500+i*2000}' for i in range(1, 21)]; "
-            "X = rng.poisson(2, size=(50, 20)).astype(float); "
+            "X = sp.csr_matrix(rng.poisson(2, size=(50, 20)).astype(np.float32)); "
             "obs = pd.DataFrame({'cell_type': ['Mono']*25 + ['Tcell']*25, 'leiden': ['0']*25 + ['1']*25, 'batch': ['B1']*25 + ['B2']*25}, index=[f'A{i}' for i in range(50)]); "
             "adata = ad.AnnData(X=X, obs=obs, var=pd.DataFrame(index=peaks)); "
             "adata.obsm['X_spectral'] = rng.normal(0, 1, size=(50, 8)); "
@@ -143,15 +153,15 @@ SCRIPT_CASES = [
     {"script": "skills/scatac-preprocess/scripts/scatac_integrate.py", "deps": ["click", "anndata", "snapatac2", "numpy", "pandas", "matplotlib"],
      "prep": lambda py, o: _make_atac_h5ad(py, o / "in.h5ad"), "args": lambda o: ["--input", str(o / "in.h5ad"), "--batch_key", "batch", "--output", str(o / "int.h5ad"), "--output_dir", str(o)]},
     {"script": "skills/scatac-peaks-annotation/scripts/scatac_peaks.py", "deps": ["click", "anndata", "snapatac2", "numpy", "pandas", "matplotlib"],
-     "prep": lambda py, o: _make_atac_h5ad(py, o / "in.h5ad"), "args": lambda o: ["--input", str(o / "in.h5ad"), "--output", str(o / "peaks.h5ad"), "--output_dir", str(o), "--chrom_sizes", str(FIXTURES / "chrom_sizes.tsv")]},
+     "prep": lambda py, o: _make_atac_h5ad(py, o / "in.h5ad", mode="fragments"), "args": lambda o: ["--input", str(o / "in.h5ad"), "--output", str(o / "peaks.h5ad"), "--output_dir", str(o), "--chrom_sizes", str(FIXTURES / "chrom_sizes.tsv")]},
     {"script": "skills/scatac-peaks-annotation/scripts/scatac_markers.py", "deps": ["click", "anndata", "snapatac2", "numpy", "pandas", "matplotlib"],
      "prep": lambda py, o: _make_atac_h5ad(py, o / "in.h5ad"), "args": lambda o: ["--input", str(o / "in.h5ad"), "--group_by", "cell_type", "--output_dir", str(o)]},
     {"script": "skills/scatac-peaks-annotation/scripts/scatac_annotate.py", "deps": ["click", "anndata", "snapatac2", "numpy", "pandas", "matplotlib"],
-     "prep": lambda py, o: _make_atac_h5ad(py, o / "in.h5ad"), "args": lambda o: ["--input", str(o / "in.h5ad"), "--output", str(o / "ann.h5ad"), "--output_dir", str(o), "--group_by", "leiden"]},
+     "prep": lambda py, o: _make_atac_h5ad(py, o / "in.h5ad", mode="fragments"), "args": lambda o: ["--input", str(o / "in.h5ad"), "--output", str(o / "ann.h5ad"), "--output_dir", str(o), "--group_by", "leiden"]},
     {"script": "skills/scatac-regulatory/scripts/scatac_egrn.py", "deps": ["click", "anndata", "numpy", "pandas", "scipy", "matplotlib"],
      "prep": lambda py, o: _make_atac_h5ad(py, o / "gene.h5ad", mode="gene"),
      "args": lambda o: ["--gene_matrix", str(o / "gene.h5ad"), "--peak2gene", str(FIXTURES / "peak2gene.tsv"), "--motif_matches", str(FIXTURES / "motif_matches.tsv"), "--min_targets", "5", "--output_dir", str(o)]},
-    {"script": "skills/scatac-regulatory/scripts/scatac_motif.py", "deps": ["click", "numpy", "pandas", "scipy", "matplotlib"],
+    {"script": "skills/scatac-regulatory/scripts/scatac_motif.py", "deps": ["click", "snapatac2", "numpy", "pandas", "scipy", "matplotlib"],
      "args": lambda o: ["--markers", str(FIXTURES / "marker_peaks.tsv"), "--fasta", str(FIXTURES / "ref_chr1.fa"), "--output_dir", str(o)]},
     {"script": "skills/scatac-regulatory/scripts/scatac_peak2gene.py", "deps": ["click", "anndata", "numpy", "pandas", "scipy", "matplotlib"],
      "prep": lambda py, o: (_make_atac_h5ad(py, o / "peak.h5ad"), _make_atac_h5ad(py, o / "gene.h5ad", mode="gene")),
@@ -192,6 +202,16 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         if miss:
             return "SKIP", f"missing python pkgs: {', '.join(miss)}"
         exe = py_bin
+    elif mode == "fragments":
+        code = (
+            "import gzip, snapatac2 as snap; from pathlib import Path; "
+            f"dest = Path({str(dest)!r}); fg = dest.parent / 'frags.tsv.gz'; "
+            "fh = gzip.open(fg, 'wt'); "
+            "[fh.write(f'chr1\\t{10000+p*2000+(b%5)*10}\\t{10150+p*2000+(b%5)*10}\\tCELL_{b:02d}\\t1\\n') for b in range(20) for p in range(5)]; "
+            "fh.close(); "
+            "a = snap.pp.import_fragments(fg, chrom_sizes={'chr1': 200000}, file=dest, min_num_fragments=1, sorted_by_barcode=False); "
+            "a.obs['cell_type'] = ['Mono']*10 + ['Tcell']*10; a.obs['leiden'] = ['0']*10 + ['1']*10; a.close()"
+        )
     else:
         miss = _missing_r_pkgs(r_bin, case.get("deps", []))
         if miss:
@@ -212,8 +232,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

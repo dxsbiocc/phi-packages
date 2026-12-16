@@ -120,7 +120,8 @@ def _make_sc_h5ad(py_bin: str, dest: Path, mode: str = "standard") -> None:
             "X = rng.poisson(3, size=(80, len(genes))).astype(float); "
             "X[:40, :7] += 12; X[40:, 7:10] += 12; "
             "obs = pd.DataFrame({'cell_type': ['T_cell']*40 + ['Monocyte']*40, 'leiden': ['0']*40 + ['1']*40, "
-            "'sample': (['S1','S2','S3','S4']*20), 'condition': ['Ctrl']*20 + ['Case']*20 + ['Ctrl']*20 + ['Case']*20, "
+            "'sample': ['S1']*10 + ['S2']*10 + ['S3']*10 + ['S4']*10 + ['S1']*10 + ['S2']*10 + ['S3']*10 + ['S4']*10, "
+            "'condition': ['Ctrl']*20 + ['Case']*20 + ['Ctrl']*20 + ['Case']*20, "
             "'batch': ['B1']*40 + ['B2']*40, 'perturbation': ['NT']*40 + ['STAT1_KO']*40}, index=[f'CELL_{i:03d}' for i in range(80)]); "
             "adata = ad.AnnData(X=X, obs=obs, var=pd.DataFrame(index=genes)); "
             "adata.obsm['X_pca'] = rng.normal(0, 1, size=(80, 10)); "
@@ -162,7 +163,8 @@ SCRIPT_CASES = [
     {"script": "skills/scrnaseq-downstream/scripts/sc_regulon.py", "deps": ["click", "anndata", "numpy", "pandas", "scipy", "matplotlib", "seaborn"],
      "prep": lambda py, o: _make_sc_h5ad(py, o / "in.h5ad"), "args": lambda o: ["--input", str(o / "in.h5ad"), "--network", str(FIXTURES / "regulon_network.tsv"), "--group_by", "cell_type", "--min_targets", "3", "--output_dir", str(o)]},
     {"script": "skills/scrnaseq-downstream/scripts/sc_trajectory.py", "deps": ["click", "anndata", "scanpy", "numpy", "pandas", "scipy", "matplotlib"],
-     "prep": lambda py, o: _make_sc_h5ad(py, o / "in.h5ad"), "args": lambda o: ["--input", str(o / "in.h5ad"), "--group_by", "cell_type", "--root_cluster", "T_cell", "--output_dir", str(o)]},
+     "prep": lambda py, o: (_make_sc_h5ad(py, o / "in.h5ad"), subprocess.run([py, "-c", f"import scanpy as sc; a=sc.read_h5ad({str(o/'in.h5ad')!r}); sc.pp.neighbors(a, use_rep='X_pca', n_neighbors=8); a.write_h5ad({str(o/'in.h5ad')!r})"], check=True)),
+     "args": lambda o: ["--input", str(o / "in.h5ad"), "--group_by", "cell_type", "--root_cluster", "T_cell", "--output_dir", str(o)]},
 ]
 
 
@@ -213,8 +215,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

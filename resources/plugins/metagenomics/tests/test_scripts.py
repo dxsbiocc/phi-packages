@@ -108,12 +108,12 @@ def _discover_plugin_scripts() -> list[str]:
 SCRIPT_CASES = [
     {
         "script": "skills/metagenomics-profiling/scripts/mg_inspect.R",
-        "deps": ["jsonlite"],
+        "deps": ["optparse", "jsonlite"],
         "args": lambda out: ["--input_dir", str(FIXTURES / "bracken_reports")],
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_merge.R",
-        "deps": ["jsonlite", "data.table"],
+        "deps": ["optparse", "jsonlite", "data.table"],
         "args": lambda out: [
             "--input_dir", str(FIXTURES / "bracken_reports"),
             "--format", "bracken", "--output_dir", str(out),
@@ -121,7 +121,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_decontam.R",
-        "deps": ["jsonlite", "data.table", "decontam", "ggplot2"],
+        "deps": ["optparse", "jsonlite", "data.table", "decontam", "ggplot2"],
         "args": lambda out: [
             "--input", str(FIXTURES / "taxa_counts.tsv"),
             "--metadata", str(FIXTURES / "sample_metadata.tsv"),
@@ -131,7 +131,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_diversity.R",
-        "deps": ["jsonlite", "data.table", "vegan", "ggplot2", "patchwork"],
+        "deps": ["optparse", "jsonlite", "data.table", "vegan", "ggplot2", "patchwork"],
         "args": lambda out: [
             "--input", str(FIXTURES / "taxa_counts.tsv"),
             "--metadata", str(FIXTURES / "sample_metadata.tsv"),
@@ -141,7 +141,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_differential.R",
-        "deps": ["jsonlite", "data.table", "ggplot2", "ggrepel"],
+        "deps": ["optparse", "jsonlite", "data.table", "ggplot2", "ggrepel"],
         "args": lambda out: [
             "--input", str(FIXTURES / "taxa_counts.tsv"),
             "--metadata", str(FIXTURES / "sample_metadata.tsv"),
@@ -152,7 +152,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_hurdle_da.R",
-        "deps": ["jsonlite", "data.table", "ggplot2", "ggrepel"],
+        "deps": ["optparse", "jsonlite", "data.table", "ggplot2", "ggrepel"],
         "args": lambda out: [
             "--input", str(FIXTURES / "taxa_counts.tsv"),
             "--metadata", str(FIXTURES / "sample_metadata.tsv"),
@@ -162,10 +162,17 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_classify.R",
-        "deps": ["jsonlite", "data.table", "ranger", "pROC", "ggplot2", "patchwork"],
+        "deps": ["optparse", "jsonlite", "data.table", "ranger", "pROC", "ggplot2", "patchwork"],
+        "prep": lambda py, out: (out / "binary_meta.tsv").write_text(
+            "\n".join(
+                ln for ln in (FIXTURES / "sample_metadata.tsv").read_text(encoding="utf-8").splitlines()
+                if not ln.startswith("NEG_")
+            ) + "\n",
+            encoding="utf-8",
+        ),
         "args": lambda out: [
             "--input", str(FIXTURES / "taxa_counts.tsv"),
-            "--metadata", str(FIXTURES / "sample_metadata.tsv"),
+            "--metadata", str(out / "binary_meta.tsv"),
             "--sample_col", "sample_id", "--group_col", "group",
             "--positive_class", "Case", "--folds", "3", "--num_trees", "50",
             "--output_dir", str(out),
@@ -173,7 +180,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_function.R",
-        "deps": ["jsonlite", "data.table"],
+        "deps": ["optparse", "jsonlite", "data.table"],
         "args": lambda out: [
             "--input", str(FIXTURES / "humann_pathways.tsv"),
             "--norm", "relab", "--output_dir", str(out),
@@ -181,7 +188,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_network.R",
-        "deps": ["jsonlite", "data.table", "igraph", "ggplot2"],
+        "deps": ["optparse", "jsonlite", "data.table", "igraph", "ggplot2"],
         "args": lambda out: [
             "--input", str(FIXTURES / "taxa_counts.tsv"),
             "--min_prevalence", "0.2", "--min_abs_r", "0.3",
@@ -190,7 +197,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-profiling/scripts/mg_plot.R",
-        "deps": ["jsonlite", "data.table", "ggplot2", "pheatmap", "RColorBrewer"],
+        "deps": ["optparse", "jsonlite", "data.table", "ggplot2", "pheatmap", "RColorBrewer"],
         "args": lambda out: [
             "--input", str(FIXTURES / "taxa_counts.tsv"),
             "--metadata", str(FIXTURES / "sample_metadata.tsv"),
@@ -200,7 +207,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-amplicon/scripts/mg_unifrac.R",
-        "deps": ["jsonlite", "data.table", "ape", "GUniFrac", "vegan", "ggplot2"],
+        "deps": ["optparse", "jsonlite", "data.table", "ape", "GUniFrac", "vegan", "ggplot2"],
         "args": lambda out: [
             "--asv_table", str(FIXTURES / "taxa_counts.tsv"),
             "--tree", str(FIXTURES / "asv_tree.nwk"),
@@ -211,7 +218,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-mag/scripts/mg_mag_qc.R",
-        "deps": ["jsonlite", "data.table", "ggplot2"],
+        "deps": ["optparse", "jsonlite", "data.table", "ggplot2"],
         "args": lambda out: [
             "--checkm", str(FIXTURES / "checkm_summary.tsv"),
             "--quast", str(FIXTURES / "quast_summary.tsv"),
@@ -220,7 +227,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-mag/scripts/mg_mag_table.R",
-        "deps": ["jsonlite", "data.table", "ggplot2"],
+        "deps": ["optparse", "jsonlite", "data.table", "ggplot2"],
         "args": lambda out: [
             "--qc_table", str(FIXTURES / "mag_qc_table.tsv"),
             "--gtdb", str(FIXTURES / "gtdbtk_summary.tsv"),
@@ -231,7 +238,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-mag/scripts/mg_mag_function.R",
-        "deps": ["jsonlite", "data.table"],
+        "deps": ["optparse", "jsonlite", "data.table"],
         "args": lambda out: [
             "--eggnog_dir", str(FIXTURES / "eggnog_dir"),
             "--output_dir", str(out),
@@ -239,7 +246,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-mag/scripts/mg_mag_traits.R",
-        "deps": ["jsonlite", "data.table", "pheatmap"],
+        "deps": ["optparse", "jsonlite", "data.table", "pheatmap"],
         "args": lambda out: [
             "--ko_matrix", str(FIXTURES / "ko_matrix.tsv"),
             "--amr_table", str(FIXTURES / "amr_table.tsv"),
@@ -248,7 +255,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/metagenomics-mag/scripts/mg_mag_tree.R",
-        "deps": ["jsonlite", "ape", "ggtree", "ggplot2"],
+        "deps": ["optparse", "jsonlite", "ape", "ggtree", "ggplot2"],
         "args": lambda out: [
             "--tree", str(FIXTURES / "mag_tree.nwk"),
             "--output_dir", str(out),
@@ -304,8 +311,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

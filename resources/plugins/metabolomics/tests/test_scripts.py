@@ -143,7 +143,7 @@ SCRIPT_CASES = [
             "--input", str(FIXTURES / "feature_table.tsv"),
             "--metadata", str(FIXTURES / "sample_metadata.tsv"),
             "--sample_col", "sample_id", "--group_col", "group",
-            "--impute", "halfmin", "--normalize", "pqn", "--transform", "log2",
+            "--impute", "half_min", "--normalize", "pqn", "--transform", "log2",
             "--output_dir", str(out),
         ],
     },
@@ -196,7 +196,7 @@ SCRIPT_CASES = [
         "args": lambda out: [
             "--input", str(FIXTURES / "feature_table.tsv"),
             "--compound_db", str(FIXTURES / "compound_db.tsv"),
-            "--polarity", "positive", "--ppm", "15", "--output_dir", str(out),
+            "--polarity", "pos", "--ppm", "15", "--output_dir", str(out),
         ],
     },
     {
@@ -214,7 +214,7 @@ SCRIPT_CASES = [
         "args": lambda out: [
             "--input", str(FIXTURES / "univariate_table.tsv"),
             "--mapping", str(FIXTURES / "pathway_map.tsv"),
-            "--id_col", "compound_id", "--mode", "ora", "--min_set_size", "2",
+            "--id_col", "compound_id", "--mode", "ids", "--min_set_size", "2",
             "--output_dir", str(out),
         ],
     },
@@ -286,8 +286,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

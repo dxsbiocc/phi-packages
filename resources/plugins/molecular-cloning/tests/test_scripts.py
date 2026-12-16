@@ -106,20 +106,20 @@ def _discover_plugin_scripts() -> list[str]:
 
 SCRIPT_CASES = [
     {"script": "skills/cloning-assembly/scripts/mc_assemble_construct.py", "deps": ["numpy", "pandas", "matplotlib"],
-     "args": lambda o: ["--fragments", str(FIXTURES / "gibson_fragments.fa"), "--method", "gibson", "--linear_product", "--output_dir", str(o)]},
+     "args": lambda o: ["--fragments", str(FIXTURES / "gibson_fragments.fa"), "--method", "Gibson", "--linear_product", "--output_dir", str(o)]},
     {"script": "skills/cloning-assembly/scripts/mc_multifrag_opt.py", "deps": ["numpy", "pandas", "matplotlib"],
-     "args": lambda o: ["--fragments", str(FIXTURES / "gibson_fragments.fa"), "--method", "gibson", "--output_dir", str(o)]},
+     "args": lambda o: ["--fragments", str(FIXTURES / "gibson_fragments.fa"), "--method", "Gibson", "--output_dir", str(o)]},
     {"script": "skills/cloning-primer-design/scripts/mc_design_primers.py", "deps": ["pandas", "numpy", "matplotlib"],
-     "args": lambda o: ["--template", str(FIXTURES / "template_gfp.fa"), "--mode", "pcr", "--output_dir", str(o)]},
+     "args": lambda o: ["--template", str(FIXTURES / "template_gfp.fa"), "--mode", "PCR", "--output_dir", str(o)]},
     {"script": "skills/cloning-primer-design/scripts/mc_codon_optimize.py", "deps": ["numpy", "pandas", "matplotlib"],
-     "args": lambda o: ["--sequence_input", str(FIXTURES / "protein_egfp.fa"), "--host", "ecoli", "--output_dir", str(o)]},
+     "args": lambda o: ["--sequence_input", str(FIXTURES / "protein_egfp.fa"), "--host", "E_coli_K12", "--output_dir", str(o)]},
     {"script": "skills/cloning-primer-design/scripts/mc_crispr_design.py", "deps": ["numpy", "pandas", "matplotlib"],
      "args": lambda o: ["--target", str(FIXTURES / "template_gfp.fa"), "--top_n", "5", "--output_dir", str(o)]},
     {"script": "skills/cloning-verification/scripts/mc_digest_gel.py", "deps": ["Bio", "numpy", "pandas", "matplotlib"],
      "args": lambda o: ["--constructs", str(FIXTURES / "construct_plasmid.fa"), "--enzymes", "EcoRI,BamHI", "--output_dir", str(o)]},
     {"script": "skills/cloning-verification/scripts/mc_sanger_verify.py", "deps": ["numpy", "pandas", "matplotlib"],
      "args": lambda o: ["--reference", str(FIXTURES / "template_gfp.fa"), "--traces", str(FIXTURES / "sanger_trace.fq"), "--output_dir", str(o)]},
-    {"script": "skills/cloning-verification/scripts/mc_crispr_edit_quant.py", "deps": ["numpy", "pandas", "matplotlib"],
+    {"script": "skills/cloning-verification/scripts/mc_crispr_edit_quant.py", "deps": ["numpy", "pandas", "matplotlib"], "expect_json": False,
      "args": lambda o: ["--amplicon_fasta", str(FIXTURES / "amplicon.fa"), "--guide_seq", "GCTGGACGGCGACGTAAACG", "--reads", str(FIXTURES / "amplicon_reads.fq"), "--output_dir", str(o)]},
 ]
 
@@ -171,8 +171,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 

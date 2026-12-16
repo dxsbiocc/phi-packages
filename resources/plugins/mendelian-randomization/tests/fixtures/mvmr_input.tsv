@@ -1,4 +1,4 @@
-SNP	beta_LDL	se_LDL	beta_HDL	se_HDL	beta_outcome	se_outcome
+SNP	beta_LDL	se_LDL	beta_HDL	se_HDL	beta_out	se_out
 rs100001	0.1639	0.0122	0.1314	0.0122	0.0721	0.0254
 rs100002	0.1087	0.0154	0.1004	0.0154	0.0594	0.0183
 rs100003	0.1027	0.0136	0.1248	0.0136	0.0351	0.0202

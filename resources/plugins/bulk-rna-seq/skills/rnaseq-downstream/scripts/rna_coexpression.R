@@ -104,9 +104,10 @@ if (!is.null(opts$power) && is.finite(opts$power)) {
 }
 
 # Build co-expression modules via WGCNA::blockwiseModules
-# Save & restore cor because WGCNA expects cor = WGCNA::cor
-old_cor <- cor
-cor <- WGCNA::cor
+# Temporarily bind cor = WGCNA::cor in .GlobalEnv because WGCNA expects it
+had_global_cor <- exists("cor", envir = .GlobalEnv, inherits = FALSE)
+old_cor <- if (had_global_cor) get("cor", envir = .GlobalEnv, inherits = FALSE) else NULL
+assign("cor", WGCNA::cor, envir = .GlobalEnv)
 net <- tryCatch(
   suppressWarnings(WGCNA::blockwiseModules(
     datExpr,
@@ -121,7 +122,9 @@ net <- tryCatch(
     maxBlockSize = max(5000L, ncol(datExpr) + 100L),
     verbose = 0
   )),
-  finally = { cor <<- old_cor }
+  finally = {
+    if (had_global_cor) assign("cor", old_cor, envir = .GlobalEnv) else if (exists("cor", envir = .GlobalEnv, inherits = FALSE)) rm("cor", envir = .GlobalEnv)
+  }
 )
 
 module_colors <- as.character(net$colors)

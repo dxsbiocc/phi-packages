@@ -14,7 +14,7 @@ import pandas as pd
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _LIB_DIR = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", "..", "lib"))
 sys.path.insert(0, _LIB_DIR if os.path.isfile(os.path.join(_LIB_DIR, "_common.py")) else _SCRIPT_DIR)
-from _common import emit, handle_errors, info, open_snap, redirect_to_stderr, resolve_chrom_sizes
+from _common import emit, handle_errors, info, obs_to_pandas, open_snap, redirect_to_stderr, resolve_chrom_sizes
 
 
 @click.command()
@@ -53,7 +53,7 @@ def main(
     sizes = resolve_chrom_sizes(genome, chrom_sizes)
 
     with open_snap(out_p, backed="r+") as adata:
-        if group_by not in adata.obs.columns:
+        if group_by not in list(obs_to_pandas(adata).columns):
             raise ValueError(f"group_by '{group_by}' not in adata.obs.")
         if "fragment_paired" not in adata.obsm and "fragment_single" not in adata.obsm:
             raise ValueError("MACS3 peak calling requires fragment data in adata.obsm; import fragments.tsv.gz first.")

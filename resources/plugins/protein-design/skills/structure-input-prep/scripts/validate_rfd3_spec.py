@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 from _common import emit  # noqa: E402
 from inspect_structure import inspect_structure  # noqa: E402
 
-FIXED_SEG_RE = re.compile(r"^([A-Za-z][A-Za-z0-9]?)(-?\d+)(?:-(-?\d+))?$")
+FIXED_SEG_RE = re.compile(r"^([A-Za-z]+)(-?\d+)(?:-(-?\d+))?$")
 DESIGN_SEG_RE = re.compile(r"^(\d+)(?:-(\d+))?$")
 
 

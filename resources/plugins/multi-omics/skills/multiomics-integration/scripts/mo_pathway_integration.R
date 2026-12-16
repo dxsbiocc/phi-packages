@@ -75,7 +75,8 @@ set.seed(42L)
 fg_list <- list()
 for (nm in mod_names) {
   ranks <- sort(pick_rank_vec(de_paths[[nm]]), decreasing = TRUE)
-  fg <- suppressWarnings(fgsea::fgseaMultilevel(pathways = pathways, stats = ranks, minSize = 10L, maxSize = 500L))
+  fg <- suppressWarnings(fgsea::fgseaMultilevel(pathways = pathways, stats = ranks, minSize = 3L, maxSize = 500L))
+  if (is.null(fg) || nrow(fg) == 0L) next
   fg_df <- data.frame(
     pathway = fg$pathway,
     modality = nm,

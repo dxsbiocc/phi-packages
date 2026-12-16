@@ -1,4 +1,4 @@
-peak	cluster	log2fc	fdr
+region	group	log2fc	fdr
 chr1:12000-12500	C0	2.1	0.001
 chr1:14000-14500	C0	2.1	0.001
 chr1:16000-16500	C0	2.1	0.001

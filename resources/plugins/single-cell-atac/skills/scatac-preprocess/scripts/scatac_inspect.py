@@ -12,7 +12,7 @@ import click
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _LIB_DIR = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", "..", "..", "lib"))
 sys.path.insert(0, _LIB_DIR if os.path.isfile(os.path.join(_LIB_DIR, "_common.py")) else _SCRIPT_DIR)
-from _common import emit, handle_errors, info, load_in_memory_adata, open_snap, redirect_to_stderr, resolve_chrom_sizes
+from _common import emit, handle_errors, info, load_in_memory_adata, obs_to_pandas, open_snap, redirect_to_stderr, resolve_chrom_sizes
 
 
 def _detect_input_kind(path: Path) -> str:
@@ -75,7 +75,7 @@ def main(
                 try:
                     n_cells = int(adata.n_obs)
                     n_features = int(adata.n_vars)
-                    obs_cols = list(adata.obs.columns)
+                    obs_cols = list(obs_to_pandas(adata).columns)
                     obsm_keys = list(adata.obsm.keys())
                     uns_keys = list(adata.uns.keys())
                     has_fragments = "fragment_paired" in adata.obsm or "fragment_single" in adata.obsm
@@ -88,7 +88,7 @@ def main(
         with open_snap(p, backed="r") as adata:
             n_cells = int(adata.n_obs)
             n_features = int(adata.n_vars)
-            obs_cols = list(adata.obs.columns)
+            obs_cols = list(obs_to_pandas(adata).columns)
             obsm_keys = list(adata.obsm.keys())
             uns_keys = list(adata.uns.keys())
             has_fragments = "fragment_paired" in obsm_keys or "fragment_single" in obsm_keys
@@ -96,7 +96,7 @@ def main(
         adata = load_in_memory_adata(p)
         n_cells = int(adata.n_obs)
         n_features = int(adata.n_vars)
-        obs_cols = list(adata.obs.columns)
+        obs_cols = list(obs_to_pandas(adata).columns)
         obsm_keys = list(adata.obsm.keys())
         uns_keys = list(adata.uns.keys())
         if output_path:

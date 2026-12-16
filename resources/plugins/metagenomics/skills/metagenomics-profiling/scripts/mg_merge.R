@@ -57,6 +57,25 @@ for (f in files) {
       t_names <- sub(paste0("^", mpa_prefix), "", last_tok[keep])
       sample_vecs[[sname]] <- tapply(vals[keep], t_names, sum, na.rm = TRUE)
     }
+  } else if (fmt == "bracken") {
+    # Standard 7-column Bracken output: name, taxonomy_id, taxonomy_lvl, kraken_assigned_reads, added_reads, new_est_reads, fraction_total_reads
+    df <- tryCatch(data.table::fread(f, sep = "\t", header = TRUE, data.table = FALSE, quote = ""), error = function(e) NULL)
+    if (is.null(df) || ncol(df) < 6L) next
+    lc <- tolower(colnames(df))
+    lvl_i <- match("taxonomy_lvl", lc)
+    name_i <- match("name", lc)
+    val_i <- if (tolower(opts$value_col) == "pct") match("fraction_total_reads", lc) else match("new_est_reads", lc)
+    if (is.na(lvl_i)) lvl_i <- 3L
+    if (is.na(name_i)) name_i <- 1L
+    if (is.na(val_i)) val_i <- 6L
+    rk <- toupper(trimws(as.character(df[[lvl_i]])))
+    keep <- rk == rank_code
+    if (any(keep)) {
+      t_names <- trimws(as.character(df[[name_i]][keep]))
+      vals <- suppressWarnings(as.numeric(df[[val_i]][keep]))
+      ok <- is.finite(vals) & nzchar(t_names)
+      if (any(ok)) sample_vecs[[sname]] <- tapply(vals[ok], t_names[ok], sum, na.rm = TRUE)
+    }
   } else {
     # Standard 6-column Kraken2 report: pct, clade_reads, taxon_reads, rank, taxid, name
     df <- tryCatch(data.table::fread(f, sep = "\t", header = FALSE, data.table = FALSE, quote = ""), error = function(e) NULL)

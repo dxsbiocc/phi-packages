@@ -33,7 +33,13 @@ def _load_drug_matrix(path: str, sample_col: str, drug_col: str, metric_col: str
     raw = read_table(path)
     cols_lower = {c.lower(): c for c in raw.columns}
 
-    s_col = sample_col or cols_lower.get("sample") or cols_lower.get("cell_line") or cols_lower.get("depmap_id")
+    s_col = (
+        sample_col
+        or cols_lower.get("sample_id")
+        or cols_lower.get("sample")
+        or cols_lower.get("cell_line")
+        or cols_lower.get("depmap_id")
+    )
     d_col = drug_col or cols_lower.get("drug") or cols_lower.get("compound") or cols_lower.get("drug_name")
     m_col = (
         metric_col

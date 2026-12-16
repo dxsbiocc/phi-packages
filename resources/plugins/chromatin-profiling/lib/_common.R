@@ -444,7 +444,8 @@ harmonize_seqlevels <- function(gr, target_seqnames) {
 load_sample_sheet <- function(data_path, sample_sheet_path = NULL, build_dba = TRUE) {
   path <- if (!is.null(sample_sheet_path) && nzchar(sample_sheet_path)) sample_sheet_path else data_path
   if (!file.exists(path)) fail("sample sheet not found: ", path)
-  sheet <- utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE, comment.char = "")
+  sep_ch <- if (grepl("\\.(tsv|tab|txt)$", path, ignore.case = TRUE)) "\t" else ","
+  sheet <- utils::read.table(path, sep = sep_ch, header = TRUE, stringsAsFactors = FALSE, check.names = FALSE, comment.char = "", quote = "\"")
   required <- c("SampleID", "Condition", "Replicate", "Peaks", "PeakCaller")
   missing <- setdiff(required, colnames(sheet))
   if (length(missing) > 0L) {

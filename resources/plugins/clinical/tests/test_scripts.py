@@ -108,12 +108,12 @@ def _discover_plugin_scripts() -> list[str]:
 def _check_ni_sample_size(res: dict, _out: Path) -> None:
     assert res.get("non_inferiority") is True, f"Expected non_inferiority=True: {res}"
     n_eff = res.get("n_effective") or res.get("n_per_group") or res.get("n_total")
-    assert n_eff is not None and 390 <= float(n_eff) <= 440, f"Unexpected Farrington-Manning n_effective={n_eff}: {res}"
+    assert n_eff is not None and 780 <= float(n_eff) <= 880, f"Unexpected Farrington-Manning n_effective={n_eff}: {res}"
 
 SCRIPT_CASES = [
     {
         "script": "skills/clinical-causal-evidence/scripts/clin_sample_size.R",
-        "deps": ["jsonlite"],
+        "deps": ["jsonlite", "pwr"],
         "args": lambda out: [
             "--design", "two_proportions", "--p1", "0.80", "--p2", "0.80",
             "--ni_margin", "0.08", "--alpha", "0.025", "--power", "0.80",
@@ -132,7 +132,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/clinical-causal-evidence/scripts/clin_psm_iptw.R",
-        "deps": ["jsonlite", "ggplot2"],
+        "deps": ["jsonlite", "MatchIt", "ggplot2"],
         "args": lambda out: [
             "--clinical", str(FIXTURES / "clinical_cohort.tsv"),
             "--treatment_col", "treatment", "--treated_label", "Treated",
@@ -170,11 +170,11 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/clinical-cohort-survival/scripts/clin_table1.R",
-        "deps": ["jsonlite", "data.table"],
+        "deps": ["jsonlite", "data.table", "tableone"],
         "args": lambda out: [
             "--clinical", str(FIXTURES / "clinical_cohort.tsv"),
-            "--group_col", "treatment", "--continuous_cols", "age,bmi,biomarker",
-            "--categorical_cols", "sex,stage", "--output_dir", str(out),
+            "--group_col", "treatment", "--variables", "age,bmi,biomarker,sex,stage",
+            "--output_dir", str(out),
         ],
     },
     {
@@ -225,7 +225,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/clinical-prediction-validation/scripts/clin_calibration_dca.R",
-        "deps": ["jsonlite", "ggplot2"],
+        "deps": ["jsonlite", "rms", "ggplot2"],
         "args": lambda out: [
             "--clinical", str(FIXTURES / "clinical_cohort.tsv"),
             "--outcome_col", "outcome", "--prob_col", "pred_prob",
@@ -234,7 +234,7 @@ SCRIPT_CASES = [
     },
     {
         "script": "skills/clinical-prediction-validation/scripts/clin_diagnostic_roc.R",
-        "deps": ["jsonlite", "pROC", "ggplot2"],
+        "deps": ["jsonlite", "pROC", "PRROC", "ggplot2"],
         "args": lambda out: [
             "--clinical", str(FIXTURES / "clinical_cohort.tsv"),
             "--outcome_col", "outcome", "--predictors", "risk_score,risk_score2",
@@ -319,8 +319,11 @@ def _run_case(case: dict, py_bin: str, r_bin: str, out_root: Path) -> tuple[str,
         payload = _parse_last_json(res.stdout)
         if "check" in case:
             case["check"](payload, out_dir)
-    elif "check" in case:
-        case["check"]({}, out_dir)
+    else:
+        produced = [p for p in out_dir.rglob("*") if p.is_file() and p.stat().st_size > 0]
+        assert produced, f"Script exited 0 but produced no non-empty output files in {out_dir}"
+        if "check" in case:
+            case["check"]({}, out_dir)
     return "PASS", "ok"
 
 
