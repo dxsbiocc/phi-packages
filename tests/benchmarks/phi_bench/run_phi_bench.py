@@ -103,8 +103,8 @@ def run_skill_execution_suite() -> dict[str, Any]:
         else:
             cmpd = tdir / "compounds.tsv"
             cmpd.write_text("compound_id\tsmiles\nC1\tCCO\nC2\tOCC\n", encoding="utf-8")
-            r3 = _run_tool(CHEM_STD_SCRIPT, ["--input", str(cmpd), "--output_dir", str(tdir / "chem_out")], cwd=tdir)
-            passed_3 = r3.get("tool") == "chem_standardize" and r3.get("n_unique_parents", 0) == 1
+            r3 = _run_tool(CHEM_STD_SCRIPT, ["--compounds", str(cmpd), "--output_dir", str(tdir / "chem_out")], cwd=tdir)
+            passed_3 = r3.get("tool") == "chem_standardize" and r3.get("n_output", 0) == 1
             cases.append({"id": "chem_canonical_dedup", "passed": passed_3, "tool": "chem_standardize"})
 
     n_pass = sum(1 for c in cases if c["passed"])

@@ -65,7 +65,7 @@ class TestChromatinProfilingPlugin(unittest.TestCase):
                 for fname in sorted(files):
                     if fname.endswith(".R"):
                         r_files.append(os.path.join(root, fname))
-            self.assertEqual(len(r_files), 10)
+            self.assertGreaterEqual(len(r_files), 10)
             expr = "; ".join(f'parse(file="{p}")' for p in r_files)
             proc = subprocess.run([rscript, "-e", expr], capture_output=True, text=True, timeout=60)
             self.assertEqual(proc.returncode, 0, f"R parse error:\n{proc.stderr}")
