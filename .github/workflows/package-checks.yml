@@ -31,7 +31,7 @@ jobs:
       - name: Install lightweight scientific Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pandas scipy scikit-learn matplotlib pyyaml jsonschema pytest
+          pip install numpy pandas scipy scikit-learn matplotlib pyyaml jsonschema pytest click
       - name: Run Python plugin end-to-end and regression tests
         env:
           MPLBACKEND: Agg
@@ -74,18 +74,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: mamba-org/setup-micromamba@v2
-        with:
-          environment-name: phi-chem-ci
-          create-args: >-
-            --file resources/plugins/drug-discovery/environments/drug-discovery/locks/linux-x64.txt
+      - uses: astral-sh/setup-uv@v5
       - name: Run drug-discovery RDKit locked environment tests
-        shell: bash -el {0}
         env:
           MPLBACKEND: Agg
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          micromamba activate phi-chem-ci
-          python tests/test_drug_discovery_plugin.py -v
+          uv run --project resources/plugins/drug-discovery/environments python tests/test_drug_discovery_plugin.py -v
 
   protein-design-plugin-tests:
     runs-on: ubuntu-latest
@@ -117,8 +112,13 @@ jobs:
       - name: Run single-cell-atac uv environment tests
         env:
           MPLBACKEND: Agg
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          uv run --project resources/plugins/single-cell-atac/environments python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
+          uv venv --python 3.12 /tmp/scatac-ci-venv
+          DEPS=$(python3 -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/single-cell-atac/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
+          printf '%s\n' "$DEPS" > /tmp/scatac-reqs.txt
+          uv pip install --python /tmp/scatac-ci-venv/bin/python -r /tmp/scatac-reqs.txt
+          /tmp/scatac-ci-venv/bin/python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
 
   spatial-plugin-tests:
     runs-on: ubuntu-latest
@@ -128,8 +128,13 @@ jobs:
       - name: Run spatial-transcriptomics uv environment tests
         env:
           MPLBACKEND: Agg
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          uv run --project resources/plugins/spatial-transcriptomics/environments python tests/test_spatial_plugin.py -v
+          uv venv --python 3.12 /tmp/spatial-ci-venv
+          DEPS=$(python3 -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/spatial-transcriptomics/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
+          printf '%s\n' "$DEPS" > /tmp/spatial-reqs.txt
+          uv pip install --python /tmp/spatial-ci-venv/bin/python -r /tmp/spatial-reqs.txt
+          /tmp/spatial-ci-venv/bin/python tests/test_spatial_plugin.py -v
 
   chip-plugin-tests:
     runs-on: ubuntu-latest
@@ -139,7 +144,23 @@ jobs:
         with:
           environment-name: phi-chip-ci
           create-args: >-
-            --file resources/plugins/chromatin-profiling/environments/chromatin-profiling/locks/linux-x64.txt
+            -c conda-forge -c bioconda
+            r-base=4.5
+            bioconductor-diffbind
+            bioconductor-csaw
+            bioconductor-chipseeker
+            bioconductor-deseq2
+            bioconductor-edger
+            bioconductor-genomicranges
+            bioconductor-genomicalignments
+            bioconductor-rsamtools
+            bioconductor-rtracklayer
+            bioconductor-genomicfeatures
+            bioconductor-txdbmaker
+            bioconductor-biostrings
+            bioconductor-complexheatmap
+            r-ggplot2 r-ragg r-rcolorbrewer r-dplyr r-tidyr r-readr r-tibble
+            r-jsonlite r-ggupset r-ggrepel r-patchwork r-optparse r-openssl r-data.table
       - name: Install pinned R sourcePackages and run chromatin-profiling tests
         shell: bash -el {0}
         run: |
@@ -147,4 +168,4 @@ jobs:
           curl -fsSL https://codeload.github.com/Bioconductor/GenomeInfoDbData/tar.gz/b5339e03cc0c9c188e773a7ec2b80a146601595a -o /tmp/GenomeInfoDbData.tar.gz
           echo "1eccebf119d4de560b4f601eddb863436889630fdee3d0185f89e32ca4e14125  /tmp/GenomeInfoDbData.tar.gz" | sha256sum -c -
           R CMD INSTALL --no-multiarch /tmp/GenomeInfoDbData.tar.gz
-          python tests/test_chromatin_and_scatac_plugins.py TestChromatinProfilingPlugin -v
+          python3 tests/test_chromatin_and_scatac_plugins.py TestChromatinProfilingPlugin -v
