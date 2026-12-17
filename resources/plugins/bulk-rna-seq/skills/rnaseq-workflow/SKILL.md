@@ -49,7 +49,7 @@ Verify `genome.fa`, `genes.gtf`, and `tx2gene.tsv` exist in `outdir` after `wrap
 
 ### When to Use
 - Inputs are raw `FASTQ` files requiring adapter trimming, alignment, and gene/transcript quantification.
-- Run `sys_check_resources` (`compute-preflight`) first whenever raw FASTQ/BAM exceeds 5 GB.
+- Run `compute-preflight` (`scripts/check_resources.py`) first whenever raw FASTQ/BAM exceeds 5 GB.
 
 ### How to Use
 1. Prepare `samplesheet.csv` (leave `fastq_2` empty for single-end; use `auto` if strandedness is unknown):

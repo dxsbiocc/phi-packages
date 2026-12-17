@@ -6,6 +6,7 @@ description: 'Turn saved papers into a readable wiki: write each paper''s summar
   searching, importing or exporting papers; that is manage-library.'
 phi:
   environment: phi:python@1
+  tools: ./tools.yaml
   attachTo:
   - LiteratureLibrary
 ---

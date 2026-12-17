@@ -16,6 +16,3 @@ components:
     - skills/assay-qpcr
     - skills/assay-immunoassay
     - skills/assay-kinetics
-environments:
-  wetlab-assay:
-    pyproject: environments/pyproject.toml

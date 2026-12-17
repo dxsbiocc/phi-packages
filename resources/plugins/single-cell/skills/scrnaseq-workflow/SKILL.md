@@ -48,7 +48,7 @@ Verify `genome.fa` and `genes.gtf` exist in `outdir` after `wrapper_wait`.
 
 ### When to Use
 - Inputs are raw single-cell `FASTQ` files (10x Chromium v2/v3, Smart-seq, Drop-seq, etc.) requiring barcode extraction, UMI deduplication, alignment, and cell-by-gene count matrix generation.
-- Run `sys_check_resources` (`compute-preflight`) first whenever raw FASTQ exceeds 5 GB.
+- Run `compute-preflight` (`scripts/check_resources.py`) first whenever raw FASTQ exceeds 5 GB.
 
 ### How to Use
 1. Prepare `samplesheet.csv`:

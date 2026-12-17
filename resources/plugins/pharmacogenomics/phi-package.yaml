@@ -16,6 +16,3 @@ components:
     - skills/pgx-preprocess-curves
     - skills/pgx-synergy
     - skills/pgx-biomarker-cohort
-environments:
-  pharmacogenomics:
-    pyproject: environments/pyproject.toml

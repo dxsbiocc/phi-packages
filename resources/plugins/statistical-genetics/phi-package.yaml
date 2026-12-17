@@ -16,6 +16,3 @@ components:
     - skills/gwas-preprocess-meta
     - skills/gwas-heritability-finemap
     - skills/gwas-prs
-environments:
-  statistical-genetics:
-    pyproject: environments/pyproject.toml

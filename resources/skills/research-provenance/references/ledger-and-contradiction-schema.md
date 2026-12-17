@@ -119,9 +119,42 @@ Load this reference when initializing, updating, or auditing `research_ledger.js
       "verdict": "reconciled_by_context",
       "resolution_note": "72 h and Day-9 timepoints + phospho-AXL ELISA (wa_immunoassay_curve) scheduled to verify delayed protein/activity accumulation."
     }
-  ]
+  ],
+  "publishing": {
+    "paper_type": "discovery",
+    "terminology": {
+      "locked": {
+        "EGFR-TKI": "epidermal growth factor receptor tyrosine kinase inhibitor",
+        "DTP": "drug-tolerant persister"
+      },
+      "proposed": {}
+    },
+    "citation_audit": {
+      "audit_artifact": "citation_audit.json",
+      "entries": [
+        {
+          "cite_key": "zhang2012axl",
+          "l1_exists": true,
+          "l2_metadata_match": "VERIFIED",
+          "l3_claim_alignment": "supported"
+        }
+      ]
+    }
+  }
 }
 ```
+
+### Optional `publishing` Block Contract
+
+The `publishing` object is **optional** (existing ledgers without it remain 100% valid). When populated during manuscript drafting, polishing, or pre-submission audit:
+
+- `paper_type`: One of `discovery`, `methods`, `resource`, `clinical`, `review` (matching `manuscript-writing/references/paper-types.md`).
+- `terminology.locked`: Author-approved canonical terms and abbreviations enforced across `manuscript-writing` (both `draft` and `polish` modes) and `paper-to-slides`. Never silently rename a locked term.
+- `terminology.proposed`: Newly introduced or candidate terms awaiting author confirmation before promotion to `locked`.
+- `citation_audit`: Summary pointer to `lit_verify_citations` output (`citation_audit.json`) with three orthogonal verification levels:
+  - `l1_exists` (boolean): Bibliographic record resolves in PubMed / Crossref / OpenAlex / arXiv.
+  - `l2_metadata_match` (`VERIFIED` | `DOI_MISMATCH` | `PREPRINT_UPGRADED` | `UNVERIFIED` | `FABRICATED`): Deterministic metadata status from `lit_verify_citations`.
+  - `l3_claim_alignment` (`supported` | `overstated` | `misattributed` | `unchecked`): Semantic faithfulness of the manuscript sentence to the cited paper's actual finding.
 
 ## 2. `PROVENANCE.md` Human-Audit Layout
 

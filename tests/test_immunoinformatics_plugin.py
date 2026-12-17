@@ -88,8 +88,9 @@ class TestImmunoinformaticsContract(unittest.TestCase):
         for sname in ['immuno-repertoire-qc', 'immuno-clonotype-tracking', 'immuno-hla-neoantigen']:
             self.assertIn(f"- skills/{sname}", manifest)
 
-        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/Immunoinformatics.md", "environments/pyproject.toml", "environments/uv.lock"):
+        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/Immunoinformatics.md"):
             self.assertTrue((PLUGIN_DIR / req).is_file(), f"missing {req}")
+        self.assertFalse((PLUGIN_DIR / "environments").exists(), "lightweight phi:base@1 plugin must not keep redundant environments/")
         for reserved in ("mcp", "wrappers", "orchestrator"):
             self.assertFalse((PLUGIN_DIR / reserved).exists(), f"reserved dir {reserved} exists")
 

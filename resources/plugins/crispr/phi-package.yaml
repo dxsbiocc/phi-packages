@@ -16,6 +16,3 @@ components:
     - skills/crispr-guide-design
     - skills/crispr-screen-analysis
     - skills/crispr-editing-quant
-environments:
-  crispr:
-    pyproject: environments/pyproject.toml

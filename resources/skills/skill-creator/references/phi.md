@@ -35,7 +35,7 @@ Do not put Phi keys beside `name`. Unknown top-level keys are warnings and are i
 
 A skill with no scripts must not declare `phi.environment`. A skill whose `scripts/` contains `.py`, `.R`, `.r`, `.sh`, `.js`, `.mjs`, or `.pl` must declare one. Prefer an official environment such as `phi:python@1` or `phi:r@1`. Use `./environment.yml` only with a lock for `darwin-arm64`, `darwin-x64`, and `linux-x64`.
 
-Script tools (`phi.scripts`) also need `phi.toolPrefix` on a standalone skill. The prefix matches `^[a-z][a-z0-9]{1,11}$` and is not `skill`, `env`, `http`, `wrapper`, `agent`, `db`, or `mcp`. Inside a plugin, omit `toolPrefix` and use the plugin's prefix.
+Standalone skills keep `phi` frontmatter minimal (`phi.environment` only when scripts exist; no `phi.scripts`, `toolPrefix`, or `attachTo`) and document script CLI flags in `SKILL.md` for on-demand execution via `skill_run`. Plugin-bundled skills register permanent tools via `phi.tools: ./tools.yaml` and inherit the plugin's `toolPrefix` (never declaring `toolPrefix` inside a plugin skill).
 
 ## Checklist
 
@@ -46,12 +46,12 @@ Reject the skill until every applicable line is true.
 - `metadata`, when present, is a map of strings. No secrets, credentials, or machine-local paths.
 - `references/` and `assets/` are not executed and are not treated as extra skills.
 - `SKILL.md` links to supporting files with paths relative to the skill root.
-- No script files and no `phi.scripts`: omit `phi` entirely, or omit `environment`.
+- No script files under `scripts/`: omit `phi` entirely, or omit `environment`.
 - Any script file under `scripts/`: set `phi.environment` to `phi:<name>@<major>`, `plugin:<name>`, `project:<name>`, or `./environment.yml`.
 - `./environment.yml` has `name`, `channels`, and `dependencies`, and `locks/darwin-arm64.txt`, `locks/darwin-x64.txt`, and `locks/linux-x64.txt` exist.
 - `skill_run` paths stay inside `scripts/`. Do not tell the agent to execute `references/` or `assets/`.
-- When `phi.scripts` is set, a standalone skill sets `phi.toolPrefix` and a plugin skill does not. Each entry has `name`, `description`, `run`, `args`, and `approval` (`read` or `write`). `args` is a JSON Schema object with `additionalProperties: false`. Successful stdout is one JSON object.
-- `README.md` and `README.en.md` standalone skill counts match the number of directories in `resources/skills/`.
+- Standalone skills must not declare `phi.scripts`, `phi.toolPrefix`, or `phi.attachTo`. Plugin skills with `tools.yaml` must declare `phi.tools: ./tools.yaml` and omit `toolPrefix`. Successful script stdout is one JSON object.
+- `README.md`, `README.zh-CN.md`, and `SOURCE.json` standalone skill counts match the number of directories in `resources/skills/`.
 - Do not add a row to a local routing table. `find-skills` searches the public ecosystem with `npx skills find`.
 - Do not add `phi-package.yaml` unless the package needs a title, dependency, or requirement the generated manifest cannot express.
 - `node --test tests/skills.test.mjs tests/content-boundaries.test.mjs tests/content-icons.test.mjs` passes.

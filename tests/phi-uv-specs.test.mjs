@@ -10,7 +10,7 @@ const pySpecs = [
 ].sort()
 
 test('all Python environments have uv pyproject.toml specs with no-build enforced', () => {
-  assert.equal(pySpecs.length, 14, `expected 14 Python uv specs, found ${pySpecs.length}`)
+  assert.equal(pySpecs.length, 6, `expected 6 Python uv specs, found ${pySpecs.length}`)
 
   for (const file of pySpecs) {
     const raw = readFileSync(file, 'utf8')
@@ -36,7 +36,7 @@ test('spatial-transcriptomics configures dl.omicsagent.cn pypi-gapfill find-link
   assert.match(raw, /https:\/\/dl\.omicsagent\.cn\/pypi-gapfill\//)
 })
 
-test('phi:base@1 ships unified Python uv spec + cross-platform lock and consolidates 16 lightweight plugins', () => {
+test('phi:base@1 ships unified Python uv spec + cross-platform lock and consolidates 8 lightweight plugins', () => {
   const baseSpec = join(ROOT, 'resources/environments/phi-base/pyproject.toml')
   const baseLock = join(ROOT, 'resources/environments/phi-base/uv.lock')
   assert.ok(existsSync(baseSpec), 'phi-base pyproject.toml must exist')
@@ -76,6 +76,11 @@ test('phi:base@1 ships unified Python uv spec + cross-platform lock and consolid
     'wetlab-assay'
   ]
   for (const plugin of lightweightPlugins) {
+    assert.equal(
+      existsSync(join(ROOT, 'resources/plugins', plugin, 'environments')),
+      false,
+      `${plugin}: lightweight phi:base@1 plugin must not keep redundant environments/`
+    )
     const skillFiles = globSync(join(ROOT, 'resources/plugins', plugin, 'skills/*/SKILL.md'))
     assert.ok(skillFiles.length > 0, `${plugin}: expected at least one SKILL.md`)
     let execSkillCount = 0

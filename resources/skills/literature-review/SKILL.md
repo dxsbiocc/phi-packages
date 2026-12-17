@@ -2,7 +2,7 @@
 name: literature-review
 description: Perform both deep critical paper reading (1 to 4 papers, figure-by-figure evidence chain and appraisal) and multi-study systematic or scoping literature synthesis (5+ studies, evidence matrix, contradiction reconciliation, and gap analysis). Routes retrieval via Phi literature tools (lit_get, lit_search, lit_query, lit_curate) or PubMed/bioRxiv MCPs and enforces strict Abstract-Only and No-Retrieval Stop Gates plus retraction/preprint checks. Use for 论文精读, 读论文, 文献综述, 文献调研, 证据矩阵, paper critique, systematic review, and scoping review. Not for full original manuscript drafting (use manuscript-writing) or pre-submission refereeing of your own manuscript (use manuscript-review).
 license: MIT
-metadata: {"version": "1.1.0", "category": "文献与基金", "license": "MIT"}
+metadata: {"version": "1.1.1", "category": "文献与基金", "stage": "文献证据", "license": "MIT"}
 ---
 
 # Critical Paper Reading & Systematic Literature Review

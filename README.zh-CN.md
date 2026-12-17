@@ -16,7 +16,7 @@
 | --- | ---: |
 | Phi 复合领域插件 | 25 |
 | 插件内置 Skills | 83 |
-| 独立 Skills | 22 |
+| 独立 Skills | 20 |
 | MCP Connector 定义 | 32 |
 | 自建只读组学 / 生物医学 MCP 服务 | 15 |
 | Nextflow Wrapper 适配器 | 2,213 |
@@ -96,7 +96,7 @@
 ```text
 resources/
   plugins/               25 个复合领域插件（技能、脚本、图标与各插件独立 tests/）
-  skills/                22 个独立技能、参考资料与脚本
+  skills/                20 个独立技能、参考资料与脚本
   connectors/            32 个 MCP 连接器清单与图标
   wrappers/              2,213 个 Nextflow module、subworkflow 与 workflow 适配器
 mcp-servers/             15 个自建只读生物医学与组学 MCP 服务及 HTTPS 网关

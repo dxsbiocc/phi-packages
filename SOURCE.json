@@ -8,7 +8,7 @@
     "resources/connectors/cbioportal/phi-package.yaml"
   ],
   "counts": {
-    "standaloneSkills": 22,
+    "standaloneSkills": 20,
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
@@ -88,7 +88,8 @@
     "Added local/modules/sra_fastq_fetch (counts.wrapperAdapters 2208 to 2209): resumable multi-mirror SRA/ENA/GEO FASTQ bulk downloader resolving GSE/GSM/PRJNA/SRP/SRX/SRR/ERR/DRR accessions with ENA HTTPS -> AWS S3 ODP -> NCBI prefetch failover, HTTP Range resume, MD5 & gzip integrity checks, 10x --include-technical support, per-run flock locking, idempotent existing_dir reuse, and samplesheet.csv / run_metadata.tsv / download_manifest.json emission; clarified non-overlapping scopes across pysradb, reference_genome_fetch, fastq_download_prefetch_fasterqdump_sratools, fastqdl, and geofetch.",
     "Completed Phase 2 security, preflight, and skill-authoring upgrades (counts.standaloneSkills 19 to 21): added zero-leakage credentials protocol skill (resources/skills/credentials/) and pure-stdlib cross-platform compute resource preflight skill (resources/skills/compute-preflight/, toolPrefix sys, sys_check_resources), refactored resources/skills/skill-creator/SKILL.md to be 100% Phi-native with Rule 1 reuse checks against docs/catalog-graph.json, added preflight and anti-hallucination guardrails across core workflow skills, and added static security boundary assertions in tests/content-boundaries.test.mjs.",
     "Added NCI Imaging Data Commons (IDC) MCP connector (resources/connectors/imaging-data-commons/, Streamable HTTP https://api.imaging.datacommons.cancer.gov/mcp, auth: none, counts.connectors 31 to 32) and vendored the official upstream imaging-data-commons skill v1.9.0 (https://github.com/ImagingDataCommons/imaging-data-commons-skill, MIT, commit e68606778115947ebb65dfcd963e5a4ea66725d7, counts.standaloneSkills 21 to 22) with phi: { environment: phi:python@1 } for its stdlib check_version.py script.",
-    "Added computational-pathology Phase 1 plugin (0.1.0, toolPrefix path, agent ComputationalPathology, skills pathology-ingest-qc and pathology-spatial-bridge, 6 pure-Python Click tools) and containerized local/modules/wsi_tiling Nextflow wrapper (counts.plugins 24 to 25, counts.wrapperAdapters 2209 to 2210) bridging imaging-data-commons WSI downloads with spatial-transcriptomics (.h5ad)."
+    "Added computational-pathology Phase 1 plugin (0.1.0, toolPrefix path, agent ComputationalPathology, skills pathology-ingest-qc and pathology-spatial-bridge, 6 pure-Python Click tools) and containerized local/modules/wsi_tiling Nextflow wrapper (counts.plugins 24 to 25, counts.wrapperAdapters 2209 to 2210) bridging imaging-data-commons WSI downloads with spatial-transcriptomics (.h5ad).",
+    "Consolidated academic manuscript skills 4-to-2 (counts.standaloneSkills 22 to 20): merged manuscript-polishing into manuscript-writing (2.0.0, adding overleaf-git-workflow.md, paper-types.md, and read-only stdlib scripts/docx_inspect.py) and merged peer-review-response into manuscript-review (2.0.0, adding external-referee-mode.md, journal-selection.md, rebuttal-playbook.md, Nature-style Software Checklist, and offline scripts/check_compiled_refs.py); upgraded paper-to-slides (1.2.0, adding read-only scripts/audit_pptx_quality.py), study-design (1.2.0, Stage 0 ideation), skill-creator (+workflow-distillation.md), research-provenance (optional publishing + L1/L2/L3 ledger fields), credentials (+publishing data terms), orthogonal metadata.stage across research skills, streaming TIFF-aware audit_figure_qa.py, and Handoff/trigger/SOURCE.json governance gates."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,

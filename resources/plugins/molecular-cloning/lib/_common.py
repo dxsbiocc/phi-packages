@@ -696,7 +696,7 @@ def write_artifact(
     elif ext in tables:
         kind, media = "table", tables[ext]
     elif ext in seqs:
-        kind, media = "sequence", seqs[ext]
+        kind, media = "report", seqs[ext]
     else:
         raise ValueError(f"Unsupported artifact extension: {ext}")
 

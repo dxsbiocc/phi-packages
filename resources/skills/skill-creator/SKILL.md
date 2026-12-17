@@ -69,9 +69,9 @@ Skills load in three tiers to protect context window budget:
 - `description`: 1–1024 characters covering both capability and concrete trigger terms (including bilingual terms where users search in Chinese/English).
 - `metadata`: one-line JSON object of string-to-string pairs (e.g., `{"version": "1.0.0", "category": "workflow", "license": "MIT"}`).
 - `phi.environment`: required whenever `scripts/` contains executable code (prefer `phi:python@1` or `phi:r@1`); **must be omitted** when the skill has no scripts.
-- `phi.toolPrefix` & `phi.scripts`: required for standalone script-backed skills (omit `toolPrefix` inside plugins). Every script tool outputs a single valid JSON object on stdout and declares `approval: read` or `write`.
+- **Script invocation**: keep standalone skill frontmatter minimal (`phi.environment` only) and document script CLI flags, examples, and JSON stdout schema directly in `SKILL.md` for on-demand execution via `skill_run` (avoid stuffing `phi.scripts` or `attachTo: [main]` into standalone skills).
 - **Zero-leakage security**: never instruct users to paste API keys/tokens in chat or print `.env` files to stdout. Delegate secret handling to the `credentials` skill.
-- **Anti-hallucination**: if the skill runs heavy local compute (>500 MB matrices or >5 GB FASTQ/BAM), require a `sys_check_resources` preflight; never silently default species or reference genomes without data or user confirmation.
+- **Anti-hallucination**: if the skill runs heavy local compute (>500 MB matrices or >5 GB FASTQ/BAM), require a `compute-preflight` (`scripts/check_resources.py`) check first; never silently default species or reference genomes without data or user confirmation.
 
 ## Stage 3: Evaluate & Iterate
 
@@ -148,6 +148,7 @@ Before finalizing any skill in Phi Packages:
 ## Bundled References & Subagent Guides
 
 - [references/phi.md](references/phi.md) — Normative Phi Packages layout, frontmatter, environment, and checklist rules
+- [references/workflow-distillation.md](references/workflow-distillation.md) — 4-round session-to-skill workflow distillation protocol
 - [references/schemas.md](references/schemas.md) — JSON schemas for `evals.json`, `grading.json`, and `benchmark.json`
 - [agents/grader.md](agents/grader.md) — Assertion grading protocol
 - [agents/comparator.md](agents/comparator.md) — Blind A/B output comparison protocol

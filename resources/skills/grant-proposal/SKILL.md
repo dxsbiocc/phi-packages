@@ -2,7 +2,7 @@
 name: grant-proposal
 description: Draft, structure, and review competitive research grant proposals across China NSFC (青年C类, 面上, 重点; 机制探索型 & 方法算法构建型), NIH (R01, R21, K99/R00), NSF (Standard, CAREER), and ERC (Starting, Consolidator, Advanced). Enforces agency-specific rubrics, non-dependent Aims, risk-mitigation & alternative strategies, NSFC at-most-400-char abstract verification, and zero fabricated preliminary data or citations. Use for 国自然, NSFC标书, 基金申请书, 青年基金, 面上项目, NIH R01, R21, NSF grant, ERC grant, Specific Aims, and grant review. Not for journal manuscripts (use manuscript-writing) or detailed power/batch design (use study-design).
 license: MIT
-metadata: {"version": "1.1.0", "category": "文献与基金", "license": "MIT"}
+metadata: {"version": "1.1.1", "category": "文献与基金", "stage": "选题设计", "license": "MIT"}
 ---
 
 # Research Grant Proposal Writing & Review (NSFC / NIH / NSF / ERC)
@@ -16,7 +16,7 @@ Design, draft, and review high-scoring grant proposals across **China NSFC** and
   - Writing journal manuscripts -> `manuscript-writing`.
   - Deep hypothesis-competition or pre-data-collection power/batch design -> `study-design`.
   - Systematic literature synthesis -> `literature-review`.
-  - Pure prose polishing or de-AI rewriting -> `manuscript-polishing` / `humanizer`.
+  - Pure prose polishing or de-AI rewriting -> `manuscript-writing` / `humanizer`.
 
 ## 2. Epistemic Contract & Stop Gates
 

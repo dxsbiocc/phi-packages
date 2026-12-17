@@ -92,8 +92,9 @@ class TestStatisticalGeneticsContract(unittest.TestCase):
         for sname in ['gwas-preprocess-meta', 'gwas-heritability-finemap', 'gwas-prs']:
             self.assertIn(f"- skills/{sname}", manifest)
 
-        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/StatisticalGenetics.md", "environments/pyproject.toml", "environments/uv.lock"):
+        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/StatisticalGenetics.md"):
             self.assertTrue((PLUGIN_DIR / req).is_file(), f"missing {req}")
+        self.assertFalse((PLUGIN_DIR / "environments").exists(), "lightweight phi:base@1 plugin must not keep redundant environments/")
         for reserved in ("mcp", "wrappers", "orchestrator"):
             self.assertFalse((PLUGIN_DIR / reserved).exists(), f"reserved dir {reserved} exists")
 

@@ -17,6 +17,3 @@ components:
     - skills/germline-preprocess
     - skills/germline-interpretation
     - skills/germline-structural-pgx
-environments:
-  clinical-germline:
-    pyproject: environments/pyproject.toml

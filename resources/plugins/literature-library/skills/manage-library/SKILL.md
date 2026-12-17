@@ -7,6 +7,7 @@ description: 'Build and maintain a project-level literature library: search PubM
   one-off lookups of a single paper (the PubMed connector does that).'
 phi:
   environment: phi:python@1
+  tools: ./tools.yaml
   attachTo:
   - LiteratureLibrary
 ---

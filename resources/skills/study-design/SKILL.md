@@ -2,16 +2,17 @@
 name: study-design
 description: Formulate falsifiable competing scientific hypotheses (strong inference) and design bias-resistant pre-data-collection experiments and cohorts across wet-lab, preclinical animal, clinical, and multi-omics settings. Covers crucial discriminating experiments, randomization, blinding, blocking, batch-treatment de-confounding, control architecture, and sample-size/power sensitivity planning. Use for 实验设计, 科学假说, 选题构思, 样本量估算, 效能分析, 随机化与区组设计, hypothesis generation, experimental design, and power analysis. Not for post-hoc statistical auditing of existing results (use statistical-review) or full grant drafting (use grant-proposal).
 license: MIT
-metadata: {"version": "1.1.0", "category": "科学分析", "license": "MIT"}
+metadata: {"version": "1.2.0", "category": "科学分析", "stage": "选题设计", "license": "MIT"}
 ---
 
 # Scientific Hypothesis Generation & Experimental Design
 
-Bridge the pre-data-collection phase end-to-end: turn preliminary observations into **falsifiable competing hypotheses** and **bias-resistant, properly powered experimental designs** before a single sample is collected.
+Bridge the pre-data-collection phase end-to-end: turn broad research curiosity or preliminary observations into **converged research questions**, **falsifiable competing hypotheses**, and **bias-resistant, properly powered experimental designs** before a single sample is collected.
 
 ## 1. Scope & Boundary
 
 - **Use for**:
+  - **Stage 0 (Topic Divergence & Question Convergence)**: Socratic ideation from a broad field/observation to a concrete, testable, high-leverage research question (PICO / FINER gate) when the user has not yet locked a specific hypothesis.
   - **Phase A (Hypothesis & Strong Inference)**: Framing competing hypotheses (`H0` artifact/null vs `H1`/`H2` mechanisms), causal DAGs, novelty gating, and crucial discriminating experiments.
   - **Phase B (Experimental & Power Design)**: Biological vs technical experimental units, control architecture, randomization/blinding/blocking, batch-treatment de-confounding, and sample-size/power sensitivity planning.
 - **Not for (Handoff)**:
@@ -35,6 +36,7 @@ Bridge the pre-data-collection phase end-to-end: turn preliminary observations i
 
 ## 4. Core Workflow
 
+0. **Stage 0 — Socratic Topic Divergence & Question Convergence (skip if hypothesis is already concrete)**: When the user starts with a broad topic or open anomaly, run a compact 3-step funnel: (a) generate 3–4 orthogonal research angles (mechanistic, translational/clinical, methodological, negative-space/contradiction); (b) stress-test each against **FINER** (Feasible, Interesting, Novel, Ethical, Relevant) and available data/assays; (c) converge on one primary question with an explicit scope boundary before entering Step 1.
 1. **Hypothesis & Strong Inference (`H0` vs `H1` vs `H2`)**: Distill the core anomaly, sketch a minimal **causal DAG** (confounders, mediators, colliders), screen artifact/null explanations (`H0`), formulate 2–3 competing mechanisms, and define the **crucial discriminating experiment** whose outcomes separate them cleanly.
 2. **Estimand & Experimental Unit Lock**: Define primary endpoint (continuous / binary / time-to-event) and true **biological unit** (`animal`, `cage`, `donor`, `patient`, `independent culture`)—never confuse cells, wells, or histological fields with `n`.
 3. **Controls, Randomization, Blinding & Blocking**: Specify vehicle/negative, positive, and rescue controls; balance arms across sex (SAGER/SABV), litter/age, operator, plate, and sequencing run/lane.

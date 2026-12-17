@@ -16,6 +16,3 @@ components:
     - skills/cloning-primer-design
     - skills/cloning-assembly
     - skills/cloning-verification
-environments:
-  molecular-cloning:
-    pyproject: environments/pyproject.toml

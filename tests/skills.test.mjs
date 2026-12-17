@@ -757,6 +757,27 @@ for (const { name, dir, label, inPlugin } of contractSkills()) {
         false,
         'a skill inside a plugin must not declare toolPrefix; the plugin toolPrefix is used'
       )
+      const hasToolsYaml = existsSync(join(dir, 'tools.yaml'))
+      const toolsMatch = fm.match(/^[ ]+tools:\s*(\S+)/m)
+      if (hasToolsYaml) {
+        assert.ok(
+          toolsMatch && toolsMatch[1].replace(/^['"]|['"]$/g, '') === './tools.yaml',
+          `${label}/SKILL.md must declare phi.tools: ./tools.yaml when tools.yaml is present`
+        )
+      } else if (toolsMatch) {
+        const toolsTarget = resolve(dir, toolsMatch[1].replace(/^['"]|['"]$/g, ''))
+        assert.equal(
+          existsSync(toolsTarget),
+          true,
+          `${label}/SKILL.md phi.tools points to missing file ${toolsMatch[1]}`
+        )
+      }
+    } else {
+      assert.equal(
+        /^[ ]+(?:scripts|toolPrefix|attachTo):/m.test(fm),
+        false,
+        `${label}/SKILL.md: standalone skills must keep frontmatter minimal (phi.environment only) and document script usage in the body via skill_run`
+      )
     }
 
     const environmentDeclared = /^[ ]+environment:\s+\S+/m.test(fm)
@@ -795,3 +816,106 @@ for (const { name, dir, label, inPlugin } of contractSkills()) {
     )
   })
 }
+
+test('all skill handoff targets resolve to existing skills, stage metadata is valid, standalone scripts are B-03 safe, and trigger phrases do not collide', () => {
+  const ALLOWED_STAGES = new Set(['选题设计', '文献证据', '统计溯源', '成稿发表', '汇报传播'])
+  const allSkills = contractSkills()
+  const knownSkillNames = new Set(allSkills.map(s => s.name))
+  const knownPluginNames = new Set(
+    readdirSync(join(root, 'resources/plugins')).filter(
+      n => n !== '.DS_Store' && statSync(join(root, 'resources/plugins', n)).isDirectory(),
+    ),
+  )
+  const deadHandoffs = []
+  const invalidStages = []
+  const portabilityViolations = []
+
+  for (const { label, dir, inPlugin } of allSkills) {
+    const text = readFileSync(join(dir, 'SKILL.md'), 'utf8')
+    const fm = frontmatter(text, `${label}/SKILL.md`)
+    const desc = descriptionOf(fm)
+
+    const metadata = parseMetadataBlock(fm, `${label}/SKILL.md`)
+    if (metadata?.stage !== undefined && !ALLOWED_STAGES.has(metadata.stage)) {
+      invalidStages.push(`${label}: invalid metadata.stage "${metadata.stage}"`)
+    }
+
+    // Check inline `(use <id>)` references in description
+    for (const m of desc.matchAll(/\(use\s+([a-z0-9-]+)\)/g)) {
+      const target = m[1]
+      if (!knownSkillNames.has(target) && !knownPluginNames.has(target)) {
+        deadHandoffs.push(`${label}: dead description reference (use ${target})`)
+      }
+    }
+
+    const lines = stripFencedCodeBlocks(text)
+    let inHandoffBlock = false
+    for (const line of lines) {
+      // Check skill://<id> URIs anywhere in body
+      for (const m of line.matchAll(/skill:\/\/([a-z0-9-]+)/g)) {
+        const target = m[1]
+        if (!knownSkillNames.has(target)) {
+          deadHandoffs.push(`${label}: dead skill URI skill://${target}`)
+        }
+      }
+      if (/Not for\s*\(Handoff\)/i.test(line)) {
+        inHandoffBlock = true
+        continue
+      }
+      if (inHandoffBlock && (/^##\s+/.test(line) || /^-\s+\*\*/.test(line))) {
+        inHandoffBlock = false
+      }
+      if (!inHandoffBlock) continue
+      const arrowIdx = line.indexOf('->')
+      if (arrowIdx === -1) continue
+      const rhs = line.slice(arrowIdx + 2)
+      for (const m of rhs.matchAll(/`([a-z0-9-]+)`/g)) {
+        const target = m[1]
+        if (!knownSkillNames.has(target) && !knownPluginNames.has(target)) {
+          deadHandoffs.push(`${label}: dead handoff target -> \`${target}\``)
+        }
+      }
+    }
+
+    // Check standalone skill Python scripts for B-03 whole-file read_bytes() ban
+    if (!inPlugin) {
+      for (const scriptPath of listSkillScripts(dir)) {
+        if (!scriptPath.endsWith('.py')) continue
+        const code = stripPythonComments(readFileSync(scriptPath, 'utf8'))
+        if (/\.read_bytes\s*\(\s*\)/.test(code)) {
+          portabilityViolations.push(`${label}/${relative(dir, scriptPath)}: disallowed whole-file .read_bytes()`)
+        }
+      }
+    }
+  }
+  assert.deepEqual(deadHandoffs, [], `Broken skill handoff links:\n${deadHandoffs.join('\n')}`)
+  assert.deepEqual(invalidStages, [], `Invalid metadata.stage values:\n${invalidStages.join('\n')}`)
+  assert.deepEqual(portabilityViolations, [], `Standalone script B-03 violations:\n${portabilityViolations.join('\n')}`)
+
+  const triggerOwners = new Map()
+  const duplicateTriggers = []
+  for (const name of skillNames()) {
+    const text = readFileSync(join(skillRoot, name, 'SKILL.md'), 'utf8')
+    const fm = frontmatter(text, `${name}/SKILL.md`)
+    const desc = descriptionOf(fm)
+    assert.ok(desc.length <= 1024, `${name}/SKILL.md description exceeds 1024 chars (${desc.length})`)
+    const useForMatch = desc.match(/Use for\s+([^.]+)\./i)
+    if (!useForMatch) continue
+    const phrases = useForMatch[1]
+      .split(/[,，、/]/)
+      .map(p => p.replace(/^and\s+/i, '').trim().toLowerCase())
+      .filter(p => p.length >= 2)
+    for (const phrase of phrases) {
+      if (triggerOwners.has(phrase) && triggerOwners.get(phrase) !== name) {
+        duplicateTriggers.push(`"${phrase}" shared by ${triggerOwners.get(phrase)} and ${name}`)
+      } else {
+        triggerOwners.set(phrase, name)
+      }
+    }
+  }
+  assert.deepEqual(
+    duplicateTriggers,
+    [],
+    `Standalone skill trigger phrase collisions:\n${duplicateTriggers.join('\n')}`,
+  )
+})

@@ -1,40 +1,10 @@
 ---
 name: statistical-review
-description: Audit statistical methods, study design, experimental units, survival/omics/ML assumptions, uncertainty reporting, and figure statistics in scientific manuscripts, analysis notebooks, or reviewer responses. Catches pseudoreplication, PH/competing-risk/immortal-time bias, compositional and scRNA-seq double-dipping errors, data leakage, and p-value misuse. Use for 统计审查, 统计方法核查, 图注统计, biostatistics audit, and reviewer statistical defense. Not for general manuscript prose editing (use manuscript-polishing) or full editorial novelty review (use manuscript-review).
+description: Audit statistical methods, study design, experimental units, survival/omics/ML assumptions, uncertainty reporting, and figure statistics in scientific manuscripts, analysis notebooks, or reviewer responses. Catches pseudoreplication, PH/competing-risk/immortal-time bias, compositional and scRNA-seq double-dipping errors, data leakage, and p-value misuse. Use for 统计审查, 统计方法核查, 图注统计, biostatistics audit, and reviewer statistical defense. Not for general manuscript prose editing (use manuscript-writing) or full editorial novelty review (use manuscript-review).
 license: MIT
-metadata: {"version": "1.2.0", "category": "科学分析", "license": "MIT"}
+metadata: {"version": "1.2.1", "category": "科学分析", "stage": "统计溯源", "license": "MIT"}
 phi:
   environment: phi:python@1
-  attachTo:
-    - main
-  toolPrefix: stat
-  scripts:
-    - name: grim_pcheck
-      description: >-
-        Run deterministic GRIM integer-mean consistency checks and exact P-value
-        recomputation for t(df), z, chi2(df), F(df1, df2), and r(df) statistics
-        from a manuscript or CSV/TSV table. Detects mathematically impossible
-        means, P-value mismatches, inequality contradictions, and alpha-threshold
-        decision errors.
-      run: [python, ./scripts/grim_pcheck.py]
-      args:
-        type: object
-        additionalProperties: false
-        required: [input]
-        properties:
-          input:
-            type: string
-            format: input-path
-            description: Path to Markdown/text manuscript or CSV/TSV statistics table.
-          alpha:
-            type: number
-            description: Significance threshold for decision-error checks (default 0.05).
-          p_tolerance:
-            type: number
-            description: Allowed absolute difference between reported and recomputed P-values (default 0.01).
-      approval: read
-      output: ./schemas/grim-pcheck-result.json
-      timeoutSeconds: 120
 ---
 
 # Scientific Statistical & Methodological Audit
@@ -46,10 +16,8 @@ Audit the statistical validity, assumption compliance, and reporting rigor of sc
 - **Use for**: Auditing experimental units (`biological` vs `technical`), test selection, assumption checks, multiple-testing corrections, uncertainty reporting, domain-specific statistical redlines, and writing rigorous Statistical Methods / figure legends.
 - **Not for (Handoff)**:
   - Pre-data-collection hypothesis framing, batch design, or power planning -> `study-design`.
-  - Broad editorial/novelty mock peer review -> `manuscript-review`.
-  - Drafting IMRaD narratives -> `manuscript-writing`.
-  - Polishing prose -> `manuscript-polishing`.
-  - Full rebuttal letter formatting -> `peer-review-response`.
+  - Broad editorial/novelty mock peer review or full rebuttal letter formatting -> `manuscript-review`.
+  - Drafting or polishing IMRaD narratives -> `manuscript-writing`.
 
 ## 2. Epistemic Contract & Stop Gates
 
@@ -57,9 +25,14 @@ Audit the statistical validity, assumption compliance, and reporting rigor of sc
 2. **Unverifiable-from-Text Gate**: If a manuscript omits test assumptions, independence details, missing-data handling, or code, label the item `[UNVERIFIABLE FROM TEXT — INSPECT CODE/RAW DATA]`—never assume it passes or fails without evidence.
 3. **Compute Only When Data + Request Exist**: Audit text/code by default; run new calculations only when the user supplies raw data/scripts and explicitly requests re-analysis.
 
-## 3. Phi Runtime & Context Routing
+## 3. Phi Runtime, Scripts & Context Routing
 
 - **Artifact & Code Grounding**: Inspect upstream tool outputs (`scientificContext`: `valueSemantics`, `sampleIds`, `donorBySample`, `batch`), `*.phi-artifact.json` sidecars (`provenance`, `parameters`), and workspace scripts (`*.R`, `*.py`, `*.ipynb`) when available.
+- **On-Demand Deterministic Auditor (`scripts/grim_pcheck.py`)**: Run via `skill_run` on a Markdown/text manuscript or CSV/TSV statistics table to verify GRIM integer-mean consistency and recompute exact P-values for `t(df)`, `z`, `chi2(df)`, `F(df1, df2)`, and `r(df)`:
+  ```bash
+  python scripts/grim_pcheck.py --input <manuscript.md|stats.csv> [--alpha 0.05] [--p_tolerance 0.01]
+  ```
+  Outputs a single JSON object (schema: [schemas/grim-pcheck-result.json](schemas/grim-pcheck-result.json)) with `status`, `grim_failures`, `pcheck_discrepancies`, and `decision_errors`.
 - **On-Demand Domain References** (load ONLY the branch matching the user's study):
   - **Survival / Clinical / Epidemiology** (Cox, KM, competing risks, immortal time, EPV, subgroups, confounding) -> read [references/survival-clinical.md](references/survival-clinical.md).
   - **Bulk RNA-seq / scRNA-seq / Spatial / Microbiome / Proteomics** (pseudoreplication, raw counts vs TPM, compositional data, double dipping, LOD/MNAR) -> read [references/omics-singlecell.md](references/omics-singlecell.md).

@@ -1,8 +1,8 @@
 ---
 name: humanizer
-description: Rewrite AI-sounding text so it reads like natural human writing without changing meaning, facts, or scientific rigor. Enforces an Academic Register Lock for scientific prose (preserving hedges, causal level, numbers, and LaTeX/citation anchors) while removing AI tells such as not-X-but-Y contrasts, forced triads, inflated hype, em-dash overuse, and staged openers. Use for 去除AI味, 去机器味, 人性化改写, and de-AI prose editing. Not for drafting from raw data (use manuscript-writing) or full academic restructuring/translation/word-count compression (use manuscript-polishing).
+description: Rewrite AI-sounding text so it reads like natural human writing without changing meaning, facts, or scientific rigor. Enforces an Academic Register Lock for scientific prose (preserving hedges, causal level, numbers, and LaTeX/citation anchors) while removing AI tells such as not-X-but-Y contrasts, forced triads, inflated hype, em-dash overuse, and staged openers. Use for 去除AI味, 去机器味, 人性化改写, and de-AI prose editing. Not for drafting from raw data or full academic restructuring/translation/word-count compression (use manuscript-writing).
 license: MIT
-metadata: {"version": "1.1.0", "category": "论文写作", "license": "MIT"}
+metadata: {"version": "1.1.1", "category": "论文写作", "stage": "成稿发表", "license": "MIT"}
 ---
 
 # Humanizer (De-AI Prose Editing with Academic Register Lock)
@@ -13,8 +13,7 @@ Strip recognizable LLM writing tics so prose sounds like a thoughtful human auth
 
 - **Use for**: Removing LLM stylistic fingerprints from academic manuscripts, grant narratives, cover letters, blog posts, or technical docs.
 - **Not for (Handoff)**:
-  - Drafting sections from tables/figures or rebuilding manuscript arguments -> `manuscript-writing`.
-  - Academic CN <-> EN translation, journal formatting, or word-count compression -> `manuscript-polishing`.
+  - Drafting sections from tables/figures, academic CN <-> EN translation, journal formatting, or word-count compression -> `manuscript-writing`.
   - Reviewing scientific or statistical validity -> `manuscript-review` / `statistical-review`.
 
 ## 2. Epistemic Contract & Stop Gates

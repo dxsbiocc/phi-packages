@@ -87,8 +87,9 @@ class TestCrisprPluginContractsAndCompilation(unittest.TestCase):
         for sname in ("crispr-guide-design", "crispr-screen-analysis", "crispr-editing-quant"):
             self.assertIn(f"- skills/{sname}", manifest)
 
-        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/Crispr.md", "environments/pyproject.toml", "environments/uv.lock", "lib/_common.py"):
+        for req in ("icon.svg", "README.md", "CHANGELOG.md", "agents/Crispr.md", "lib/_common.py"):
             self.assertTrue((CRISPR_DIR / req).is_file(), f"missing {req}")
+        self.assertFalse((CRISPR_DIR / "environments").exists(), "lightweight phi:base@1 plugin must not keep redundant environments/")
         for reserved in ("mcp", "wrappers", "orchestrator"):
             self.assertFalse((CRISPR_DIR / reserved).exists())
 

@@ -69,4 +69,4 @@ python ./scripts/path_tile_qc.py \
 - **No `.h5path` ingestion**: Never open or pass untrusted PathML `.h5path` files into local scripts; exchange tiles exclusively as `TSV`, `CSV`, or `Parquet`.
 - **Fractional downsample trap**: If a slide pyramid contains non-integer downsample levels (e.g., `2.5x`), always tile at `level = 0` or an exact integer level and record `mpp_x`/`mpp_y` explicitly.
 - **PHI hygiene**: If `path_inspect_slide` flags unredacted DICOM `PatientName` or `PatientBirthDate` tags, de-identify before exporting downstream tables or `.h5ad` files.
-- **Disk preflight**: Before dispatching `local/modules/wsi_tiling` on multi-slide cohorts, verify free disk headroom with `sys_check_resources` (`compute-preflight`).
+- **Disk preflight**: Before dispatching `local/modules/wsi_tiling` on multi-slide cohorts, verify free disk headroom with `compute-preflight` (`scripts/check_resources.py`).

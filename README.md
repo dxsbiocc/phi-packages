@@ -16,7 +16,7 @@ Learn more, download the desktop application, or browse the live catalog at **[p
 | --- | ---: |
 | Composite Phi plugins | 25 |
 | Skills bundled within plugins | 83 |
-| Standalone skills | 22 |
+| Standalone skills | 20 |
 | MCP connector definitions | 32 |
 | Self-hosted omics & biomedical MCP servers | 15 |
 | Nextflow wrapper adapters | 2,213 |
@@ -96,7 +96,7 @@ All 25 composite plugins under `resources/plugins/` ship with standardized vecto
 ```text
 resources/
   plugins/               25 composite domain plugins (skills, scripts, icons, and per-plugin tests/)
-  skills/                22 standalone skills, references, and scripts
+  skills/                20 standalone skills, references, and scripts
   connectors/            32 MCP connector manifests and icons
   wrappers/              2,213 Nextflow module, subworkflow, and workflow adapters
 mcp-servers/             15 self-hosted read-only biomedical & omics MCP servers + HTTPS gateway

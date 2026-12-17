@@ -141,7 +141,7 @@ nextflow launch https://github.com/nf-core/rnaseq \
 
 1. **AUTHENTICATE first** — check `nextflow auth status` before attempting to launch.
 2. **CONFIRM the compute environment** — always show the user the selected CE before launching.
-3. **PREFLIGHT local resources for large staged inputs** — before staging or dry-running local FASTQ/BAM datasets exceeding 5 GB, call `sys_check_resources` (`compute-preflight`) to verify local disk/RAM headroom and safe thread limits.
+3. **PREFLIGHT local resources for large staged inputs** — before staging or dry-running local FASTQ/BAM datasets exceeding 5 GB, run `compute-preflight` (`scripts/check_resources.py` via `skill_run`) to verify local disk/RAM headroom and safe thread limits.
 4. **NEVER guess species or reference genome** — do not silently default `--genome` to `GRCh38` or `Homo sapiens` when the user has not specified the organism and assembly; confirm explicitly before launching.
 5. **REQUIRE a remote Git repository** — the pipeline must be hosted on GitHub or a compatible Git host. If not, help the user set it up before launching.
 6. **PUSH local changes first** — the launched run uses the remote code, so local edits must be committed and pushed.

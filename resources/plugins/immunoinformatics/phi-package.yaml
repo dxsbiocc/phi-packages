@@ -16,6 +16,3 @@ components:
     - skills/immuno-repertoire-qc
     - skills/immuno-clonotype-tracking
     - skills/immuno-hla-neoantigen
-environments:
-  immunoinformatics:
-    pyproject: environments/pyproject.toml

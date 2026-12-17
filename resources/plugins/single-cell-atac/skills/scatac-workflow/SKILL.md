@@ -47,7 +47,7 @@ Verify `genome.fa`, `chrom.sizes`, and `genes.gtf` exist in `outdir` after `wrap
 
 ### When to Use
 - Inputs are raw 10x Chromium scATAC `FASTQ` files requiring alignment and `fragments.tsv.gz` generation.
-- Run `sys_check_resources` (`compute-preflight`) first whenever raw `FASTQ` exceeds 5 GB.
+- Run `compute-preflight` (`scripts/check_resources.py`) first whenever raw `FASTQ` exceeds 5 GB.
 
 ### How to Use
 ```text

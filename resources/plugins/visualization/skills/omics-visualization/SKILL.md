@@ -10,6 +10,7 @@ description: 'Render, adapt, and audit publication-ready omics figures from resu
   authoring is create-template.'
 phi:
   environment: plugin:visualization
+  tools: ./tools.yaml
   attachTo:
   - Visualization
 ---
