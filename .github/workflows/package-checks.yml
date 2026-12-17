@@ -68,7 +68,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           for plugin in clinical-germline crispr drug-discovery immunoinformatics mendelian-randomization molecular-cloning pharmacogenomics statistical-genetics wetlab-assay; do
-            python -B "resources/plugins/${plugin}/tests/test_scripts.py" -v
+            python -B "resources/plugins/${plugin}/tests/test_scripts.py"
           done
 
   chem-plugin-tests:
