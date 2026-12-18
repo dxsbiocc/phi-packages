@@ -1,6 +1,6 @@
 # clinical-germline · 1.0.0
 
-Downstream rare-disease germline variant interpretation and clinical pharmacogenomics plugin (`toolPrefix: germ`, agent `ClinicalGermline`) running in a locked MIT/BSD `conda-forge` environment (`plugin:clinical-germline`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
+Downstream rare-disease germline variant interpretation and clinical pharmacogenomics plugin (`toolPrefix: germ`, agent `ClinicalGermline`) running on the unified `phi:base@1` Python 3.14 environment (`pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib`).
 
 All code in `plugin:clinical-germline` is 100% original MIT-licensed Python with zero non-commercial `InterVar` or `ANNOVAR` source code, implementing published ACMG/AMP 2015 (Richards et al.), Tavtigian et al. (2018/2020) Bayesian point-scale rules, ClinGen/Pejaver (2022) calibrated computational thresholds, ClinGen/ACMG (2020) Riggs dosage-sensitivity scoring, and CPIC diplotype-to-phenotype guidelines.
 

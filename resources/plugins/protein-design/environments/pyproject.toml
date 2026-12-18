@@ -2,7 +2,7 @@
 name = "phi-protein-design"
 version = "2.0.0"
 description = "Lightweight local CPU structural biology & evaluation environment for Phi Protein Design (aligned with RosettaCommons/chaperone)"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "biotite>=1.0.0",
     "click>=8.1.0",
@@ -14,3 +14,9 @@ dependencies = [
 [tool.uv]
 package = false
 no-build = true
+environments = [
+  "sys_platform == 'win32' and platform_machine == 'AMD64'",
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+find-links = ["https://dl.omicsagent.cn/pypi-gapfill/index.html"]

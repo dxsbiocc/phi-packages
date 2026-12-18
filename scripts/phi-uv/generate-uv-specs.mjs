@@ -9,9 +9,14 @@ const ROOT = resolve(import.meta.dirname, '..', '..')
 const ALL_PLATFORMS = [
   "sys_platform == 'win32' and platform_machine == 'AMD64'",
   "sys_platform == 'darwin' and platform_machine == 'arm64'",
-  "sys_platform == 'darwin' and platform_machine == 'x86_64'",
   "sys_platform == 'linux' and platform_machine == 'x86_64'"
 ]
+
+const DARWIN_X64_UNAVAILABLE = {
+  platform: 'darwin-x64',
+  modules: [],
+  reason: 'Intel macOS (darwin-x64) is not supported for Python 3.14 uv environments (upstream scientific wheels dropped macosx_x86_64)'
+}
 
 const CONDA_TO_PYPI = {
   'matplotlib-base': 'matplotlib',
@@ -21,7 +26,7 @@ const CONDA_TO_PYPI = {
   scrublet: null // replaced by built-in scanpy.pp.scrublet (annoy has no wheels)
 }
 
-const GAPFILL_ENVS = new Set(['spatial-transcriptomics'])
+const GAPFILL_ENVS = new Set(['spatial-transcriptomics', 'protein-design', 'single-cell-atac'])
 const WIN_UNAVAILABLE = {
   'single-cell-atac': {
     platform: 'win-x64',
@@ -31,7 +36,10 @@ const WIN_UNAVAILABLE = {
   }
 }
 
-const files = globSync(join(ROOT, 'resources/plugins/*/environments/*/environment.yml')).sort()
+const files = [
+  ...globSync(join(ROOT, 'resources/plugins/*/environments/environment.yml')),
+  ...globSync(join(ROOT, 'resources/plugins/*/environments/*/environment.yml'))
+].sort()
 let count = 0
 
 for (const file of files) {
@@ -39,7 +47,7 @@ for (const file of files) {
   if (raw.includes('r-base')) continue
 
   const envDir = dirname(file)
-  const envId = basename(envDir)
+  const envId = basename(envDir) === 'environments' ? basename(dirname(envDir)) : basename(envDir)
   const deps = new Set()
 
   for (const line of raw.split('\n')) {
@@ -63,7 +71,7 @@ for (const file of files) {
     '[project]',
     `name = "phi-env-${envId}"`,
     'version = "0.1.0"',
-    'requires-python = ">=3.12,<3.13"',
+    'requires-python = ">=3.14,<3.15"',
     'dependencies = [',
     ...sortedDeps.map((d) => `  "${d}",`),
     ']',
@@ -76,10 +84,11 @@ for (const file of files) {
   ]
 
   if (GAPFILL_ENVS.has(envId)) {
-    lines.push('find-links = ["https://dl.omicsagent.cn/pypi-gapfill/"]')
+    lines.push('find-links = ["https://dl.omicsagent.cn/pypi-gapfill/index.html"]')
   }
 
   writeFileSync(join(envDir, 'pyproject.toml'), lines.join('\n') + '\n', 'utf8')
+  writeFileSync(join(envDir, 'darwin-x64.unavailable.json'), JSON.stringify(DARWIN_X64_UNAVAILABLE, null, 2) + '\n', 'utf8')
 
   if (unavail) {
     writeFileSync(join(envDir, 'win-x64.unavailable.json'), JSON.stringify(unavail, null, 2) + '\n', 'utf8')

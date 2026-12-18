@@ -2,7 +2,7 @@
 [project]
 name = "phi-env-single-cell"
 version = "0.1.0"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.14,<3.15"
 dependencies = [
   "anndata",
   "click",
@@ -26,6 +26,5 @@ no-build = true
 environments = [
   "sys_platform == 'win32' and platform_machine == 'AMD64'",
   "sys_platform == 'darwin' and platform_machine == 'arm64'",
-  "sys_platform == 'darwin' and platform_machine == 'x86_64'",
   "sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]

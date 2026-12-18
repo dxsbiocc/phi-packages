@@ -2,7 +2,7 @@
 [project]
 name = "phi-env-single-cell-atac"
 version = "0.1.0"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.14,<3.15"
 dependencies = [
   "anndata",
   "click",
@@ -28,6 +28,6 @@ dependencies = [
 no-build = true
 environments = [
   "sys_platform == 'darwin' and platform_machine == 'arm64'",
-  "sys_platform == 'darwin' and platform_machine == 'x86_64'",
   "sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
+find-links = ["https://dl.omicsagent.cn/pypi-gapfill/index.html"]

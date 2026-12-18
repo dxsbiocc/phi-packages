@@ -1,13 +1,13 @@
 name: visualization
 description: >-
-  Private scientific plotting environment for visualization (R 4.4 + Python 3.12
+  Private scientific plotting environment for visualization (R 4.5 + Python 3.14
   stdlib helper runtime + CRAN/Bioconductor/GitHub plotting packages for all
   omics-visualization templates).
 channels:
   - conda-forge
   - bioconda
 dependencies:
-  - python=3.12
+  - python=3.14
   - r-base=4.4
   - r-tidyverse
   - bioconductor-complexheatmap

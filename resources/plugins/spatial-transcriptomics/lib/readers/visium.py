@@ -23,14 +23,19 @@ def _platform_meta(adata, platform, **extra):
 
 
 def read_visium_dir(path, var_names="gene_symbols"):
-    import scanpy as sc
-
     directory = path
     if not os.path.isdir(os.path.join(path, "spatial")) and os.path.isdir(
         os.path.join(path, "filtered_feature_bc_matrix")
     ):
         directory = path
-    adata = sc.read_visium(directory, var_names=var_names)
+    try:
+        import squidpy as sq
+
+        adata = sq.read.visium(directory)
+    except Exception:
+        import scanpy as sc
+
+        adata = sc.read_visium(directory, var_names=var_names)
     adata.obs["in_tissue"] = adata.obs.get("in_tissue", 1)
     return finalize(adata, _platform_meta(adata, "visium", input_kind="visium-dir"))
 

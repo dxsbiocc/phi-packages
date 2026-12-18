@@ -166,7 +166,8 @@ def main(
             if importlib.util.find_spec("bbknn") is None:
                 raise RuntimeError("bbknn is not installed; use --method harmony or --method combat.")
             info(f"Running BBKNN integration on '{batch_key}'")
-            sc.external.pp.bbknn(adata, batch_key=batch_key, n_pcs=use_pcs)
+            bbknn_fn = getattr(sc.pp, "bbknn", None) or sc.external.pp.bbknn
+            bbknn_fn(adata, batch_key=batch_key, n_pcs=use_pcs)
             adata.obsm["X_pca_integrated"] = adata.obsm["X_pca"][:, :use_pcs].copy()
             sc.tl.umap(adata, random_state=seed)
             notes.append("BBKNN modifies the neighbor graph directly without altering PCA coordinates.")

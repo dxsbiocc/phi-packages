@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14'
           cache: 'pip'
       - name: Install lightweight scientific Python dependencies
         run: |
@@ -92,7 +92,15 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: |
-          uv run --project resources/plugins/protein-design/environments python tests/test_protein_design_plugin.py -v
+          if [ -f resources/plugins/protein-design/environments/uv.lock ]; then
+            uv run --frozen --project resources/plugins/protein-design/environments python tests/test_protein_design_plugin.py -v
+          else
+            uv venv --python 3.14 /tmp/protein-design-ci-venv
+            DEPS=$(/tmp/protein-design-ci-venv/bin/python -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/protein-design/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
+            printf '%s\n' "$DEPS" > /tmp/protein-design-reqs.txt
+            uv pip install --python /tmp/protein-design-ci-venv/bin/python -r /tmp/protein-design-reqs.txt
+            /tmp/protein-design-ci-venv/bin/python tests/test_protein_design_plugin.py -v
+          fi
 
   scanpy-plugin-tests:
     runs-on: ubuntu-latest
@@ -115,11 +123,15 @@ jobs:
           MPLBACKEND: Agg
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          uv venv --python 3.12 /tmp/scatac-ci-venv
-          DEPS=$(python3 -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/single-cell-atac/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
-          printf '%s\n' "$DEPS" > /tmp/scatac-reqs.txt
-          uv pip install --python /tmp/scatac-ci-venv/bin/python -r /tmp/scatac-reqs.txt
-          /tmp/scatac-ci-venv/bin/python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
+          if [ -f resources/plugins/single-cell-atac/environments/uv.lock ]; then
+            uv run --frozen --project resources/plugins/single-cell-atac/environments python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
+          else
+            uv venv --python 3.14 /tmp/scatac-ci-venv
+            DEPS=$(/tmp/scatac-ci-venv/bin/python -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/single-cell-atac/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
+            printf '%s\n' "$DEPS" > /tmp/scatac-reqs.txt
+            uv pip install --python /tmp/scatac-ci-venv/bin/python -r /tmp/scatac-reqs.txt
+            /tmp/scatac-ci-venv/bin/python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
+          fi
 
   spatial-plugin-tests:
     runs-on: ubuntu-latest
@@ -131,11 +143,15 @@ jobs:
           MPLBACKEND: Agg
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          uv venv --python 3.12 /tmp/spatial-ci-venv
-          DEPS=$(python3 -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/spatial-transcriptomics/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
-          printf '%s\n' "$DEPS" > /tmp/spatial-reqs.txt
-          uv pip install --python /tmp/spatial-ci-venv/bin/python -r /tmp/spatial-reqs.txt
-          /tmp/spatial-ci-venv/bin/python tests/test_spatial_plugin.py -v
+          if [ -f resources/plugins/spatial-transcriptomics/environments/uv.lock ]; then
+            uv run --frozen --project resources/plugins/spatial-transcriptomics/environments python tests/test_spatial_plugin.py -v
+          else
+            uv venv --python 3.14 /tmp/spatial-ci-venv
+            DEPS=$(/tmp/spatial-ci-venv/bin/python -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/spatial-transcriptomics/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
+            printf '%s\n' "$DEPS" > /tmp/spatial-reqs.txt
+            uv pip install --python /tmp/spatial-ci-venv/bin/python -r /tmp/spatial-reqs.txt
+            /tmp/spatial-ci-venv/bin/python tests/test_spatial_plugin.py -v
+          fi
 
   chip-plugin-tests:
     runs-on: ubuntu-latest

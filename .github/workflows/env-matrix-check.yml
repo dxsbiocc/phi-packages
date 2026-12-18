@@ -26,7 +26,7 @@ jobs:
           node-version: "22"
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
       - uses: astral-sh/setup-uv@v5
       - name: Run phi-r and phi-uv static spec tests
         run: node --test tests/phi-r-specs.test.mjs tests/phi-uv-specs.test.mjs
@@ -34,12 +34,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          shopt -s nullglob
           checked=0
-          for lock in resources/environments/*/uv.lock resources/plugins/*/environments/*/uv.lock; do
+          for lock in resources/environments/*/uv.lock resources/plugins/*/environments/uv.lock; do
             dir=$(dirname "$lock")
             echo "Checking $dir ..."
+            grep -q '^requires-python = "==3\.14\.\*"$' "$lock" || {
+              echo "ERROR: $lock is not locked for Python 3.14" >&2
+              exit 1
+            }
             (cd "$dir" && uv export --frozen --no-emit-project --quiet > /dev/null)
             checked=$((checked + 1))
           done
           echo "Verified $checked uv.lock files."
-          test "$checked" -ge 19
+          # At least the 4 pure-PyPI Python 3.14 environments (phi-base, drug-discovery,
+          # single-cell, computational-pathology); rises to 7 once gapfill locks are committed.
+          test "$checked" -ge 4
