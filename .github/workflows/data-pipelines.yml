@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.12"]
+        python: ["3.12", "3.14"]
     defaults:
       run:
         working-directory: data-pipelines/pharmacogenomics
@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.11", "3.12"]
+        python: ["3.12", "3.14"]
     defaults:
       run:
         working-directory: data-pipelines/omics-sniffer
