@@ -83,6 +83,19 @@ jobs:
         run: |
           uv run --project resources/plugins/drug-discovery/environments python tests/test_drug_discovery_plugin.py -v
 
+  pathology-plugin-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Run computational-pathology locked environment tests
+        env:
+          MPLBACKEND: Agg
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          uv run --frozen --project resources/plugins/computational-pathology/environments python tests/test_computational_pathology.py -v
+          uv run --frozen --project resources/plugins/computational-pathology/environments python -B resources/plugins/computational-pathology/tests/test_scripts.py
+
   protein-design-plugin-tests:
     runs-on: ubuntu-latest
     steps:

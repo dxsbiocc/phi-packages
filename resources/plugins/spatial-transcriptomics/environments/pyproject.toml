@@ -15,7 +15,7 @@ dependencies = [
   "numpy",
   "omnipath",
   "pandas",
-  "scanpy",
+  "scanpy<1.13",
   "scikit-learn",
   "scikit-misc",
   "scipy",

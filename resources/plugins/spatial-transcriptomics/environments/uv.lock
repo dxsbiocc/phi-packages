@@ -1391,7 +1391,7 @@ requires-dist = [
     { name = "numpy" },
     { name = "omnipath" },
     { name = "pandas" },
-    { name = "scanpy" },
+    { name = "scanpy", specifier = "<1.13" },
     { name = "scikit-learn" },
     { name = "scikit-misc" },
     { name = "scipy" },
@@ -1832,14 +1832,15 @@ wheels = [
 
 [[package]]
 name = "scanpy"
-version = "1.13.1"
+version = "1.12.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anndata" },
-    { name = "array-api-compat" },
+    { name = "certifi" },
     { name = "fast-array-utils", extra = ["accel", "sparse"] },
     { name = "h5py" },
     { name = "joblib" },
+    { name = "legacy-api-wrap" },
     { name = "matplotlib" },
     { name = "natsort" },
     { name = "networkx" },
@@ -1851,17 +1852,16 @@ dependencies = [
     { name = "pynndescent" },
     { name = "scikit-learn" },
     { name = "scipy" },
-    { name = "scverse-misc", extra = ["datasets", "settings"] },
+    { name = "scverse-misc" },
     { name = "seaborn" },
     { name = "session-info2" },
     { name = "statsmodels" },
     { name = "tqdm" },
     { name = "umap-learn" },
-    { name = "zarr" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/31/46/7ae6f5cbb19a063a440e5f957523412e95e18aea01f8ad49039da6841621/scanpy-1.13.1.tar.gz", hash = "sha256:0bfa837f73fdcf56a1c8fb1ce97db8815dde6e0ab32913981ddfecb613bb997a", size = 41235120, upload-time = "2026-12-14T12:23:01.144Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5c/41/8446559c409d02f7a6b650ccff43472716547dbb8de19d60f2772e82b234/scanpy-1.12.6.tar.gz", hash = "sha256:557b536c4734666974b87860309da63190ac23166c197626b656d4b75c46cfb3", size = 19709626, upload-time = "2026-11-13T14:42:16.957Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/71/92/d5feb86f35cadc082b26eba17dabf6cb0cf16b038346b511c06fabec4dcd/scanpy-1.13.1-py3-none-any.whl", hash = "sha256:e525c49bce512a86711f81c8528ee7c5f16d70f882758927e35925d316ac9cdb", size = 2067424, upload-time = "2026-12-14T12:22:59.005Z" },
+    { url = "https://files.pythonhosted.org/packages/86/fd/4d43f3bd962dd54982b37de41f83fc7d9cf76f38ec4e5220c05b16abe412/scanpy-1.12.6-py3-none-any.whl", hash = "sha256:de858733ad284fa29b556e39c1607ca5db62c2a75c25c1cf09f1b7f9653a38eb", size = 2159078, upload-time = "2026-11-13T14:42:14.332Z" },
 ]
 
 [[package]]
