@@ -4,7 +4,7 @@ End-to-end pure-Python single-cell RNA-seq plugin (`toolPrefix: sc`, agent `Sing
 
 ## Architecture
 
-- **Plugin environment**: `environments/pyproject.toml` & `environments/uv.lock` (uv, Python 3.12 + `scanpy`, `anndata`, `click`, `harmonypy`, `leidenalg`, `igraph`, `scikit-misc`, `statsmodels`).
+- **Plugin environment**: `environments/pyproject.toml` & `environments/uv.lock` (uv, Python 3.14 + `scanpy`, `anndata`, `click`, `harmonypy`, `leidenalg`, `igraph`, `scikit-misc`, `statsmodels`).
 - **Shared Python helpers**: `lib/_common.py` (Click error handling, structured JSON & artifact sidecar emission, AnnData I/O, matplotlib defaults, BH-FDR).
 - **4 Focused Skills**:
   1. **`skills/scrnaseq-workflow/`** — Upstream Nextflow wrapper orchestration (`local/modules/reference-genome-fetch`, `nf-core/workflows/scrnaseq`) and cross-stage routing.

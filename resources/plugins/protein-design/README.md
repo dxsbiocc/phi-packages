@@ -17,7 +17,7 @@ Organized into focused skills and declarative `tools.yaml` manifests:
   - 模块：`local/modules/rfd3`、`local/modules/ligandmpnn`、`local/modules/boltz2`、`local/modules/alphafold3`、`local/modules/protenix`、`local/modules/chai1`、`local/modules/esmfold2`、`local/modules/bindcraft`、`local/modules/foldseek-easysearch`、`local/modules/foldseek-easycluster`、`local/modules/protein-metrics`、`local/modules/design-filter`
   - 子工作流：`local/subworkflows/seq-fold-eval`（支持 `predictor: boltz2 | alphafold3 | protenix | chai1`）、`local/subworkflows/design-postprocess`（支持可选 Foldseek 结构聚类去冗余）
   - 端到端工作流：`local/workflows/protein-binder-design`（支持四选一结构预测器与可选 `FOLDSEEK_EASYCLUSTER` 结构去冗余）
-- **领域插件（本目录）**：提供专属专家智能体 `ProteinDesign`、三大使用教程与决策手册 Skill，以及无第三方依赖的轻量确定性 Python 校验/诊断工具（`pd_*` 前缀，复用共享 `phi:python@1` 环境）。
+- **领域插件（本目录）**：提供专属专家智能体 `ProteinDesign`、三大使用教程与决策手册 Skill，以及轻量确定性 Python 校验/诊断工具（`pd_*` 前缀，独立锁定 `uv` Python 3.14 环境 `environments/pyproject.toml` + `environments/uv.lock`，含 `biotite` / `biotraj`）。
 
 ## 内置组件
 

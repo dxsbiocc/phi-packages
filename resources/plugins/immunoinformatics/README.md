@@ -1,6 +1,6 @@
 # immunoinformatics · 1.0.0
 
-Downstream TCR/BCR immune repertoire, HLA genotyping consensus, and neoantigen prioritization plugin (`toolPrefix: imm`, agent `Immunoinformatics`) running in a locked MIT/BSD `conda-forge` environment (`plugin:immunoinformatics`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
+Downstream TCR/BCR immune repertoire, HLA genotyping consensus, and neoantigen prioritization plugin (`toolPrefix: imm`, agent `Immunoinformatics`) running in the shared locked `uv` Python environment (`phi:base@1`: Python 3.14 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib`).
 
 All code in `plugin:immunoinformatics` is 100% original MIT-licensed Python with zero AGPL (`immunarch`/`immcantation`) or NPOSL (`pVACtools`) dependencies.
 

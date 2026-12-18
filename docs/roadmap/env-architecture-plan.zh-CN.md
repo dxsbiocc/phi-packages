@@ -31,9 +31,10 @@
 
 | 平台 | Python 环境 | R 环境 | Nextflow wrapper |
 | --- | --- | --- | --- |
-| `win32-x64` (`win-x64`) | `uv`（PyPI wheel + 补洞） | `phi-r`（P3M 快照 + 冻结 Bioc + 补洞） | **禁用**（不注册工具，不下载 Java/Nextflow） |
-| `darwin-arm64` / `darwin-x64` | `uv` | `phi-r` | 保留 |
-| `linux-x64` | `uv` | `conda`（沿用现有锁） | 保留 |
+| `win32-x64` (`win-x64`) | `uv`（Python 3.14 PyPI wheel + 补洞） | `phi-r`（P3M 快照 + 冻结 Bioc + 补洞） | **禁用**（不注册工具，不下载 Java/Nextflow） |
+| `darwin-arm64` | `uv`（Python 3.14） | `phi-r` | 保留 |
+| `darwin-x64` | **退场**（声明 `darwin-x64.unavailable.json`，上游 cp314 科学计算 wheel 已停止提供 `macosx_x86_64`） | `phi-r` | 保留 |
+| `linux-x64` | `uv`（Python 3.14） | `conda`（沿用现有锁） | 保留 |
 
 ### 2.2 逻辑统一的内置基础环境：`phi:base@1`
 
@@ -54,11 +55,13 @@
 
 仅将依赖树极重或含重型 C++/Rust 编译依赖的专用栈拆为独立环境，底层仍共享缓存与包存储：
 
-- **Python 专用环境（仅保留 4 个，总计从 20 个环境骤降至 5 个）**：
-  1. `single-cell-scanpy`（`scanpy`, `anndata`, `numba`, `leidenalg`, `harmonypy<0.2.0`；移除无 wheel 的 `scrublet`，改用 `scanpy.pp.scrublet`）
-  2. `spatial-transcriptomics`（`squidpy`, `spatialdata`；纯 Python 包 `docrep` 走 `pypi-gapfill`）
-  3. `single-cell-atac`（Windows 标 `win-x64.unavailable.json` → 替代路线 `signac`；macOS/Linux 因 `snapatac2` 依赖无 wheel 的 `macs3`，需补洞或暂留 conda 锁）
-  4. `drug-discovery`（`rdkit`）
+- **Python 专用环境（6 个，加上 `phi:base@1` 共 7 个 Python 3.14 `uv` 锁定环境）**：
+  1. `single-cell`（`scanpy`, `anndata`, `numba`, `leidenalg`, `harmonypy<0.2.0`；纯 PyPI）
+  2. `spatial-transcriptomics`（`squidpy`, `spatialdata`, `scanpy<1.13`；纯 Python 包 `docrep` 走 `pypi-gapfill`）
+  3. `single-cell-atac`（`snapatac2`, `scanpy`；`darwin-x64` 与 `win-x64` 标不可用，Windows 替代路线 `signac`；`cykhash`、`hmmlearn`、`macs3` 走 `pypi-gapfill`）
+  4. `drug-discovery`（`rdkit`；纯 PyPI）
+  5. `computational-pathology`（`anndata`, `pydicom`, `tifffile`, `wsidicom`；纯 PyPI）
+  6. `protein-design`（`biotite`, `biotraj`；`biotraj` 走 `pypi-gapfill`）
 - **R 专用环境（全部共享 1 个 R 4.5.3 运行时 + 1 个只读 Store，独立 `libPath` 建目录仅 15ms、0 额外磁盘）**：
   1. `visualization`（`ComplexHeatmap`, `ggtree`, `sf`, 8 个纯 R GitHub 包 + `gghalves` Archive 源码）
   2. `single-cell-seurat`（`Seurat`, `SeuratObject`, `SingleCellExperiment`, `sctransform`, `ComplexHeatmap`）
@@ -86,7 +89,11 @@ https://dl.omicsagent.cn/
 │   ├── r-4.5.3-win-x64.zip                                # CI 预打包便携版 R
 │   └── r-4.5.3-darwin-arm64.tar.gz                        # CI 预重定位 + 签名版 R
 ├── r-gapfill/bin/{windows,macosx/big-sur-arm64}/contrib/4.5/
-└── pypi-gapfill/docrep-0.3.2-py3-none-any.whl
+└── pypi-gapfill/
+    ├── index.html                                         # PEP 503 find-links 索引（含 sha256）
+    ├── docrep-0.3.2-py3-none-any.whl                      # spatial-transcriptomics
+    ├── biotraj-1.2.2-cp314-cp314-{manylinux,macosx_arm64,win_amd64}.whl   # protein-design
+    └── {cykhash-2.0.1,hmmlearn-0.3.3,macs3-3.0.3}-cp314-cp314-{manylinux,macosx_arm64}.whl  # single-cell-atac
 ```
 
 ### 3.3 Phi 主应用工具分发策略（内嵌 vs 按需拉取）

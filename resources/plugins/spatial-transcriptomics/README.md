@@ -4,7 +4,7 @@ End-to-end pure-Python spatial transcriptomics plugin (`toolPrefix: st`, agent `
 
 ## Architecture
 
-- **Plugin environment**: `environments/pyproject.toml` (uv, Python 3.12 + `scanpy`, `squidpy`, `spatialdata`, `spatialdata-io`, `anndata`, `click`, `igraph`, `leidenalg`, `numba`, `omnipath`).
+- **Plugin environment**: `environments/pyproject.toml` & `environments/uv.lock` (uv, Python 3.14 + `scanpy<1.13`, `squidpy`, `spatialdata`, `spatialdata-io`, `anndata`, `click`, `igraph`, `leidenalg`, `numba`, `omnipath`).
 - **Shared Python helpers**: `lib/_common.py` (Click error handling, spatial plotting, JSON/artifact sidecars, BH-FDR) & `lib/readers/` (`visium.py`, `visium_hd.py`, `stereoseq.py`, `imaging.py`).
 - **3 Focused Skills**:
   1. **`skills/spatial-preprocess/`** (`tools.yaml`, 3 scripts) — `st_inspect.py`, `st_qc.py` (spatial QC metrics & coordinate maps), `st_preprocess.py` (normalize/log1p + `lognorm`, HVG, PCA, UMAP, Leiden, Squidpy spatial adjacency graph).

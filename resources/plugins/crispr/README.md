@@ -1,6 +1,6 @@
 # crispr · 1.0.0
 
-CRISPR gene-editing design (knockout, CRISPRi/a, base editing, Prime Editing), off-target specificity auditing, pooled functional & chemogenetic screening, and post-editing amplicon outcome quantification plugin (`toolPrefix: crispr`, agent `Crispr`) in a locked offline Python environment (`plugin:crispr`: Python 3.13 + `pandas/numpy/scipy/scikit-learn/matplotlib-base`).
+CRISPR gene-editing design (knockout, CRISPRi/a, base editing, Prime Editing), off-target specificity auditing, pooled functional & chemogenetic screening, and post-editing amplicon outcome quantification plugin (`toolPrefix: crispr`, agent `Crispr`) running in the shared locked `uv` Python environment (`phi:base@1`: Python 3.14 + `pandas/numpy/scipy/scikit-learn/matplotlib`).
 
 
 ## Architecture (v1.0.0)

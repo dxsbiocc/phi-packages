@@ -3,8 +3,8 @@
 Statistical genetics, GWAS summary-statistics harmonization, LD Score Regression,
 multi-causal SuSiE-RSS fine-mapping, cross-cohort meta-analysis, and polygenic
 risk score (PRS) evaluation plugin (`toolPrefix: gwas`, agent
-`StatisticalGenetics`) running in a locked MIT/BSD `conda-forge` environment
-(`plugin:statistical-genetics`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
+`StatisticalGenetics`) running in the shared locked `uv` Python environment
+(`phi:base@1`: Python 3.14 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib`).
 
 All code in `plugin:statistical-genetics` is 100% original MIT-licensed Python.
 

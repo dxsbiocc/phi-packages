@@ -81,7 +81,7 @@ jobs:
           MPLBACKEND: Agg
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          uv run --project resources/plugins/drug-discovery/environments python tests/test_drug_discovery_plugin.py -v
+          uv run --frozen --project resources/plugins/drug-discovery/environments python tests/test_drug_discovery_plugin.py -v
 
   pathology-plugin-tests:
     runs-on: ubuntu-latest
@@ -105,15 +105,7 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: |
-          if [ -f resources/plugins/protein-design/environments/uv.lock ]; then
-            uv run --frozen --project resources/plugins/protein-design/environments python tests/test_protein_design_plugin.py -v
-          else
-            uv venv --python 3.14 /tmp/protein-design-ci-venv
-            DEPS=$(/tmp/protein-design-ci-venv/bin/python -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/protein-design/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
-            printf '%s\n' "$DEPS" > /tmp/protein-design-reqs.txt
-            uv pip install --python /tmp/protein-design-ci-venv/bin/python -r /tmp/protein-design-reqs.txt
-            /tmp/protein-design-ci-venv/bin/python tests/test_protein_design_plugin.py -v
-          fi
+          uv run --frozen --project resources/plugins/protein-design/environments python tests/test_protein_design_plugin.py -v
 
   scanpy-plugin-tests:
     runs-on: ubuntu-latest
@@ -124,7 +116,7 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: |
-          uv run --project resources/plugins/single-cell/environments python tests/test_single_cell_and_literature_plugins.py -v
+          uv run --frozen --project resources/plugins/single-cell/environments python tests/test_single_cell_and_literature_plugins.py -v
 
   scatac-plugin-tests:
     runs-on: ubuntu-latest
@@ -136,15 +128,7 @@ jobs:
           MPLBACKEND: Agg
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          if [ -f resources/plugins/single-cell-atac/environments/uv.lock ]; then
-            uv run --frozen --project resources/plugins/single-cell-atac/environments python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
-          else
-            uv venv --python 3.14 /tmp/scatac-ci-venv
-            DEPS=$(/tmp/scatac-ci-venv/bin/python -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/single-cell-atac/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
-            printf '%s\n' "$DEPS" > /tmp/scatac-reqs.txt
-            uv pip install --python /tmp/scatac-ci-venv/bin/python -r /tmp/scatac-reqs.txt
-            /tmp/scatac-ci-venv/bin/python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
-          fi
+          uv run --frozen --project resources/plugins/single-cell-atac/environments python tests/test_chromatin_and_scatac_plugins.py TestSingleCellAtacPlugin -v
 
   spatial-plugin-tests:
     runs-on: ubuntu-latest
@@ -156,15 +140,7 @@ jobs:
           MPLBACKEND: Agg
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          if [ -f resources/plugins/spatial-transcriptomics/environments/uv.lock ]; then
-            uv run --frozen --project resources/plugins/spatial-transcriptomics/environments python tests/test_spatial_plugin.py -v
-          else
-            uv venv --python 3.14 /tmp/spatial-ci-venv
-            DEPS=$(/tmp/spatial-ci-venv/bin/python -c "import tomllib; print('\n'.join(tomllib.load(open('resources/plugins/spatial-transcriptomics/environments/pyproject.toml', 'rb'))['project']['dependencies']))")
-            printf '%s\n' "$DEPS" > /tmp/spatial-reqs.txt
-            uv pip install --python /tmp/spatial-ci-venv/bin/python -r /tmp/spatial-reqs.txt
-            /tmp/spatial-ci-venv/bin/python tests/test_spatial_plugin.py -v
-          fi
+          uv run --frozen --project resources/plugins/spatial-transcriptomics/environments python tests/test_spatial_plugin.py -v
 
   chip-plugin-tests:
     runs-on: ubuntu-latest

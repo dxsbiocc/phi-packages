@@ -4,7 +4,7 @@ End-to-end pure-Python single-cell ATAC-seq plugin (`toolPrefix: scatac`, agent 
 
 ## Architecture
 
-- **Plugin environment**: `environments/pyproject.toml` (uv, Python 3.12 + `snapatac2`, `scanpy`, `anndata`, `click`, `igraph`, `leidenalg`, `umap-learn`; `darwin-arm64`, `darwin-x64`, `linux-x64`; `win-x64` declared unavailable in `environments/win-x64.unavailable.json`).
+- **Plugin environment**: `environments/pyproject.toml` & `environments/uv.lock` (uv, Python 3.14 + `snapatac2`, `scanpy`, `anndata`, `click`, `igraph`, `leidenalg`, `umap-learn`; `darwin-arm64`, `linux-x64`; `darwin-x64` and `win-x64` declared unavailable in `environments/darwin-x64.unavailable.json` and `environments/win-x64.unavailable.json`).
 - **Shared Python helpers**: `lib/_common.py` (Click error handling, `open_snap` safe backed-AnnData context manager, JSON/artifact sidecars, BH-FDR) & `lib/_blacklist.py` (offline ENCODE hg38/mm10 blacklists).
 - **4 Focused Skills**:
   1. **`skills/scatac-workflow/`** — Upstream wrapper orchestration (`local/modules/reference-genome-fetch`, `nf-core/modules/cellrangeratac`) and cross-stage routing.

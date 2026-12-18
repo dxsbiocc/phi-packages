@@ -1,6 +1,6 @@
 # wetlab-assay · 1.0.0
 
-Quantitative wet-lab assay analysis and biochemical kinetics plugin (`toolPrefix: wa`, agent `WetlabAssay`) running in a locked MIT/BSD `conda-forge` environment (`plugin:wetlab-assay`: Python 3.13 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib-base`).
+Quantitative wet-lab assay analysis and biochemical kinetics plugin (`toolPrefix: wa`, agent `WetlabAssay`) running in the shared locked `uv` Python environment (`phi:base@1`: Python 3.14 + `pandas`/`numpy`/`scipy`/`scikit-learn`/`matplotlib`).
 
 
 ## Architecture (v1.0.0)
