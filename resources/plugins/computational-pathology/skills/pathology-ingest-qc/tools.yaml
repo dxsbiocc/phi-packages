@@ -11,7 +11,7 @@ tools:
     description: >-
       Scan a local IDC download directory (DICOM-SM folders or WSI/OME-TIFF
       files) and optionally join an IDC metadata table to emit a validated
-      slidesheet.csv ready for local/modules/wsi_tiling.
+      slidesheet.csv ready for local/modules/wsi-tiling.
     params:
       input_dir:
         type: string
@@ -56,7 +56,7 @@ tools:
     approval: write
     timeoutSeconds: 120
     description: >-
-      Filter a WSI tile table (TSV/CSV/Parquet) from local/modules/wsi_tiling
+      Filter a WSI tile table (TSV/CSV/Parquet) from local/modules/wsi-tiling
       using tissue fraction, blank fraction, sharpness/blur, and stain-shift
       Z-score thresholds, outputting passed tiles, per-slide summaries, and QC plots.
     params:

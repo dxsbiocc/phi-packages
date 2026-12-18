@@ -14,7 +14,7 @@ phi:
 
 # Pathology Cohort Slide Pooling & Leak-Free MIL Baseline
 
-Use this skill after running `local/workflows/wsi_pathology_cohort` (or `path_extract_tile_features` across multiple slides) to aggregate tile-level histology features into slide-level profiles and evaluate cohort-level molecular or clinical associations without patient data leakage.
+Use this skill after running `local/workflows/wsi-pathology-cohort` (or `path_extract_tile_features` across multiple slides) to aggregate tile-level histology features into slide-level profiles and evaluate cohort-level molecular or clinical associations without patient data leakage.
 
 ## Workflow
 

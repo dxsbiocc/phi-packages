@@ -19,7 +19,7 @@ Use this skill after tile QC (`pathology-ingest-qc`) and spatial alignment (`pat
 ## Workflow
 
 1. **Extract H&E deconvolution & texture features (`path_extract_tile_features`)**:
-   - Input: `tiles_qc_passed.tsv` (or `tiles.tsv` from `local/modules/wsi_tiling` with `--save-tiles true`) and optional `--tiles-dir`.
+   - Input: `tiles_qc_passed.tsv` (or `tiles.tsv` from `local/modules/wsi-tiling` with `--save-tiles true`) and optional `--tiles-dir`.
    - Applies Ruifrok & Johnston optical-density color deconvolution (Hematoxylin nuclear proxy, Eosin cytoplasm/stroma proxy, H/E OD ratio, nuclear area fraction) plus grayscale Shannon entropy and gradient energy.
    - Outputs `tile_morphology_features.tsv`, z-scored `tile_morphology_embeddings.npz` (ready for `path_tile_aggregate --embeddings-npz`), and `morphology_feature_summary.png`.
 

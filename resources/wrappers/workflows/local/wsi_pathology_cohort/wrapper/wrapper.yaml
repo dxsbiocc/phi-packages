@@ -1,13 +1,12 @@
-# Agent-facing wrapper adapter for local/workflows/wsi_pathology_cohort.
+# Agent-facing wrapper adapter for local/workflows/wsi-pathology-cohort.
 # Follows docs/contracts/wrapper.md.
-id: local/workflows/wsi_pathology_cohort
+id: local/workflows/wsi-pathology-cohort
 name: WSI Pathology Cohort Tiling & Stain Features Pipeline
 summary: >-
-  Batch Nextflow cohort workflow consuming a slidesheet.csv (from
-  path_idc_manifest) to run WSI_TILING and WSI_STAIN_FEATURES in parallel across
-  all whole-slide images, publishing per-slide feature TSVs/NPZs plus a merged
-  cohort_summary.tsv, cohort_tile_features.tsv, and cohort_manifest.json ready
-  for slide-level pooling and patient-grouped MIL modeling.
+  Batch Nextflow cohort workflow consuming slidesheet.csv (from
+  path_idc_manifest) to run WSI_TILING and WSI_STAIN_FEATURES across all slides,
+  publishing per-slide TSV/NPZ features plus merged cohort_summary.tsv,
+  cohort_tile_features.tsv, and cohort_manifest.json for MIL modeling.
 params:
   slidesheet:
     kind: input

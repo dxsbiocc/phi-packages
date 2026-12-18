@@ -1,24 +1,23 @@
 # Agent-facing wrapper adapter for the local wsi_stain_features module at ../main.nf.
 # Follows docs/contracts/wrapper.md.
-id: local/modules/wsi_stain_features
+id: local/modules/wsi-stain-features
 name: WSI H&E Stain Deconvolution & Morphology Features
 summary: >-
-  Extract interpretable Ruifrok-Johnston H&E optical-density stain deconvolution
-  features (Hematoxylin nuclear proxy, Eosin stroma/cytoplasm proxy, H/E ratio,
-  nuclear area fraction) and texture metrics from WSI tiles emitted by
-  local/modules/wsi_tiling, producing pure TSV + NPZ + JSON outputs ready for
-  spatial transcriptomics aggregation.
+  Extract Ruifrok-Johnston H&E optical-density stain deconvolution features
+  (Hematoxylin, Eosin, H/E ratio, nuclear area fraction) and texture metrics
+  from WSI tiles emitted by local/modules/wsi-tiling, outputting TSV + NPZ +
+  JSON for spatial transcriptomics aggregation.
 params:
   tiles_tsv:
     kind: input
     type: file
     required: true
-    description: Input tiles TSV table emitted by local/modules/wsi_tiling.
+    description: Input tiles TSV table emitted by local/modules/wsi-tiling.
   tiles_dir:
     kind: input
     type: path
     required: true
-    description: Directory containing saved tile PNG images from local/modules/wsi_tiling.
+    description: Directory containing saved tile PNG images from local/modules/wsi-tiling.
   slide_id:
     kind: option
     type: string

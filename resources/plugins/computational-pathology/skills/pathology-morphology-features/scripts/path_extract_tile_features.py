@@ -194,7 +194,7 @@ def main(
     if n_extracted == 0:
         raise FileNotFoundError(
             "No tile image files could be resolved from 'tile_path' or --tiles-dir. "
-            "Run local/modules/wsi_tiling with --save-tiles true or pass --tiles-dir."
+            "Run local/modules/wsi-tiling with --save-tiles true or pass --tiles-dir."
         )
 
     feat_df = pd.DataFrame(extracted)

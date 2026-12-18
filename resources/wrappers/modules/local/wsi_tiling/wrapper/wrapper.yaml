@@ -1,13 +1,12 @@
 # Agent-facing wrapper adapter for the local wsi_tiling module at ../main.nf.
 # Follows docs/contracts/wrapper.md.
-id: local/modules/wsi_tiling
+id: local/modules/wsi-tiling
 name: WSI Tissue Tiling & Stain Normalization
 summary: >-
   Tile whole-slide pathology images (OME-TIFF, pyramidal TIFF/SVS, or raster
-  H&E images) at an exact integer pyramid level with tissue masking, sharpness
-  scoring, and optional Reinhard stain normalization, emitting pure TSV + JSON
-  outputs for downstream computational-pathology and spatial-transcriptomics
-  workflows.
+  H&E) at an exact integer pyramid level with tissue masking, sharpness scoring,
+  and optional Reinhard stain normalization, emitting TSV + JSON for pathology
+  and spatial workflows.
 params:
   slide:
     kind: input

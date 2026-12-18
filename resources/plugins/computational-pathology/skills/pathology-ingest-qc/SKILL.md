@@ -19,7 +19,7 @@ phi:
 
 # Role & Scope
 
-Prepare and audit whole-slide pathology inputs on CPU before or after running the containerized `local/modules/wsi_tiling` Nextflow wrapper. Full parameter specs live in [tools.yaml](tools.yaml).
+Prepare and audit whole-slide pathology inputs on CPU before or after running the containerized `local/modules/wsi-tiling` Nextflow wrapper. Full parameter specs live in [tools.yaml](tools.yaml).
 
 **Research-Use Disclaimer**: These tools are strictly for computational research. Do not use outputs for clinical diagnosis, tumor grading/staging, or patient treatment decisions.
 
@@ -33,7 +33,7 @@ Prepare and audit whole-slide pathology inputs on CPU before or after running th
 
 ## `path_idc_manifest.py`
 
-Run after downloading DICOM-SM series via `imaging-data-commons` (or pointing at local `.svs`/`.ome.tiff`/`.tif`/`.dcm` directories) to produce a clean `slidesheet.csv` for `local/modules/wsi_tiling`.
+Run after downloading DICOM-SM series via `imaging-data-commons` (or pointing at local `.svs`/`.ome.tiff`/`.tif`/`.dcm` directories) to produce a clean `slidesheet.csv` for `local/modules/wsi-tiling`.
 
 ```bash
 python ./scripts/path_idc_manifest.py \
@@ -54,7 +54,7 @@ python ./scripts/path_inspect_slide.py \
 
 ## `path_tile_qc.py`
 
-Run on the `tiles.tsv` / `tiles.parquet` produced by `local/modules/wsi_tiling` to filter low-tissue, blurred, or stain-outlier tiles and generate per-slide QC summaries and diagnostic plots.
+Run on the `tiles.tsv` / `tiles.parquet` produced by `local/modules/wsi-tiling` to filter low-tissue, blurred, or stain-outlier tiles and generate per-slide QC summaries and diagnostic plots.
 
 ```bash
 python ./scripts/path_tile_qc.py \
@@ -69,4 +69,4 @@ python ./scripts/path_tile_qc.py \
 - **No `.h5path` ingestion**: Never open or pass untrusted PathML `.h5path` files into local scripts; exchange tiles exclusively as `TSV`, `CSV`, or `Parquet`.
 - **Fractional downsample trap**: If a slide pyramid contains non-integer downsample levels (e.g., `2.5x`), always tile at `level = 0` or an exact integer level and record `mpp_x`/`mpp_y` explicitly.
 - **PHI hygiene**: If `path_inspect_slide` flags unredacted DICOM `PatientName` or `PatientBirthDate` tags, de-identify before exporting downstream tables or `.h5ad` files.
-- **Disk preflight**: Before dispatching `local/modules/wsi_tiling` on multi-slide cohorts, verify free disk headroom with `compute-preflight` (`scripts/check_resources.py`).
+- **Disk preflight**: Before dispatching `local/modules/wsi-tiling` on multi-slide cohorts, verify free disk headroom with `compute-preflight` (`scripts/check_resources.py`).
