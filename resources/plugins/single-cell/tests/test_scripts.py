@@ -228,6 +228,46 @@ def test_inventory_and_syntax() -> None:
     assert status == "PASS", detail
 
 
+def test_read_loom_h5py(tmp_path: Path) -> None:
+    import pytest
+
+    missing = _missing_py_mods(sys.executable, ["anndata", "h5py", "numpy", "pandas", "scanpy", "scipy"])
+    if missing:
+        pytest.skip(f"missing python modules: {', '.join(missing)}")
+
+    import h5py
+    import numpy as np
+
+    loom_path = tmp_path / "sample.loom"
+    # Loom stores /matrix as (n_genes, n_cells)
+    mat = np.array([[1, 0, 5], [2, 3, 0], [0, 4, 1], [6, 0, 2]], dtype=np.int32)
+    with h5py.File(loom_path, "w") as f:
+        f.create_dataset("matrix", data=mat)
+        col = f.create_group("col_attrs")
+        col.create_dataset("CellID", data=np.array([b"cell_1", b"cell_2", b"cell_3"]))
+        col.create_dataset("batch", data=np.array([b"b1", b"b1", b"b2"]))
+        col.create_dataset("X_pca", data=np.array([[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]], dtype=np.float32))
+        row = f.create_group("row_attrs")
+        row.create_dataset("Gene", data=np.array([b"GENE1", b"GENE2", b"GENE3", b"GENE4"]))
+        layers = f.create_group("layers")
+        layers.create_dataset("spliced", data=mat)
+
+    lib_dir = str(PLUGIN_DIR / "lib")
+    if lib_dir not in sys.path:
+        sys.path.insert(0, lib_dir)
+    from _common import load_adata
+
+    adata = load_adata(loom_path)
+    assert adata.shape == (3, 4)
+    assert list(adata.obs_names) == ["cell_1", "cell_2", "cell_3"]
+    assert list(adata.var_names) == ["GENE1", "GENE2", "GENE3", "GENE4"]
+    assert list(adata.obs["batch"]) == ["b1", "b1", "b2"]
+    assert adata.obsm["X_pca"].shape == (3, 2)
+    assert "spliced" in adata.layers
+    assert "counts" in adata.layers
+    assert int(adata.X[0, 3]) == 6
+
+
 def _pytest_run(script_stem: str, tmp_path: Path) -> None:
     import pytest
     _ensure_fixtures()

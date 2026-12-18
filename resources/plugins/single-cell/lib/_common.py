@@ -325,6 +325,80 @@ def infer_value_semantics(matrix: Any) -> str:
     return "linear_normalized"
 
 
+def _decode_loom_array(arr: np.ndarray) -> np.ndarray:
+    """Decode HDF5 byte-string arrays from .loom attributes to UTF-8 strings."""
+    if arr.dtype.kind == "S":
+        return np.char.decode(arr, "utf-8", errors="replace")
+    if arr.dtype.kind == "O":
+        return np.array(
+            [x.decode("utf-8", errors="replace") if isinstance(x, (bytes, bytearray, np.bytes_)) else x for x in arr.flat],
+            dtype=object,
+        ).reshape(arr.shape)
+    return arr
+
+
+def _read_loom_attrs(group: Any, expected_len: int, index_candidates: tuple[str, ...]) -> tuple[Any, dict[str, np.ndarray]]:
+    import h5py
+    import pandas as pd
+
+    cols: dict[str, Any] = {}
+    multi: dict[str, np.ndarray] = {}
+    if group is not None:
+        for key, ds in group.items():
+            if not isinstance(ds, h5py.Dataset):
+                continue
+            val = _decode_loom_array(ds[()])
+            if val.ndim == 1 and len(val) == expected_len:
+                cols[key] = val
+            elif val.ndim >= 2 and val.shape[0] == expected_len:
+                multi[key] = val
+    df = pd.DataFrame(cols)
+    for cand in index_candidates:
+        if cand in df.columns:
+            df.index = pd.Index(df.pop(cand).astype(str))
+            break
+    else:
+        df.index = pd.Index([str(i) for i in range(expected_len)])
+    return df, multi
+
+
+def read_loom_h5py(path: str | Path) -> Any:
+    """Read a .loom HDF5 file directly into AnnData (anndata.io.read_loom was removed in anndata 0.14)."""
+    import anndata as ad
+    import h5py
+    import scipy.sparse as sp
+
+    with h5py.File(str(path), "r") as f:
+        if "matrix" not in f or not isinstance(f["matrix"], h5py.Dataset) or f["matrix"].ndim != 2:
+            raise ValueError(f"Invalid .loom file (missing 2D '/matrix' dataset): {path}")
+        n_genes, n_cells = f["matrix"].shape
+        X = sp.csr_matrix(f["matrix"][()].T)
+        obs, obsm = _read_loom_attrs(
+            f["col_attrs"] if "col_attrs" in f else None,
+            n_cells,
+            ("obs_names", "CellID", "cell_id", "barcode", "Barcode"),
+        )
+        var, varm = _read_loom_attrs(
+            f["row_attrs"] if "row_attrs" in f else None,
+            n_genes,
+            ("var_names", "Gene", "gene_name", "gene_names", "Accession"),
+        )
+        layers: dict[str, Any] = {}
+        if "layers" in f and isinstance(f["layers"], h5py.Group):
+            for key, ds in f["layers"].items():
+                if isinstance(ds, h5py.Dataset) and ds.shape == (n_genes, n_cells):
+                    layers[key] = sp.csr_matrix(ds[()].T)
+
+    return ad.AnnData(
+        X=X,
+        obs=obs,
+        var=var,
+        layers=layers or None,
+        obsm=obsm or None,
+        varm=varm or None,
+    )
+
+
 def load_adata(
     path: str | Path,
     *,
@@ -354,7 +428,7 @@ def load_adata(
             elif low.endswith(".h5"):
                 adata = sc.read_10x_h5(str(p))
             elif low.endswith(".loom"):
-                adata = sc.read_loom(str(p))
+                adata = read_loom_h5py(p)
             elif low.endswith(".csv") or low.endswith(".csv.gz"):
                 import anndata as ad
                 import pandas as pd

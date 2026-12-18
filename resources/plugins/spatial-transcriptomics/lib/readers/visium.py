@@ -105,8 +105,81 @@ def read_anndata(path):
     return finalize(adata, _platform_meta(adata, platform, input_kind="anndata"))
 
 
-def read_loom(path):
-    import scanpy as sc
+def _decode_loom_array(arr):
+    import numpy as np
 
-    adata = sc.read_loom(path)
+    if arr.dtype.kind == "S":
+        return np.char.decode(arr, "utf-8", errors="replace")
+    if arr.dtype.kind == "O":
+        return np.array(
+            [x.decode("utf-8", errors="replace") if isinstance(x, (bytes, bytearray, np.bytes_)) else x for x in arr.flat],
+            dtype=object,
+        ).reshape(arr.shape)
+    return arr
+
+
+def _read_loom_attrs(group, expected_len, index_candidates):
+    import h5py
+    import pandas as pd
+
+    cols = {}
+    multi = {}
+    if group is not None:
+        for key, ds in group.items():
+            if not isinstance(ds, h5py.Dataset):
+                continue
+            val = _decode_loom_array(ds[()])
+            if val.ndim == 1 and len(val) == expected_len:
+                cols[key] = val
+            elif val.ndim >= 2 and val.shape[0] == expected_len:
+                multi[key] = val
+    df = pd.DataFrame(cols)
+    for cand in index_candidates:
+        if cand in df.columns:
+            df.index = pd.Index(df.pop(cand).astype(str))
+            break
+    else:
+        df.index = pd.Index([str(i) for i in range(expected_len)])
+    return df, multi
+
+
+def read_loom(path):
+    """Read a .loom HDF5 file directly into AnnData (anndata.io.read_loom was removed in anndata 0.14)."""
+    import anndata as ad
+    import h5py
+    import scipy.sparse as sp
+
+    with h5py.File(str(path), "r") as f:
+        if "matrix" not in f or not isinstance(f["matrix"], h5py.Dataset) or f["matrix"].ndim != 2:
+            raise ValueError(f"Invalid .loom file (missing 2D '/matrix' dataset): {path}")
+        n_genes, n_cells = f["matrix"].shape
+        X = sp.csr_matrix(f["matrix"][()].T)
+        obs, obsm = _read_loom_attrs(
+            f["col_attrs"] if "col_attrs" in f else None,
+            n_cells,
+            ("obs_names", "CellID", "cell_id", "barcode", "Barcode"),
+        )
+        var, varm = _read_loom_attrs(
+            f["row_attrs"] if "row_attrs" in f else None,
+            n_genes,
+            ("var_names", "Gene", "gene_name", "gene_names", "Accession"),
+        )
+        layers = {}
+        if "layers" in f and isinstance(f["layers"], h5py.Group):
+            for key, ds in f["layers"].items():
+                if isinstance(ds, h5py.Dataset) and ds.shape == (n_genes, n_cells):
+                    layers[key] = sp.csr_matrix(ds[()].T)
+
+    adata = ad.AnnData(
+        X=X,
+        obs=obs,
+        var=var,
+        layers=layers or None,
+        obsm=obsm or None,
+        varm=varm or None,
+    )
+    if "spatial" not in adata.obsm:
+        cols = [c for c in ("x", "y") if c in adata.obs]
+        if len(cols) == 2:
+            adata.obsm["spatial"] = adata.obs[["x", "y"]].to_numpy(dtype=float)
     return finalize(adata, _platform_meta(adata, "loom", input_kind="loom"))

@@ -208,6 +208,42 @@ def test_inventory_and_syntax() -> None:
     assert status == "PASS", detail
 
 
+def test_read_loom_spatial(tmp_path: Path) -> None:
+    import pytest
+
+    missing = _missing_py_mods(sys.executable, ["anndata", "h5py", "numpy", "pandas", "scanpy", "scipy"])
+    if missing:
+        pytest.skip(f"missing python modules: {', '.join(missing)}")
+
+    import h5py
+    import numpy as np
+
+    loom_path = tmp_path / "spatial_sample.loom"
+    mat = np.array([[1, 0, 5], [2, 3, 0], [0, 4, 1], [6, 0, 2]], dtype=np.int32)
+    with h5py.File(loom_path, "w") as f:
+        f.create_dataset("matrix", data=mat)
+        col = f.create_group("col_attrs")
+        col.create_dataset("CellID", data=np.array([b"spot_1", b"spot_2", b"spot_3"]))
+        col.create_dataset("x", data=np.array([10.0, 20.0, 30.0]))
+        col.create_dataset("y", data=np.array([15.0, 25.0, 35.0]))
+        row = f.create_group("row_attrs")
+        row.create_dataset("Gene", data=np.array([b"GENE1", b"GENE2", b"GENE3", b"GENE4"]))
+
+    lib_dir = str(PLUGIN_DIR / "lib")
+    if lib_dir not in sys.path:
+        sys.path.insert(0, lib_dir)
+    from _common import load_spatial_adata
+
+    adata, platform = load_spatial_adata(loom_path)
+    assert platform == "loom"
+    assert adata.shape == (3, 4)
+    assert list(adata.obs_names) == ["spot_1", "spot_2", "spot_3"]
+    assert list(adata.var_names) == ["GENE1", "GENE2", "GENE3", "GENE4"]
+    assert adata.obsm["spatial"].shape == (3, 2)
+    assert "counts" in adata.layers
+    assert int(adata.X[0, 3]) == 6
+
+
 def _pytest_run(script_stem: str, tmp_path: Path) -> None:
     import pytest
     _ensure_fixtures()
