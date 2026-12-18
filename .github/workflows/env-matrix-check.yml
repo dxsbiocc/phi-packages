@@ -47,6 +47,5 @@ jobs:
             checked=$((checked + 1))
           done
           echo "Verified $checked uv.lock files."
-          # At least the 4 pure-PyPI Python 3.14 environments (phi-base, drug-discovery,
-          # single-cell, computational-pathology); rises to 7 once gapfill locks are committed.
-          test "$checked" -ge 4
+          # All 7 Python 3.14 environments (phi-base + 6 private Python plugin envs).
+          test "$checked" -ge 7

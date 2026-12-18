@@ -23,10 +23,9 @@ test('all Python environments have uv pyproject.toml specs with no-build enforce
     assert.doesNotMatch(raw, /"scrublet"/, `${file}: must not depend on scrublet (use scanpy.pp.scrublet)`)
     assert.doesNotMatch(raw, /bioconda/i, `${file}: must not reference bioconda`)
     const lockFile = join(dirname(file), 'uv.lock')
-    if (existsSync(lockFile)) {
-      const lockRaw = readFileSync(lockFile, 'utf8')
-      assert.match(lockRaw, /^requires-python\s*=\s*"==3\.14\.\*"\s*$/m, `${lockFile}: must be locked for Python 3.14`)
-    }
+    assert.ok(existsSync(lockFile), `${file}: must have uv.lock`)
+    const lockRaw = readFileSync(lockFile, 'utf8')
+    assert.match(lockRaw, /^requires-python\s*=\s*"==3\.14\.\*"\s*$/m, `${lockFile}: must be locked for Python 3.14`)
   }
 })
 
