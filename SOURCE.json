@@ -12,7 +12,7 @@
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
-    "wrapperAdapters": 2224,
+    "wrapperAdapters": 2225,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -100,7 +100,8 @@
     "Vendored nf-core/funcscan 4.0.0 (commit aee3dc965eb0c77267435544dda30da858763913, id: nf-core/workflows/funcscan, counts.wrapperAdapters 2220 to 2221) covering metagenomic/MAG functional screening for ARGs (AMRFinderPlus, ABRicate, RGI, DeepARG, fARGene -> hAMRonization), AMPs (AMPcombi2), and BGCs (antiSMASH, DeepBGC, GECCO -> comBGC), mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, fixed pyrodigal stub noclobber collision, and wired nf-core/funcscan -> plugin:metagenomics in docs/catalog-graph.json and metagenomics skills.",
     "Vendored nf-core/hic 3.0.0 (commit bfbe1eabb3f63127fc5de84740baace95394bf8c, id: nf-core/workflows/hic, counts.wrapperAdapters 2221 to 2222) covering 3D genome Hi-C processing (HiC-Pro/Bowtie2 and Pairtools/BWA-MEM), multi-resolution .cool/.mcool contact maps, distance decay, A/B compartments, TAD calling, and chromatin loop detection, mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, fixed upstream pairtools subworkflow SAMTOOLS_INDEX.out.bai -> SAMTOOLS_INDEX.out.index channel mismatch and CALDER2.out.versions topic crash, and wired nf-core/hic -> plugin:chromatin-profiling in docs/catalog-graph.json and chromatin-workflow.",
     "Vendored nf-core/smrnaseq 3.0.0 (commit cc2cc57a6d56855eb6812eb36952032d1a15d5d0, id: nf-core/workflows/smrnaseq, counts.wrapperAdapters 2222 to 2223) covering small RNA-seq & miRNA quantification (fastp trimming, UMI deduplication via chelae/UMI-tools + UMICollapse/fgumi, contaminant filtering, miRBase/MirGeneDB mature/hairpin quantification, mirtop isomiR tables, edgeR QC, miRTrace, and miRDeep2 novel miRNA discovery), mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, patched citation_files fallback for wrapper execution, and wired nf-core/smrnaseq -> plugin:bulk-rna-seq and plugin:multi-omics in docs/catalog-graph.json and rnaseq-workflow.",
-    "Vendored nf-core/hlatyping 2.2.0 (commit 3237d20e7e611d8bbf8c37e637202dfe8a23e996, id: nf-core/workflows/hlatyping, counts.wrapperAdapters 2223 to 2224) covering 4-digit HLA genotyping from DNA/RNA FASTQ or BAM via YARA + OptiType (and optional HLA-HD), mirrored projectDir assets/bin/data/nextflow_schema.json under wrapper/, patched Nextflow 26 strict-parser syntax in utils_nfcore_hlatyping_pipeline/main.nf, and wired nf-core/hlatyping -> plugin:immunoinformatics in docs/catalog-graph.json and immuno-hla-neoantigen."
+    "Vendored nf-core/hlatyping 2.2.0 (commit 3237d20e7e611d8bbf8c37e637202dfe8a23e996, id: nf-core/workflows/hlatyping, counts.wrapperAdapters 2223 to 2224) covering 4-digit HLA genotyping from DNA/RNA FASTQ or BAM via YARA + OptiType (and optional HLA-HD), mirrored projectDir assets/bin/data/nextflow_schema.json under wrapper/, patched Nextflow 26 strict-parser syntax in utils_nfcore_hlatyping_pipeline/main.nf, and wired nf-core/hlatyping -> plugin:immunoinformatics in docs/catalog-graph.json and immuno-hla-neoantigen.",
+    "Vendored nf-core/nanoseq 3.1.0 (commit 6e563e54362cddb8e48d15c156251708c22d0e8d, id: nf-core/workflows/nanoseq, counts.wrapperAdapters 2224 to 2225) covering Oxford Nanopore (ONT) long-read DNA/cDNA/directRNA alignment (minimap2/graphmap2), DNA variant calling (Medaka/DeepVariant/Sniffles/cuteSV), Bambu/StringTie2 isoform quantification, JAFFAL RNA fusions, and xPore/m6Anet RNA modifications, mirrored projectDir assets/bin/lib/nextflow_schema.json under wrapper/, modernized config/script syntax for Nextflow 26 strict parser (replacing check_max with process.resourceLimits, flattening conf/modules.config, fixing stringtie2 DESeq2 publishDir path, moving validation into workflow NANOSEQ), and wired nf-core/nanoseq -> plugin:bulk-rna-seq, plugin:genomics, plugin:clinical-germline, and plugin:methylation in docs/catalog-graph.json and rnaseq-workflow."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -883,6 +884,15 @@
       "kind": "wrapper",
       "license": "MIT",
       "origin": "Authored in phi-packages. Containerized Nextflow WSI tiling and stain-normalization module (id: local/modules/wsi_tiling) enforcing exact integer pyramid downsamples, computing tissue/blank/sharpness/RGB QC metrics, optional Reinhard stain normalization, and emitting pure TSV + JSON outputs (never .h5path)."
+    },
+    {
+      "path": "resources/wrappers/workflows/nf-core/nanoseq/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "sourceRepository": "https://github.com/nf-core/nanoseq",
+      "sourceRelease": "3.1.0",
+      "sourceCommit": "6e563e54362cddb8e48d15c156251708c22d0e8d",
+      "origin": "Vendored nf-core/nanoseq 3.1.0 Oxford Nanopore long-read DNA/cDNA/directRNA workflow (minimap2/graphmap2, Medaka/DeepVariant/Sniffles/cuteSV, Bambu/StringTie2, JAFFAL, xPore/m6Anet; https://github.com/nf-core/nanoseq, MIT) with Nextflow 26 strict-parser compatibility fixes and a Phi wrapper adapter."
     }
   ],
   "iconMigration": {

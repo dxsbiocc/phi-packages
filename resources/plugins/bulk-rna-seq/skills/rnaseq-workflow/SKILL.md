@@ -26,6 +26,7 @@ You orchestrate upstream bulk RNA-seq raw-read processing (`Accession` → `FAST
 | `local/modules/reference-genome-fetch` | Fetch standardized FASTA, GTF & `tx2gene.tsv` (GENCODE `hg38`/`mm10` or NCBI `GCF_*`) | [Usage](#localmodulesreference-genome-fetch) |
 | `nf-core/workflows/rna-seq` | FASTQ QC, alignment & gene/isoform quantification (STAR/Salmon/HISAT2 + MultiQC) | [Usage](#nf-coreworkflowsrna-seq) |
 | `nf-core/workflows/smrnaseq` | Small RNA-seq & miRNA quantification (fastp, optional UMI dedup, miRBase/MirGeneDB, mirtop isomiRs, miRTrace, miRDeep2) | [Usage](#nf-coreworkflowssmrnaseq) |
+| `nf-core/workflows/nanoseq` | Oxford Nanopore (ONT) long-read cDNA/directRNA/DNA alignment, Bambu/StringTie2 isoform counts, JAFFAL fusions, and xPore/m6Anet RNA modifications | [Usage](#nf-coreworkflowsnanoseq) |
 | `local/workflows/rnasplice` | Upstream alternative splicing quantification (`rMATS` prep + `SUPPA2` PSI/diffSplice) | [Usage](#localworkflowsrnasplice) |
 | Downstream Skills | `rnaseq-preprocess` → `rnaseq-de-enrichment` → `rnaseq-downstream` | [Routing](#downstream-routing) |
 
@@ -121,6 +122,25 @@ Verify `salmon.merged.gene_counts.tsv`, `salmon.merged.gene_tpm.tsv`, or per-sam
    # Optional library-kit profiles: illumina, nextflex, nextflex_v4, qiaseq, cats
 ```
 Verify `mirna_quant/mirtop/mirna.tsv` (features × samples raw counts, ready for `rnaseq-de-enrichment` DESeq2/edgeR) and `mirtrace/` QC reports after `wrapper_wait`. **Matrix orientation & scale warning**: `mirna_quant/edger_qc/mature_counts.csv` is written **transposed** (samples × miRNAs via `write.csv(t(data))`) and must be transposed back before DESeq2/edgeR; never pass `mature_normalized_CPM.txt` or `mature_logtpm.csv` (which is `log10(CPM + 0.001)`, not true TPM) as raw counts.
+
+---
+
+## `nf-core/workflows/nanoseq`
+
+### When to Use
+- Inputs are Oxford Nanopore (ONT) long-read `cDNA` or `directRNA` (or `DNA`) FASTQ/BAM files requiring `minimap2`/`graphmap2` spliced alignment, `Bambu` or `StringTie2` full-length isoform quantification + DESeq2/DEXSeq, `JAFFAL` RNA fusion calling, or `Nanopolish`/`xPore`/`m6Anet` directRNA modification detection.
+
+### How to Use
+```text
+1. wrapper_inspect(id="nf-core/workflows/nanoseq")
+2. wrapper_plan_run / wrapper_run:
+   - input: "<project>/samplesheet.csv"      # 6 columns: group,replicate,barcode,input_file,fasta,gtf
+   - protocol: "cDNA"                        # 'DNA', 'cDNA', or 'directRNA'
+   - skip_demultiplexing: true               # set false + barcode_kit + input_path for multiplexed reads
+   - quantification_method: "bambu"          # 'bambu' or 'stringtie2' (DNA requires skip_quantification: true)
+   - outdir: "<project>/results/nfcore_nanoseq"
+```
+Verify `bambu/counts_gene.txt`, `bambu/counts_transcript.txt`, `bambu/extended_annotations.gtf` (or `stringtie2/featureCounts/*`), `jaffal/*`, `rna_modifications/*`, and `multiqc/*/multiqc_report.html` after `wrapper_wait`. Pass `bambu/counts_gene.txt` or `counts_transcript.txt` (integer-rounded raw counts) to `rnaseq-preprocess` / `rnaseq-de-enrichment`.
 
 ---
 

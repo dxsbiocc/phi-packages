@@ -1,0 +1,10 @@
+flowchart LR
+  S["Samplesheet CSV (group, replicate, barcode, input_file, fasta, gtf)"] --> QC["Optional qcat Demux + NanoPlot / FastQC"]
+  QC --> ALN["minimap2 / graphmap2 Long-Read Alignment + Samtools"]
+  ALN --> VC["DNA: Medaka/DeepVariant/PEPPER-Margin + Sniffles/cuteSV"]
+  ALN --> QUANT["cDNA/directRNA: Bambu or StringTie2 + featureCounts -> DESeq2/DEXSeq"]
+  ALN --> FUS["cDNA/directRNA: JAFFAL RNA Fusions"]
+  ALN --> MOD["directRNA: Nanopolish + xPore / m6Anet RNA Modifications"]
+  QUANT --> MQ["MultiQC + Downstream: plugin:bulk-rna-seq / plugin:genomics / plugin:methylation"]
+  VC --> MQ
+  MOD --> MQ

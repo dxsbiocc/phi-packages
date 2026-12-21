@@ -80,10 +80,10 @@
     }
   },
   "stats": {
-    "totalNodes": 49,
+    "totalNodes": 50,
     "pluginNodes": 25,
-    "wrapperNodes": 24,
-    "totalEdges": 503
+    "wrapperNodes": 25,
+    "totalEdges": 540
   },
   "nodes": [
     {
@@ -508,6 +508,19 @@
       ],
       "outputs": [
         "BAM",
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/nanoseq",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ",
+        "BAM"
+      ],
+      "outputs": [
+        "BAM",
+        "VCF",
         "COUNTS_MATRIX"
       ]
     },
@@ -2082,6 +2095,16 @@
     },
     {
       "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
       "to": "wrapper:nf-core/rnafusion",
       "types": [
         "FASTQ"
@@ -2292,6 +2315,16 @@
     },
     {
       "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
       "to": "wrapper:nf-core/rnafusion",
       "types": [
         "FASTQ"
@@ -2614,6 +2647,16 @@
     },
     {
       "from": "wrapper:nf-core/rnaseq",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnaseq",
       "to": "wrapper:nf-core/rnafusion",
       "types": [
         "BAM"
@@ -2846,6 +2889,16 @@
     },
     {
       "from": "wrapper:nf-core/smrnaseq",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/smrnaseq",
       "to": "wrapper:nf-core/rnafusion",
       "types": [
         "BAM"
@@ -2906,6 +2959,274 @@
     },
     {
       "from": "wrapper:nf-core/smrnaseq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "BAM",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "format:2572",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:clinical-germline",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:genomics",
+      "types": [
+        "BAM",
+        "VCF"
+      ],
+      "edam": [
+        "format:2572",
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:immunoinformatics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "VCF",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "format:3016",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:statistical-genetics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "wrapper:nf-core/sarek",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "wrapper:nf-core/oncoanalyser",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "wrapper:nf-core/raredisease",
+      "types": [
+        "BAM",
+        "VCF"
+      ],
+      "edam": [
+        "format:2572",
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
       "to": "wrapper:nf-core/funcscan",
       "types": [
         "COUNTS_MATRIX"
@@ -3196,6 +3517,16 @@
       ],
       "edam": [
         "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sarek",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
       ]
     },
     {
@@ -3306,6 +3637,16 @@
     },
     {
       "from": "wrapper:nf-core/oncoanalyser",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
       "to": "wrapper:nf-core/rnafusion",
       "types": [
         "BAM"
@@ -3406,6 +3747,16 @@
       ],
       "edam": [
         "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/raredisease",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
       ]
     },
     {
@@ -4028,6 +4379,16 @@
     },
     {
       "from": "wrapper:nf-core/atacseq",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/atacseq",
       "to": "wrapper:nf-core/rnafusion",
       "types": [
         "BAM"
@@ -4260,6 +4621,16 @@
     },
     {
       "from": "wrapper:nf-core/chipseq",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
       "to": "wrapper:nf-core/rnafusion",
       "types": [
         "BAM"
@@ -4492,6 +4863,16 @@
     },
     {
       "from": "wrapper:nf-core/hic",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/hic",
       "to": "wrapper:nf-core/rnafusion",
       "types": [
         "BAM"
@@ -4720,6 +5101,16 @@
       ],
       "edam": [
         "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
       ]
     },
     {
