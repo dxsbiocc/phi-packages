@@ -29,6 +29,7 @@ Orchestrate **heavy upstream** microbiome processing through Phi Nextflow wrappe
 | 16S / 18S / ITS amplicon FASTQs | `nf-core/workflows/ampliseq` | ASV count table + rooted tree → `metagenomics-amplicon` (`mg_unifrac.R`) & `metagenomics-profiling` |
 | Single-step shotgun host decontamination or functional profiling | `local/modules/kneaddata`, `nf-core/modules/kraken2`, `nf-core/modules/metaphlan`, `nf-core/modules/humann3` | Host-depleted FASTQs or single-tool pathway/taxon tables → `metagenomics-profiling` |
 | Shotgun assembly, binning & MAG recovery | `nf-core/workflows/mag`, `nf-core/modules/checkm2`, `nf-core/modules/drep` | QUAST/CheckM2/GTDB-Tk/CoverM/dRep/eggNOG/tree → `metagenomics-mag` |
+| Metagenome / MAG functional screening (ARG, AMP, BGC) | `nf-core/workflows/funcscan` | AMRFinderPlus/ABRicate/RGI (`arg/`, `reports/hamronization_summarize/`), AMP (`reports/ampcombi2/`), BGC (`reports/combgc/`) → `metagenomics-mag` (`mg_mag_traits.R`) |
 | LEfSe cladograms & virome mining | `local/modules/lefse`, `local/modules/virsorter2`, `local/modules/dramv` | External wrapper outputs (report alongside downstream tables) |
 
 # Stage 0 → `nf-core/workflows/taxprofiler` Quickstart

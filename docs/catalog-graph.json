@@ -80,10 +80,10 @@
     }
   },
   "stats": {
-    "totalNodes": 45,
+    "totalNodes": 46,
     "pluginNodes": 25,
-    "wrapperNodes": 20,
-    "totalEdges": 410
+    "wrapperNodes": 21,
+    "totalEdges": 443
   },
   "nodes": [
     {
@@ -646,6 +646,17 @@
       ]
     },
     {
+      "id": "wrapper:nf-core/funcscan",
+      "kind": "wrapper",
+      "inputs": [
+        "COUNTS_MATRIX",
+        "PROTEIN_FASTA"
+      ],
+      "outputs": [
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
       "id": "wrapper:nf-core/taxprofiler",
       "kind": "wrapper",
       "inputs": [
@@ -846,6 +857,16 @@
       ]
     },
     {
+      "from": "plugin:bulk-rna-seq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "plugin:chromatin-profiling",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -996,6 +1017,16 @@
     {
       "from": "plugin:chromatin-profiling",
       "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "plugin:chromatin-profiling",
+      "to": "wrapper:nf-core/funcscan",
       "types": [
         "COUNTS_MATRIX"
       ],
@@ -1444,6 +1475,16 @@
       ]
     },
     {
+      "from": "plugin:metagenomics",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "plugin:methylation",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -1566,6 +1607,16 @@
     {
       "from": "plugin:protein-design",
       "to": "plugin:molecular-cloning",
+      "types": [
+        "PROTEIN_FASTA"
+      ],
+      "edam": [
+        "format:1929"
+      ]
+    },
+    {
+      "from": "plugin:protein-design",
+      "to": "wrapper:nf-core/funcscan",
       "types": [
         "PROTEIN_FASTA"
       ],
@@ -1778,6 +1829,16 @@
     {
       "from": "plugin:single-cell",
       "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "plugin:single-cell",
+      "to": "wrapper:nf-core/funcscan",
       "types": [
         "COUNTS_MATRIX"
       ],
@@ -2508,6 +2569,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/rnaseq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/rnafusion",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -2712,6 +2783,16 @@
     {
       "from": "wrapper:nf-core/rnafusion",
       "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "wrapper:nf-core/funcscan",
       "types": [
         "COUNTS_MATRIX"
       ],
@@ -3172,6 +3253,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:local/differential-expression",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -3388,6 +3479,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/scrnaseq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/atacseq",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -3600,6 +3701,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/atacseq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/chipseq",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -3812,6 +3923,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/methylseq",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -4024,6 +4145,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/ampliseq",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -4184,6 +4315,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/mag",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -4335,6 +4476,176 @@
     },
     {
       "from": "wrapper:nf-core/mag",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/funcscan",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -4504,6 +4815,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/quantms",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -4656,6 +4977,16 @@
     {
       "from": "wrapper:nf-core/quantms",
       "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "wrapper:nf-core/funcscan",
       "types": [
         "COUNTS_MATRIX"
       ],
@@ -4832,6 +5163,16 @@
     {
       "from": "wrapper:nf-core/sopa",
       "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "wrapper:nf-core/funcscan",
       "types": [
         "COUNTS_MATRIX"
       ],

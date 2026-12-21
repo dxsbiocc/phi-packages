@@ -12,7 +12,7 @@
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
-    "wrapperAdapters": 2220,
+    "wrapperAdapters": 2221,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -96,7 +96,8 @@
     "Vendored nf-core/airrflow 5.1.2 (commit 601bbe64a4a035b531b70626eeacca9770100e6e, id: nf-core/workflows/airrflow, counts.wrapperAdapters 2216 to 2217) covering bulk and single-cell AIRR BCR/TCR repertoire processing via Immcantation, added airrflow samplesheet emission to local/modules/sra_fastq_fetch (9 required MiAIRR columns + filename_R1/R2 + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/airrflow -> plugin:immunoinformatics in docs/catalog-graph.json and immuno-repertoire-qc.",
     "Vendored nf-core/crisprseq 2.3.0 (commit 0e9f915c4a3c89d02a66ec58e2decbc832323c8b, id: nf-core/workflows/crisprseq, counts.wrapperAdapters 2217 to 2218) covering targeted genome-editing quantification and pooled CRISPR screens (MAGeCK/CRISPRcleanR/BAGEL2/DrugZ/HitSelection), added crisprseq samplesheet emission to local/modules/sra_fastq_fetch (sample,fastq_1,fastq_2,condition + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/crisprseq -> plugin:crispr in docs/catalog-graph.json and crispr skills.",
     "Vendored nf-core/sopa 1.0.2 (commit 64a9f6bce616cbe7dc94d06f5719dee394d303a7, id: nf-core/workflows/sopa, counts.wrapperAdapters 2218 to 2219) covering SpatialData-native cross-platform spatial omics segmentation (Xenium, MERSCOPE, CosMx, Visium HD, MACSima, PhenoCycler, Hyperion, OME-TIFF) with Cellpose/StarDist/Proseg/Baysor/ComSeg, mirrored projectDir assets and Cellpose conda env specs under wrapper/, and wired nf-core/sopa -> plugin:spatial-transcriptomics in docs/catalog-graph.json and spatial-preprocess.",
-    "Vendored nf-core/oncoanalyser 3.0.1 (commit 20362dbcb24f8625e3266c3da0a811a3795e1c69, id: nf-core/workflows/oncoanalyser, counts.wrapperAdapters 2219 to 2220) covering Hartwig Medical Foundation clinical cancer WGS/WTS/targeted analysis (BWA-MEM2/STAR, REDUX, AMBER/COBALT/PURPLE, SAGE/PAVE, ESVEE/LINX, CHORD, SIGS, LILAC, NEO, CUPPA, ORANGE), mirrored projectDir assets/lib/nextflow_schema.json under wrapper/, and wired nf-core/oncoanalyser -> plugin:genomics in docs/catalog-graph.json and genomics skills."
+    "Vendored nf-core/oncoanalyser 3.0.1 (commit 20362dbcb24f8625e3266c3da0a811a3795e1c69, id: nf-core/workflows/oncoanalyser, counts.wrapperAdapters 2219 to 2220) covering Hartwig Medical Foundation clinical cancer WGS/WTS/targeted analysis (BWA-MEM2/STAR, REDUX, AMBER/COBALT/PURPLE, SAGE/PAVE, ESVEE/LINX, CHORD, SIGS, LILAC, NEO, CUPPA, ORANGE), mirrored projectDir assets/lib/nextflow_schema.json under wrapper/, and wired nf-core/oncoanalyser -> plugin:genomics in docs/catalog-graph.json and genomics skills.",
+    "Vendored nf-core/funcscan 4.0.0 (commit aee3dc965eb0c77267435544dda30da858763913, id: nf-core/workflows/funcscan, counts.wrapperAdapters 2220 to 2221) covering metagenomic/MAG functional screening for ARGs (AMRFinderPlus, ABRicate, RGI, DeepARG, fARGene -> hAMRonization), AMPs (AMPcombi2), and BGCs (antiSMASH, DeepBGC, GECCO -> comBGC), mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, fixed pyrodigal stub noclobber collision, and wired nf-core/funcscan -> plugin:metagenomics in docs/catalog-graph.json and metagenomics skills."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -782,6 +783,15 @@
       "sourceRelease": "3.0.1",
       "sourceCommit": "20362dbcb24f8625e3266c3da0a811a3795e1c69",
       "origin": "Vendored nf-core/oncoanalyser 3.0.1 Hartwig Medical Foundation clinical cancer WGS/WTS/targeted workflow (https://github.com/nf-core/oncoanalyser, MIT) with a Phi wrapper adapter."
+    },
+    {
+      "path": "resources/wrappers/workflows/nf-core/funcscan/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "sourceRepository": "https://github.com/nf-core/funcscan",
+      "sourceRelease": "4.0.0",
+      "sourceCommit": "aee3dc965eb0c77267435544dda30da858763913",
+      "origin": "Vendored nf-core/funcscan 4.0.0 metagenomic and MAG functional screening workflow for ARGs, AMPs, and BGCs (https://github.com/nf-core/funcscan, MIT) with a Phi wrapper adapter."
     },
     {
       "path": "resources/wrappers/modules/local/reference_genome_fetch/",
