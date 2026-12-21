@@ -127,7 +127,7 @@ GEO_ACCESSION_RE = re.compile(r"^GS[EM]\d+$", re.IGNORECASE)
 SRA_ANY_TOKEN_RE = re.compile(
     r"\b(?:[SED]R[APRXS]\d+|PRJ(?:NA|EB|DB)\d+|SAM(?:N|EA?|D)\d+)\b", re.IGNORECASE
 )
-FASTQ_INDEX_RE = re.compile(r"(?:_R?|_read)?(\d+)(?:_\d+)?\.f(?:ast)?q\.gz$", re.IGNORECASE)
+FASTQ_INDEX_RE = re.compile(r"(?:_R?|_read)([1-4])(?:_\d+)?\.f(?:ast)?q\.gz$", re.IGNORECASE)
 
 
 @dataclass
@@ -407,7 +407,7 @@ def resolve_geo_accession(
     if not idlist and not is_gsm:
         # Fallback if test/custom endpoint expects plain {geo_acc}[ACCN] query
         fallback_url = (
-            f"{base}/esearch.fcgi?db=gds&term={urllib.parse.quote(geo_acc)}[ACCN]&retmax=500&retmode=json"
+            f"{base}/esearch.fcgi?db=gds&term={urllib.parse.quote(f'{geo_acc}[ACCN]')}&retmax=500&retmode=json"
         )
         esearch_json = json.loads(
             http_get_text(
@@ -1246,7 +1246,7 @@ def fetch_via_ena_https(
             retry_base_delay=retry_base_delay,
             timeout=timeout,
         )
-        staged.append((part_path, entry.name, size, md5_val, True))
+        staged.append((part_path, entry.name, size, md5_val, bool(verify_gzip)))
 
     ordered_names = sort_fastq_names([item[1] for item in staged])
     staged_by_name = {item[1]: item for item in staged}

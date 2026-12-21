@@ -58,11 +58,11 @@ process SRA_FASTQ_FETCH {
         ${existing_opt} \\
         ${ss_dir_opt} \\
         --source_priority '${eff_priority}' \\
-        --max_concurrent '${max_concurrent}' \\
-        --threads '${eff_threads}' \\
+        --max_concurrent '${sq(max_concurrent)}' \\
+        --threads '${sq(eff_threads)}' \\
         --include_technical '${tech_flag}' \\
         --verify_gzip '${verify_flag}' \\
-        --max_retries '${max_retries}' \\
+        --max_retries '${sq(max_retries)}' \\
         --target_pipeline '${eff_pipeline}' \\
         --strandedness '${eff_strand}' \\
         --sample_id_by '${eff_sample_by}' \\
