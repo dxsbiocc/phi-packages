@@ -1,0 +1,11 @@
+graph LR
+  A["Samplesheet (FASTQ/BAM/CRAM/VCF)"] --> B["PREPARE_REFERENCES & Pedigree"]
+  B --> C["Alignment (bwa-mem2/bwa/bwameme)"]
+  C --> D["BAM QC & Sex Check (Mosdepth/Picard/Peddy)"]
+  C --> E["SNV Calling (DeepVariant/Sentieon)"]
+  C --> F["SV / CNV / STR / ME / MT Calling"]
+  E --> G["Annotation (VEP/vcfanno/CADD/ROH/UPD)"]
+  F --> H["SV Annotation (SVDB/VEP)"]
+  G --> I["GENMOD Variant Ranking"]
+  H --> I
+  I --> J["Ranked VCFs & MultiQC Report"]

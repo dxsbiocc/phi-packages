@@ -1,0 +1,196 @@
+# Agent-facing wrapper adapter for the vendored nf-core/raredisease v4.0.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/raredisease
+name: nf-core/raredisease
+summary: Clinical rare-disease WGS/WES/mito family and singleton pipeline calling, annotating, and ranking SNV/indel, SV/CNV, repeat expansions, mobile elements, and mitochondrial variants (DeepVariant/Sentieon, Manta, TIDDIT, CNVnator, gCNV, ExpansionHunter, VEP, GENMOD).
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: Samplesheet CSV describing a single case (FASTQ, SPRING, BAM/BAI, CRAM/CRAI, or precalled VCF/TBI/type) with columns sample,sex,phenotype,paternal_id,maternal_id,case_id (plus lane for FASTQ/SPRING). All rows must share one case_id.
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for alignments, QC, SNV/SV/MT/STR/ME calls, annotations, ranked VCFs, pedigree files, and MultiQC report.
+  genome:
+    kind: option
+    type: string
+    required: false
+    description: Reference genome key (default GRCh38; GRCh37 supported when igenomes or local_genomes are provided).
+  analysis_type:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - wgs
+      - wes
+      - mito
+    description: Sequencing assay type controlling mitochondrial, target-interval, and SV caller defaults.
+  aligner:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - bwamem2
+      - bwa
+      - bwafastalign
+      - bwameme
+      - sentieon
+    description: Short-read alignment tool used for nuclear genome alignment.
+  variant_caller:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - deepvariant
+      - sentieon
+    description: Germline SNV/indel caller used for nuclear variant calling.
+  platform:
+    kind: option
+    type: string
+    required: false
+    description: Sequencing platform written to read-group tags (default illumina; paired-end Illumina only).
+  fasta:
+    kind: input
+    type: fasta
+    required: false
+    description: Reference genome FASTA (required when igenomes_ignore is true or decoding CRAM input).
+  fai:
+    kind: input
+    type: file
+    required: false
+    description: Reference genome FASTA index (.fai).
+  mt_fasta:
+    kind: input
+    type: fasta
+    required: false
+    description: Optional mitochondrial reference FASTA (auto-extracted from fasta via mito_name when omitted).
+  mito_name:
+    kind: option
+    type: string
+    required: false
+    description: Contig name for the mitochondrial chromosome (default chrM).
+  target_bed:
+    kind: input
+    type: bed
+    required: false
+    description: Target capture BED file (used for WES QC and fallback calling regions).
+  known_dbsnp:
+    kind: input
+    type: vcf
+    required: false
+    description: Known dbSNP VCF for Sentieon/annotation steps.
+  gnomad_af:
+    kind: input
+    type: file
+    required: false
+    description: gnomAD allele-frequency resource used for pre-VEP filtering.
+  vep_cache:
+    kind: input
+    type: path
+    required: false
+    description: Local Ensembl VEP cache directory for offline annotation.
+  vep_cache_version:
+    kind: option
+    type: integer
+    required: false
+    description: Ensembl VEP cache version (default 116).
+  vep_filters:
+    kind: input
+    type: file
+    required: false
+    description: HGNC/gene-panel filter file for clinical subsetting.
+  score_config_snv:
+    kind: input
+    type: file
+    required: false
+    description: GENMOD rank score config INI for nuclear SNVs/indels.
+  score_config_sv:
+    kind: input
+    type: file
+    required: false
+    description: GENMOD rank score config INI for structural variants.
+  score_config_mt:
+    kind: input
+    type: file
+    required: false
+    description: GENMOD rank score config INI for mitochondrial variants.
+  variant_catalog:
+    kind: input
+    type: file
+    required: false
+    description: ExpansionHunter JSON repeat-expansion catalog.
+  cadd_resources:
+    kind: input
+    type: path
+    required: false
+    description: Directory containing CADD annotation resources.
+  vcfanno_resources:
+    kind: input
+    type: file
+    required: false
+    description: File listing paths to vcfanno annotation VCF/BED resources.
+  vcfanno_toml:
+    kind: input
+    type: file
+    required: false
+    description: TOML configuration file defining vcfanno annotations.
+  svdb_query_dbs:
+    kind: input
+    type: csv
+    required: false
+    description: CSV sheet of SVDB frequency annotation VCF databases.
+  skip_tools:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated tools to skip (e.g. cnvnator,fastp,fastqc,gens,germlinecnvcaller,manta,mitosalt,ngsbits,peddy,smncopynumbercaller,tiddit,vcf2cytosure,vep_sv,gatkcontamination,verifybamid).
+  skip_subworkflows:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated subworkflows to skip (e.g. snv_calling,snv_annotation,sv_calling,sv_annotation,mt_snv_calling,mt_sv_calling,mt_annotation,repeat_calling,repeat_annotation,me_calling,me_annotation,somalier_sex_check,generate_clinical_set).
+  save_reference:
+    kind: option
+    type: boolean
+    required: false
+    description: Publish generated reference genome indices and interval lists under references/.
+  publish_dir_mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - symlink
+      - rellink
+      - link
+      - copy
+      - copyNoFollow
+      - move
+    description: Nextflow workflow output publish mode (default copy).
+  igenomes_ignore:
+    kind: option
+    type: boolean
+    required: false
+    description: Ignore iGenomes defaults and rely strictly on user-supplied reference files.
+outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
+  rank_and_filter_dir:
+    type: directory
+    path: ${outdir}/rank_and_filter
+  call_snv_dir:
+    type: directory
+    path: ${outdir}/call_snv
+  call_sv_dir:
+    type: directory
+    path: ${outdir}/call_sv
+  pedigree_dir:
+    type: directory
+    path: ${outdir}/pedigree
+  multiqc_dir:
+    type: directory
+    path: ${outdir}/multiqc

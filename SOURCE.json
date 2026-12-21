@@ -12,7 +12,7 @@
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
-    "wrapperAdapters": 2215,
+    "wrapperAdapters": 2216,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -91,7 +91,8 @@
     "Added computational-pathology Phase 1 plugin (0.1.0, toolPrefix path, agent ComputationalPathology, skills pathology-ingest-qc and pathology-spatial-bridge, 6 pure-Python Click tools) and containerized local/modules/wsi_tiling Nextflow wrapper (counts.plugins 24 to 25, counts.wrapperAdapters 2209 to 2210) bridging imaging-data-commons WSI downloads with spatial-transcriptomics (.h5ad).",
     "Consolidated academic manuscript skills 4-to-2 (counts.standaloneSkills 22 to 20): merged manuscript-polishing into manuscript-writing (2.0.0, adding overleaf-git-workflow.md, paper-types.md, and read-only stdlib scripts/docx_inspect.py) and merged peer-review-response into manuscript-review (2.0.0, adding external-referee-mode.md, journal-selection.md, rebuttal-playbook.md, Nature-style Software Checklist, and offline scripts/check_compiled_refs.py); upgraded paper-to-slides (1.2.0, adding read-only scripts/audit_pptx_quality.py), study-design (1.2.0, Stage 0 ideation), skill-creator (+workflow-distillation.md), research-provenance (optional publishing + L1/L2/L3 ledger fields), credentials (+publishing data terms), orthogonal metadata.stage across research skills, streaming TIFF-aware audit_figure_qa.py, and Handoff/trigger/SOURCE.json governance gates.",
     "Vendored nf-core/fetchngs 2.0.0 (commit a41a9e370a3731188c713ac1a374ea10084f2491, id: nf-core/workflows/fetchngs, counts.wrapperAdapters 2213 to 2214) covering SRA/ENA/GEO/DDBJ/dbGaP raw FASTQ and PRIDE (PXD*) proteomics ingestion; upgraded local/modules/sra_fastq_fetch to 1.1.0 with nf-core schema-compliant --target_pipeline samplesheet emission (generic, rnaseq, rnafusion, scrnaseq, sarek, atacseq, chipseq, methylseq, ampliseq, mag, taxprofiler), --strandedness, --sample_id_by, --path_mode, and published-outdir path resolution; expanded scripts/build-catalog-graph.mjs and docs/catalog-graph.json across all 25 plugins and 14 Stage 0/Stage 1 Nextflow wrappers.",
-    "Vendored nf-core/taxprofiler 2.0.1 (commit 70ecc15e49b4f1fcf79d876643b5d14b65c66178, id: nf-core/workflows/taxprofiler, counts.wrapperAdapters 2214 to 2215) covering 14-classifier short- and long-read shotgun metagenomic taxonomic profiling and TaxPasta standardization, patched schema_database.json relative path resolution for wrapper execution, aligned local/modules/sra_fastq_fetch --target_pipeline taxprofiler platform enum and ONT/PacBio single-file rules, and connected Stage 0 -> nf-core/taxprofiler -> plugin:metagenomics in docs/catalog-graph.json and metagenomics-workflow."
+    "Vendored nf-core/taxprofiler 2.0.1 (commit 70ecc15e49b4f1fcf79d876643b5d14b65c66178, id: nf-core/workflows/taxprofiler, counts.wrapperAdapters 2214 to 2215) covering 14-classifier short- and long-read shotgun metagenomic taxonomic profiling and TaxPasta standardization, patched schema_database.json relative path resolution for wrapper execution, aligned local/modules/sra_fastq_fetch --target_pipeline taxprofiler platform enum and ONT/PacBio single-file rules, and connected Stage 0 -> nf-core/taxprofiler -> plugin:metagenomics in docs/catalog-graph.json and metagenomics-workflow.",
+    "Vendored nf-core/raredisease 4.0.0 (commit 4846681449c6ed809627f9849a4b23020cc0957d, id: nf-core/workflows/raredisease, counts.wrapperAdapters 2215 to 2216) covering clinical rare-disease germline WGS/WES analysis (SNV/SV/MT/ME/repeat), added raredisease samplesheet emission to local/modules/sra_fastq_fetch (single case_id, sex/phenotype enums, paired-end warning), and wired Stage 0 -> nf-core/raredisease -> plugin:clinical-germline in docs/catalog-graph.json and germline-workflow."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -732,6 +733,15 @@
       "sourceRelease": "2.0.1",
       "sourceCommit": "70ecc15e49b4f1fcf79d876643b5d14b65c66178",
       "origin": "Vendored nf-core/taxprofiler 2.0.1 multi-classifier shotgun metagenomic taxonomic profiling workflow (https://github.com/nf-core/taxprofiler, MIT) with a Phi wrapper adapter."
+    },
+    {
+      "path": "resources/wrappers/workflows/nf-core/raredisease/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "sourceRepository": "https://github.com/nf-core/raredisease",
+      "sourceRelease": "4.0.0",
+      "sourceCommit": "4846681449c6ed809627f9849a4b23020cc0957d",
+      "origin": "Vendored nf-core/raredisease 4.0.0 clinical rare-disease germline WGS/WES workflow (https://github.com/nf-core/raredisease, MIT) with a Phi wrapper adapter."
     },
     {
       "path": "resources/wrappers/modules/local/reference_genome_fetch/",

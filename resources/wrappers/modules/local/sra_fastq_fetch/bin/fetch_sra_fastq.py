@@ -82,6 +82,7 @@ TARGET_PIPELINES = (
     "ampliseq",
     "mag",
     "taxprofiler",
+    "raredisease",
 )
 
 SAMPLE_ID_BY_CHOICES = ("sample", "experiment", "run", "alias")
@@ -1796,6 +1797,19 @@ def build_samplesheet_rows(
             "fasta",
         ]
         eff_strand = strandedness
+    elif pipeline == "raredisease":
+        columns = [
+            "sample",
+            "lane",
+            "fastq_1",
+            "fastq_2",
+            "sex",
+            "phenotype",
+            "paternal_id",
+            "maternal_id",
+            "case_id",
+        ]
+        eff_strand = strandedness
     else:  # generic, scrnaseq, methylseq
         columns = ["sample", "fastq_1", "fastq_2"]
         eff_strand = strandedness
@@ -1804,6 +1818,15 @@ def build_samplesheet_rows(
     sample_by_run: dict[str, str] = {}
     used_sids: set[str] = set()
     sarek_patient_by_sid: dict[str, str] = {}
+    first_study = next(
+        (
+            str(r.get("study_accession") or "").strip()
+            for r in valid_runs
+            if str(r.get("study_accession") or "").strip()
+        ),
+        "",
+    )
+    raredisease_case_id = sanitize_identifier(first_study, "case_1")
 
     for res, base_sid, (fq1_raw, fq2_raw) in zip(
         valid_runs, layout_adjusted_sids, paired_fastqs
@@ -1822,7 +1845,7 @@ def build_samplesheet_rows(
         fq1 = _fmt_path(fq1_raw)
         fq2 = _fmt_path(fq2_raw)
 
-        if pipeline in ("scrnaseq", "rnafusion", "sarek") and not fq2:
+        if pipeline in ("scrnaseq", "rnafusion", "sarek", "raredisease") and not fq2:
             print(
                 f"[warn] Run {run_acc} is single-end (missing fastq_2), which "
                 f"nf-core/{pipeline} requires for paired-end FASTQ mapping.",
@@ -1915,6 +1938,20 @@ def build_samplesheet_rows(
                     "fastq_1": fq1,
                     "fastq_2": tp_fq2,
                     "fasta": "",
+                }
+            )
+        elif pipeline == "raredisease":
+            rows.append(
+                {
+                    "sample": sid,
+                    "lane": run_acc,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                    "sex": 0,
+                    "phenotype": 0,
+                    "paternal_id": "",
+                    "maternal_id": "",
+                    "case_id": raredisease_case_id,
                 }
             )
         else:

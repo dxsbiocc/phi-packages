@@ -36,6 +36,7 @@ params:
       - ampliseq
       - mag
       - taxprofiler
+      - raredisease
     description: Downstream nf-core pipeline schema to format samplesheet.csv columns and constraints for.
   strandedness:
     kind: option

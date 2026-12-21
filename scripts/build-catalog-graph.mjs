@@ -79,6 +79,7 @@ const CORE_WRAPPERS = [
   { id: 'wrapper:nf-core/rnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/rnafusion', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['VCF', 'COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/sarek', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['BAM', 'VCF'] },
+  { id: 'wrapper:nf-core/raredisease', kind: 'wrapper', inputs: ['FASTQ', 'BAM', 'VCF'], outputs: ['BAM', 'VCF'] },
   { id: 'wrapper:local/differential-expression', kind: 'wrapper', inputs: ['COUNTS_MATRIX'], outputs: ['DE_TABLE'] },
   { id: 'wrapper:nf-core/scrnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX', 'SINGLE_CELL_OBJ'] },
   { id: 'wrapper:nf-core/atacseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
