@@ -118,8 +118,9 @@ Verify `salmon.merged.gene_counts.tsv`, `salmon.merged.gene_tpm.tsv`, or per-sam
    - fasta: "<project>/references/genome/genome.fa"
    - mirtrace_species: "hsa"                 # 3-letter species code (hsa, mmu, rno, ...)
    - outdir: "<project>/results/nfcore_smrnaseq"
+   # Optional library-kit profiles: illumina, nextflex, nextflex_v4, qiaseq, cats
 ```
-Verify `mirna_quant/edger_qc/mature_counts.csv` or `mirna_quant/mirtop/mirna.tsv` (raw counts for downstream `rnaseq-de-enrichment` DESeq2/edgeR; never pass `mature_normalized_CPM.txt` as raw counts) and `mirtrace/` QC reports after `wrapper_wait`.
+Verify `mirna_quant/mirtop/mirna.tsv` (features × samples raw counts, ready for `rnaseq-de-enrichment` DESeq2/edgeR) and `mirtrace/` QC reports after `wrapper_wait`. **Matrix orientation & scale warning**: `mirna_quant/edger_qc/mature_counts.csv` is written **transposed** (samples × miRNAs via `write.csv(t(data))`) and must be transposed back before DESeq2/edgeR; never pass `mature_normalized_CPM.txt` or `mature_logtpm.csv` (which is `log10(CPM + 0.001)`, not true TPM) as raw counts.
 
 ---
 
