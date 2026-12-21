@@ -51,6 +51,31 @@ params:
     type: boolean
     required: false
     description: Run UMI extraction, VSEARCH clustering, and Racon/Medaka consensus (targeted mode).
+  umi_bin_size:
+    kind: option
+    type: integer
+    required: false
+    description: Minimum size of a UMI cluster when umi_clustering is true (default 1).
+  medaka_model:
+    kind: option
+    type: string
+    required: false
+    description: Medaka model name or URL used for UMI consensus polishing.
+  vsearch_minseqlength:
+    kind: option
+    type: integer
+    required: false
+    description: VSEARCH minimum sequence length for UMI clustering (default 55).
+  vsearch_maxseqlength:
+    kind: option
+    type: integer
+    required: false
+    description: VSEARCH maximum sequence length for UMI clustering (default 57).
+  vsearch_id:
+    kind: option
+    type: number
+    required: false
+    description: VSEARCH pairwise identity threshold for UMI clustering (default 0.99).
   skip_clonality:
     kind: option
     type: boolean
@@ -61,6 +86,16 @@ params:
     type: tsv
     required: false
     description: Tab-separated sgRNA-to-gene library file (.tsv/.txt) for pooled screening mode.
+  five_prime_adapter:
+    kind: option
+    type: string
+    required: false
+    description: 5' sequencing adapter sequence for Cutadapt trimming (screening mode).
+  three_prime_adapter:
+    kind: option
+    type: string
+    required: false
+    description: 3' sequencing adapter sequence for Cutadapt trimming (screening mode).
   fasta:
     kind: input
     type: fasta
@@ -73,9 +108,9 @@ params:
     description: Pre-computed sgRNA count matrix (.tsv/.txt) to skip MAGeCK count.
   contrasts:
     kind: input
-    type: csv
+    type: file
     required: false
-    description: Comma-separated contrast pairs (control,treatment) required for MAGeCK RRA / comparison steps.
+    description: Semicolon-separated (;) contrast file with header reference;treatment required for MAGeCK RRA, BAGEL2, DrugZ, and contrast-based MLE (parsed with sep=';' in crisprseq_screening.nf).
   day0_label:
     kind: option
     type: string
@@ -105,12 +140,27 @@ params:
     kind: option
     type: boolean
     required: false
-    description: Run BAGEL2 essentiality scoring.
+    description: Run BAGEL2 essentiality scoring (requires contrasts).
+  bagel_reference_essentials:
+    kind: option
+    type: string
+    required: false
+    description: Core essential gene reference list path or URL for BAGEL2 (default Hart Lab CEGv2).
+  bagel_reference_nonessentials:
+    kind: option
+    type: string
+    required: false
+    description: Non-essential gene reference list path or URL for BAGEL2 (default Hart Lab NEGv1).
   drugz:
     kind: option
     type: boolean
     required: false
-    description: Run DrugZ chemogenetic interaction scoring.
+    description: Run DrugZ chemogenetic interaction scoring (requires contrasts).
+  drugz_remove_genes:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated gene symbols to remove from DrugZ analysis.
   crisprcleanr:
     kind: option
     type: string
@@ -131,6 +181,11 @@ params:
     type: boolean
     required: false
     description: Run HitSelection meta-analysis across screening tools.
+  hit_selection_iteration_nb:
+    kind: option
+    type: number
+    required: false
+    description: Number of iterations for HitSelection (default 1000).
   publish_dir_mode:
     kind: option
     type: string

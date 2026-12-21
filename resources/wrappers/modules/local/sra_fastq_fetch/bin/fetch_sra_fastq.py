@@ -1698,6 +1698,15 @@ def build_samplesheet_rows(
             plat_key = normalize_mag_platform(str(res.get("instrument_platform") or ""))
             mag_platforms_by_study.setdefault(study_id, set()).add(plat_key)
 
+    if pipeline == "crisprseq":
+        cohort_endedness = {bool(fq2) for _fq1, fq2 in paired_fastqs}
+        if len(cohort_endedness) > 1:
+            print(
+                "[warn] Cohort mixes single-end and paired-end runs across samples; "
+                "nf-core/crisprseq screening mode rejects mixed SE/PE samplesheets.",
+                file=sys.stderr,
+            )
+
     # Apply mixed-endedness / multi-platform disambiguation before uniqueness counting
     layout_adjusted_sids: list[str] = []
     enforces_uniform_endedness = pipeline in (

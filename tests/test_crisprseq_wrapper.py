@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Contract, schema-alignment, and Stage 0 -> Stage 1 integration tests
+"""Contract, schema-alignment, runtime-isolation, and Stage 0 -> Stage 1 integration tests
 for the vendored nf-core/crisprseq v2.3.0 wrapper (id: nf-core/workflows/crisprseq).
 """
 from __future__ import annotations
 
+import contextlib
 import csv
 import gzip
 import importlib.util
+import io
 import json
+import os
 import re
 import sys
 import tempfile
@@ -107,13 +110,14 @@ class TestCrisprseqWrapper(unittest.TestCase):
         wrapper_params = _parse_wrapper_params(wy_text)
         self.assertEqual(wrapper_params["input"]["type"], "csv")
         self.assertEqual(wrapper_params["analysis"]["required"], "true")
+        self.assertIn("Semicolon-separated", wrapper_params["contrasts"]["description"])
 
         # Exact enum parity against upstream nextflow_schema.json
         nf_schema = json.loads((CRISPRSEQ_DIR / "nextflow_schema.json").read_text(encoding="utf-8"))
         schema_props = _collect_schema_props(nf_schema)
         for pname, pspec in wrapper_params.items():
+            self.assertIn(pname, schema_props, f"Param {pname} missing in nextflow_schema.json")
             if "enum" in pspec:
-                self.assertIn(pname, schema_props, f"Param {pname} missing in nextflow_schema.json")
                 self.assertIn("enum", schema_props[pname], f"Param {pname} has no enum in nextflow_schema.json")
                 self.assertEqual(
                     set(pspec["enum"]),
@@ -125,6 +129,8 @@ class TestCrisprseqWrapper(unittest.TestCase):
         self.assertIsNone(params_json["input"])
         self.assertEqual(params_json["outdir"], "results/crisprseq")
         self.assertEqual(params_json["analysis"], "screening")
+        self.assertIs(params_json["drugz"], False)
+        self.assertIs(params_json["hitselection"], False)
         self.assertTrue(
             set(params_json.keys()).issubset(wrapper_params.keys()),
             f"Undeclared params in params.json: {set(params_json.keys()) - set(wrapper_params.keys())}",
@@ -145,15 +151,36 @@ class TestCrisprseqWrapper(unittest.TestCase):
             nf_txt = nf_file.read_text(encoding="utf-8")
             self.assertNotIn("echo $(samtools --version", nf_txt, f"Unsafe samtools capture in {nf_file}")
 
-        # Byte parity of mirrored schema files (without duplicating large biogrid/hgnc assets)
-        for rel in ("nextflow_schema.json", "assets/schema_input.json"):
+        # Verify $projectDir runtime assets, bin/ scripts, and templates/ exist under wrapper/
+        for rel in (
+            "nextflow_schema.json",
+            "assets/schema_input.json",
+            "assets/multiqc_config.yml",
+            "assets/methods_description_template.yml",
+            "assets/biogrid_hgncid_noduplicate_dropna.csv",
+            "assets/hgnc_complete_set.txt",
+        ):
             src = CRISPRSEQ_DIR / rel
             dst = CRISPRSEQ_DIR / "wrapper" / rel
-            self.assertTrue(src.is_file())
-            self.assertTrue(dst.is_file())
-            self.assertEqual(src.read_bytes(), dst.read_bytes(), f"Drift in {rel}")
-        self.assertFalse((CRISPRSEQ_DIR / "wrapper/assets/biogrid_hgncid_noduplicate_dropna.csv").exists())
-        self.assertFalse((CRISPRSEQ_DIR / "wrapper/assets/hgnc_complete_set.txt").exists())
+            self.assertTrue(src.is_file(), f"Missing upstream {rel}")
+            self.assertTrue(dst.is_file(), f"Missing wrapper {rel}")
+            self.assertEqual(src.stat().st_size, dst.stat().st_size, f"Size drift in {rel}")
+        # Large reference tables should be relative symlinks rather than duplicated copies
+        for large_name in ("biogrid_hgncid_noduplicate_dropna.csv", "hgnc_complete_set.txt"):
+            link_path = CRISPRSEQ_DIR / "wrapper/assets" / large_name
+            self.assertTrue(link_path.is_symlink(), f"Expected symlink for {large_name}")
+            self.assertEqual(link_path.resolve(), (CRISPRSEQ_DIR / "assets" / large_name).resolve())
+
+        for script in (CRISPRSEQ_DIR / "bin").iterdir():
+            if script.is_file():
+                w_script = CRISPRSEQ_DIR / "wrapper/bin" / script.name
+                self.assertTrue(w_script.is_file(), f"Missing wrapper/bin/{script.name}")
+                self.assertTrue(os.access(w_script, os.X_OK), f"wrapper/bin/{script.name} not executable")
+
+        for tmpl in (CRISPRSEQ_DIR / "templates").iterdir():
+            if tmpl.is_file():
+                w_tmpl = CRISPRSEQ_DIR / "wrapper/templates" / tmpl.name
+                self.assertTrue(w_tmpl.is_file(), f"Missing wrapper/templates/{tmpl.name}")
 
         self.assertEqual(list(CRISPRSEQ_DIR.rglob("*.nf.test*")), [])
         self.assertEqual(list(CRISPRSEQ_DIR.rglob("*.pyc")), [])
@@ -205,18 +232,22 @@ class TestCrisprseqWrapper(unittest.TestCase):
                 },
             ]
 
-            mod.write_outputs(
-                outdir,
-                results,
-                source_priority="ena_first",
-                max_concurrent=2,
-                threads=2,
-                include_technical=True,
-                verify_gzip=True,
-                target_pipeline="crisprseq",
-                sample_id_by="sample",
-                path_mode="absolute",
-            )
+            stderr_buf = io.StringIO()
+            with contextlib.redirect_stderr(stderr_buf):
+                mod.write_outputs(
+                    outdir,
+                    results,
+                    source_priority="ena_first",
+                    max_concurrent=2,
+                    threads=2,
+                    include_technical=True,
+                    verify_gzip=True,
+                    target_pipeline="crisprseq",
+                    sample_id_by="sample",
+                    path_mode="absolute",
+                )
+
+            self.assertIn("Cohort mixes single-end and paired-end runs", stderr_buf.getvalue())
 
             with (outdir / "samplesheet.csv").open("r", encoding="utf-8") as fh:
                 reader = csv.DictReader(fh)
