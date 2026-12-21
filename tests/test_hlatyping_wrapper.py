@@ -62,6 +62,20 @@ class TestHlatypingWrapper(unittest.TestCase):
         self.assertEqual(params["tools"], "optitype")
         self.assertEqual(params["solver"], "glpk")
 
+    def test_bin_scripts_use_python3_shebang(self) -> None:
+        import os
+
+        for rel in (
+            "bin/configbuilder",
+            "bin/markdown_to_html.py",
+            "wrapper/bin/configbuilder",
+            "wrapper/bin/markdown_to_html.py",
+        ):
+            p = HLA_DIR / rel
+            first_line = p.read_text(encoding="utf-8").splitlines()[0]
+            self.assertEqual(first_line, "#!/usr/bin/env python3", f"Expected python3 shebang in {rel}")
+            self.assertTrue(os.access(p, os.X_OK), f"Expected executable bit (+x) on {rel}")
+
 
 if __name__ == "__main__":
     unittest.main()
