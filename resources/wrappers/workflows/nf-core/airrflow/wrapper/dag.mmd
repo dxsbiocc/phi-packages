@@ -1,5 +1,5 @@
 flowchart TD
-  input["samplesheet.csv (FASTQ or assembled AIRR)"] --> qc["FastQC / fastp"]
+  input["samplesheet.tsv (FASTQ or assembled AIRR)"] --> qc["FastQC / fastp"]
   qc --> presto["pRESTO (FilterSeq / MaskPrimers / BuildConsensus / AssemblePairs)"]
   presto --> igblast["Change-O IgBLAST V(D)J Annotation"]
   igblast --> filter["QC Filtering (Bulk / Single-Cell EnchantR)"]

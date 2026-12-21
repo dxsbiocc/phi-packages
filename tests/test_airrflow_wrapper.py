@@ -4,11 +4,14 @@ for the vendored nf-core/airrflow v5.1.2 wrapper (id: nf-core/workflows/airrflow
 """
 from __future__ import annotations
 
+import contextlib
 import csv
 import gzip
 import importlib.util
+import io
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -22,6 +25,7 @@ SRA_SCRIPT = REPO_ROOT / "resources/wrappers/modules/local/sra_fastq_fetch/bin/f
 SRA_WRAPPER_YAML = REPO_ROOT / "resources/wrappers/modules/local/sra_fastq_fetch/wrapper/wrapper.yaml"
 GRAPH_JSON = REPO_ROOT / "docs/catalog-graph.json"
 IMMUNO_SKILL = REPO_ROOT / "resources/plugins/immunoinformatics/skills/immuno-repertoire-qc/SKILL.md"
+CHECK_SAMPLESHEET = AIRRFLOW_DIR / "bin/check_samplesheet.py"
 
 
 def _load_sra_module():
@@ -43,16 +47,56 @@ def _yaml_scalar(yaml_text: str, key: str) -> str:
     return m.group(1).strip().strip("'\"")
 
 
+def _parse_wrapper_params(yaml_text: str) -> dict[str, dict[str, Any]]:
+    """Lightweight parser for wrapper.yaml params block (scalars + enum lists)."""
+    section = yaml_text.split("\nparams:\n", 1)[1].split("\noutputs:\n", 1)[0]
+    params: dict[str, dict[str, Any]] = {}
+    cur_name: str | None = None
+    in_enum = False
+    for line in section.splitlines():
+        m_param = re.match(r"^  ([a-z][a-z0-9_]*):$", line)
+        if m_param:
+            cur_name = m_param.group(1)
+            params[cur_name] = {}
+            in_enum = False
+            continue
+        if cur_name is None:
+            continue
+        if re.match(r"^    enum:$", line):
+            params[cur_name]["enum"] = []
+            in_enum = True
+            continue
+        if in_enum:
+            m_item = re.match(r"^      - (.+)$", line)
+            if m_item:
+                params[cur_name]["enum"].append(m_item.group(1).strip().strip("'\""))
+                continue
+            in_enum = False
+        m_kv = re.match(r"^    ([a-z_]+):\s*(.+)$", line)
+        if m_kv:
+            params[cur_name][m_kv.group(1)] = m_kv.group(2).strip().strip("'\"")
+    return params
+
+
+def _collect_schema_props(schema: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    props: dict[str, dict[str, Any]] = {}
+    for group in schema.get("$defs", {}).values():
+        for name, spec in group.get("properties", {}).items():
+            props[name] = spec
+    return props
+
+
 class TestAirrflowWrapper(unittest.TestCase):
     def test_01_wrapper_contract_imports_and_schema_parity(self) -> None:
         wy_path = AIRRFLOW_DIR / "wrapper/wrapper.yaml"
         pj_path = AIRRFLOW_DIR / "wrapper/params.json"
         nf_path = AIRRFLOW_DIR / "wrapper/main.nf"
+        dag_path = AIRRFLOW_DIR / "wrapper/dag.mmd"
         self.assertTrue(wy_path.is_file())
         self.assertTrue(pj_path.is_file())
         self.assertTrue(nf_path.is_file())
         self.assertTrue((AIRRFLOW_DIR / "wrapper/nextflow.config").is_file())
-        self.assertTrue((AIRRFLOW_DIR / "wrapper/dag.mmd").is_file())
+        self.assertTrue(dag_path.is_file())
 
         wy_text = wy_path.read_text(encoding="utf-8")
         self.assertEqual(
@@ -65,16 +109,32 @@ class TestAirrflowWrapper(unittest.TestCase):
         self.assertTrue(1 <= len(name) <= 80)
         self.assertTrue(1 <= len(summary) <= 300)
 
+        wrapper_params = _parse_wrapper_params(wy_text)
+        self.assertEqual(wrapper_params["input"]["type"], "tsv")
+        self.assertIn("samplesheet.tsv", dag_path.read_text(encoding="utf-8"))
+
+        # Enforce exact enum parity against upstream nextflow_schema.json
+        nf_schema = json.loads((AIRRFLOW_DIR / "nextflow_schema.json").read_text(encoding="utf-8"))
+        schema_props = _collect_schema_props(nf_schema)
+        self.assertIn("enum", wrapper_params["library_generation_method"])
+        for pname, pspec in wrapper_params.items():
+            if "enum" in pspec:
+                self.assertIn(pname, schema_props, f"Param {pname} missing in nextflow_schema.json")
+                self.assertIn("enum", schema_props[pname], f"Param {pname} has no enum in nextflow_schema.json")
+                self.assertEqual(
+                    set(pspec["enum"]),
+                    set(schema_props[pname]["enum"]),
+                    f"Enum mismatch for {pname}: wrapper={pspec['enum']} vs schema={schema_props[pname]['enum']}",
+                )
+
         params_json = json.loads(pj_path.read_text(encoding="utf-8"))
         self.assertIsNone(params_json["input"])
         self.assertEqual(params_json["outdir"], "results/airrflow")
         self.assertEqual(params_json["mode"], "fastq")
 
-        out_split = wy_text.split("\noutputs:\n", 1)[0]
-        declared_params = set(re.findall(r"^  ([a-z][a-z0-9_]*):$", out_split, flags=re.M))
         self.assertTrue(
-            set(params_json.keys()).issubset(declared_params),
-            f"Undeclared params in params.json: {set(params_json.keys()) - declared_params}",
+            set(params_json.keys()).issubset(wrapper_params.keys()),
+            f"Undeclared params in params.json: {set(params_json.keys()) - set(wrapper_params.keys())}",
         )
 
         # Verify wrapper/main.nf rewrote relative imports to ../
@@ -108,6 +168,8 @@ class TestAirrflowWrapper(unittest.TestCase):
         mod = _load_sra_module()
         self.assertIn("airrflow", mod.TARGET_PIPELINES)
 
+        nf_schema = json.loads((AIRRFLOW_DIR / "nextflow_schema.json").read_text(encoding="utf-8"))
+        input_pat = re.compile(nf_schema["$defs"]["input_output_options"]["properties"]["input"]["pattern"])
         schema = json.loads((AIRRFLOW_DIR / "assets/schema_input.json").read_text(encoding="utf-8"))
         req_cols = schema["items"]["required"]
         species_enum = set(schema["items"]["properties"]["species"]["enum"])
@@ -151,21 +213,29 @@ class TestAirrflowWrapper(unittest.TestCase):
                 },
             ]
 
-            mod.write_outputs(
-                outdir,
-                results,
-                source_priority="ena_first",
-                max_concurrent=2,
-                threads=2,
-                include_technical=True,
-                verify_gzip=True,
-                target_pipeline="airrflow",
-                sample_id_by="sample",
-                path_mode="absolute",
-            )
+            stderr_buf = io.StringIO()
+            with contextlib.redirect_stderr(stderr_buf):
+                manifest = mod.write_outputs(
+                    outdir,
+                    results,
+                    source_priority="ena_first",
+                    max_concurrent=2,
+                    threads=2,
+                    include_technical=True,
+                    verify_gzip=True,
+                    target_pipeline="airrflow",
+                    sample_id_by="sample",
+                    path_mode="absolute",
+                )
 
-            with (outdir / "samplesheet.csv").open("r", encoding="utf-8") as fh:
-                reader = csv.DictReader(fh)
+            self.assertIn("SRR703 is single-end", stderr_buf.getvalue())
+            self.assertEqual(manifest["samplesheet_file"], "samplesheet.tsv")
+            tsv_path = outdir / "samplesheet.tsv"
+            self.assertTrue(tsv_path.is_file())
+            self.assertRegex(str(tsv_path), input_pat)
+
+            with tsv_path.open("r", encoding="utf-8") as fh:
+                reader = csv.DictReader(fh, delimiter="\t")
                 for col in req_cols:
                     self.assertIn(col, reader.fieldnames or [])
                 self.assertIn("filename_R1", reader.fieldnames or [])
@@ -186,6 +256,47 @@ class TestAirrflowWrapper(unittest.TestCase):
                 self.assertTrue(Path(r["filename_R1"]).is_file())
                 if r["filename_R2"]:
                     self.assertTrue(Path(r["filename_R2"]).is_file())
+
+            # Run upstream bin/check_samplesheet.py on a paired-end TSV when pandas is installed
+            pe_outdir = Path(tmp) / "pe_only"
+            pe_outdir.mkdir()
+            for fn in ("SRR701_1.fastq.gz", "SRR701_2.fastq.gz"):
+                (pe_outdir / fn).write_bytes(fq_bytes)
+            mod.write_outputs(
+                pe_outdir,
+                [results[0]],
+                source_priority="ena_first",
+                max_concurrent=2,
+                threads=2,
+                include_technical=True,
+                verify_gzip=True,
+                target_pipeline="airrflow",
+                sample_id_by="sample",
+                path_mode="absolute",
+            )
+            if importlib.util.find_spec("pandas") is not None:
+                proc = subprocess.run(
+                    [sys.executable, str(CHECK_SAMPLESHEET), str(pe_outdir / "samplesheet.tsv")],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if proc.returncode != 0:
+                    # Upstream check_samplesheet.py targets biocontainers/pandas:1.1.5;
+                    # pandas >= 2.x rejects positional [i] on a string-indexed Series at line 185.
+                    self.assertIn(
+                        'tab.groupby("subject_id")["species"].unique()[i]',
+                        proc.stderr,
+                        f"Upstream check_samplesheet.py failed unexpectedly:\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}",
+                    )
+                    self.assertIn("KeyError: 0", proc.stderr)
+                # Independently verify the subject_id -> unique species invariant.
+                species_by_subj: dict[str, set[str]] = {}
+                with (pe_outdir / "samplesheet.tsv").open("r", encoding="utf-8") as fh:
+                    for r in csv.DictReader(fh, delimiter="\t"):
+                        species_by_subj.setdefault(r["subject_id"], set()).add(r["species"])
+                for subj, spp in species_by_subj.items():
+                    self.assertEqual(len(spp), 1, f"Multiple species for {subj}: {spp}")
 
     def test_03_catalog_graph_and_immunoinformatics_skill_wiring(self) -> None:
         graph = json.loads(GRAPH_JSON.read_text(encoding="utf-8"))

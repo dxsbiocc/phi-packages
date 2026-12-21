@@ -1863,7 +1863,7 @@ def build_samplesheet_rows(
         fq1 = _fmt_path(fq1_raw)
         fq2 = _fmt_path(fq2_raw)
 
-        if pipeline in ("scrnaseq", "rnafusion", "sarek", "raredisease") and not fq2:
+        if pipeline in ("scrnaseq", "rnafusion", "sarek", "raredisease", "airrflow") and not fq2:
             print(
                 f"[warn] Run {run_acc} is single-end (missing fastq_2), which "
                 f"nf-core/{pipeline} requires for paired-end FASTQ mapping.",
@@ -2038,6 +2038,18 @@ def write_outputs(
         ss_writer.writerow(row)
     _atomic_write_text(outdir / "samplesheet.csv", ss_buf.getvalue())
 
+    samplesheet_tsv_name: str | None = None
+    if norm_pipeline == "airrflow":
+        tsv_buf = io.StringIO()
+        tsv_writer = csv.DictWriter(
+            tsv_buf, fieldnames=ss_columns, delimiter="\t", lineterminator="\n"
+        )
+        tsv_writer.writeheader()
+        for row in ss_rows:
+            tsv_writer.writerow(row)
+        _atomic_write_text(outdir / "samplesheet.tsv", tsv_buf.getvalue())
+        samplesheet_tsv_name = "samplesheet.tsv"
+
     meta_columns = [
         "run_accession",
         "experiment_accession",
@@ -2095,6 +2107,7 @@ def write_outputs(
         "sample_id_by": sample_id_by,
         "path_mode": path_mode,
         "samplesheet_columns": ss_columns,
+        "samplesheet_file": samplesheet_tsv_name or "samplesheet.csv",
         "succeeded": succeeded_count,
         "reused": reused_count,
         "failed": failed_count,
