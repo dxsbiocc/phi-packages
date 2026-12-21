@@ -165,6 +165,10 @@ class TestAirrflowWrapper(unittest.TestCase):
 
     def test_02_sra_fastq_fetch_emits_airrflow_compliant_samplesheet(self) -> None:
         self.assertIn("- airrflow", SRA_WRAPPER_YAML.read_text(encoding="utf-8"))
+        self.assertIn("samplesheet_tsv:", SRA_WRAPPER_YAML.read_text(encoding="utf-8"))
+        sra_main_nf = (REPO_ROOT / "resources/wrappers/modules/local/sra_fastq_fetch/main.nf").read_text(encoding="utf-8")
+        self.assertIn('path("samplesheet.tsv")', sra_main_nf)
+        self.assertIn("emit: samplesheet_tsv, optional: true", sra_main_nf)
         mod = _load_sra_module()
         self.assertIn("airrflow", mod.TARGET_PIPELINES)
 

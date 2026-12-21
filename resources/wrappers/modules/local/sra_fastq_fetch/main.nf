@@ -29,6 +29,7 @@ process SRA_FASTQ_FETCH {
     output:
     tuple val(meta), path("*.fastq.gz")             , emit: reads, optional: true
     tuple val(meta), path("samplesheet.csv")        , emit: samplesheet
+    tuple val(meta), path("samplesheet.tsv")        , emit: samplesheet_tsv, optional: true
     tuple val(meta), path("run_metadata.tsv")       , emit: run_metadata
     tuple val(meta), path("download_manifest.json") , emit: manifest
     path "versions.yml"                             , emit: versions

@@ -756,6 +756,15 @@
       "origin": "Vendored nf-core/airrflow 5.1.2 BCR/TCR Adaptive Immune Receptor Repertoire (AIRR) Immcantation workflow (https://github.com/nf-core/airrflow, MIT) with a Phi wrapper adapter."
     },
     {
+      "path": "resources/wrappers/workflows/nf-core/crisprseq/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "sourceRepository": "https://github.com/nf-core/crisprseq",
+      "sourceRelease": "2.3.0",
+      "sourceCommit": "0e9f915c4a3c89d02a66ec58e2decbc832323c8b",
+      "origin": "Vendored nf-core/crisprseq 2.3.0 targeted genome-editing and pooled CRISPR screen (MAGeCK/CRISPRcleanR/BAGEL2/DrugZ/HitSelection) workflow (https://github.com/nf-core/crisprseq, MIT) with a Phi wrapper adapter."
+    },
+    {
       "path": "resources/wrappers/workflows/nf-core/sopa/",
       "kind": "wrapper",
       "license": "MIT",

@@ -544,8 +544,7 @@
         "FASTQ"
       ],
       "outputs": [
-        "CLONALITY_TABLE",
-        "TSV"
+        "CLONALITY_TABLE"
       ]
     },
     {
@@ -555,8 +554,7 @@
         "FASTQ"
       ],
       "outputs": [
-        "COUNTS_MATRIX",
-        "TSV"
+        "COUNTS_MATRIX"
       ]
     },
     {

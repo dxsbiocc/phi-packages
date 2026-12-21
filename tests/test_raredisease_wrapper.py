@@ -10,6 +10,7 @@ import gzip
 import importlib.util
 import io
 import json
+import os
 import re
 import sys
 import tempfile
@@ -124,6 +125,13 @@ class TestRarediseaseWrapper(unittest.TestCase):
             self.assertTrue(src.is_file(), f"Missing {src}")
             self.assertTrue(dst.is_file(), f"Missing {dst}")
             self.assertEqual(src.read_bytes(), dst.read_bytes(), f"Drift in {rel}")
+
+        # Every mirrored wrapper/bin/ script must retain executable permission
+        for script in (RAREDISEASE_DIR / "bin").iterdir():
+            if script.is_file():
+                w_script = RAREDISEASE_DIR / "wrapper/bin" / script.name
+                self.assertTrue(w_script.is_file(), f"Missing wrapper/bin/{script.name}")
+                self.assertTrue(os.access(w_script, os.X_OK), f"wrapper/bin/{script.name} not executable")
 
         # Verify all checkRequiredParameters() inputs are declared in wrapper.yaml
         for req_param in (

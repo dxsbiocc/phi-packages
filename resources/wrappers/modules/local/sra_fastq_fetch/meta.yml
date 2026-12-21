@@ -51,7 +51,7 @@ input:
       description: Maximum retry attempts per request/file with jittered exponential backoff
   - target_pipeline:
       type: string
-      description: Target nf-core pipeline schema for samplesheet.csv (generic, rnaseq, rnafusion, scrnaseq, sarek, atacseq, chipseq, methylseq, ampliseq, mag, taxprofiler)
+      description: Target nf-core pipeline schema for samplesheet.csv (generic, rnaseq, rnafusion, scrnaseq, sarek, atacseq, chipseq, methylseq, ampliseq, mag, taxprofiler, raredisease, airrflow, crisprseq; also emits samplesheet.tsv for airrflow)
   - strandedness:
       type: string
       description: Strandedness column value when target_pipeline is rnaseq or rnafusion (auto, forward, reverse, unstranded, unknown)
@@ -77,6 +77,12 @@ output:
       - "samplesheet.csv":
           type: file
           description: Downstream pipeline-compliant samplesheet CSV
+  - samplesheet_tsv:
+      - meta:
+          type: map
+      - "samplesheet.tsv":
+          type: file
+          description: Tab-separated MiAIRR samplesheet TSV emitted when target_pipeline is airrflow
   - run_metadata:
       - meta:
           type: map

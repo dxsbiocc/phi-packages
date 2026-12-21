@@ -135,6 +135,9 @@ outputs:
   samplesheet:
     type: csv
     path: ${outdir}/samplesheet.csv
+  samplesheet_tsv:
+    type: tsv
+    path: ${outdir}/samplesheet.tsv
   run_metadata:
     type: tsv
     path: ${outdir}/run_metadata.tsv

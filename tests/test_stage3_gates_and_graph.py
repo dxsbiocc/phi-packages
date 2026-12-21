@@ -175,6 +175,11 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertEqual(graph["stats"]["wrapperNodes"], 19)
         self.assertGreater(graph["stats"]["totalEdges"], 100)
 
+        vocab = set(graph["edamVocabulary"].keys())
+        for node in graph["nodes"]:
+            for tok in node["inputs"] + node["outputs"]:
+                self.assertIn(tok, vocab, f"Undefined EDAM token {tok!r} on node {node['id']}")
+
         # Verify Stage 0 -> Stage 1 -> Stage 2 multi-hop transitions
         adj: dict[str, set[str]] = {}
         for e in graph["edges"]:
