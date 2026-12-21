@@ -119,7 +119,7 @@ pheatmap::pheatmap(
   fontsize_row = 8,
   main = sprintf("Top %d Taxa Abundance Heatmap (log10 Relative Abundance)", hm_k)
 )
-dev.off()
+invisible(dev.off())
 artifacts$heatmap_png <- write_artifact(hm_png, tool = "mg_plot.R", title = "Clustered Taxa Heatmap", inputs = opts$input)
 
 emit(list(

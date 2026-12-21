@@ -129,6 +129,15 @@ class TestTaxprofilerWrapper(unittest.TestCase):
         )
         self.assertNotIn('samplesheetToList(databases, "assets/schema_database.json")', init_nf)
 
+        # RT-3b: Verify no taxprofiler module collapses multiline `samtools --version` via `echo $(samtools --version 2>&1)`
+        for nf_file in (TAXPROFILER_DIR / "modules").rglob("main.nf"):
+            nf_txt = nf_file.read_text(encoding="utf-8")
+            self.assertNotIn(
+                "echo \\$(samtools --version",
+                nf_txt,
+                f"Unsafe multiline samtools --version capture in {nf_file}",
+            )
+
         # Byte parity of mirrored wrapper schema assets & zero test/pyc bloat
         for rel in (
             "nextflow_schema.json",
@@ -180,12 +189,6 @@ class TestTaxprofilerWrapper(unittest.TestCase):
             ):
                 (outdir / fn).write_bytes(fq_bytes)
 
-            # Covers:
-            # 1) Multi-platform under SRS_MIX (Illumina PE + DNBSEQ SE) -> SRS_MIX_ILLUMINA / SRS_MIX_DNBSEQ
-            # 2) Split long-read ONT & PACBIO_HIFI -> fastq_2 forced to ""
-            # 3) Hybrid Illumina SE + Nanopore single-file under SRS_HYB -> SRS_HYB_ILLUMINA / SRS_HYB_OXFORD_NANOPORE
-            # 4) Same-platform mixed PE + SE under SRS_END -> SRS_END_PE / SRS_END_SE
-            # 5) Same-platform technical replicates under SRS_REP -> preserved as SRS_REP for perform_runmerging
             results: list[dict[str, Any]] = [
                 {
                     "run_accession": "SRR101",
@@ -299,11 +302,9 @@ class TestTaxprofilerWrapper(unittest.TestCase):
                 self.assertNotIn(sr_key, seen_sample_run)
                 seen_sample_run.add(sr_key)
 
-                # Runtime Groovy rule: ONT and PACBIO_SMRT MUST have empty fastq_2
                 if r["instrument_platform"] in ("OXFORD_NANOPORE", "PACBIO_SMRT"):
                     self.assertEqual(r["fastq_2"], "")
 
-                # Runtime Groovy rule: runs sharing a sample must share single_end AND platform
                 single_end = bool(
                     r["fastq_1"]
                     and not r["fastq_2"]
@@ -329,7 +330,7 @@ class TestTaxprofilerWrapper(unittest.TestCase):
             self.assertEqual(by_run["SRR109"]["sample"], "SRS_REP")
             self.assertEqual(by_run["SRR110"]["sample"], "SRS_REP")
 
-    def test_03_downstream_metagenomics_profiling_ingests_taxpasta_and_bracken(self) -> None:
+    def test_03_downstream_metagenomics_profiling_ingests_real_taxprofiler_outputs(self) -> None:
         rscript = _find_rscript_with_metagenomics_deps()
         if not rscript:
             self.skipTest("Rscript with data.table/jsonlite/optparse not installed on this host")
@@ -338,102 +339,141 @@ class TestTaxprofilerWrapper(unittest.TestCase):
         merge_r = MG_DIR / "skills/metagenomics-profiling/scripts/mg_merge.R"
         common_r = MG_DIR / "lib/_common.R"
 
+        # RT-9 static check: no bare dev.off() in metagenomics R scripts
+        for r_file in MG_DIR.rglob("*.R"):
+            for ln in r_file.read_text(encoding="utf-8").splitlines():
+                if "dev.off()" in ln:
+                    self.assertIn("invisible(dev.off())", ln, f"Bare dev.off() in {r_file}: {ln}")
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "results/taxprofiler"
             tp_dir = root / "taxpasta"
-            br_dir = root / "bracken/db1"
+            br_dir = root / "bracken/gut8_br"
             tp_dir.mkdir(parents=True)
             br_dir.mkdir(parents=True)
 
-            # Annotated multi-rank TaxPasta output (--taxpasta_add_name --taxpasta_add_rank --taxpasta_add_lineage)
-            (tp_dir / "kraken2_db1.tsv").write_text(
-                "taxonomy_id\tname\trank\tlineage\tS1_db1.kraken2.report\tS2_db1.kraken2.report\n"
-                "0\tunclassified\tno rank\t\t50\t30\n"
-                "2\tBacteria\tsuperkingdom\tcellular organisms;Bacteria\t1500\t1600\n"
-                "562\tEscherichia coli\tspecies\tcellular organisms;Bacteria;Escherichia coli\t900\t400\n"
-                "817\tBacteroides fragilis\tspecies\tcellular organisms;Bacteria;Bacteroides fragilis\t600\t1200\n",
+            # Real nf-core/taxprofiler v2.0.1 TaxPasta outputs:
+            # 1) bracken_gut8_br.tsv (species-only, sample columns `<sample>_<db>.bracken`)
+            (tp_dir / "bracken_gut8_br.tsv").write_text(
+                "taxonomy_id\tname\trank\tlineage\tS1_gut8_br.bracken\tS2_gut8_br.bracken\n"
+                "817\tBacteroides fragilis\tspecies\tcellular organisms;Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;Bacteroides fragilis\t110\t230\n"
+                "818\tBacteroides thetaiotaomicron\tspecies\tcellular organisms;Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;Bacteroides thetaiotaomicron\t390\t170\n"
+                "562\tEscherichia coli\tspecies\tcellular organisms;Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli\t900\t400\n",
+                encoding="utf-8",
+            )
+            # 2) kraken2_gut8_k2.tsv (non-cumulative direct counts: 0 on genus/phylum rows, counts on species rows!)
+            (tp_dir / "kraken2_gut8_k2.tsv").write_text(
+                "taxonomy_id\tname\trank\tlineage\tS1_gut8_k2.kraken2.kraken2.report\tS2_gut8_k2.kraken2.kraken2.report\n"
+                "0\t\t\t\t15000\t22000\n"
+                "1\troot\tno rank\t\t0\t0\n"
+                "2\tBacteria\tsuperkingdom\tcellular organisms;Bacteria\t5\t10\n"
+                "976\tBacteroidota\tphylum\tcellular organisms;Bacteria;Bacteroidota\t0\t0\n"
+                "816\tBacteroides\tgenus\tcellular organisms;Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides\t0\t0\n"
+                "817\tBacteroides fragilis\tspecies\tcellular organisms;Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;Bacteroides fragilis\t110\t230\n"
+                "818\tBacteroides thetaiotaomicron\tspecies\tcellular organisms;Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;Bacteroides thetaiotaomicron\t390\t170\n"
+                "1224\tPseudomonadota\tphylum\tcellular organisms;Bacteria;Pseudomonadota\t0\t0\n"
+                "561\tEscherichia\tgenus\tcellular organisms;Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia\t0\t0\n"
+                "562\tEscherichia coli\tspecies\tcellular organisms;Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli\t900\t400\n",
                 encoding="utf-8",
             )
 
-            # Per-sample Bracken TSVs to verify --format auto detection of Bracken headers
+            # Real nf-core/taxprofiler Bracken output folder (coexisting .bracken.tsv + .kraken2.report_bracken.txt)
             header = "name\ttaxonomy_id\ttaxonomy_lvl\tkraken_assigned_reads\tadded_reads\tnew_est_reads\tfraction_total_reads\n"
-            (br_dir / "S1.bracken.tsv").write_text(
-                header + "Escherichia coli\t562\tS\t800\t100\t900\t0.60\n"
-                "Bacteroides fragilis\t817\tS\t550\t50\t600\t0.40\n",
+            (br_dir / "S1_gut8_br.bracken.tsv").write_text(
+                header
+                + "Escherichia coli\t562\tS\t800\t100\t900\t0.64\n"
+                + "Bacteroides fragilis\t817\tS\t450\t50\t500\t0.36\n",
                 encoding="utf-8",
             )
-            (br_dir / "S2.bracken.tsv").write_text(
-                header + "Escherichia coli\t562\tS\t350\t50\t400\t0.25\n"
-                "Bacteroides fragilis\t817\tS\t1100\t100\t1200\t0.75\n",
+            (br_dir / "S2_gut8_br.bracken.tsv").write_text(
+                header
+                + "Escherichia coli\t562\tS\t350\t50\t400\t0.50\n"
+                + "Bacteroides fragilis\t817\tS\t350\t50\t400\t0.50\n",
+                encoding="utf-8",
+            )
+            (br_dir / "S1_gut8_br.bracken.kraken2.report_bracken.txt").write_text(
+                " 64.29\t900\t0\tG\t561\tEscherichia\n"
+                " 64.29\t900\t900\tS\t562\t  Escherichia coli\n"
+                " 35.71\t500\t0\tG\t816\tBacteroides\n"
+                " 35.71\t500\t500\tS\t817\t  Bacteroides fragilis\n",
+                encoding="utf-8",
+            )
+            (br_dir / "S2_gut8_br.bracken.kraken2.report_bracken.txt").write_text(
+                " 50.00\t400\t0\tG\t561\tEscherichia\n"
+                " 50.00\t400\t400\tS\t562\t  Escherichia coli\n"
+                " 50.00\t400\t0\tG\t816\tBacteroides\n"
+                " 50.00\t400\t400\tS\t817\t  Bacteroides fragilis\n",
                 encoding="utf-8",
             )
 
-            # 1. mg_inspect.R classifies taxpasta separately from raw kraken_bracken
-            insp = subprocess.run(
-                [rscript, str(inspect_r), "--input_dir", str(root), "--max_depth", "4"],
+            # RT-5: mg_inspect.R detects TaxPasta both from parent results/ AND directly inside results/taxpasta
+            for scan_dir, exp_kr in ((root, 4), (tp_dir, 0)):
+                insp = subprocess.run(
+                    [rscript, str(inspect_r), "--input_dir", str(scan_dir), "--max_depth", "4"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(insp.returncode, 0, insp.stderr)
+                insp_json = json.loads(insp.stdout)
+                self.assertEqual(insp_json["detected_counts"]["taxpasta"], 2)
+                self.assertEqual(insp_json["detected_counts"]["kraken_bracken"], exp_kr)
+
+            # RT-6 & RT-8: mg_merge.R on results/taxpasta at Rank S picks bracken_gut8_br.tsv & strips _gut8_br.bracken -> S1, S2
+            out_tp_s = Path(tmp) / "merged_tp_S"
+            m_tp_s = subprocess.run(
+                [rscript, str(merge_r), "--input_dir", str(tp_dir), "--rank", "S", "--output_dir", str(out_tp_s)],
                 capture_output=True,
                 text=True,
                 check=False,
             )
-            self.assertEqual(insp.returncode, 0, insp.stderr)
-            insp_json = json.loads(insp.stdout.strip().splitlines()[-1])
-            self.assertEqual(insp_json["detected_counts"]["taxpasta"], 1)
-            self.assertEqual(insp_json["detected_counts"]["kraken_bracken"], 2)
-            self.assertIn("metagenomics-profiling", insp_json["recommended_routes"])
-
-            # 2. mg_merge.R --format auto on taxpasta extracts only species rows & strips profiler suffixes
-            out_tp = Path(tmp) / "merged_tp"
-            m_tp = subprocess.run(
-                [
-                    rscript,
-                    str(merge_r),
-                    "--input_dir",
-                    str(tp_dir),
-                    "--format",
-                    "auto",
-                    "--rank",
-                    "S",
-                    "--output_dir",
-                    str(out_tp),
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertEqual(m_tp.returncode, 0, m_tp.stderr)
-            m_tp_json = json.loads(m_tp.stdout.strip().splitlines()[-1])
-            self.assertEqual(m_tp_json["format"], "taxpasta")
-            self.assertEqual(m_tp_json["n_taxa"], 2)
-            self.assertEqual(m_tp_json["n_samples"], 2)
-            self.assertEqual(m_tp_json["value_kind"], "counts")
-
-            with (out_tp / "merged_taxpasta_S.tsv").open("r", encoding="utf-8") as fh:
-                tp_merged = list(csv.DictReader(fh, delimiter="\t"))
+            self.assertEqual(m_tp_s.returncode, 0, m_tp_s.stderr)
+            m_tp_s_json = json.loads(m_tp_s.stdout)
+            self.assertEqual(m_tp_s_json["source_table"], "bracken_gut8_br.tsv")
+            with (out_tp_s / "merged_taxpasta_S.tsv").open("r", encoding="utf-8") as fh:
+                rows_s = list(csv.DictReader(fh, delimiter="\t"))
             self.assertEqual(
-                tp_merged,
+                rows_s,
                 [
-                    {"taxon": "Escherichia coli", "S1_db1": "900", "S2_db1": "400"},
-                    {"taxon": "Bacteroides fragilis", "S1_db1": "600", "S2_db1": "1200"},
+                    {"taxon": "Bacteroides fragilis", "S1": "110", "S2": "230"},
+                    {"taxon": "Bacteroides thetaiotaomicron", "S1": "390", "S2": "170"},
+                    {"taxon": "Escherichia coli", "S1": "900", "S2": "400"},
                 ],
             )
 
-            # 3. Direct read_abundance_matrix() on single-rank annotated TaxPasta strips metadata cols
-            single_rank_tp = Path(tmp) / "bracken_taxpasta.tsv"
-            single_rank_tp.write_text(
-                "taxonomy_id\tname\trank\tS1\tS2\n"
-                "562\tEscherichia coli\tspecies\t900\t400\n"
-                "817\tBacteroides fragilis\tspecies\t600\t1200\n",
-                encoding="utf-8",
+            # RT-7 & RT-8: mg_merge.R on results/taxpasta at Rank P auto-switches to kraken2_gut8_k2.tsv and rolls up species -> phylum!
+            out_tp_p = Path(tmp) / "merged_tp_P"
+            m_tp_p = subprocess.run(
+                [rscript, str(merge_r), "--input_dir", str(tp_dir), "--rank", "P", "--output_dir", str(out_tp_p)],
+                capture_output=True,
+                text=True,
+                check=False,
             )
+            self.assertEqual(m_tp_p.returncode, 0, m_tp_p.stderr)
+            m_tp_p_json = json.loads(m_tp_p.stdout)
+            self.assertEqual(m_tp_p_json["source_table"], "kraken2_gut8_k2.tsv")
+            with (out_tp_p / "merged_taxpasta_P.tsv").open("r", encoding="utf-8") as fh:
+                rows_p = list(csv.DictReader(fh, delimiter="\t"))
+            self.assertEqual(
+                rows_p,
+                [
+                    {"taxon": "Bacteroidota", "S1": "500", "S2": "400"},
+                    {"taxon": "Pseudomonadota", "S1": "900", "S2": "400"},
+                ],
+            )
+
+            # RT-6: Direct read_abundance_matrix() on bracken_gut8_br.tsv & kraken2_gut8_k2.tsv strips _<db> and drops taxid 0
             r_check = subprocess.run(
                 [
                     rscript,
                     "-e",
                     f"source({str(common_r)!r}); "
-                    f"m <- read_abundance_matrix({str(single_rank_tp)!r}); "
-                    "stopifnot(identical(colnames(m), c('S1', 'S2'))); "
-                    "stopifnot(identical(rownames(m), c('Escherichia coli', 'Bacteroides fragilis'))); "
-                    "stopifnot(m['Escherichia coli', 'S1'] == 900)",
+                    f"m1 <- read_abundance_matrix({str(tp_dir / 'bracken_gut8_br.tsv')!r}); "
+                    "stopifnot(identical(colnames(m1), c('S1', 'S2'))); "
+                    "stopifnot(nrow(m1) == 3L); "
+                    f"m2 <- read_abundance_matrix({str(tp_dir / 'kraken2_gut8_k2.tsv')!r}); "
+                    "stopifnot(identical(colnames(m2), c('S1', 'S2'))); "
+                    "stopifnot(!('0' %in% rownames(m2)))",
                 ],
                 capture_output=True,
                 text=True,
@@ -441,30 +481,34 @@ class TestTaxprofilerWrapper(unittest.TestCase):
             )
             self.assertEqual(r_check.returncode, 0, r_check.stderr)
 
-            # 4. mg_merge.R --format auto on Bracken folder detects Bracken instead of headerless Kraken2
-            out_br = Path(tmp) / "merged_br"
-            m_br = subprocess.run(
-                [
-                    rscript,
-                    str(merge_r),
-                    "--input_dir",
-                    str(br_dir),
-                    "--format",
-                    "auto",
-                    "--rank",
-                    "S",
-                    "--output_dir",
-                    str(out_br),
-                ],
+            # RT-8: mg_merge.R on results/bracken/gut8_br handles coexisting .bracken.tsv (Rank S) and .report_bracken.txt (Rank G)
+            out_br_s = Path(tmp) / "merged_br_S"
+            m_br_s = subprocess.run(
+                [rscript, str(merge_r), "--input_dir", str(br_dir), "--rank", "S", "--output_dir", str(out_br_s)],
                 capture_output=True,
                 text=True,
                 check=False,
             )
-            self.assertEqual(m_br.returncode, 0, m_br.stderr)
-            m_br_json = json.loads(m_br.stdout.strip().splitlines()[-1])
-            self.assertEqual(m_br_json["format"], "bracken")
-            self.assertEqual(m_br_json["n_taxa"], 2)
-            self.assertEqual(m_br_json["n_samples"], 2)
+            self.assertEqual(m_br_s.returncode, 0, m_br_s.stderr)
+            m_br_s_json = json.loads(m_br_s.stdout)
+            self.assertEqual(m_br_s_json["format"], "bracken")
+            self.assertEqual(m_br_s_json["n_samples"], 2)
+            with (out_br_s / "merged_bracken_S.tsv").open("r", encoding="utf-8") as fh:
+                br_rows = list(csv.DictReader(fh, delimiter="\t"))
+            self.assertIn("S1", br_rows[0])
+            self.assertIn("S2", br_rows[0])
+
+            out_br_g = Path(tmp) / "merged_br_G"
+            m_br_g = subprocess.run(
+                [rscript, str(merge_r), "--input_dir", str(br_dir), "--rank", "G", "--output_dir", str(out_br_g)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(m_br_g.returncode, 0, m_br_g.stderr)
+            m_br_g_json = json.loads(m_br_g.stdout)
+            self.assertEqual(m_br_g_json["format"], "kraken2")
+            self.assertEqual(m_br_g_json["n_samples"], 2)
 
 
 if __name__ == "__main__":

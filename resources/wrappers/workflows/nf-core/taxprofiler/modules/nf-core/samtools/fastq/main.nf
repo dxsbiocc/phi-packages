@@ -39,7 +39,7 @@ process SAMTOOLS_FASTQ {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        samtools: \$(echo \$(samtools --version 2>&1) | sed 's/^.*samtools //; s/Using.*\$//')
+        samtools: \$(samtools --version 2>&1 | head -n 1 | sed 's/^.*samtools //; s/ .*\$//')
     END_VERSIONS
     """
 
@@ -54,7 +54,7 @@ process SAMTOOLS_FASTQ {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        samtools: \$(echo \$(samtools --version 2>&1) | sed 's/^.*samtools //; s/Using.*\$//')
+        samtools: \$(samtools --version 2>&1 | head -n 1 | sed 's/^.*samtools //; s/ .*\$//')
     END_VERSIONS
     """
 }

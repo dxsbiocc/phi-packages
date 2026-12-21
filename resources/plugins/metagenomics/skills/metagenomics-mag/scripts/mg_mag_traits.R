@@ -57,7 +57,7 @@ if (!is.null(opts$ko_matrix) && file.exists(opts$ko_matrix)) {
   else png(hm_png, width = 9, height = 5.5, units = "in", res = 300)
   pheatmap::pheatmap(comp_mat, cluster_rows = FALSE, show_colnames = ncol(comp_mat) <= 40L,
                      main = "MAG Core Metabolic Module Completeness (0 - 1)")
-  dev.off()
+  invisible(dev.off())
   artifacts$metabolism_png <- write_artifact(hm_png, tool = "mg_mag_traits.R", title = "MAG Metabolic Completeness Heatmap", inputs = opts$ko_matrix)
   metab_summary <- list(n_mags = ncol(comp_mat), n_modules = nrow(comp_mat))
 }

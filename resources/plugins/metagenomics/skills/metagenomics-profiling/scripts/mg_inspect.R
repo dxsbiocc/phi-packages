@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# mg_inspect.R — Inspect a directory of metagenomic/microbiome files (Kraken2, Bracken,
+# mg_inspect.R — Inspect a directory of metagenomic/microbiome files (TaxPasta, Kraken2, Bracken,
 # MetaPhlAn, HUMAnN, ASV tables, Newick trees, QUAST, CheckM2, GTDB-Tk) and suggest route.
 
 source(file.path(dirname(sub("^--file=", "", commandArgs(FALSE)[startsWith(commandArgs(FALSE), "--file=")][1])),
@@ -15,16 +15,25 @@ opts <- parse_cli(list(
 if (!dir.exists(opts$input_dir)) fail(paste0("Directory not found: ", opts$input_dir))
 
 all_files <- list.files(opts$input_dir, recursive = TRUE, full.names = TRUE)
-# Filter by depth
 base_norm <- normalizePath(opts$input_dir, winslash = "/", mustWork = FALSE)
 rel_paths <- sub(paste0("^", base_norm, "/?"), "", normalizePath(all_files, winslash = "/", mustWork = FALSE))
 depths <- lengths(regmatches(rel_paths, gregexpr("/", rel_paths))) + 1L
 files <- all_files[depths <= opts$max_depth]
+rel_paths <- rel_paths[depths <= opts$max_depth]
 bn <- basename(files)
 
-is_taxpasta <- (grepl("(^|/)taxpasta/", rel_paths, ignore.case = TRUE) |
-                grepl("taxpasta.*\\.(tsv|csv)$", bn, ignore.case = TRUE)) &
-               grepl("\\.(tsv|csv)$", bn, ignore.case = TRUE)
+in_taxpasta_dir <- grepl("(^|/)taxpasta(/|$)", base_norm, ignore.case = TRUE)
+tabular_mask <- grepl("\\.(tsv|csv)$", bn, ignore.case = TRUE)
+header_taxpasta <- logical(length(files))
+if (any(tabular_mask)) {
+  header_taxpasta[tabular_mask] <- vapply(files[tabular_mask], is_taxpasta_header_file, logical(1L))
+}
+is_taxpasta <- tabular_mask & (
+  in_taxpasta_dir |
+  grepl("(^|/)taxpasta/", rel_paths, ignore.case = TRUE) |
+  grepl("taxpasta.*\\.(tsv|csv)$", bn, ignore.case = TRUE) |
+  header_taxpasta
+)
 
 detected <- list(
   fastq = files[grepl("\\.(fastq|fq)(\\.gz)?$", bn, ignore.case = TRUE)],
