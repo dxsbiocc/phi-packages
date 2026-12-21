@@ -92,6 +92,7 @@ class TestSopaWrapper(unittest.TestCase):
         self.assertEqual(wrapper_params["input"]["required"], "true")
         self.assertEqual(wrapper_params["outdir"]["required"], "true")
         self.assertEqual(wrapper_params["technology"]["required"], "true")
+        self.assertIn("required whenever use_cellpose is true", wrapper_params["cellpose_channels"]["description"])
 
         # Exact enum parity against upstream nextflow_schema.json
         nf_schema = json.loads((SOPA_DIR / "nextflow_schema.json").read_text(encoding="utf-8"))
@@ -107,7 +108,7 @@ class TestSopaWrapper(unittest.TestCase):
                     f"Enum mismatch for {pname}: wrapper={pspec['enum']} vs schema={schema_props[pname]['enum']}",
                 )
 
-        # Verify params.json keys are declared in wrapper.yaml and enable at least one segmentation method
+        # Verify params.json keys are declared in wrapper.yaml and satisfy validateParams() + getChannels()
         params_json = json.loads(pj_path.read_text(encoding="utf-8"))
         self.assertIsNone(params_json["input"])
         self.assertEqual(params_json["outdir"], "results/sopa")
@@ -119,6 +120,12 @@ class TestSopaWrapper(unittest.TestCase):
             ),
             "At least one segmentation method must be enabled in params.json per validateParams()",
         )
+        if params_json.get("use_cellpose") is True:
+            self.assertIsInstance(params_json.get("cellpose_channels"), str)
+            self.assertTrue(
+                params_json["cellpose_channels"].strip(),
+                "cellpose_channels must be non-empty when use_cellpose=true (utils.nf:getChannels exits 1 on null)",
+            )
         self.assertTrue(
             set(params_json.keys()).issubset(wrapper_params.keys()),
             f"Undeclared params in params.json: {set(params_json.keys()) - set(wrapper_params.keys())}",
@@ -175,6 +182,8 @@ class TestSopaWrapper(unittest.TestCase):
         skill_txt = SPATIAL_PREPROCESS_SKILL.read_text(encoding="utf-8")
         self.assertIn("nf-core/workflows/sopa", skill_txt)
         self.assertIn("adata.h5ad", skill_txt)
+        self.assertIn("use_scanpy_preprocessing: false", skill_txt)
+        self.assertIn("not consumed directly by `st_inspect.py`", skill_txt)
 
 
 if __name__ == "__main__":

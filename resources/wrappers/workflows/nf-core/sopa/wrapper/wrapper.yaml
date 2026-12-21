@@ -137,7 +137,7 @@ params:
     kind: option
     type: string
     required: false
-    description: Channel name(s) for Cellpose segmentation (separate multiple channels with space, comma, or pipe).
+    description: Channel name(s) for Cellpose segmentation (required whenever use_cellpose is true, otherwise utils.nf exits with error; separate multiple channels with space, comma, or pipe).
   flow_threshold:
     kind: option
     type: number
