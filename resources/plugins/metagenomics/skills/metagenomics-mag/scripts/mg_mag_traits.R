@@ -66,8 +66,13 @@ amr_summary <- NULL
 if (!is.null(opts$amr_table) && file.exists(opts$amr_table)) {
   adf <- read_table_auto(opts$amr_table)
   lc <- tolower(colnames(adf))
-  b_col <- colnames(adf)[[which(lc %in% c("bin_id", "mag_id", "genome", "mag", "#file", "file", "name"))[[1L]]]]
-  g_col <- colnames(adf)[[which(lc %in% c("gene symbol", "gene_symbol", "gene", "element symbol", "aro", "product"))[[1L]]]]
+  b_hits <- which(lc %in% c("bin_id", "mag_id", "genome", "mag", "#file", "file", "name", "input_file_name", "sample"))
+  g_hits <- which(lc %in% c("gene symbol", "gene_symbol", "gene_name", "gene", "element symbol", "aro", "product"))
+  if (length(b_hits) == 0L || length(g_hits) == 0L) {
+    fail(paste0("AMR table must contain bin/sample column (e.g. bin_id, input_file_name, #FILE) and gene column (e.g. gene_symbol, gene_name, GENE); got: ", paste(colnames(adf), collapse = ", ")))
+  }
+  b_col <- colnames(adf)[[b_hits[[1L]]]]
+  g_col <- colnames(adf)[[g_hits[[1L]]]]
   tab <- as.data.frame.matrix(table(adf[[b_col]], adf[[g_col]]))
   amr_tsv <- file.path(opts$output_dir, "mag_amr_gene_matrix.tsv")
   data.table::fwrite(cbind(data.frame(bin_id = rownames(tab), stringsAsFactors = FALSE), tab), amr_tsv, sep = "\t")

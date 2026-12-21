@@ -85,6 +85,11 @@ params:
     type: string
     required: false
     description: Comma-separated list of default processes to exclude.
+  ref_data_base:
+    kind: option
+    type: string
+    required: false
+    description: Base URL or local directory path for Hartwig reference data bundles (override for offline/local mirrors).
   ref_data_hmf_data_path:
     kind: option
     type: string
@@ -120,11 +125,21 @@ params:
     type: string
     required: false
     description: Path to pre-built GRIDSS/ESVEE genome index directory.
+  ref_data_genome_img:
+    kind: input
+    type: path
+    required: false
+    description: Path to BWA index image (.img) used by GATK/Hartwig tools.
   ref_data_genome_star_index:
     kind: option
     type: string
     required: false
     description: Path to pre-built STAR genome index directory for WTS.
+  ref_data_genome_gtf:
+    kind: input
+    type: path
+    required: false
+    description: Path to reference gene annotation GTF file for WTS alignment and Isofox.
   ref_data_types:
     kind: option
     type: string
@@ -195,8 +210,8 @@ outputs:
     description: ORANGE integrated clinical cancer summary PDF and JSON report.
   multiqc:
     type: html
-    glob: "multiqc/multiqc_report.html"
-    description: MultiQC aggregated quality control report.
+    glob: "multiqc_report.html"
+    description: MultiQC aggregated quality control report published at outdir root.
   pipeline_info:
     type: directory
     glob: "pipeline_info/*"
