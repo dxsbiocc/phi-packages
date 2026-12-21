@@ -80,10 +80,10 @@
     }
   },
   "stats": {
-    "totalNodes": 48,
+    "totalNodes": 49,
     "pluginNodes": 25,
-    "wrapperNodes": 23,
-    "totalEdges": 491
+    "wrapperNodes": 24,
+    "totalEdges": 503
   },
   "nodes": [
     {
@@ -570,6 +570,18 @@
       ],
       "outputs": [
         "CLONALITY_TABLE"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/hlatyping",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ",
+        "BAM"
+      ],
+      "outputs": [
+        "CLONALITY_TABLE",
+        "NEOANTIGEN_TABLE"
       ]
     },
     {
@@ -2120,6 +2132,16 @@
     },
     {
       "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
       "to": "wrapper:nf-core/crisprseq",
       "types": [
         "FASTQ"
@@ -2320,6 +2342,16 @@
     },
     {
       "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
       "to": "wrapper:nf-core/crisprseq",
       "types": [
         "FASTQ"
@@ -2622,6 +2654,16 @@
     },
     {
       "from": "wrapper:nf-core/rnaseq",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnaseq",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -2844,6 +2886,16 @@
     },
     {
       "from": "wrapper:nf-core/smrnaseq",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/smrnaseq",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -3179,6 +3231,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/sarek",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/oncoanalyser",
       "to": "plugin:chromatin-profiling",
       "types": [
@@ -3275,6 +3337,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/raredisease",
       "to": "plugin:chromatin-profiling",
       "types": [
@@ -3367,7 +3439,27 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/raredisease",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/airrflow",
+      "to": "plugin:immunoinformatics",
+      "types": [
+        "CLONALITY_TABLE"
+      ],
+      "edam": [
+        "data:3498+ccf"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/hlatyping",
       "to": "plugin:immunoinformatics",
       "types": [
         "CLONALITY_TABLE"
@@ -3976,6 +4068,16 @@
     },
     {
       "from": "wrapper:nf-core/atacseq",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/atacseq",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -4198,6 +4300,16 @@
     },
     {
       "from": "wrapper:nf-core/chipseq",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -4420,6 +4532,16 @@
     },
     {
       "from": "wrapper:nf-core/hic",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/hic",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -4633,6 +4755,16 @@
     {
       "from": "wrapper:nf-core/methylseq",
       "to": "wrapper:nf-core/raredisease",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "wrapper:nf-core/hlatyping",
       "types": [
         "BAM"
       ],

@@ -31,6 +31,7 @@ Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygos
 
 ### When to Use
 - Standardize OptiType, arcasHLA, seq2HLA, HLA-LA, and cohort HLA tables to 2-field (4-digit) alleles across Class I (HLA-A/B/C) and Class II (HLA-DRB1/DQB1/DPB1), flag Class I homozygosity, and compute approximate pocket-Grantham HLA Evolutionary Divergence (HED).
+- **Upstream raw-read HLA genotyping**: When starting from raw DNA/RNA FASTQ or BAM files rather than called HLA tables, run the vendored `nf-core/workflows/hlatyping` v2.2.0 wrapper (`samplesheet.csv`: `sample,fastq_1,fastq_2,bam,seq_type` with `seq_type` in `dna|rna`; `tools: optitype` or `optitype,hlahd`) first, then pass its `optitype/*/*_result.tsv` outputs into `imm_hla_summary.py`.
 
 ### How to Use
 ```bash

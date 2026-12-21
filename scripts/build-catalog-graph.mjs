@@ -83,6 +83,7 @@ const CORE_WRAPPERS = [
   { id: 'wrapper:nf-core/oncoanalyser', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['BAM', 'VCF', 'CLONALITY_TABLE', 'NEOANTIGEN_TABLE'] },
   { id: 'wrapper:nf-core/raredisease', kind: 'wrapper', inputs: ['FASTQ', 'BAM', 'VCF'], outputs: ['BAM', 'VCF'] },
   { id: 'wrapper:nf-core/airrflow', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['CLONALITY_TABLE'] },
+  { id: 'wrapper:nf-core/hlatyping', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['CLONALITY_TABLE', 'NEOANTIGEN_TABLE'] },
   { id: 'wrapper:nf-core/crisprseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX'] },
   { id: 'wrapper:local/differential-expression', kind: 'wrapper', inputs: ['COUNTS_MATRIX'], outputs: ['DE_TABLE'] },
   { id: 'wrapper:nf-core/scrnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX', 'SINGLE_CELL_OBJ'] },

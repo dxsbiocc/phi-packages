@@ -1,0 +1,9 @@
+{
+  "input": null,
+  "outdir": "results/hlatyping",
+  "tools": "optitype",
+  "solver": "glpk",
+  "enumerations": 1,
+  "beta": 0.009,
+  "save_merged_fastq": false
+}

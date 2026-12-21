@@ -12,7 +12,7 @@
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
-    "wrapperAdapters": 2223,
+    "wrapperAdapters": 2224,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -99,7 +99,8 @@
     "Vendored nf-core/oncoanalyser 3.0.1 (commit 20362dbcb24f8625e3266c3da0a811a3795e1c69, id: nf-core/workflows/oncoanalyser, counts.wrapperAdapters 2219 to 2220) covering Hartwig Medical Foundation clinical cancer WGS/WTS/targeted analysis (BWA-MEM2/STAR, REDUX, AMBER/COBALT/PURPLE, SAGE/PAVE, ESVEE/LINX, CHORD, SIGS, LILAC, NEO, CUPPA, ORANGE), mirrored projectDir assets/lib/nextflow_schema.json under wrapper/, and wired nf-core/oncoanalyser -> plugin:genomics in docs/catalog-graph.json and genomics skills.",
     "Vendored nf-core/funcscan 4.0.0 (commit aee3dc965eb0c77267435544dda30da858763913, id: nf-core/workflows/funcscan, counts.wrapperAdapters 2220 to 2221) covering metagenomic/MAG functional screening for ARGs (AMRFinderPlus, ABRicate, RGI, DeepARG, fARGene -> hAMRonization), AMPs (AMPcombi2), and BGCs (antiSMASH, DeepBGC, GECCO -> comBGC), mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, fixed pyrodigal stub noclobber collision, and wired nf-core/funcscan -> plugin:metagenomics in docs/catalog-graph.json and metagenomics skills.",
     "Vendored nf-core/hic 3.0.0 (commit bfbe1eabb3f63127fc5de84740baace95394bf8c, id: nf-core/workflows/hic, counts.wrapperAdapters 2221 to 2222) covering 3D genome Hi-C processing (HiC-Pro/Bowtie2 and Pairtools/BWA-MEM), multi-resolution .cool/.mcool contact maps, distance decay, A/B compartments, TAD calling, and chromatin loop detection, mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, fixed upstream pairtools subworkflow SAMTOOLS_INDEX.out.bai -> SAMTOOLS_INDEX.out.index channel mismatch and CALDER2.out.versions topic crash, and wired nf-core/hic -> plugin:chromatin-profiling in docs/catalog-graph.json and chromatin-workflow.",
-    "Vendored nf-core/smrnaseq 3.0.0 (commit cc2cc57a6d56855eb6812eb36952032d1a15d5d0, id: nf-core/workflows/smrnaseq, counts.wrapperAdapters 2222 to 2223) covering small RNA-seq & miRNA quantification (fastp trimming, UMI deduplication via chelae/UMI-tools + UMICollapse/fgumi, contaminant filtering, miRBase/MirGeneDB mature/hairpin quantification, mirtop isomiR tables, edgeR QC, miRTrace, and miRDeep2 novel miRNA discovery), mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, patched citation_files fallback for wrapper execution, and wired nf-core/smrnaseq -> plugin:bulk-rna-seq and plugin:multi-omics in docs/catalog-graph.json and rnaseq-workflow."
+    "Vendored nf-core/smrnaseq 3.0.0 (commit cc2cc57a6d56855eb6812eb36952032d1a15d5d0, id: nf-core/workflows/smrnaseq, counts.wrapperAdapters 2222 to 2223) covering small RNA-seq & miRNA quantification (fastp trimming, UMI deduplication via chelae/UMI-tools + UMICollapse/fgumi, contaminant filtering, miRBase/MirGeneDB mature/hairpin quantification, mirtop isomiR tables, edgeR QC, miRTrace, and miRDeep2 novel miRNA discovery), mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, patched citation_files fallback for wrapper execution, and wired nf-core/smrnaseq -> plugin:bulk-rna-seq and plugin:multi-omics in docs/catalog-graph.json and rnaseq-workflow.",
+    "Vendored nf-core/hlatyping 2.2.0 (commit 3237d20e7e611d8bbf8c37e637202dfe8a23e996, id: nf-core/workflows/hlatyping, counts.wrapperAdapters 2223 to 2224) covering 4-digit HLA genotyping from DNA/RNA FASTQ or BAM via YARA + OptiType (and optional HLA-HD), mirrored projectDir assets/bin/data/nextflow_schema.json under wrapper/, patched Nextflow 26 strict-parser syntax in utils_nfcore_hlatyping_pipeline/main.nf, and wired nf-core/hlatyping -> plugin:immunoinformatics in docs/catalog-graph.json and immuno-hla-neoantigen."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -812,6 +813,15 @@
       "sourceRelease": "3.0.0",
       "sourceCommit": "cc2cc57a6d56855eb6812eb36952032d1a15d5d0",
       "origin": "Vendored nf-core/smrnaseq 3.0.0 small RNA-seq & miRNA quantification workflow (miRBase/MirGeneDB, mirtop isomiRs, edgeR QC, miRTrace, miRDeep2; https://github.com/nf-core/smrnaseq, MIT) with a Phi wrapper adapter."
+    },
+    {
+      "path": "resources/wrappers/workflows/nf-core/hlatyping/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "sourceRepository": "https://github.com/nf-core/hlatyping",
+      "sourceRelease": "2.2.0",
+      "sourceCommit": "3237d20e7e611d8bbf8c37e637202dfe8a23e996",
+      "origin": "Vendored nf-core/hlatyping 2.2.0 precision 4-digit HLA genotyping workflow (YARA + OptiType / optional HLA-HD; https://github.com/nf-core/hlatyping, MIT) with a Phi wrapper adapter."
     },
     {
       "path": "resources/wrappers/modules/local/reference_genome_fetch/",

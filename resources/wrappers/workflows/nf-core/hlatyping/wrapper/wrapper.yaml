@@ -1,0 +1,92 @@
+# Agent-facing wrapper adapter for the vendored nf-core/hlatyping v2.2.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/hlatyping
+name: nf-core/hlatyping
+summary: Precision 4-digit HLA genotyping from DNA or RNA NGS reads (FASTQ or BAM) using YARA pre-filtering and OptiType (HLA Class I) with optional HLA-HD (Class I & II), feeding immunoinformatics HLA consensus and neoantigen prioritization.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: CSV samplesheet of NGS samples (columns sample, fastq_1, fastq_2, bam, seq_type where seq_type is 'dna' or 'rna').
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for optitype/, hlahd/, yara/, multiqc/, and pipeline_info/.
+  tools:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated HLA typing tools to run ('optitype', 'hlahd', or 'optitype,hlahd'; default 'optitype').
+  solver:
+    kind: option
+    type: string
+    required: false
+    description: ILP solver backend for OptiType ('glpk', 'cbc', 'cplex', 'gurobi'; default 'glpk').
+  enumerations:
+    kind: option
+    type: integer
+    required: false
+    description: Number of optimal/sub-optimal OptiType HLA allele solutions to report (default 1).
+  beta:
+    kind: option
+    type: number
+    required: false
+    description: OptiType homozygosity penalty parameter beta (default 0.009).
+  hlahd_path:
+    kind: input
+    type: path
+    required: false
+    description: Path to user-licensed HLA-HD installation directory (required when 'hlahd' is included in tools).
+  hlahd_update_reference_dict:
+    kind: option
+    type: boolean
+    required: false
+    description: Update HLA-HD IPD-IMGT/HLA reference dictionary before typing (default false).
+  save_merged_fastq:
+    kind: option
+    type: boolean
+    required: false
+    description: Save merged FASTQ files when multiple runs/lanes share a sample ID.
+  genome:
+    kind: option
+    type: string
+    required: false
+    description: Name of iGenomes reference genome (optional).
+  igenomes_ignore:
+    kind: option
+    type: boolean
+    required: false
+    description: Ignore iGenomes reference config (recommended for offline runs).
+  email:
+    kind: option
+    type: string
+    required: false
+    description: Email address for pipeline completion summary.
+  multiqc_title:
+    kind: option
+    type: string
+    required: false
+    description: Custom title for the MultiQC report.
+outputs:
+  optitype:
+    type: directory
+    glob: "optitype/*"
+    description: OptiType 4-digit HLA Class I (HLA-A/B/C) TSV call tables and coverage plots consumable by immunoinformatics imm_hla_summary.
+  hlahd:
+    type: directory
+    glob: "hlahd/*"
+    description: HLA-HD Class I & Class II allele calls (when tools includes hlahd).
+  yara:
+    type: directory
+    glob: "yara/*"
+    description: YARA HLA-reference filtered alignments per sample.
+  multiqc:
+    type: html
+    glob: "multiqc/multiqc_report.html"
+    description: MultiQC aggregated HLA typing quality control report.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.
