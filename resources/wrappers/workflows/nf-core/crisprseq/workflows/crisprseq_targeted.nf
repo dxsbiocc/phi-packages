@@ -584,10 +584,18 @@ workflow CRISPRSEQ_TARGETED {
             ch_oriented_reference
         )
         ch_versions = ch_versions.mix(BWA_INDEX.out.versions)
+        ch_bwa_inputs = ch_preprocess_reads
+            .join(BWA_INDEX.out.index)
+            .join(ch_oriented_reference)
+            .multiMap { meta, reads, index, fasta ->
+                reads: [ meta, reads ]
+                index: [ meta, index ]
+                fasta: [ meta, fasta ]
+            }
         BWA_MEM (
-            ch_preprocess_reads,
-            BWA_INDEX.out.index,
-            ch_oriented_reference,
+            ch_bwa_inputs.reads,
+            ch_bwa_inputs.index,
+            ch_bwa_inputs.fasta,
             true
         )
         ch_mapped_bam = BWA_MEM.out.bam
@@ -602,14 +610,22 @@ workflow CRISPRSEQ_TARGETED {
             ch_oriented_reference
         )
         ch_versions = ch_versions.mix(BOWTIE2_BUILD.out.versions)
+        ch_bowtie2_inputs = ch_preprocess_reads
+            .join(BOWTIE2_BUILD.out.index)
+            .join(ch_oriented_reference)
+            .multiMap { meta, reads, index, fasta ->
+                reads: [ meta, reads ]
+                index: [ meta, index ]
+                fasta: [ meta, fasta ]
+            }
         BOWTIE2_ALIGN (
-            ch_preprocess_reads,
-            BOWTIE2_BUILD.out.index,
-            ch_oriented_reference,
+            ch_bowtie2_inputs.reads,
+            ch_bowtie2_inputs.index,
+            ch_bowtie2_inputs.fasta,
             false,
             true
         )
-        ch_mapped_bam = BOWTIE2_ALIGN.out.aligned
+        ch_mapped_bam = BOWTIE2_ALIGN.out.bam
         ch_versions = ch_versions.mix(BOWTIE2_ALIGN.out.versions)
     }
 

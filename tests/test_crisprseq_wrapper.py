@@ -288,6 +288,35 @@ class TestCrisprseqWrapper(unittest.TestCase):
             self.assertIn("nf-core/workflows/crisprseq", txt)
             self.assertIn("--target_pipeline crisprseq", txt)
 
+    def test_04_nextflow_26_10_compatibility_and_channel_safety(self) -> None:
+        nf_cfg = (CRISPRSEQ_DIR / "nextflow.config").read_text(encoding="utf-8")
+        self.assertNotIn("def trace_timestamp", nf_cfg)
+        self.assertIn("params.trace_report_suffix", nf_cfg)
+        self.assertIn("process.shell = ['/bin/bash', '-euo', 'pipefail']", nf_cfg)
+        self.assertIn("nf-schema@2.7.2", nf_cfg)
+
+        nfschema_subwf = (
+            CRISPRSEQ_DIR / "subworkflows" / "nf-core" / "utils_nfschema_plugin" / "main.nf"
+        ).read_text(encoding="utf-8")
+        self.assertIn("include { paramsHelp", nfschema_subwf)
+        self.assertIn("params.help || params.help_full", nfschema_subwf)
+
+        screen_wf = (CRISPRSEQ_DIR / "workflows" / "crisprseq_screening.nf").read_text(encoding="utf-8")
+        target_wf = (CRISPRSEQ_DIR / "workflows" / "crisprseq_targeted.nf").read_text(encoding="utf-8")
+        self.assertNotIn("BOWTIE2_ALIGN.out.aligned", screen_wf)
+        self.assertNotIn("BOWTIE2_ALIGN.out.aligned", target_wf)
+        self.assertIn("BOWTIE2_ALIGN.out.bam", screen_wf)
+        self.assertIn("BOWTIE2_ALIGN.out.bam", target_wf)
+        self.assertIn("BOWTIE2_BUILD.out.index.collect()", screen_wf)
+        self.assertIn("ch_fasta.collect()", screen_wf)
+        self.assertIn(".join(BWA_INDEX.out.index)", target_wf)
+        self.assertIn(".join(BOWTIE2_BUILD.out.index)", target_wf)
+
+        sra_cfg = (
+            REPO_ROOT / "resources" / "wrappers" / "modules" / "local" / "sra_fastq_fetch" / "wrapper" / "nextflow.config"
+        ).read_text(encoding="utf-8")
+        self.assertIn("memory = '4.GB'", sra_cfg)
+
 
 if __name__ == "__main__":
     unittest.main()

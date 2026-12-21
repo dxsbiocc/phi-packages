@@ -4,6 +4,7 @@
 
 include { paramsSummaryLog   } from 'plugin/nf-schema'
 include { validateParameters } from 'plugin/nf-schema'
+include { paramsHelp         } from 'plugin/nf-schema'
 
 workflow UTILS_NFSCHEMA_PLUGIN {
 
@@ -17,6 +18,25 @@ workflow UTILS_NFSCHEMA_PLUGIN {
                         //           for meta pipelines
 
     main:
+
+    //
+    // Handle --help and --help_full explicitly for nf-schema >= 2.7
+    //
+    if (params.help || params.help_full) {
+        def help_options = [
+            command   : "nextflow run nf-core/crisprseq -profile <docker/singularity/.../institute> --input samplesheet.csv --outdir <OUTDIR>",
+            showHidden: params.show_hidden ?: false,
+            fullHelp  : params.help_full ?: false,
+        ]
+        if (parameters_schema) {
+            help_options << [parameters_schema: parameters_schema]
+        }
+        log.info paramsHelp(
+            help_options,
+            (params.help instanceof String && params.help != "true") ? params.help : "",
+        )
+        exit 0
+    }
 
     //
     // Print parameter summary to stdout. This will display the parameters
