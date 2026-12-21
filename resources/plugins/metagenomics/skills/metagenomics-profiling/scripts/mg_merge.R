@@ -89,8 +89,8 @@ extract_taxpasta_matrix <- function(tp_file) {
   rk_lin_idx <- match("rank_lineage", meta_cols)
 
   sub_all <- df[, seq.int(first_sample_idx[[1L]], ncol(df)), drop = FALSE]
-  mat_all <- as.matrix(apply(sub_all, 2L, function(x) suppressWarnings(as.numeric(x))))
-  if (is.null(dim(mat_all))) mat_all <- matrix(mat_all, ncol = ncol(sub_all))
+  mat_all <- vapply(sub_all, function(x) suppressWarnings(as.numeric(x)), numeric(nrow(sub_all)))
+  if (is.null(dim(mat_all))) mat_all <- matrix(mat_all, nrow = nrow(sub_all), ncol = ncol(sub_all))
   mat_all[!is.finite(mat_all)] <- 0
   clean_cols <- make.unique(normalize_profiler_sample_ids(colnames(sub_all), context_path = tp_file))
   colnames(mat_all) <- clean_cols
@@ -144,8 +144,16 @@ extract_taxpasta_matrix <- function(tp_file) {
         desc_targets <- mapped_target_pos[desc_mask]
         parents_with_desc <- unique(desc_targets)
         sum_parents <- sum(mat[parents_with_desc, , drop = FALSE])
-        sum_desc <- sum(mat_all[desc_rows, , drop = FALSE])
-        if (sum_desc > 0 && sum_parents < 0.99 * sum_desc) {
+        desc_totals <- rowSums(mat_all[desc_rows, , drop = FALSE])
+        desc_ranks <- rk_all[desc_rows]
+        named_mask <- nzchar(desc_ranks) & !desc_ranks %in% c("no rank", "unclassified", "root")
+        if (any(named_mask)) {
+          rank_sums <- tapply(desc_totals[named_mask], desc_ranks[named_mask], sum)
+          ref_desc_sum <- max(as.numeric(rank_sums))
+        } else {
+          ref_desc_sum <- sum(desc_totals)
+        }
+        if (ref_desc_sum > 0 && sum_parents < 0.99 * ref_desc_sum) {
           for (k in seq_along(desc_rows)) {
             t_pos <- desc_targets[[k]]
             mat[t_pos, ] <- mat[t_pos, ] + mat_all[desc_rows[[k]], ]
@@ -244,6 +252,10 @@ if (fmt == "taxpasta") {
   ))
 }
 
+if (fmt != "taxpasta" && all(file_fmts == "taxpasta")) {
+  fail(paste0("Input file(s) are standardized TaxPasta tables, not '", fmt,
+              "'. Re-run with --format taxpasta or --format auto."))
+}
 per_sample_mask <- !grepl("_combined_reports\\.(txt|tsv)$", basename(files), ignore.case = TRUE)
 if (any(per_sample_mask)) {
   files <- files[per_sample_mask]

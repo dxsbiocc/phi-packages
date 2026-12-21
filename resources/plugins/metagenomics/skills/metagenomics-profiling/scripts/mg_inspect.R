@@ -15,8 +15,10 @@ opts <- parse_cli(list(
 if (!dir.exists(opts$input_dir)) fail(paste0("Directory not found: ", opts$input_dir))
 
 all_files <- list.files(opts$input_dir, recursive = TRUE, full.names = TRUE)
-base_norm <- normalizePath(opts$input_dir, winslash = "/", mustWork = FALSE)
-rel_paths <- sub(paste0("^", base_norm, "/?"), "", normalizePath(all_files, winslash = "/", mustWork = FALSE))
+base_norm <- sub("/+$", "", normalizePath(opts$input_dir, winslash = "/", mustWork = FALSE))
+all_norm <- normalizePath(all_files, winslash = "/", mustWork = FALSE)
+prefix <- paste0(base_norm, "/")
+rel_paths <- ifelse(startsWith(all_norm, prefix), substr(all_norm, nchar(prefix) + 1L, nchar(all_norm)), basename(all_norm))
 depths <- lengths(regmatches(rel_paths, gregexpr("/", rel_paths))) + 1L
 files <- all_files[depths <= opts$max_depth]
 rel_paths <- rel_paths[depths <= opts$max_depth]

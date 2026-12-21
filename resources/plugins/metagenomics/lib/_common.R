@@ -211,9 +211,9 @@ read_abundance_matrix <- function(path) {
     }
     taxa <- make.unique(raw_labels)
     sub_df <- df[, sample_cols, drop = FALSE]
-    mat <- as.matrix(apply(sub_df, 2L, function(x) suppressWarnings(as.numeric(x))))
+    mat <- vapply(sub_df, function(x) suppressWarnings(as.numeric(x)), numeric(nrow(sub_df)))
     if (is.null(dim(mat))) {
-      mat <- matrix(mat, ncol = ncol(sub_df))
+      mat <- matrix(mat, nrow = nrow(sub_df), ncol = ncol(sub_df))
     }
     mat[!is.finite(mat)] <- 0
     rownames(mat) <- taxa
@@ -223,9 +223,9 @@ read_abundance_matrix <- function(path) {
 
   taxa <- make.unique(as.character(df[[1L]]))
   sub_df <- df[, -1L, drop = FALSE]
-  mat <- as.matrix(apply(sub_df, 2L, function(x) suppressWarnings(as.numeric(x))))
+  mat <- vapply(sub_df, function(x) suppressWarnings(as.numeric(x)), numeric(nrow(sub_df)))
   if (is.null(dim(mat))) {
-    mat <- matrix(mat, ncol = ncol(sub_df))
+    mat <- matrix(mat, nrow = nrow(sub_df), ncol = ncol(sub_df))
   }
   mat[!is.finite(mat)] <- 0
   rownames(mat) <- taxa
