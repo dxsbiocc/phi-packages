@@ -1,0 +1,17 @@
+flowchart TD
+    IN["--input (samplesheet.csv)"] --> INIT["PIPELINE_INITIALISATION"]
+    DB["--databases (databases.csv)"] --> INIT
+    INIT --> QC["FASTQC / FALCO (raw QC)"]
+    INIT --> SR_QC["SHORTREAD_PREPROCESSING (fastp / AdapterRemoval2)"]
+    INIT --> LR_QC["LONGREAD_PREPROCESSING (Porechop_ABI / Nanoq / Filtlong)"]
+    SR_QC --> COMP["SHORTREAD_COMPLEXITYFILTERING (BBDuk / PRINSEQ++)"]
+    COMP --> SR_HOST["SHORTREAD_HOSTREMOVAL (Bowtie2)"]
+    LR_QC --> LR_HOST["LONGREAD_HOSTREMOVAL (Minimap2)"]
+    SR_HOST --> MERGE["MERGE_RUNS (CAT_FASTQ)"]
+    LR_HOST --> MERGE
+    MERGE --> PROF["PROFILING (Kraken2/Bracken, MetaPhlAn, mOTUs, Sylph, Kaiju, Centrifuge, DIAMOND, KMCP, Ganon, MALT, Melon, MetaCache)"]
+    PROF --> STD["STANDARDISATION_PROFILES (TaxPasta)"]
+    PROF --> KRONA["VISUALIZATION_KRONA"]
+    QC --> MQC["MULTIQC"]
+    PROF --> MQC
+    STD --> MQC

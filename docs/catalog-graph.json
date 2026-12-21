@@ -80,10 +80,10 @@
     }
   },
   "stats": {
-    "totalNodes": 39,
+    "totalNodes": 40,
     "pluginNodes": 25,
-    "wrapperNodes": 14,
-    "totalEdges": 318
+    "wrapperNodes": 15,
+    "totalEdges": 336
   },
   "nodes": [
     {
@@ -590,6 +590,16 @@
     },
     {
       "id": "wrapper:nf-core/mag",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ"
+      ],
+      "outputs": [
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/taxprofiler",
       "kind": "wrapper",
       "inputs": [
         "FASTQ"
@@ -1988,6 +1998,16 @@
     },
     {
       "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/taxprofiler",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
       "to": "wrapper:nf-core/quantms",
       "types": [
         "MS_RAW"
@@ -2099,6 +2119,16 @@
     {
       "from": "wrapper:local/sra-fastq-fetch",
       "to": "wrapper:nf-core/mag",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/taxprofiler",
       "types": [
         "FASTQ"
       ],
@@ -3676,6 +3706,166 @@
     },
     {
       "from": "wrapper:nf-core/mag",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/taxprofiler",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"

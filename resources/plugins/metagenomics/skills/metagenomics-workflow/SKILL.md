@@ -2,10 +2,13 @@
 name: metagenomics-workflow
 description: >-
   Orchestrate heavy upstream microbiome & metagenomics processing via Nextflow
-  wrappers (nf-core/workflows/ampliseq, nf-core/workflows/mag,
-  local/modules/kneaddata, nf-core/modules/kraken2, metaphlan, humann3,
-  checkm2, drep, local/modules/lefse, virsorter2, dramv) and route downstream
-  outputs to metagenomics-profiling, metagenomics-amplicon, or metagenomics-mag.
+  wrappers (public FASTQ ingestion via local/modules/sra-fastq-fetch or
+  nf-core/workflows/fetchngs, multi-classifier shotgun profiling via
+  nf-core/workflows/taxprofiler, amplicon denoising via
+  nf-core/workflows/ampliseq, MAG assembly/binning via nf-core/workflows/mag,
+  plus kneaddata, kraken2, metaphlan, humann3, checkm2, drep, lefse, virsorter2,
+  dramv) and route downstream outputs to metagenomics-profiling,
+  metagenomics-amplicon, or metagenomics-mag.
 phi:
   attachTo:
     - Metagenomics
@@ -21,14 +24,25 @@ Orchestrate **heavy upstream** microbiome processing through Phi Nextflow wrappe
 
 | Task / Raw Input | Nextflow Wrapper | Downstream Skill Handoff |
 | --- | --- | --- |
+| Public SRA / ENA / GEO / BioProject accessions (`GSE*`, `PRJNA*`, `SRP*`, `SRR*`) | `local/modules/sra-fastq-fetch` or `nf-core/workflows/fetchngs` | Verified `FASTQ.gz` + schema-compliant `samplesheet.csv` (`target_pipeline: "taxprofiler"` / `"ampliseq"` / `"mag"`) |
+| Shotgun multi-classifier taxonomic profiling (short & long reads) | `nf-core/workflows/taxprofiler` | Standardized TaxPasta / Kraken2 / Bracken / MetaPhlAn / mOTUs / Sylph tables → `metagenomics-profiling` (`mg_merge.R` → `mg_diversity.R` / `mg_differential.R`) |
 | 16S / 18S / ITS amplicon FASTQs | `nf-core/workflows/ampliseq` | ASV count table + rooted tree → `metagenomics-amplicon` (`mg_unifrac.R`) & `metagenomics-profiling` |
-| Shotgun host decontamination | `local/modules/kneaddata` | Host-depleted FASTQs → `kraken2` / `metaphlan` / `humann3` / `nf-core/workflows/mag` |
-| Shotgun read-based taxonomy & function | `nf-core/modules/kraken2`, `nf-core/modules/metaphlan`, `nf-core/modules/humann3` | Reports / pathway tables → `metagenomics-profiling` (`mg_merge.R` → `mg_diversity.R` / `mg_differential.R`) |
+| Single-step shotgun host decontamination or functional profiling | `local/modules/kneaddata`, `nf-core/modules/kraken2`, `nf-core/modules/metaphlan`, `nf-core/modules/humann3` | Host-depleted FASTQs or single-tool pathway/taxon tables → `metagenomics-profiling` |
 | Shotgun assembly, binning & MAG recovery | `nf-core/workflows/mag`, `nf-core/modules/checkm2`, `nf-core/modules/drep` | QUAST/CheckM2/GTDB-Tk/CoverM/dRep/eggNOG/tree → `metagenomics-mag` |
 | LEfSe cladograms & virome mining | `local/modules/lefse`, `local/modules/virsorter2`, `local/modules/dramv` | External wrapper outputs (report alongside downstream tables) |
+
+# Stage 0 → `nf-core/workflows/taxprofiler` Quickstart
+
+1. **Fetch public shotgun reads** (if starting from accessions):
+   - Local / multi-mirror resumable fetch: `local/modules/sra-fastq-fetch` with `target_pipeline: "taxprofiler"` (emits `sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta` with normalized `taxprofiler` platform enums and empty `fastq_2` on ONT/PacBio long reads).
+   - Large HPC cohort / `--skip_download` preview: `nf-core/workflows/fetchngs` with `nf_core_pipeline: "taxprofiler"`.
+2. **Prepare `databases.csv`** (`tool,db_name,db_params,db_type,db_path`) pointing to user-confirmed local profiler databases (e.g. `kraken2`, `bracken`, `metaphlan`, `motus`, `sylph`), then launch `nf-core/workflows/taxprofiler` with `perform_shortread_qc: true`, `perform_runmerging: true`, and `run_profile_standardisation: true` (`standardisation_taxpasta_format: "tsv"`).
+3. **Hand off to `metagenomics-profiling`**: filter or merge `${outdir}/taxpasta/*.tsv` (via `mg_merge.R --input_dir ${outdir}/taxpasta --format auto --rank S`, or pass single-rank Bracken/mOTUs TaxPasta tables directly) or per-sample Kraken2/Bracken/MetaPhlAn reports (`mg_merge.R`) into `mg_diversity.R`, `mg_differential.R`, and `mg_function.R`.
 
 # Database & Compute Gates
 
 - **Confirm disk space & user consent first**: Large reference databases (GTDB-Tk ~80+ GB, Kraken2 standard ~50+ GB, MetaPhlAn/HUMAnN ~20+ GB) must not be downloaded silently.
+- **Bracken requires Kraken2**: When enabling `run_bracken: true` in `nf-core/workflows/taxprofiler`, always set `run_kraken2: true` and supply both `kraken2` and `bracken` rows in `databases.csv`.
+- **Host removal requires FASTA**: When enabling `perform_shortread_hostremoval: true` or `perform_longread_hostremoval: true`, always provide `hostremoval_reference`.
 - **Amplicon hypervariable region check**: Verify primer region (V3–V4 vs V4 vs full-length 16S) before running `nf-core/workflows/ampliseq`.
-- **Read-based before MAG assembly**: On shotgun data, run read-based profiling (`metagenomics-profiling`) first for fast community & differential answers; trigger `nf-core/workflows/mag` only when genome recovery or MAG-resolved traits are required.
+- **Read-based before MAG assembly**: On shotgun data, run read-based profiling (`nf-core/workflows/taxprofiler` → `metagenomics-profiling`) first for fast community & differential answers; trigger `nf-core/workflows/mag` only when genome recovery or MAG-resolved traits are required.

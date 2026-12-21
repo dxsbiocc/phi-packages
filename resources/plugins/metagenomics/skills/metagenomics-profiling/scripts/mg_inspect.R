@@ -22,12 +22,17 @@ depths <- lengths(regmatches(rel_paths, gregexpr("/", rel_paths))) + 1L
 files <- all_files[depths <= opts$max_depth]
 bn <- basename(files)
 
+is_taxpasta <- (grepl("(^|/)taxpasta/", rel_paths, ignore.case = TRUE) |
+                grepl("taxpasta.*\\.(tsv|csv)$", bn, ignore.case = TRUE)) &
+               grepl("\\.(tsv|csv)$", bn, ignore.case = TRUE)
+
 detected <- list(
   fastq = files[grepl("\\.(fastq|fq)(\\.gz)?$", bn, ignore.case = TRUE)],
-  kraken_bracken = files[grepl("(kraken|bracken|kreport).*\\.(txt|tsv|report)$", bn, ignore.case = TRUE)],
-  metaphlan = files[grepl("(metaphlan|mpa|profile).*\\.(txt|tsv)$", bn, ignore.case = TRUE)],
+  taxpasta = files[is_taxpasta],
+  kraken_bracken = files[!is_taxpasta & grepl("(kraken|bracken|kreport).*\\.(txt|tsv|report)$", bn, ignore.case = TRUE)],
+  metaphlan = files[!is_taxpasta & grepl("(metaphlan|mpa|profile).*\\.(txt|tsv)$", bn, ignore.case = TRUE)],
   humann = files[grepl("(pathabundance|genefamilies|pathcoverage|humann).*\\.(tsv|txt)$", bn, ignore.case = TRUE)],
-  asv_or_matrix = files[grepl("(asv|otu|feature|abundance|counts|taxa).*\\.(tsv|csv)$", bn, ignore.case = TRUE)],
+  asv_or_matrix = files[!is_taxpasta & grepl("(asv|otu|feature|abundance|counts|taxa).*\\.(tsv|csv)$", bn, ignore.case = TRUE)],
   trees = files[grepl("\\.(nwk|newick|tre|tree)$", bn, ignore.case = TRUE)],
   quast = files[grepl("report\\.tsv$", bn, ignore.case = TRUE) & grepl("quast", files, ignore.case = TRUE)],
   checkm = files[grepl("(quality_report|checkm).*\\.(tsv|txt)$", bn, ignore.case = TRUE)],
@@ -36,8 +41,8 @@ detected <- list(
 )
 
 routes <- character(0)
-if (length(detected$fastq) > 0L) routes <- c(routes, "upstream_wrappers (nf-core/ampliseq, nf-core/mag, kneaddata, kraken2/metaphlan)")
-if (length(detected$kraken_bracken) + length(detected$metaphlan) + length(detected$humann) + length(detected$asv_or_matrix) > 0L) {
+if (length(detected$fastq) > 0L) routes <- c(routes, "upstream_wrappers (nf-core/workflows/taxprofiler, nf-core/workflows/ampliseq, nf-core/workflows/mag, local/modules/kneaddata)")
+if (length(detected$taxpasta) + length(detected$kraken_bracken) + length(detected$metaphlan) + length(detected$humann) + length(detected$asv_or_matrix) > 0L) {
   routes <- c(routes, "metagenomics-profiling")
 }
 if (length(detected$trees) > 0L && length(detected$asv_or_matrix) > 0L) routes <- c(routes, "metagenomics-amplicon")

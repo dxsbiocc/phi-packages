@@ -124,14 +124,59 @@ read_table_auto <- function(path) {
                 stringsAsFactors = FALSE)
 }
 
+TAXPASTA_META_COLS <- c("taxonomy_id", "name", "rank", "lineage", "id_lineage", "rank_lineage")
+
 read_abundance_matrix <- function(path) {
   df <- read_table_auto(path)
   if (ncol(df) < 2L) fail(paste0("Abundance table must have taxon column + >=1 sample columns: ", path))
+  cnames_lc <- tolower(trimws(colnames(df)))
+
+  if (identical(cnames_lc[[1L]], "taxonomy_id")) {
+    meta_mask <- cnames_lc %in% TAXPASTA_META_COLS
+    first_sample_idx <- which(!meta_mask)
+    if (length(first_sample_idx) == 0L) {
+      fail(paste0("TaxPasta table contains no sample abundance columns: ", path))
+    }
+    sample_cols <- seq.int(first_sample_idx[[1L]], ncol(df))
+    tax_ids <- trimws(as.character(df[[1L]]))
+    name_idx <- match("name", cnames_lc[seq_len(first_sample_idx[[1L]] - 1L)])
+    rank_idx <- match("rank", cnames_lc[seq_len(first_sample_idx[[1L]] - 1L)])
+    if (!is.na(rank_idx)) {
+      ranks <- unique(tolower(trimws(as.character(df[[rank_idx]]))))
+      ranks <- ranks[nzchar(ranks) & !ranks %in% c("no rank", "unclassified", "root")]
+      if (length(ranks) > 1L) {
+        info("WARNING: TaxPasta table contains multiple taxonomic ranks (",
+             paste(head(ranks, 6L), collapse = ", "),
+             "); consider filtering to a single rank via mg_merge.R --format taxpasta --rank S first.")
+      }
+    }
+    if (!is.na(name_idx)) {
+      nm <- trimws(as.character(df[[name_idx]]))
+      raw_labels <- ifelse(nzchar(nm) & !is.na(nm), nm, tax_ids)
+    } else {
+      raw_labels <- tax_ids
+    }
+    taxa <- make.unique(raw_labels)
+    sub_df <- df[, sample_cols, drop = FALSE]
+    mat <- as.matrix(apply(sub_df, 2L, function(x) suppressWarnings(as.numeric(x))))
+    if (is.null(dim(mat))) {
+      mat <- matrix(mat, ncol = ncol(sub_df))
+    }
+    mat[!is.finite(mat)] <- 0
+    rownames(mat) <- taxa
+    colnames(mat) <- as.character(colnames(sub_df))
+    return(mat)
+  }
+
   taxa <- make.unique(as.character(df[[1L]]))
-  mat <- as.matrix(apply(df[, -1L, drop = FALSE], 2L, function(x) suppressWarnings(as.numeric(x))))
+  sub_df <- df[, -1L, drop = FALSE]
+  mat <- as.matrix(apply(sub_df, 2L, function(x) suppressWarnings(as.numeric(x))))
+  if (is.null(dim(mat))) {
+    mat <- matrix(mat, ncol = ncol(sub_df))
+  }
   mat[!is.finite(mat)] <- 0
   rownames(mat) <- taxa
-  colnames(mat) <- as.character(colnames(df)[-1L])
+  colnames(mat) <- as.character(colnames(sub_df))
   mat
 }
 

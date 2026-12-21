@@ -1114,6 +1114,7 @@ out_dir = Path(args[args.index("--outdir") + 1])
                 "chipseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/chipseq/assets/schema_input.json",
                 "methylseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/methylseq/assets/schema_input.json",
                 "ampliseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/ampliseq/assets/schema_input.json",
+                "taxprofiler": REPO_ROOT / "resources/wrappers/workflows/nf-core/taxprofiler/assets/schema_input.json",
             }
 
             for target, schema_path in schema_map.items():

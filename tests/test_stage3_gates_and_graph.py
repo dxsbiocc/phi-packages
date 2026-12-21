@@ -172,7 +172,7 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertTrue(CATALOG_GRAPH.is_file(), "docs/catalog-graph.json must be generated")
         graph = json.loads(CATALOG_GRAPH.read_text(encoding="utf-8"))
         self.assertEqual(graph["stats"]["pluginNodes"], 25)
-        self.assertEqual(graph["stats"]["wrapperNodes"], 14)
+        self.assertEqual(graph["stats"]["wrapperNodes"], 15)
         self.assertGreater(graph["stats"]["totalEdges"], 100)
 
         # Verify Stage 0 -> Stage 1 -> Stage 2 multi-hop transitions
@@ -182,6 +182,9 @@ class TestEdamCatalogGraph(unittest.TestCase):
 
         # Stage 0 public accession downloaders -> upstream workflows -> downstream plugins
         self.assertIn("wrapper:nf-core/rnaseq", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/taxprofiler", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/taxprofiler", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:metagenomics", adj["wrapper:nf-core/taxprofiler"])
         self.assertIn("wrapper:nf-core/quantms", adj["wrapper:nf-core/fetchngs"])
         self.assertIn("plugin:proteomics", adj["wrapper:nf-core/quantms"])
         self.assertIn("wrapper:nf-core/scrnaseq", adj["wrapper:local/sra-fastq-fetch"])

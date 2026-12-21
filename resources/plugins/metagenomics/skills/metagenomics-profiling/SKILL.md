@@ -19,7 +19,7 @@ phi:
 
 Execute **downstream** statistical & ecological microbiome analysis in R/Bioconductor (`plugin:metagenomics`). Full CLI flags live in [tools.yaml](tools.yaml); per-tool methodological notes live in [references/README.md](references/README.md).
 
-> **Heavy Analysis Boundary (Use Wrappers)**: Raw FASTQ QC, host removal (`local/modules/kneaddata`), read classification (`nf-core/modules/kraken2`, `metaphlan`, `humann3`), 16S denoising (`nf-core/workflows/ampliseq`), and LEfSe cladograms (`local/modules/lefse`) run via Nextflow wrappers in `metagenomics-workflow`, not inside this skill.
+> **Heavy Analysis Boundary (Use Wrappers)**: Public SRA/ENA/GEO ingestion (`local/modules/sra-fastq-fetch`, `nf-core/workflows/fetchngs`), raw FASTQ QC & host removal (`local/modules/kneaddata`), multi-classifier shotgun profiling (`nf-core/workflows/taxprofiler`), single-tool read classification (`nf-core/modules/kraken2`, `metaphlan`, `humann3`), 16S denoising (`nf-core/workflows/ampliseq`), MAG recovery (`nf-core/workflows/mag`), and LEfSe cladograms (`local/modules/lefse`) run via Nextflow wrappers in `metagenomics-workflow`, not inside this skill.
 
 **Workspace rule**: Run scripts directly from the plugin for standard analyses. Whenever you need custom contrasts, custom taxonomy parsing, or standalone reproducible project scripts, copy the script + `../../lib/_common.R` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
@@ -27,8 +27,8 @@ Execute **downstream** statistical & ecological microbiome analysis in R/Biocond
 
 | Tool | Purpose | Jump |
 | --- | --- | --- |
-| `mg_inspect.R` | Scan project directory for Kraken2/MetaPhlAn/HUMAnN/ASV/MAG files & recommend route | [Usage](#mg_inspectr) |
-| `mg_merge.R` | Merge Kraken2/Bracken or MetaPhlAn reports into `taxa × sample` matrix (`D..S/T`) | [Usage](#mg_merger) |
+| `mg_inspect.R` | Scan project directory for TaxPasta/Kraken2/Bracken/MetaPhlAn/HUMAnN/ASV/MAG files & recommend route | [Usage](#mg_inspectr) |
+| `mg_merge.R` | Merge or filter TaxPasta, Kraken2, Bracken, or MetaPhlAn reports into `taxa × sample` matrix (`D..S/T`) | [Usage](#mg_merger) |
 | `mg_decontam.R` | Bioconductor `decontam::isContaminant()` reagent/blank contaminant removal | [Usage](#mg_decontamr) |
 | `mg_diversity.R` | Alpha/beta diversity (`vegan`), rarefaction diagnostic, PCoA/NMDS, `adonis2` & `betadisper` | [Usage](#mg_diversityr) |
 | `mg_differential.R` | Compositionally-aware DA: **`Maaslin2`**, **`ANCOM-BC2`**, **`ALDEx2`**, or Wilcoxon/KW | [Usage](#mg_differentialr) |
@@ -42,7 +42,7 @@ Execute **downstream** statistical & ecological microbiome analysis in R/Biocond
 ## `mg_inspect.R`
 
 ### When to Use
-- Start here on any unfamiliar microbiome directory to detect FASTQs, Kraken2/MetaPhlAn/HUMAnN reports, ASV tables, trees, or MAG outputs.
+- Start here on any unfamiliar microbiome directory to detect FASTQs, `nf-core/taxprofiler` TaxPasta tables, Kraken2/Bracken/MetaPhlAn/HUMAnN reports, ASV tables, trees, or MAG outputs.
 
 ### How to Use
 ```bash
@@ -54,12 +54,12 @@ Rscript ./scripts/mg_inspect.R --input_dir data/ --max_depth 3
 ## `mg_merge.R`
 
 ### When to Use
-- Merge per-sample Kraken2/Bracken or MetaPhlAn reports into a single `taxa × sample` matrix at rank `D/K/P/C/O/F/G/S/T`.
+- Merge per-sample Kraken2, Bracken, or MetaPhlAn reports—or extract a single taxonomic rank (`D/K/P/C/O/F/G/S/T`) from an `nf-core/taxprofiler` TaxPasta table—into a clean `taxa × sample` matrix.
 
 ### How to Use
 ```bash
 Rscript ./scripts/mg_merge.R \
-  --input_dir results/kraken2 --format auto --rank S --value_col clade_reads \
+  --input_dir results/taxprofiler/taxpasta --format auto --rank S \
   --output_dir results/merged
 ```
 

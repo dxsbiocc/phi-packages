@@ -119,6 +119,20 @@ MAG_SHORT_PLATFORMS = {
     "TAPESTRI",
 }
 
+TAXPROFILER_PLATFORMS = {
+    "ABI_SOLID",
+    "BGISEQ",
+    "CAPILLARY",
+    "COMPLETE_GENOMICS",
+    "DNBSEQ",
+    "HELICOS",
+    "ILLUMINA",
+    "ION_TORRENT",
+    "LS454",
+    "OXFORD_NANOPORE",
+    "PACBIO_SMRT",
+}
+
 VALID_ACCESSION_RE = re.compile(
     r"^(?:[SED]R[APRXS]|PRJ(?:NA|EB|DB)|SAM(?:N|EA?|D)|GS[EM])\d+$", re.IGNORECASE
 )
@@ -217,6 +231,25 @@ def resolve_sample_id(res: dict[str, Any], sample_id_by: str) -> str:
     else:  # "sample"
         chosen = smp_acc or exp_acc or run_acc
     return sanitize_identifier(chosen, run_acc)
+
+
+def normalize_taxprofiler_platform(raw_platform: str) -> str:
+    """Return an instrument_platform value compliant with nf-core/taxprofiler v2.x schema_input.json."""
+    up = re.sub(r"[\s-]+", "_", (raw_platform or "").strip().upper())
+    if up in TAXPROFILER_PLATFORMS:
+        return up
+    if "NANOPORE" in up or up == "ONT" or up.startswith("ONT_"):
+        return "OXFORD_NANOPORE"
+    if "PACBIO" in up or "SMRT" in up or "SEQUEL" in up or "REVIO" in up:
+        return "PACBIO_SMRT"
+    if "SOLID" in up:
+        return "ABI_SOLID"
+    if "COMPLETE" in up and "GENOMICS" in up:
+        return "COMPLETE_GENOMICS"
+    for cand in ("BGISEQ", "DNBSEQ", "ION_TORRENT", "LS454", "HELICOS", "CAPILLARY", "ILLUMINA"):
+        if cand in up:
+            return cand
+    return "ILLUMINA"
 
 
 def normalize_mag_platform(raw_platform: str) -> tuple[bool, str]:
@@ -1632,6 +1665,21 @@ def build_samplesheet_rows(
         for res in valid_runs
     ]
 
+    # Pre-normalize taxprofiler platform and effective fastq_2 (ONT/PacBio require fastq_2 == "")
+    tp_norms: list[tuple[str, str]] = []
+    tp_platforms_by_sid: dict[str, set[str]] = {}
+    tp_endedness_by_sid_plat: dict[tuple[str, str], set[bool]] = {}
+    if pipeline == "taxprofiler":
+        for res, sid, (_fq1, fq2) in zip(valid_runs, raw_sample_ids, paired_fastqs):
+            plat = normalize_taxprofiler_platform(str(res.get("instrument_platform") or ""))
+            eff_fq2 = "" if plat in ("OXFORD_NANOPORE", "PACBIO_SMRT") else fq2
+            tp_norms.append((plat, eff_fq2))
+            tp_platforms_by_sid.setdefault(sid, set()).add(plat)
+            # Match taxprofiler Groovy single_end rule:
+            # single_end = (fastq_1 && !fastq_2 && instrument_platform not in ['OXFORD_NANOPORE', 'PACBIO_SMRT'])
+            is_se = bool(not eff_fq2 and plat not in ("OXFORD_NANOPORE", "PACBIO_SMRT"))
+            tp_endedness_by_sid_plat.setdefault((sid, plat), set()).add(is_se)
+
     # Detect samples that mix single-end and paired-end runs (rejected at runtime by
     # nf-core/rnaseq, scrnaseq, atacseq, chipseq, ampliseq, and rnafusion)
     layouts_by_sid: dict[str, set[bool]] = {}
@@ -1647,7 +1695,7 @@ def build_samplesheet_rows(
             plat_key = normalize_mag_platform(str(res.get("instrument_platform") or ""))
             mag_platforms_by_study.setdefault(study_id, set()).add(plat_key)
 
-    # Apply mixed-endedness disambiguation before uniqueness counting
+    # Apply mixed-endedness / multi-platform disambiguation before uniqueness counting
     layout_adjusted_sids: list[str] = []
     enforces_uniform_endedness = pipeline in (
         "rnaseq",
@@ -1657,9 +1705,30 @@ def build_samplesheet_rows(
         "ampliseq",
         "rnafusion",
     )
-    for res, sid, (_fq1, fq2) in zip(valid_runs, raw_sample_ids, paired_fastqs):
+    for idx, (res, sid, (_fq1, fq2)) in enumerate(
+        zip(valid_runs, raw_sample_ids, paired_fastqs)
+    ):
         run_acc = sanitize_identifier(str(res.get("run_accession") or ""), "RUN1")
-        if enforces_uniform_endedness and len(layouts_by_sid.get(sid, set())) > 1:
+        if pipeline == "taxprofiler":
+            tp_plat, tp_fq2 = tp_norms[idx]
+            multi_plat = len(tp_platforms_by_sid.get(sid, set())) > 1
+            mixed_end = len(tp_endedness_by_sid_plat.get((sid, tp_plat), set())) > 1
+            if multi_plat or mixed_end:
+                parts = [sid]
+                if multi_plat:
+                    parts.append(tp_plat)
+                if mixed_end:
+                    parts.append("PE" if tp_fq2 else "SE")
+                new_sid = _clean_sid("_".join(parts), run_acc)
+                print(
+                    f"[warn] Sample {sid!r} spans multiple platforms or endedness; "
+                    f"disambiguating {run_acc} as {new_sid!r} for nf-core/taxprofiler.",
+                    file=sys.stderr,
+                )
+                layout_adjusted_sids.append(new_sid)
+            else:
+                layout_adjusted_sids.append(sid)
+        elif enforces_uniform_endedness and len(layouts_by_sid.get(sid, set())) > 1:
             suffix = "PE" if fq2 else "SE"
             new_sid = _clean_sid(f"{sid}_{suffix}", run_acc)
             print(
@@ -1835,17 +1904,16 @@ def build_samplesheet_rows(
                 }
             )
         elif pipeline == "taxprofiler":
-            raw_plat = re.sub(
-                r"[\s-]+", "_", str(res.get("instrument_platform") or "").strip().upper()
-            )
-            plat = raw_plat or "ILLUMINA"
+            plat = normalize_taxprofiler_platform(str(res.get("instrument_platform") or ""))
+            # nf-core/taxprofiler halts if fastq_2 is non-empty for OXFORD_NANOPORE or PACBIO_SMRT
+            tp_fq2 = "" if plat in ("OXFORD_NANOPORE", "PACBIO_SMRT") else fq2
             rows.append(
                 {
                     "sample": sid,
                     "run_accession": run_acc,
                     "instrument_platform": plat,
                     "fastq_1": fq1,
-                    "fastq_2": fq2,
+                    "fastq_2": tp_fq2,
                     "fasta": "",
                 }
             )
