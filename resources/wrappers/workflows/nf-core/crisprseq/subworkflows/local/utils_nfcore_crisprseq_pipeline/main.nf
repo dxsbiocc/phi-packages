@@ -83,17 +83,13 @@ workflow PIPELINE_INITIALISATION {
         Channel
             .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
             .multiMap {
-                meta, fastq_1, fastq_2, reference, protospacer, template ->
-                    if (fastq_2) {
-                        files = [ fastq_1, fastq_2 ]
-                    } else {
-                        files = [ fastq_1 ]
-                    }
-                    reads_targeted: [ meta.id, meta - meta.subMap('condition') + [ single_end : fastq_2 ? false : true, self_reference : reference ? false : true, template : template ? true : false ], files ]
+                meta, fastq_1, fastq_2, ref_file, proto_file, tmpl_file ->
+                    def files = fastq_2 ? [ fastq_1, fastq_2 ] : [ fastq_1 ]
+                    reads_targeted: [ meta.id, meta - meta.subMap('condition') + [ single_end : fastq_2 ? false : true, self_reference : ref_file ? false : true, template : tmpl_file ? true : false ], files ]
                     reads_screening:[ meta + [ single_end:fastq_2?false:true ], files ]
-                    reference:      [meta - meta.subMap('condition') + [ single_end : fastq_2 ? false : true, self_reference : reference ? false : true, template : template ? true : false ], reference]
-                    protospacer:    [meta - meta.subMap('condition') + [ single_end : fastq_2 ? false : true, self_reference : reference ? false : true, template : template ? true : false ], protospacer]
-                    template:       [meta - meta.subMap('condition') + [ single_end : fastq_2 ? false : true, self_reference : reference ? false : true, template : template ? true : false ], template]
+                    reference:      [meta - meta.subMap('condition') + [ single_end : fastq_2 ? false : true, self_reference : ref_file ? false : true, template : tmpl_file ? true : false ], ref_file]
+                    protospacer:    [meta - meta.subMap('condition') + [ single_end : fastq_2 ? false : true, self_reference : ref_file ? false : true, template : tmpl_file ? true : false ], proto_file]
+                    template:       [meta - meta.subMap('condition') + [ single_end : fastq_2 ? false : true, self_reference : ref_file ? false : true, template : tmpl_file ? true : false ], tmpl_file]
             }
             .set { ch_input }
 
@@ -131,8 +127,6 @@ workflow PIPELINE_INITIALISATION {
 */
 
 workflow INITIALISATION_CHANNEL_CREATION_SCREENING {
-
-    take:
 
     main:
 
@@ -470,7 +464,7 @@ def methodsDescriptionText(mqc_methods_yaml) {
 
 def validateParametersScreening() {
     if(params.rra && params.mle_design_matrix) {
-        warning "mle_design_matrix will only be used for the MAGeCK MLE computations"
+        log.warn "mle_design_matrix will only be used for the MAGeCK MLE computations"
     }
 
     if(params.fasta && params.count_table) {
@@ -482,11 +476,11 @@ def validateParametersScreening() {
     }
 
     if(params.day0_label && params.mle_design_matrix) {
-        warning "MAGeCK MLE module will be run twice, once with the design matrix and once with day0-label"
+        log.warn "MAGeCK MLE module will be run twice, once with the design matrix and once with day0-label"
     }
 
     if(params.rra && params.mle_design_matrix) {
-        warning "mle_design_matrix will only be used for the MAGeCK MLE computations"
+        log.warn "mle_design_matrix will only be used for the MAGeCK MLE computations"
     }
 
     if(params.rra && !params.contrasts) {

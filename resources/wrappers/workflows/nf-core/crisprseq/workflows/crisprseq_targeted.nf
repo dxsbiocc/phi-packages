@@ -57,11 +57,11 @@ def umi_to_sequence(cluster1) {
     String sequences = ""
     String sequence1
     String id1
-    cluster1.withReader {
-        while ( line1=it.readLine() ) {
-            if (line1.startsWith(">")) {
-                sequence1 = (line1 =~ /;seq=(.*$)/)[0][1]
-                id1 = (line1 =~ /(>.*?);/)[0][1]
+    cluster1.withReader { reader ->
+        reader.eachLine { l ->
+            if (l.startsWith(">")) {
+                sequence1 = (l =~ /;seq=(.*$)/)[0][1]
+                id1 = (l =~ /(>.*?);/)[0][1]
                 sequences = sequences + id1 + "\n" + sequence1 + "\n"
             }
         }
@@ -73,15 +73,17 @@ def umi_to_sequence_centroid(cluster) {
     String line
     String sequence
     String id
-    cluster.withReader {
-        while ( line=it.readLine() ) {
-            if (line.startsWith(">")) {
-                sequence = (line =~ /;seq=(.*$)/)[0][1]
-                id = (line =~ /(>.*?);/)[0][1]
-                return id.replace(">", ">centroid_") + "\n" + sequence
+    String result = null
+    cluster.withReader { reader ->
+        reader.eachLine { l ->
+            if (result == null && l.startsWith(">")) {
+                sequence = (l =~ /;seq=(.*$)/)[0][1]
+                id = (l =~ /(>.*?);/)[0][1]
+                result = id.replace(">", ">centroid_") + "\n" + sequence
             }
         }
     }
+    return result
 }
 
 
@@ -162,7 +164,7 @@ workflow CRISPRSEQ_TARGETED {
     ch_pear_fastq
         .map {meta, reads ->
             // save single_end value and remove the key from the meta map
-            single_end = meta.single_end
+            def single_end = meta.single_end
             return [ meta - meta.subMap('single_end'), reads, single_end ]
         }
         .tap { no_single_end }
@@ -275,7 +277,7 @@ workflow CRISPRSEQ_TARGETED {
             .join(
                 SEQTK_SEQ_MASK.out.fastx
                 .map { meta, masked ->
-                    single_end = meta.single_end
+                    def single_end = meta.single_end
                     return [ meta - meta.subMap('single_end'), masked, single_end]
                 }
             )
@@ -303,7 +305,7 @@ workflow CRISPRSEQ_TARGETED {
             .join(
                 SEQTK_SEQ_MASK.out.fastx
                 .map { meta, masked ->
-                    single_end = meta.single_end
+                    def single_end = meta.single_end
                     return [ meta - meta.subMap('single_end'), masked, single_end]
                 }
             )
@@ -367,7 +369,7 @@ workflow CRISPRSEQ_TARGETED {
         ch_umi_bysize.single
         .tap{ meta_channel }
         .map{ meta, cluster ->
-            fasta_line = umi_to_sequence(cluster)
+            def fasta_line = umi_to_sequence(cluster)
             [meta, cluster.baseName, fasta_line]
         }
         .collectFile() { meta, name, fasta ->
@@ -399,7 +401,7 @@ workflow CRISPRSEQ_TARGETED {
         VSEARCH_SORT.out.fasta // [[id:sample_id, ...], sample_top.fasta]
         .tap{ meta_channel_2 } // [[id:sample_id, ...], sample_top.fasta]
         .map{ meta, fasta ->
-            fasta_line = umi_to_sequence_centroid(fasta)
+            def fasta_line = umi_to_sequence_centroid(fasta)
             [meta, fasta.baseName, fasta_line] // [[id:sample_id, ...], sample_top, >centroid_...]
         }
         .collectFile(cache:true,sort:true) { meta, name, fasta ->
@@ -422,7 +424,7 @@ workflow CRISPRSEQ_TARGETED {
         ch_umi_bysize.cluster // [[id:sample_id, ...], sample]
         .tap{ meta_channel_3 } // [[id:sample_id, ...], sample]
         .map{ meta, cluster ->
-            fasta_line = umi_to_sequence(cluster)
+            def fasta_line = umi_to_sequence(cluster)
             [meta, cluster.baseName, fasta_line] // [[id:sample_id, ...], sample, >...]
         }
         .collectFile(cache:true,sort:true) { meta, name, fasta ->
@@ -516,7 +518,7 @@ workflow CRISPRSEQ_TARGETED {
         MEDAKA.out.assembly
         .tap{ meta_channel_4 }
         .map{ meta, file ->
-            file_content = file.getText()
+            def file_content = file.getText()
             [meta, file_content] // [[id:sample_id, ...], consensus_content]
         }
         .collectFile() { meta, file ->
@@ -585,6 +587,7 @@ workflow CRISPRSEQ_TARGETED {
         BWA_MEM (
             ch_preprocess_reads,
             BWA_INDEX.out.index,
+            ch_oriented_reference,
             true
         )
         ch_mapped_bam = BWA_MEM.out.bam
@@ -602,6 +605,7 @@ workflow CRISPRSEQ_TARGETED {
         BOWTIE2_ALIGN (
             ch_preprocess_reads,
             BOWTIE2_BUILD.out.index,
+            ch_oriented_reference,
             false,
             true
         )
