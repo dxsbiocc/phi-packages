@@ -10,6 +10,7 @@ workflow COMPARTMENTS {
 
     main:
     ch_versions = channel.empty()
+    ch_comp = channel.empty()
 
     if (params.compartments_caller =~ 'cooltools'){
         COOLTOOLS_EIGSCIS(
@@ -18,7 +19,7 @@ workflow COMPARTMENTS {
             chrsize.map{it -> it[1]}.collect()
         )
         ch_versions = ch_versions.mix(COOLTOOLS_EIGSCIS.out.versions)
-        ch_comp = COOLTOOLS_EIGSCIS.out.results
+        ch_comp = ch_comp.mix(COOLTOOLS_EIGSCIS.out.results)
     }
 
     if (params.compartments_caller =~ 'calder2') {
@@ -26,8 +27,7 @@ workflow COMPARTMENTS {
             cool.map { meta, cool_file, res -> [meta, cool_file] },
             channel.value([])
         )
-        ch_versions = ch_versions.mix(CALDER2.out.versions)
-        ch_comp = CALDER2.out.output_folder
+        ch_comp = ch_comp.mix(CALDER2.out.output_folder)
     }
 
     emit:

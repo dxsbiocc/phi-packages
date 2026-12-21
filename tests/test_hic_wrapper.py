@@ -46,6 +46,11 @@ class TestHicWrapper(unittest.TestCase):
         self.assertIn("SAMTOOLS_INDEX.out.index", pt_nf)
         self.assertNotIn("SAMTOOLS_INDEX.out.bai", pt_nf)
 
+        # Verify upstream compartments CALDER2.out.versions fix & ch_comp.mix
+        comp_nf = (HIC_DIR / "subworkflows/local/compartments/main.nf").read_text(encoding="utf-8")
+        self.assertNotIn("CALDER2.out.versions", comp_nf)
+        self.assertIn("ch_comp = ch_comp.mix(CALDER2.out.output_folder)", comp_nf)
+
     def test_wrapper_yaml_schema_enums_and_outputs(self) -> None:
         wy = (WRAPPER_DIR / "wrapper.yaml").read_text(encoding="utf-8")
         self.assertIn("id: nf-core/workflows/hic", wy)

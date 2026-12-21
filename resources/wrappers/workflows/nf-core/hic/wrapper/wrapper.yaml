@@ -112,37 +112,37 @@ params:
     kind: option
     type: string
     required: false
-    description: TAD caller backend (e.g., insulation, hicExplorer; default insulation).
+    description: Comma-separated lowercase TAD caller backend(s) ('insulation', 'hicexplorer'; default 'insulation').
   compartments_caller:
     kind: option
     type: string
     required: false
-    description: A/B compartment caller backend (e.g., cooltools, hicExplorer; default cooltools).
+    description: Comma-separated lowercase A/B compartment caller backend(s) ('cooltools', 'calder2'; default 'cooltools').
   res_tads:
     kind: option
     type: string
     required: false
-    description: Contact matrix resolution(s) in bp used for TAD calling (default '40000').
+    description: Contact matrix resolution(s) in bp used for TAD calling (must match a resolution in bin_size; default '40000').
   res_compartments:
     kind: option
     type: string
     required: false
-    description: Contact matrix resolution(s) in bp used for A/B compartment calling (default '250000').
+    description: Contact matrix resolution(s) in bp used for A/B compartment calling (must match a resolution in bin_size; default '250000').
   loops_caller:
     kind: option
     type: string
     required: false
-    description: Chromatin loop caller backend (e.g., fithichip, hicDetectLoops).
+    description: Comma-separated lowercase chromatin loop caller backend(s) ('fithichip', 'hicexplorer'; runs FitHiChIP and/or hicDetectLoops).
   res_loops:
     kind: option
     type: string
     required: false
-    description: Contact matrix resolution in bp used for chromatin loop calling (default '5000').
+    description: Contact matrix resolution in bp used for chromatin loop calling (must match a resolution in bin_size; default '5000').
   loops_peaks:
     kind: input
     type: file
     required: false
-    description: ChIP-seq/ATAC-seq peak BED file required for FitHiChIP loop calling.
+    description: Optional 1D ChIP-seq/ATAC-seq peak BED file for FitHiChIP (if omitted, 1D anchors are inferred from valid pairs via MACS3).
   skip_fastqc:
     kind: option
     type: boolean
@@ -209,7 +209,7 @@ outputs:
   compartments:
     type: directory
     glob: "compartments/*"
-    description: A/B compartment eigenvector tracks (cooltools/HiCExplorer) for 3D chromatin state integration.
+    description: A/B compartment eigenvector tracks and sub-compartments (cooltools/CALDER2) for 3D chromatin state integration.
   tads:
     type: directory
     glob: "tads/*"
