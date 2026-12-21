@@ -1705,6 +1705,7 @@ def build_samplesheet_rows(
         "chipseq",
         "ampliseq",
         "rnafusion",
+        "raredisease",
     )
     for idx, (res, sid, (_fq1, fq2)) in enumerate(
         zip(valid_runs, raw_sample_ids, paired_fastqs)

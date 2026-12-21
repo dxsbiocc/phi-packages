@@ -125,6 +125,56 @@ class TestRarediseaseWrapper(unittest.TestCase):
             self.assertTrue(dst.is_file(), f"Missing {dst}")
             self.assertEqual(src.read_bytes(), dst.read_bytes(), f"Drift in {rel}")
 
+        # Verify all checkRequiredParameters() inputs are declared in wrapper.yaml
+        for req_param in (
+            "analysis_type",
+            "fasta",
+            "input",
+            "intervals_wgs",
+            "intervals_y",
+            "variant_caller",
+            "target_bed",
+            "ml_model",
+            "variant_catalog",
+            "genome",
+            "vcfanno_resources",
+            "vcfanno_toml",
+            "gnomad_af",
+            "score_config_snv",
+            "score_config_sv",
+            "score_config_mt",
+            "mito_name",
+            "mobile_element_references",
+            "mobile_element_svdb_annotations",
+            "gens_gnomad_pos",
+            "gens_interval_list",
+            "gens_pon_female",
+            "gens_pon_male",
+            "ploidy_model",
+            "gcnvcaller_model",
+            "readcount_intervals",
+            "svdb_query_dbs",
+            "svdb_query_bedpedbs",
+            "vep_cache",
+            "vep_cache_version",
+            "vep_gtf",
+            "vep_gtf_tbi",
+            "vep_filters",
+            "vep_filters_scout_fmt",
+            "sex_source",
+        ):
+            self.assertIn(
+                req_param,
+                declared_params,
+                f"Required param {req_param} from checkRequiredParameters() missing in wrapper.yaml",
+            )
+
+        # Verify every wrapper.yaml output subdirectory matches main.nf output { ... } block
+        main_nf_txt = (RAREDISEASE_DIR / "main.nf").read_text(encoding="utf-8")
+        output_block = main_nf_txt.split("\noutput {\n", 1)[1]
+        for out_dir in ("rank_and_filter", "call_snv", "call_sv", "pedigree", "multiqc"):
+            self.assertIn(f'"{out_dir}/', output_block, f"Output dir {out_dir}/ not in main.nf")
+
         # Verify no test/pyc bloat
         self.assertEqual(list(RAREDISEASE_DIR.rglob("*.nf.test*")), [])
         self.assertEqual(list(RAREDISEASE_DIR.rglob("*.pyc")), [])
@@ -239,6 +289,38 @@ class TestRarediseaseWrapper(unittest.TestCase):
                 self.assertIn(int(r["phenotype"]), pheno_enum)
                 self.assertEqual(r["paternal_id"], "")
                 self.assertEqual(r["maternal_id"], "")
+
+            # Verify mixed SE+PE runs under the same sample_accession are disambiguated
+            for fn in ("SRR904_1.fastq.gz", "SRR904_2.fastq.gz", "SRR905.fastq.gz"):
+                (outdir / fn).write_bytes(fq_bytes)
+            mix_results = [
+                {
+                    "run_accession": "SRR904",
+                    "study_accession": "PRJNA999001",
+                    "sample_accession": "SAMN_MIX",
+                    "instrument_platform": "ILLUMINA",
+                    "status": "succeeded",
+                    "fastq_files": ["SRR904_1.fastq.gz", "SRR904_2.fastq.gz"],
+                },
+                {
+                    "run_accession": "SRR905",
+                    "study_accession": "PRJNA999001",
+                    "sample_accession": "SAMN_MIX",
+                    "instrument_platform": "ILLUMINA",
+                    "status": "succeeded",
+                    "fastq_files": ["SRR905.fastq.gz"],
+                },
+            ]
+            _, mix_rows, _ = mod.build_samplesheet_rows(
+                mix_results,
+                outdir=outdir,
+                target_pipeline="raredisease",
+                sample_id_by="sample",
+                path_mode="absolute",
+            )
+            by_lane = {r["lane"]: r for r in mix_rows}
+            self.assertEqual(by_lane["SRR904"]["sample"], "SAMN_MIX_PE")
+            self.assertEqual(by_lane["SRR905"]["sample"], "SAMN_MIX_SE")
 
     def test_03_catalog_graph_and_germline_skill_wiring(self) -> None:
         graph = json.loads(GRAPH_JSON.read_text(encoding="utf-8"))

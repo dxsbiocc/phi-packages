@@ -62,11 +62,120 @@ params:
     type: file
     required: false
     description: Reference genome FASTA index (.fai).
+  sequence_dictionary:
+    kind: input
+    type: file
+    required: false
+    description: Reference genome sequence dictionary (.dict).
+  intervals_wgs:
+    kind: input
+    type: file
+    required: false
+    description: Mandatory WGS interval_list file required by checkRequiredParameters (Picard WGS metrics).
+  intervals_y:
+    kind: input
+    type: file
+    required: false
+    description: Mandatory chrY interval_list file required by checkRequiredParameters (Picard Y metrics).
   mt_fasta:
     kind: input
     type: fasta
     required: false
     description: Optional mitochondrial reference FASTA (auto-extracted from fasta via mito_name when omitted).
+  ml_model:
+    kind: input
+    type: file
+    required: false
+    description: Sentieon DNAscope ML model file (mandatory when variant_caller is sentieon).
+  known_dbsnp_tbi:
+    kind: input
+    type: file
+    required: false
+    description: Tabix index (.tbi) for known_dbsnp.
+  gnomad_af_idx:
+    kind: input
+    type: file
+    required: false
+    description: Index file for gnomad_af.
+  vep_gtf:
+    kind: input
+    type: file
+    required: false
+    description: Sorted/bgzipped GTF for custom-reference VEP annotation (mutually exclusive with vep_cache).
+  vep_gtf_tbi:
+    kind: input
+    type: file
+    required: false
+    description: Tabix index (.tbi) for vep_gtf (required with vep_gtf).
+  vep_filters_scout_fmt:
+    kind: input
+    type: file
+    required: false
+    description: Scout-format HGNC/gene-panel filter file (mutually exclusive with vep_filters).
+  mobile_element_references:
+    kind: input
+    type: tsv
+    required: false
+    description: TSV sheet of mobile-element reference sequences (required unless me_calling is skipped).
+  mobile_element_svdb_annotations:
+    kind: input
+    type: csv
+    required: false
+    description: CSV sheet of SVDB VCFs for mobile-element annotation (required unless me_annotation is skipped).
+  gens_gnomad_pos:
+    kind: input
+    type: file
+    required: false
+    description: gnomAD positions file for Gens BAF/coverage plotting (required unless gens is skipped).
+  gens_interval_list:
+    kind: input
+    type: file
+    required: false
+    description: Interval list for Gens coverage collection (required unless gens is skipped).
+  gens_pon_female:
+    kind: input
+    type: file
+    required: false
+    description: Female Panel of Normals HDF5 for Gens (required unless gens is skipped).
+  gens_pon_male:
+    kind: input
+    type: file
+    required: false
+    description: Male Panel of Normals HDF5 for Gens (required unless gens is skipped).
+  ploidy_model:
+    kind: input
+    type: path
+    required: false
+    description: GATK gCNV ploidy model directory (required unless germlinecnvcaller is skipped).
+  gcnvcaller_model:
+    kind: input
+    type: csv
+    required: false
+    description: CSV listing GATK gCNV model directories (required unless germlinecnvcaller is skipped).
+  readcount_intervals:
+    kind: input
+    type: file
+    required: false
+    description: Interval list for GATK gCNV read counting (required unless germlinecnvcaller is skipped).
+  svdb_query_bedpedbs:
+    kind: input
+    type: csv
+    required: false
+    description: CSV sheet of SVDB BEDPE annotation databases (optional alternative to svdb_query_dbs).
+  sex_source:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - samplesheet
+      - auto
+      - estimated
+    description: Source for sex-dependent calling/QC steps (default samplesheet; auto/estimated require ngsbits not skipped).
+  run_mt_for_wes:
+    kind: option
+    type: boolean
+    required: false
+    description: Also run mitochondrial SNV/SV calling and annotation when analysis_type is wes.
   mito_name:
     kind: option
     type: string
