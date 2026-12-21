@@ -15,6 +15,8 @@ phi:
 
 Ingest multi-platform spatial datasets, filter low-quality spots/cells, build normalized expression embeddings, and construct the Squidpy spatial neighbor graph. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
 
+**Upstream raw-data segmentation handoff**: For raw image/transcript spatial omics inputs (Xenium, MERSCOPE, CosMx, Visium HD with Space Ranger, Molecular Cartography, MACSima, PhenoCycler, Hyperion, or OME-TIFF) that require cell segmentation and SpatialData aggregation first, run the vendored `nf-core/workflows/sopa` (v1.0.2) Nextflow wrapper (`Cellpose` / `StarDist` / `Proseg` / `Baysor` / `ComSeg`), then pass its published `<outdir>/<sample>.explorer/adata.h5ad` (or `<outdir>/<sample>.zarr`) into `st_inspect.py`.
+
 **Workspace rule**: Run standard preprocessing steps directly from the plugin to avoid extra copy overhead. Whenever you need custom scientific logic (custom platform parsers, tissue ROI cropping, custom spatial graph radii) or standalone reproducible project scripts, copy the script + `../../lib/_common.py` (and `../../lib/readers/` if needed) into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 
 # Tools

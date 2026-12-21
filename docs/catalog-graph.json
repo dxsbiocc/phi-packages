@@ -80,10 +80,10 @@
     }
   },
   "stats": {
-    "totalNodes": 43,
+    "totalNodes": 44,
     "pluginNodes": 25,
-    "wrapperNodes": 18,
-    "totalEdges": 373
+    "wrapperNodes": 19,
+    "totalEdges": 393
   },
   "nodes": [
     {
@@ -650,6 +650,18 @@
         "MS_RAW"
       ],
       "outputs": [
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/sopa",
+      "kind": "wrapper",
+      "inputs": [
+        "WSI_IMAGE",
+        "FASTQ"
+      ],
+      "outputs": [
+        "SINGLE_CELL_OBJ",
         "COUNTS_MATRIX"
       ]
     },
@@ -2082,6 +2094,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/sopa",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
       "from": "wrapper:local/sra-fastq-fetch",
       "to": "plugin:crispr",
       "types": [
@@ -2224,6 +2246,16 @@
     {
       "from": "wrapper:local/sra-fastq-fetch",
       "to": "wrapper:nf-core/taxprofiler",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/sopa",
       "types": [
         "FASTQ"
       ],
@@ -4444,8 +4476,194 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:computational-pathology",
+      "types": [
+        "SINGLE_CELL_OBJ"
+      ],
+      "edam": [
+        "data:3112+sc"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:single-cell",
+      "types": [
+        "SINGLE_CELL_OBJ",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:3112+sc",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "SINGLE_CELL_OBJ",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:3112+sc",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "SINGLE_CELL_OBJ",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:3112+sc",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sopa",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
       "from": "wrapper:local/wsi-tiling",
       "to": "plugin:computational-pathology",
+      "types": [
+        "WSI_IMAGE"
+      ],
+      "edam": [
+        "format:3547"
+      ]
+    },
+    {
+      "from": "wrapper:local/wsi-tiling",
+      "to": "wrapper:nf-core/sopa",
       "types": [
         "WSI_IMAGE"
       ],

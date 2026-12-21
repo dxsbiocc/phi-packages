@@ -12,7 +12,7 @@
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
-    "wrapperAdapters": 2218,
+    "wrapperAdapters": 2219,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -94,7 +94,8 @@
     "Vendored nf-core/taxprofiler 2.0.1 (commit 70ecc15e49b4f1fcf79d876643b5d14b65c66178, id: nf-core/workflows/taxprofiler, counts.wrapperAdapters 2214 to 2215) covering 14-classifier short- and long-read shotgun metagenomic taxonomic profiling and TaxPasta standardization, patched schema_database.json relative path resolution for wrapper execution, aligned local/modules/sra_fastq_fetch --target_pipeline taxprofiler platform enum and ONT/PacBio single-file rules, and connected Stage 0 -> nf-core/taxprofiler -> plugin:metagenomics in docs/catalog-graph.json and metagenomics-workflow.",
     "Vendored nf-core/raredisease 4.0.0 (commit 4846681449c6ed809627f9849a4b23020cc0957d, id: nf-core/workflows/raredisease, counts.wrapperAdapters 2215 to 2216) covering clinical rare-disease germline WGS/WES analysis (SNV/SV/MT/ME/repeat), added raredisease samplesheet emission to local/modules/sra_fastq_fetch (single case_id, sex/phenotype enums, paired-end warning), and wired Stage 0 -> nf-core/raredisease -> plugin:clinical-germline in docs/catalog-graph.json and germline-workflow.",
     "Vendored nf-core/airrflow 5.1.2 (commit 601bbe64a4a035b531b70626eeacca9770100e6e, id: nf-core/workflows/airrflow, counts.wrapperAdapters 2216 to 2217) covering bulk and single-cell AIRR BCR/TCR repertoire processing via Immcantation, added airrflow samplesheet emission to local/modules/sra_fastq_fetch (9 required MiAIRR columns + filename_R1/R2 + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/airrflow -> plugin:immunoinformatics in docs/catalog-graph.json and immuno-repertoire-qc.",
-    "Vendored nf-core/crisprseq 2.3.0 (commit 0e9f915c4a3c89d02a66ec58e2decbc832323c8b, id: nf-core/workflows/crisprseq, counts.wrapperAdapters 2217 to 2218) covering targeted genome-editing quantification and pooled CRISPR screens (MAGeCK/CRISPRcleanR/BAGEL2/DrugZ/HitSelection), added crisprseq samplesheet emission to local/modules/sra_fastq_fetch (sample,fastq_1,fastq_2,condition + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/crisprseq -> plugin:crispr in docs/catalog-graph.json and crispr skills."
+    "Vendored nf-core/crisprseq 2.3.0 (commit 0e9f915c4a3c89d02a66ec58e2decbc832323c8b, id: nf-core/workflows/crisprseq, counts.wrapperAdapters 2217 to 2218) covering targeted genome-editing quantification and pooled CRISPR screens (MAGeCK/CRISPRcleanR/BAGEL2/DrugZ/HitSelection), added crisprseq samplesheet emission to local/modules/sra_fastq_fetch (sample,fastq_1,fastq_2,condition + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/crisprseq -> plugin:crispr in docs/catalog-graph.json and crispr skills.",
+    "Vendored nf-core/sopa 1.0.2 (commit 64a9f6bce616cbe7dc94d06f5719dee394d303a7, id: nf-core/workflows/sopa, counts.wrapperAdapters 2218 to 2219) covering SpatialData-native cross-platform spatial omics segmentation (Xenium, MERSCOPE, CosMx, Visium HD, MACSima, PhenoCycler, Hyperion, OME-TIFF) with Cellpose/StarDist/Proseg/Baysor/ComSeg, mirrored projectDir assets and Cellpose conda env specs under wrapper/, and wired nf-core/sopa -> plugin:spatial-transcriptomics in docs/catalog-graph.json and spatial-preprocess."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -753,6 +754,15 @@
       "sourceRelease": "5.1.2",
       "sourceCommit": "601bbe64a4a035b531b70626eeacca9770100e6e",
       "origin": "Vendored nf-core/airrflow 5.1.2 BCR/TCR Adaptive Immune Receptor Repertoire (AIRR) Immcantation workflow (https://github.com/nf-core/airrflow, MIT) with a Phi wrapper adapter."
+    },
+    {
+      "path": "resources/wrappers/workflows/nf-core/sopa/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "sourceRepository": "https://github.com/nf-core/sopa",
+      "sourceRelease": "1.0.2",
+      "sourceCommit": "64a9f6bce616cbe7dc94d06f5719dee394d303a7",
+      "origin": "Vendored nf-core/sopa 1.0.2 SpatialData-native spatial omics segmentation and aggregation workflow (https://github.com/nf-core/sopa, MIT) with a Phi wrapper adapter."
     },
     {
       "path": "resources/wrappers/modules/local/reference_genome_fetch/",
