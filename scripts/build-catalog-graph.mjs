@@ -77,6 +77,7 @@ const CORE_WRAPPERS = [
   { id: 'wrapper:nf-core/fetchngs', kind: 'wrapper', inputs: ['ACCESSION_LIST'], outputs: ['FASTQ', 'MS_RAW'] },
   { id: 'wrapper:local/sra-fastq-fetch', kind: 'wrapper', inputs: ['ACCESSION_LIST'], outputs: ['FASTQ'] },
   { id: 'wrapper:nf-core/rnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/smrnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/rnafusion', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['VCF', 'COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/sarek', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['BAM', 'VCF'] },
   { id: 'wrapper:nf-core/oncoanalyser', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['BAM', 'VCF', 'CLONALITY_TABLE', 'NEOANTIGEN_TABLE'] },

@@ -172,7 +172,7 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertTrue(CATALOG_GRAPH.is_file(), "docs/catalog-graph.json must be generated")
         graph = json.loads(CATALOG_GRAPH.read_text(encoding="utf-8"))
         self.assertEqual(graph["stats"]["pluginNodes"], 25)
-        self.assertEqual(graph["stats"]["wrapperNodes"], 22)
+        self.assertEqual(graph["stats"]["wrapperNodes"], 23)
         self.assertGreater(graph["stats"]["totalEdges"], 100)
 
         vocab = set(graph["edamVocabulary"].keys())
@@ -199,6 +199,10 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertIn("wrapper:nf-core/hic", adj["wrapper:nf-core/fetchngs"])
         self.assertIn("wrapper:nf-core/hic", adj["wrapper:local/sra-fastq-fetch"])
         self.assertIn("plugin:chromatin-profiling", adj["wrapper:nf-core/hic"])
+        self.assertIn("wrapper:nf-core/smrnaseq", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/smrnaseq", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:bulk-rna-seq", adj["wrapper:nf-core/smrnaseq"])
+        self.assertIn("plugin:multi-omics", adj["wrapper:nf-core/smrnaseq"])
         self.assertIn("plugin:computational-pathology", adj["wrapper:local/wsi-tiling"])
 
         # Existing cross-plugin chains

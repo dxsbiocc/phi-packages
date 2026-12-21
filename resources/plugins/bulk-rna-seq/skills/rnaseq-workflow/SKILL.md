@@ -25,6 +25,7 @@ You orchestrate upstream bulk RNA-seq raw-read processing (`Accession` → `FAST
 | `nf-core/workflows/fetchngs` | Per-run HPC fan-out download for large cohorts, `--skip_download` metadata previews, custom `--sample_names`, or dbGaP (`--dbgap_key`) | [Usage](#stage-0-public-fastq-download) |
 | `local/modules/reference-genome-fetch` | Fetch standardized FASTA, GTF & `tx2gene.tsv` (GENCODE `hg38`/`mm10` or NCBI `GCF_*`) | [Usage](#localmodulesreference-genome-fetch) |
 | `nf-core/workflows/rna-seq` | FASTQ QC, alignment & gene/isoform quantification (STAR/Salmon/HISAT2 + MultiQC) | [Usage](#nf-coreworkflowsrna-seq) |
+| `nf-core/workflows/smrnaseq` | Small RNA-seq & miRNA quantification (fastp, optional UMI dedup, miRBase/MirGeneDB, mirtop isomiRs, miRTrace, miRDeep2) | [Usage](#nf-coreworkflowssmrnaseq) |
 | `local/workflows/rnasplice` | Upstream alternative splicing quantification (`rMATS` prep + `SUPPA2` PSI/diffSplice) | [Usage](#localworkflowsrnasplice) |
 | Downstream Skills | `rnaseq-preprocess` → `rnaseq-de-enrichment` → `rnaseq-downstream` | [Routing](#downstream-routing) |
 
@@ -101,6 +102,24 @@ Verify `genome.fa`, `genes.gtf`, and `tx2gene.tsv` exist in `outdir` after `wrap
       - outdir: "<project>/results/nfcore_rnaseq"
    ```
 Verify `salmon.merged.gene_counts.tsv`, `salmon.merged.gene_tpm.tsv`, or per-sample `quant.sf` files exist after `wrapper_wait`.
+
+---
+
+## `nf-core/workflows/smrnaseq`
+
+### When to Use
+- Inputs are small RNA-seq / miRNA-seq `FASTQ` files requiring adapter trimming, optional UMI deduplication (`with_umi: true`), miRBase or MirGeneDB mature/hairpin quantification, `mirtop` isomiR matrices, `miRTrace` QC, or `miRDeep2` novel miRNA discovery.
+
+### How to Use
+```text
+1. wrapper_inspect(id="nf-core/workflows/smrnaseq")
+2. wrapper_plan_run / wrapper_run:
+   - input: "<project>/samplesheet.csv"      # columns: sample,fastq_1 (optional fastq_2)
+   - fasta: "<project>/references/genome/genome.fa"
+   - mirtrace_species: "hsa"                 # 3-letter species code (hsa, mmu, rno, ...)
+   - outdir: "<project>/results/nfcore_smrnaseq"
+```
+Verify `mirna_quant/edger_qc/mature_counts.csv` or `mirna_quant/mirtop/mirna.tsv` (raw counts for downstream `rnaseq-de-enrichment` DESeq2/edgeR; never pass `mature_normalized_CPM.txt` as raw counts) and `mirtrace/` QC reports after `wrapper_wait`.
 
 ---
 

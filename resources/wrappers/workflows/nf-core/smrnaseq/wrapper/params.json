@@ -1,0 +1,14 @@
+{
+  "input": null,
+  "outdir": "results/smrnaseq",
+  "mirtrace_species": "hsa",
+  "mirgenedb": false,
+  "trim_fastq": true,
+  "fastp_min_length": 17,
+  "fastp_max_length": 100,
+  "with_umi": false,
+  "filter_contamination": false,
+  "skip_mirdeep": false,
+  "skip_mirtop": false,
+  "skip_multiqc": false
+}
