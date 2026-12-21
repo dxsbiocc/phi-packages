@@ -32,7 +32,7 @@ Convert annotated somatic VCFs to GDC-compliant MAF tables, audit MAF/clinical/C
 ## `gen_vcf2maf.R`
 
 ### When to Use
-- Starting from annotated somatic VCFs (`.vcf` or `.vcf.gz`, e.g. `nf-core/sarek` Mutect2/Strelka2 + VEP `CSQ`, SnpEff `ANN`, or ANNOVAR) that need deterministic conversion into GDC MAF format.
+- Starting from annotated somatic VCFs (`.vcf` or `.vcf.gz`, e.g. `nf-core/sarek` Mutect2/Strelka2 + VEP `CSQ`, SnpEff `ANN`, or ANNOVAR, or `nf-core/workflows/oncoanalyser` PURPLE/SAGE/PAVE somatic VCFs such as `<group_id>/purple/<tumor_id>.purple.somatic.vcf.gz`) that need deterministic conversion into GDC MAF format. Note: PAVE writes Hartwig `IMPACT`/`REPORTED` annotations rather than VEP `CSQ`/SnpEff `ANN`; annotate with VEP/SnpEff before `gen_vcf2maf.R` if full coding `Variant_Classification` is needed.
 - Pass `--ref_fasta` whenever downstream SBS96 mutational signature refitting (`gen_signatures.R`) is planned so the `Context` column is populated.
 
 ### How to Use

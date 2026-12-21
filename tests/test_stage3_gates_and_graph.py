@@ -172,7 +172,7 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertTrue(CATALOG_GRAPH.is_file(), "docs/catalog-graph.json must be generated")
         graph = json.loads(CATALOG_GRAPH.read_text(encoding="utf-8"))
         self.assertEqual(graph["stats"]["pluginNodes"], 25)
-        self.assertEqual(graph["stats"]["wrapperNodes"], 19)
+        self.assertEqual(graph["stats"]["wrapperNodes"], 20)
         self.assertGreater(graph["stats"]["totalEdges"], 100)
 
         vocab = set(graph["edamVocabulary"].keys())
@@ -199,6 +199,7 @@ class TestEdamCatalogGraph(unittest.TestCase):
 
         # Existing cross-plugin chains
         self.assertIn("plugin:genomics", adj["wrapper:nf-core/sarek"])
+        self.assertIn("plugin:genomics", adj["wrapper:nf-core/oncoanalyser"])
         self.assertIn("plugin:immunoinformatics", adj["plugin:genomics"])
         self.assertIn("plugin:mendelian-randomization", adj["plugin:statistical-genetics"])
         self.assertIn("plugin:molecular-cloning", adj["plugin:protein-design"])

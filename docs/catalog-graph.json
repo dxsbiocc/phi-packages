@@ -80,10 +80,10 @@
     }
   },
   "stats": {
-    "totalNodes": 44,
+    "totalNodes": 45,
     "pluginNodes": 25,
-    "wrapperNodes": 19,
-    "totalEdges": 393
+    "wrapperNodes": 20,
+    "totalEdges": 410
   },
   "nodes": [
     {
@@ -522,6 +522,20 @@
       "outputs": [
         "BAM",
         "VCF"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/oncoanalyser",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ",
+        "BAM"
+      ],
+      "outputs": [
+        "BAM",
+        "VCF",
+        "CLONALITY_TABLE",
+        "NEOANTIGEN_TABLE"
       ]
     },
     {
@@ -1983,6 +1997,16 @@
     },
     {
       "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/oncoanalyser",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
       "to": "wrapper:nf-core/raredisease",
       "types": [
         "FASTQ"
@@ -2144,6 +2168,16 @@
     {
       "from": "wrapper:local/sra-fastq-fetch",
       "to": "wrapper:nf-core/sarek",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/oncoanalyser",
       "types": [
         "FASTQ"
       ],
@@ -2436,6 +2470,16 @@
     {
       "from": "wrapper:nf-core/rnaseq",
       "to": "wrapper:nf-core/sarek",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnaseq",
+      "to": "wrapper:nf-core/oncoanalyser",
       "types": [
         "BAM"
       ],
@@ -2749,6 +2793,112 @@
     },
     {
       "from": "wrapper:nf-core/sarek",
+      "to": "wrapper:nf-core/oncoanalyser",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/sarek",
+      "to": "wrapper:nf-core/raredisease",
+      "types": [
+        "BAM",
+        "VCF"
+      ],
+      "edam": [
+        "format:2572",
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "plugin:clinical-germline",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "plugin:genomics",
+      "types": [
+        "BAM",
+        "VCF"
+      ],
+      "edam": [
+        "format:2572",
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "plugin:immunoinformatics",
+      "types": [
+        "VCF",
+        "CLONALITY_TABLE"
+      ],
+      "edam": [
+        "format:3016",
+        "data:3498+ccf"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "plugin:statistical-genetics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "wrapper:nf-core/sarek",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
       "to": "wrapper:nf-core/raredisease",
       "types": [
         "BAM",
@@ -2834,6 +2984,16 @@
     {
       "from": "wrapper:nf-core/raredisease",
       "to": "wrapper:nf-core/sarek",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/raredisease",
+      "to": "wrapper:nf-core/oncoanalyser",
       "types": [
         "BAM"
       ],
@@ -3411,6 +3571,16 @@
     },
     {
       "from": "wrapper:nf-core/atacseq",
+      "to": "wrapper:nf-core/oncoanalyser",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/atacseq",
       "to": "wrapper:nf-core/raredisease",
       "types": [
         "BAM"
@@ -3613,6 +3783,16 @@
     },
     {
       "from": "wrapper:nf-core/chipseq",
+      "to": "wrapper:nf-core/oncoanalyser",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
       "to": "wrapper:nf-core/raredisease",
       "types": [
         "BAM"
@@ -3806,6 +3986,16 @@
     {
       "from": "wrapper:nf-core/methylseq",
       "to": "wrapper:nf-core/sarek",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "wrapper:nf-core/oncoanalyser",
       "types": [
         "BAM"
       ],

@@ -1,0 +1,203 @@
+# Agent-facing wrapper adapter for the vendored nf-core/oncoanalyser v3.0.1 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/oncoanalyser
+name: nf-core/oncoanalyser
+summary: Clinical cancer WGS/WTS/targeted pipeline (Hartwig WiGiTS) producing somatic SNV/indel (SAGE/PAVE), SV (ESVEE/LINX), purity/ploidy/CNV (PURPLE), HRD (CHORD), signatures (SIGS), HLA/neoantigens (LILAC/NEO), CUPPA, and ORANGE reports.
+params:
+  input:
+    kind: input
+    type: csv
+    required: false
+    description: CSV samplesheet describing subjects, samples, and sequencing files (columns group_id, subject_id, sample_id, sample_type, sequence_type, filetype, filepath, optional info). Required for wgts, targeted, purity_estimate, and panel_resource_creation modes; omitted for prepare_reference.
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for per-group Hartwig tool outputs (purple/, sage/, linx/, chord/, lilac/, cuppa/, isofox/, orange/), MultiQC report, and pipeline_info/.
+  mode:
+    kind: option
+    type: string
+    required: true
+    enum:
+      - wgts
+      - targeted
+      - purity_estimate
+      - panel_resource_creation
+      - prepare_reference
+    description: Workflow execution mode (default wgts for whole-genome/whole-transcriptome sequencing).
+  genome:
+    kind: option
+    type: string
+    required: true
+    enum:
+      - GRCh37_hmf
+      - GRCh38_hmf
+    description: Reference genome identifier (GRCh37_hmf or GRCh38_hmf; default GRCh38_hmf).
+  genome_version:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - "37"
+      - "38"
+    description: Reference genome assembly version (37 or 38; inferred from genome if omitted).
+  genome_type:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - alt
+      - no_alt
+    description: Reference genome contig set type (alt or no_alt; default no_alt).
+  sequencing_platform:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - illumina
+      - sbx
+      - ultima
+    description: Sequencing platform used for input reads (default illumina).
+  panel:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - tso500
+    description: Targeted sequencing panel name (required when mode is targeted or panel_resource_creation).
+  purity_estimate_mode:
+    kind: option
+    type: string
+    required: false
+    description: Purity estimation sub-mode when mode is purity_estimate.
+  processes_manual:
+    kind: option
+    type: boolean
+    required: false
+    description: Manually select exact processes via processes_include rather than running the default process set.
+  processes_include:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated list of additional processes to include (e.g., chord,cuppa,lilac,orange,isofox).
+  processes_exclude:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated list of default processes to exclude.
+  ref_data_hmf_data_path:
+    kind: option
+    type: string
+    required: false
+    description: Path to pre-staged Hartwig Medical Foundation (HMF) reference data bundle directory.
+  ref_data_panel_data_path:
+    kind: option
+    type: string
+    required: false
+    description: Path to pre-staged targeted panel reference data directory.
+  ref_data_genome_fasta:
+    kind: input
+    type: path
+    required: false
+    description: Path to custom reference genome FASTA file.
+  ref_data_genome_fai:
+    kind: input
+    type: path
+    required: false
+    description: Path to reference genome FASTA .fai index.
+  ref_data_genome_dict:
+    kind: input
+    type: path
+    required: false
+    description: Path to reference genome sequence dictionary (.dict).
+  ref_data_genome_bwamem2_index:
+    kind: option
+    type: string
+    required: false
+    description: Path to pre-built BWA-MEM2 genome index directory.
+  ref_data_genome_gridss_index:
+    kind: option
+    type: string
+    required: false
+    description: Path to pre-built GRIDSS/ESVEE genome index directory.
+  ref_data_genome_star_index:
+    kind: option
+    type: string
+    required: false
+    description: Path to pre-built STAR genome index directory for WTS.
+  ref_data_types:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated reference data types to stage in prepare_reference mode (e.g., wgs, wts, targeted).
+  force_genome:
+    kind: option
+    type: boolean
+    required: false
+    description: Force execution with a non-default genome version/type combination.
+  force_panel:
+    kind: option
+    type: boolean
+    required: false
+    description: Force execution with a custom targeted panel configuration.
+  create_stub_placeholders:
+    kind: option
+    type: boolean
+    required: false
+    description: Automatically create placeholder reference files when running with Nextflow -stub-run.
+  igenomes_ignore:
+    kind: option
+    type: boolean
+    required: false
+    description: Ignore AWS iGenomes reference config when using local reference files.
+  email:
+    kind: option
+    type: string
+    required: false
+    description: Email address for pipeline completion summary.
+  multiqc_title:
+    kind: option
+    type: string
+    required: false
+    description: Custom title for the MultiQC report.
+outputs:
+  purple:
+    type: directory
+    glob: "*/purple/*"
+    description: PURPLE purity, ploidy, somatic/germline VCFs, allele-specific CNV segments (*.purple.cnv.somatic.tsv), and QC plots.
+  sage:
+    type: directory
+    glob: "*/sage/*"
+    description: SAGE somatic and germline small variant VCFs and PAVE annotations.
+  linx:
+    type: directory
+    glob: "*/linx/*"
+    description: LINX somatic and germline structural variant chaining, gene fusions, and visualiser plots.
+  chord:
+    type: directory
+    glob: "*/chord/*"
+    description: CHORD homologous recombination deficiency (HRD) prediction and mutation contexts.
+  sigs:
+    type: directory
+    glob: "*/sigs/*"
+    description: SIGS COSMIC mutational signature exposure fitting.
+  lilac:
+    type: directory
+    glob: "*/lilac/*"
+    description: LILAC HLA Class I typing and somatic HLA mutation/LOH calls.
+  cuppa:
+    type: directory
+    glob: "*/cuppa/*"
+    description: CUPPA tumor-of-origin molecular classification.
+  orange:
+    type: directory
+    glob: "*/orange/*"
+    description: ORANGE integrated clinical cancer summary PDF and JSON report.
+  multiqc:
+    type: html
+    glob: "multiqc/multiqc_report.html"
+    description: MultiQC aggregated quality control report.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.
