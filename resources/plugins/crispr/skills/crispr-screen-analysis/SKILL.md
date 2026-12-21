@@ -14,7 +14,7 @@ phi:
 
 # Role & Scope
 
-Audit pooled CRISPR screen count matrices (Gini index, zero-count fraction, replicate correlation, DESeq size factors), call depleted/enriched genes via MAGeCK-style alpha-RRA, and detect synthetic-lethal/chemogenetic drug interactions via DrugZ. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
+Audit pooled CRISPR screen count matrices (Gini index, zero-count fraction, replicate correlation, DESeq size factors), call depleted/enriched genes via MAGeCK-style alpha-RRA, and detect synthetic-lethal/chemogenetic drug interactions via DrugZ. Full CLI flags and defaults live in [tools.yaml](tools.yaml). Raw pooled-screen FASTQ preprocessing, MAGeCK counting/RRA/MLE, BAGEL2, and CRISPRcleanR belong in the upstream `nf-core/workflows/crisprseq` v2.3.0 wrapper (`--analysis screening`; fetch public cohorts via `local/modules/sra-fastq-fetch --target_pipeline crisprseq`).
 
 **Workspace rule**: Run standard analysis steps directly from the plugin to avoid extra copy overhead. Whenever you need custom logic or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 

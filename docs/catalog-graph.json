@@ -80,10 +80,10 @@
     }
   },
   "stats": {
-    "totalNodes": 42,
+    "totalNodes": 43,
     "pluginNodes": 25,
-    "wrapperNodes": 17,
-    "totalEdges": 355
+    "wrapperNodes": 18,
+    "totalEdges": 373
   },
   "nodes": [
     {
@@ -545,6 +545,17 @@
       ],
       "outputs": [
         "CLONALITY_TABLE",
+        "TSV"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/crisprseq",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ"
+      ],
+      "outputs": [
+        "COUNTS_MATRIX",
         "TSV"
       ]
     },
@@ -1982,6 +1993,16 @@
     },
     {
       "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/crisprseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
       "to": "wrapper:nf-core/scrnaseq",
       "types": [
         "FASTQ"
@@ -2123,6 +2144,16 @@
     {
       "from": "wrapper:local/sra-fastq-fetch",
       "to": "wrapper:nf-core/airrflow",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/crisprseq",
       "types": [
         "FASTQ"
       ],
@@ -2788,6 +2819,166 @@
       ],
       "edam": [
         "data:3498+ccf"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/crisprseq",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
       ]
     },
     {

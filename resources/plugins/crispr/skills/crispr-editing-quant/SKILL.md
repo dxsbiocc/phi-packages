@@ -13,7 +13,7 @@ phi:
 
 # Role & Scope
 
-Quantify CRISPR amplicon editing outcomes (NHEJ indels, frameshift fraction, HDR efficiency, and base-editing C>T/A>G bystander windows) from CRISPResso2 allele frequency tables or aligned read summaries. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
+Quantify CRISPR amplicon editing outcomes (NHEJ indels, frameshift fraction, HDR efficiency, and base-editing C>T/A>G bystander windows) from CRISPResso2 allele frequency tables or aligned read summaries. Full CLI flags and defaults live in [tools.yaml](tools.yaml). Raw targeted-amplicon FASTQ alignment, optional UMI consensus, and clonality quantification belong in the upstream `nf-core/workflows/crisprseq` v2.3.0 wrapper (`--analysis targeted`; fetch public cohorts via `local/modules/sra-fastq-fetch --target_pipeline crisprseq`).
 
 **Workspace rule**: Run standard analysis steps directly from the plugin to avoid extra copy overhead. Whenever you need custom logic or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 

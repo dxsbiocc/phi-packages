@@ -38,6 +38,7 @@ params:
       - taxprofiler
       - raredisease
       - airrflow
+      - crisprseq
     description: Downstream nf-core pipeline schema to format samplesheet.csv columns and constraints for (also writes tab-separated samplesheet.tsv for airrflow).
   strandedness:
     kind: option

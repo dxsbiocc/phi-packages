@@ -84,6 +84,7 @@ TARGET_PIPELINES = (
     "taxprofiler",
     "raredisease",
     "airrflow",
+    "crisprseq",
 )
 
 SAMPLE_ID_BY_CHOICES = ("sample", "experiment", "run", "alias")
@@ -1708,6 +1709,7 @@ def build_samplesheet_rows(
         "rnafusion",
         "raredisease",
         "airrflow",
+        "crisprseq",
     )
     for idx, (res, sid, (_fq1, fq2)) in enumerate(
         zip(valid_runs, raw_sample_ids, paired_fastqs)
@@ -1827,6 +1829,9 @@ def build_samplesheet_rows(
             "filename_R1",
             "filename_R2",
         ]
+        eff_strand = strandedness
+    elif pipeline == "crisprseq":
+        columns = ["sample", "fastq_1", "fastq_2", "condition"]
         eff_strand = strandedness
     else:  # generic, scrnaseq, methylseq
         columns = ["sample", "fastq_1", "fastq_2"]
@@ -1987,6 +1992,15 @@ def build_samplesheet_rows(
                     "single_cell": "FALSE",
                     "filename_R1": fq1,
                     "filename_R2": fq2,
+                }
+            )
+        elif pipeline == "crisprseq":
+            rows.append(
+                {
+                    "sample": sid,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                    "condition": sid,
                 }
             )
         else:

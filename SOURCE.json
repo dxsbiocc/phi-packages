@@ -12,7 +12,7 @@
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
-    "wrapperAdapters": 2217,
+    "wrapperAdapters": 2218,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -93,7 +93,8 @@
     "Vendored nf-core/fetchngs 2.0.0 (commit a41a9e370a3731188c713ac1a374ea10084f2491, id: nf-core/workflows/fetchngs, counts.wrapperAdapters 2213 to 2214) covering SRA/ENA/GEO/DDBJ/dbGaP raw FASTQ and PRIDE (PXD*) proteomics ingestion; upgraded local/modules/sra_fastq_fetch to 1.1.0 with nf-core schema-compliant --target_pipeline samplesheet emission (generic, rnaseq, rnafusion, scrnaseq, sarek, atacseq, chipseq, methylseq, ampliseq, mag, taxprofiler), --strandedness, --sample_id_by, --path_mode, and published-outdir path resolution; expanded scripts/build-catalog-graph.mjs and docs/catalog-graph.json across all 25 plugins and 14 Stage 0/Stage 1 Nextflow wrappers.",
     "Vendored nf-core/taxprofiler 2.0.1 (commit 70ecc15e49b4f1fcf79d876643b5d14b65c66178, id: nf-core/workflows/taxprofiler, counts.wrapperAdapters 2214 to 2215) covering 14-classifier short- and long-read shotgun metagenomic taxonomic profiling and TaxPasta standardization, patched schema_database.json relative path resolution for wrapper execution, aligned local/modules/sra_fastq_fetch --target_pipeline taxprofiler platform enum and ONT/PacBio single-file rules, and connected Stage 0 -> nf-core/taxprofiler -> plugin:metagenomics in docs/catalog-graph.json and metagenomics-workflow.",
     "Vendored nf-core/raredisease 4.0.0 (commit 4846681449c6ed809627f9849a4b23020cc0957d, id: nf-core/workflows/raredisease, counts.wrapperAdapters 2215 to 2216) covering clinical rare-disease germline WGS/WES analysis (SNV/SV/MT/ME/repeat), added raredisease samplesheet emission to local/modules/sra_fastq_fetch (single case_id, sex/phenotype enums, paired-end warning), and wired Stage 0 -> nf-core/raredisease -> plugin:clinical-germline in docs/catalog-graph.json and germline-workflow.",
-    "Vendored nf-core/airrflow 5.1.2 (commit 601bbe64a4a035b531b70626eeacca9770100e6e, id: nf-core/workflows/airrflow, counts.wrapperAdapters 2216 to 2217) covering bulk and single-cell AIRR BCR/TCR repertoire processing via Immcantation, added airrflow samplesheet emission to local/modules/sra_fastq_fetch (9 required MiAIRR columns + filename_R1/R2 + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/airrflow -> plugin:immunoinformatics in docs/catalog-graph.json and immuno-repertoire-qc."
+    "Vendored nf-core/airrflow 5.1.2 (commit 601bbe64a4a035b531b70626eeacca9770100e6e, id: nf-core/workflows/airrflow, counts.wrapperAdapters 2216 to 2217) covering bulk and single-cell AIRR BCR/TCR repertoire processing via Immcantation, added airrflow samplesheet emission to local/modules/sra_fastq_fetch (9 required MiAIRR columns + filename_R1/R2 + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/airrflow -> plugin:immunoinformatics in docs/catalog-graph.json and immuno-repertoire-qc.",
+    "Vendored nf-core/crisprseq 2.3.0 (commit 0e9f915c4a3c89d02a66ec58e2decbc832323c8b, id: nf-core/workflows/crisprseq, counts.wrapperAdapters 2217 to 2218) covering targeted genome-editing quantification and pooled CRISPR screens (MAGeCK/CRISPRcleanR/BAGEL2/DrugZ/HitSelection), added crisprseq samplesheet emission to local/modules/sra_fastq_fetch (sample,fastq_1,fastq_2,condition + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/crisprseq -> plugin:crispr in docs/catalog-graph.json and crispr skills."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,

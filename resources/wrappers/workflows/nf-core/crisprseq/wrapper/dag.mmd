@@ -1,0 +1,11 @@
+flowchart TD
+  input["samplesheet.csv (FASTQ + optional ref/protospacer/template/condition)"] --> qc["FastQC / Cutadapt"]
+  qc --> branch{"analysis mode"}
+  branch -->|screening| mageck["MAGeCK Count / RRA / MLE"]
+  mageck --> screen_tools["BAGEL2 / DrugZ / CRISPRcleanR / HitSelection"]
+  branch -->|targeted| align["minimap2 / bwa / bowtie2 (+ optional UMI clustering)"]
+  align --> parse["CIGAR Parser / Clonality / Plotter"]
+  mageck --> mqc["MultiQC"]
+  parse --> mqc
+  screen_tools --> crispr_s["crispr (crispr_screen_qc / crispr_screen_hits / crispr_drugz)"]
+  parse --> crispr_e["crispr (crispr_editing_quant)"]
