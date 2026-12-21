@@ -1,0 +1,13 @@
+{
+  "input": null,
+  "outdir": "results/hic",
+  "processing": "hicpro",
+  "digestion": "dpnii",
+  "min_mapq": 10,
+  "bin_size": "1000000,250000,40000",
+  "tads_caller": "insulation",
+  "compartments_caller": "cooltools",
+  "res_tads": "40000",
+  "res_compartments": "250000",
+  "skip_multiqc": false
+}

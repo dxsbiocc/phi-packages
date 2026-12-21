@@ -87,6 +87,7 @@ const CORE_WRAPPERS = [
   { id: 'wrapper:nf-core/scrnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX', 'SINGLE_CELL_OBJ'] },
   { id: 'wrapper:nf-core/atacseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/chipseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/hic', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/methylseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/ampliseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/mag', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX'] },

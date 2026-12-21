@@ -12,7 +12,7 @@
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
-    "wrapperAdapters": 2221,
+    "wrapperAdapters": 2222,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -97,7 +97,8 @@
     "Vendored nf-core/crisprseq 2.3.0 (commit 0e9f915c4a3c89d02a66ec58e2decbc832323c8b, id: nf-core/workflows/crisprseq, counts.wrapperAdapters 2217 to 2218) covering targeted genome-editing quantification and pooled CRISPR screens (MAGeCK/CRISPRcleanR/BAGEL2/DrugZ/HitSelection), added crisprseq samplesheet emission to local/modules/sra_fastq_fetch (sample,fastq_1,fastq_2,condition + mixed SE/PE disambiguation), and wired Stage 0 -> nf-core/crisprseq -> plugin:crispr in docs/catalog-graph.json and crispr skills.",
     "Vendored nf-core/sopa 1.0.2 (commit 64a9f6bce616cbe7dc94d06f5719dee394d303a7, id: nf-core/workflows/sopa, counts.wrapperAdapters 2218 to 2219) covering SpatialData-native cross-platform spatial omics segmentation (Xenium, MERSCOPE, CosMx, Visium HD, MACSima, PhenoCycler, Hyperion, OME-TIFF) with Cellpose/StarDist/Proseg/Baysor/ComSeg, mirrored projectDir assets and Cellpose conda env specs under wrapper/, and wired nf-core/sopa -> plugin:spatial-transcriptomics in docs/catalog-graph.json and spatial-preprocess.",
     "Vendored nf-core/oncoanalyser 3.0.1 (commit 20362dbcb24f8625e3266c3da0a811a3795e1c69, id: nf-core/workflows/oncoanalyser, counts.wrapperAdapters 2219 to 2220) covering Hartwig Medical Foundation clinical cancer WGS/WTS/targeted analysis (BWA-MEM2/STAR, REDUX, AMBER/COBALT/PURPLE, SAGE/PAVE, ESVEE/LINX, CHORD, SIGS, LILAC, NEO, CUPPA, ORANGE), mirrored projectDir assets/lib/nextflow_schema.json under wrapper/, and wired nf-core/oncoanalyser -> plugin:genomics in docs/catalog-graph.json and genomics skills.",
-    "Vendored nf-core/funcscan 4.0.0 (commit aee3dc965eb0c77267435544dda30da858763913, id: nf-core/workflows/funcscan, counts.wrapperAdapters 2220 to 2221) covering metagenomic/MAG functional screening for ARGs (AMRFinderPlus, ABRicate, RGI, DeepARG, fARGene -> hAMRonization), AMPs (AMPcombi2), and BGCs (antiSMASH, DeepBGC, GECCO -> comBGC), mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, fixed pyrodigal stub noclobber collision, and wired nf-core/funcscan -> plugin:metagenomics in docs/catalog-graph.json and metagenomics skills."
+    "Vendored nf-core/funcscan 4.0.0 (commit aee3dc965eb0c77267435544dda30da858763913, id: nf-core/workflows/funcscan, counts.wrapperAdapters 2220 to 2221) covering metagenomic/MAG functional screening for ARGs (AMRFinderPlus, ABRicate, RGI, DeepARG, fARGene -> hAMRonization), AMPs (AMPcombi2), and BGCs (antiSMASH, DeepBGC, GECCO -> comBGC), mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, fixed pyrodigal stub noclobber collision, and wired nf-core/funcscan -> plugin:metagenomics in docs/catalog-graph.json and metagenomics skills.",
+    "Vendored nf-core/hic 3.0.0 (commit bfbe1eabb3f63127fc5de84740baace95394bf8c, id: nf-core/workflows/hic, counts.wrapperAdapters 2221 to 2222) covering 3D genome Hi-C processing (HiC-Pro/Bowtie2 and Pairtools/BWA-MEM), multi-resolution .cool/.mcool contact maps, distance decay, A/B compartments, TAD calling, and chromatin loop detection, mirrored projectDir assets/bin/nextflow_schema.json under wrapper/, fixed upstream pairtools subworkflow SAMTOOLS_INDEX.out.bai -> SAMTOOLS_INDEX.out.index channel mismatch, and wired nf-core/hic -> plugin:chromatin-profiling in docs/catalog-graph.json and chromatin-workflow."
   ],
   "initialImportCounts": {
     "standaloneSkills": 14,
@@ -792,6 +793,15 @@
       "sourceRelease": "4.0.0",
       "sourceCommit": "aee3dc965eb0c77267435544dda30da858763913",
       "origin": "Vendored nf-core/funcscan 4.0.0 metagenomic and MAG functional screening workflow for ARGs, AMPs, and BGCs (https://github.com/nf-core/funcscan, MIT) with a Phi wrapper adapter."
+    },
+    {
+      "path": "resources/wrappers/workflows/nf-core/hic/",
+      "kind": "wrapper",
+      "license": "MIT",
+      "sourceRepository": "https://github.com/nf-core/hic",
+      "sourceRelease": "3.0.0",
+      "sourceCommit": "bfbe1eabb3f63127fc5de84740baace95394bf8c",
+      "origin": "Vendored nf-core/hic 3.0.0 3D genome Hi-C workflow (HiC-Pro/Pairtools, cooler .cool/.mcool, A/B compartments, TADs, chromatin loops; https://github.com/nf-core/hic, MIT) with a Phi wrapper adapter."
     },
     {
       "path": "resources/wrappers/modules/local/reference_genome_fetch/",

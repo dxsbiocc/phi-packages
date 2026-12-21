@@ -1,0 +1,13 @@
+flowchart LR
+  S["Samplesheet CSV (sample, fastq_1, fastq_2)"] --> QC["FastQC"]
+  S --> P["Hi-C Processing (HiC-Pro / Bowtie2 or Pairtools / BWA-MEM)"]
+  P --> C["Contact Maps (.cool / .mcool, KR/ICE balancing)"]
+  C --> D["Distance Decay (HiCExplorer)"]
+  C --> AB["A/B Compartments (cooltools / HiCExplorer)"]
+  C --> TAD["TAD Calling (cooltools insulation / HiCExplorer)"]
+  C --> L["Chromatin Loops (FitHiChIP / hicDetectLoops)"]
+  QC --> M["MultiQC"]
+  P --> M
+  AB --> OUT["Downstream: plugin:chromatin-profiling (3D Enhancer-Promoter Integration)"]
+  TAD --> OUT
+  L --> OUT
