@@ -1,0 +1,127 @@
+# Agent-facing wrapper adapter for the vendored nf-core/fetchngs v2.0.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/fetchngs
+name: nf-core/fetchngs
+summary: Fetch metadata, raw FASTQ reads (SRA/ENA/GEO/DDBJ/dbGaP), and PRIDE proteomics files (PXD) with per-run Nextflow fan-out, --skip_download preview, and --nf_core_pipeline samplesheets. Use local/modules/sra-fastq-fetch for single-task multi-mirror HTTP Range resume.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: File (.csv/.tsv/.txt) containing SRA/ENA/GEO/DDBJ or PRIDE (PXD) identifiers, one per line.
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for ngs/ (fastq/, samplesheet/, metadata/) and proteomics/ (files/, metadata/).
+  nf_core_pipeline:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - ampliseq
+      - atacseq
+      - detaxizer
+      - mag
+      - metatdenovo
+      - rnaseq
+      - sarek
+      - taxprofiler
+      - viralmetagenome
+      - viralrecon
+    description: Target nf-core pipeline schema for tailored ngs/samplesheet/samplesheet.csv columns.
+  nf_core_rnaseq_strandedness:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - auto
+      - forward
+      - reverse
+      - unstranded
+    description: Value written to the strandedness column when nf_core_pipeline is set to rnaseq.
+  download_method:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - ftp
+      - fastq-dl
+      - sratools
+      - aws
+      - aspera
+    description: Method used to download sequencing FASTQ files (ignored for PRIDE PXD accessions).
+  extra_fastqdl_args:
+    kind: option
+    type: string
+    required: false
+    description: Additional CLI flags passed to fastq-dl when download_method is fastq-dl.
+  skip_download:
+    kind: option
+    type: boolean
+    required: false
+    description: Fetch metadata and generate samplesheets/file lists only without downloading raw data files.
+  sample_names:
+    kind: input
+    type: file
+    required: false
+    description: Optional CSV/TSV (accession,name[,sample]) templating file and sample names from ENA/GEO metadata.
+  ena_metadata_fields:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated ENA metadata fields to fetch (must include run_accession if customized).
+  sample_mapping_fields:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated ENA metadata fields exported to id_mappings.csv and multiqc_config.yml.
+  proteomics_file_categories:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated PRIDE file categories to download (RAW, PEAK, SEARCH, RESULT, SPECTRUM_LIBRARY, FASTA, OTHER).
+  dbgap_key:
+    kind: input
+    type: file
+    required: false
+    description: Path to a local dbGaP repository key file (cart.jwt) for controlled-access SRA downloads.
+  publish_dir_mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - symlink
+      - rellink
+      - link
+      - copy
+      - copyNoFollow
+      - move
+    description: Nextflow publishDir mode for pipeline results.
+  config_profile_name:
+    kind: option
+    type: string
+    required: false
+    description: Institutional or test config profile name.
+  config_profile_description:
+    kind: option
+    type: string
+    required: false
+    description: Institutional or test config profile description.
+outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
+  ngs_samplesheet:
+    type: csv
+    path: ${outdir}/ngs/samplesheet/samplesheet.csv
+  id_mappings:
+    type: csv
+    path: ${outdir}/ngs/samplesheet/id_mappings.csv
+  multiqc_mappings:
+    type: file
+    path: ${outdir}/ngs/samplesheet/multiqc_config.yml
+  proteomics_dir:
+    type: directory
+    path: ${outdir}/proteomics

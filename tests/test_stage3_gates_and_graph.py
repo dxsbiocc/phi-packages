@@ -168,21 +168,33 @@ class TestClinicalDeidentify(unittest.TestCase):
 
 
 class TestEdamCatalogGraph(unittest.TestCase):
-    def test_catalog_graph_covers_all_24_plugins_and_multihop_paths(self) -> None:
+    def test_catalog_graph_covers_all_25_plugins_stage0_fetch_and_multihop_paths(self) -> None:
         self.assertTrue(CATALOG_GRAPH.is_file(), "docs/catalog-graph.json must be generated")
         graph = json.loads(CATALOG_GRAPH.read_text(encoding="utf-8"))
-        self.assertEqual(graph["stats"]["pluginNodes"], 24)
-        self.assertGreater(graph["stats"]["totalEdges"], 40)
+        self.assertEqual(graph["stats"]["pluginNodes"], 25)
+        self.assertEqual(graph["stats"]["wrapperNodes"], 14)
+        self.assertGreater(graph["stats"]["totalEdges"], 100)
 
-        # Verify multi-hop path: wrapper:nf-core/sarek -> plugin:genomics -> plugin:immunoinformatics
+        # Verify Stage 0 -> Stage 1 -> Stage 2 multi-hop transitions
         adj: dict[str, set[str]] = {}
         for e in graph["edges"]:
             adj.setdefault(e["from"], set()).add(e["to"])
+
+        # Stage 0 public accession downloaders -> upstream workflows -> downstream plugins
+        self.assertIn("wrapper:nf-core/rnaseq", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/quantms", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("plugin:proteomics", adj["wrapper:nf-core/quantms"])
+        self.assertIn("wrapper:nf-core/scrnaseq", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("wrapper:nf-core/sarek", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:computational-pathology", adj["wrapper:local/wsi-tiling"])
+
+        # Existing cross-plugin chains
         self.assertIn("plugin:genomics", adj["wrapper:nf-core/sarek"])
         self.assertIn("plugin:immunoinformatics", adj["plugin:genomics"])
         self.assertIn("plugin:mendelian-randomization", adj["plugin:statistical-genetics"])
         self.assertIn("plugin:molecular-cloning", adj["plugin:protein-design"])
         self.assertIn("plugin:wetlab-assay", adj["plugin:molecular-cloning"])
+        self.assertIn("plugin:spatial-transcriptomics", adj["plugin:computational-pathology"])
 
 
 if __name__ == "__main__":

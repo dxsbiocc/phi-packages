@@ -2,9 +2,21 @@
   "schemaVersion": "1.0.0",
   "generatedBy": "scripts/build-catalog-graph.mjs",
   "edamVocabulary": {
+    "ACCESSION_LIST": {
+      "edam": "data:2091",
+      "label": "Public repository accession identifiers (SRA/ENA/GEO/DDBJ/PRIDE)"
+    },
     "FASTQ": {
       "edam": "format:1930",
       "label": "FASTQ sequencing reads"
+    },
+    "MS_RAW": {
+      "edam": "format:3245",
+      "label": "Mass spectrometry raw/peak files & SDRF metadata"
+    },
+    "WSI_IMAGE": {
+      "edam": "format:3547",
+      "label": "Whole-slide pathology image (DICOM/OME-TIFF/SVS)"
     },
     "BAM": {
       "edam": "format:2572",
@@ -68,17 +80,17 @@
     }
   },
   "stats": {
-    "totalNodes": 29,
-    "pluginNodes": 24,
-    "wrapperNodes": 5,
-    "totalEdges": 174
+    "totalNodes": 39,
+    "pluginNodes": 25,
+    "wrapperNodes": 14,
+    "totalEdges": 318
   },
   "nodes": [
     {
       "id": "plugin:bulk-rna-seq",
       "kind": "plugin",
       "pluginId": "bulk-rna-seq",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "toolPrefix": "rna",
       "inputs": [
         "COUNTS_MATRIX",
@@ -94,7 +106,7 @@
       "id": "plugin:chromatin-profiling",
       "kind": "plugin",
       "pluginId": "chromatin-profiling",
-      "version": "0.4.0",
+      "version": "1.0.0",
       "toolPrefix": "chip",
       "inputs": [
         "BAM",
@@ -110,7 +122,7 @@
       "id": "plugin:clinical",
       "kind": "plugin",
       "pluginId": "clinical",
-      "version": "0.2.1",
+      "version": "2.0.0",
       "toolPrefix": "clin",
       "inputs": [
         "CLINICAL_TABLE",
@@ -126,7 +138,7 @@
       "id": "plugin:clinical-germline",
       "kind": "plugin",
       "pluginId": "clinical-germline",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "toolPrefix": "germ",
       "inputs": [
         "VCF"
@@ -137,10 +149,26 @@
       ]
     },
     {
+      "id": "plugin:computational-pathology",
+      "kind": "plugin",
+      "pluginId": "computational-pathology",
+      "version": "0.3.0",
+      "toolPrefix": "path",
+      "inputs": [
+        "WSI_IMAGE",
+        "SINGLE_CELL_OBJ"
+      ],
+      "outputs": [
+        "SINGLE_CELL_OBJ",
+        "CLINICAL_TABLE",
+        "FIGURE_ARTIFACT"
+      ]
+    },
+    {
       "id": "plugin:crispr",
       "kind": "plugin",
       "pluginId": "crispr",
-      "version": "0.2.1",
+      "version": "1.0.0",
       "toolPrefix": "crispr",
       "inputs": [
         "FASTQ",
@@ -155,7 +183,7 @@
       "id": "plugin:drug-discovery",
       "kind": "plugin",
       "pluginId": "drug-discovery",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "toolPrefix": "chem",
       "inputs": [
         "PROTEIN_FASTA",
@@ -170,7 +198,7 @@
       "id": "plugin:genomics",
       "kind": "plugin",
       "pluginId": "genomics",
-      "version": "0.4.1",
+      "version": "2.0.0",
       "toolPrefix": "gen",
       "inputs": [
         "VCF",
@@ -187,7 +215,7 @@
       "id": "plugin:immunoinformatics",
       "kind": "plugin",
       "pluginId": "immunoinformatics",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "toolPrefix": "imm",
       "inputs": [
         "CLONALITY_TABLE",
@@ -203,7 +231,7 @@
       "id": "plugin:literature-library",
       "kind": "plugin",
       "pluginId": "literature-library",
-      "version": "0.7.3",
+      "version": "1.0.0",
       "toolPrefix": "lit",
       "inputs": [
         "LITERATURE_BIB"
@@ -216,7 +244,7 @@
       "id": "plugin:mendelian-randomization",
       "kind": "plugin",
       "pluginId": "mendelian-randomization",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "toolPrefix": "mr",
       "inputs": [
         "GWAS_SUMSTATS"
@@ -230,7 +258,7 @@
       "id": "plugin:metabolomics",
       "kind": "plugin",
       "pluginId": "metabolomics",
-      "version": "0.4.1",
+      "version": "1.0.0",
       "toolPrefix": "mb",
       "inputs": [
         "COUNTS_MATRIX"
@@ -244,7 +272,7 @@
       "id": "plugin:metagenomics",
       "kind": "plugin",
       "pluginId": "metagenomics",
-      "version": "0.3.3",
+      "version": "2.0.0",
       "toolPrefix": "mg",
       "inputs": [
         "FASTQ",
@@ -260,7 +288,7 @@
       "id": "plugin:methylation",
       "kind": "plugin",
       "pluginId": "methylation",
-      "version": "0.1.3",
+      "version": "2.0.0",
       "toolPrefix": "meth",
       "inputs": [
         "COUNTS_MATRIX"
@@ -274,7 +302,7 @@
       "id": "plugin:molecular-cloning",
       "kind": "plugin",
       "pluginId": "molecular-cloning",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "toolPrefix": "mc",
       "inputs": [
         "PROTEIN_FASTA",
@@ -289,7 +317,7 @@
       "id": "plugin:multi-omics",
       "kind": "plugin",
       "pluginId": "multi-omics",
-      "version": "0.3.0",
+      "version": "2.0.0",
       "toolPrefix": "mo",
       "inputs": [
         "COUNTS_MATRIX",
@@ -305,7 +333,7 @@
       "id": "plugin:pharmacogenomics",
       "kind": "plugin",
       "pluginId": "pharmacogenomics",
-      "version": "0.3.0",
+      "version": "1.0.0",
       "toolPrefix": "pgx",
       "inputs": [
         "VCF",
@@ -321,7 +349,7 @@
       "id": "plugin:protein-design",
       "kind": "plugin",
       "pluginId": "protein-design",
-      "version": "0.2.1",
+      "version": "2.0.0",
       "toolPrefix": "pd",
       "inputs": [
         "PROTEIN_FASTA"
@@ -335,7 +363,7 @@
       "id": "plugin:proteomics",
       "kind": "plugin",
       "pluginId": "proteomics",
-      "version": "0.4.1",
+      "version": "2.0.0",
       "toolPrefix": "prot",
       "inputs": [
         "COUNTS_MATRIX"
@@ -349,7 +377,7 @@
       "id": "plugin:single-cell",
       "kind": "plugin",
       "pluginId": "single-cell",
-      "version": "1.1.0",
+      "version": "2.0.0",
       "toolPrefix": "sc",
       "inputs": [
         "COUNTS_MATRIX",
@@ -366,7 +394,7 @@
       "id": "plugin:single-cell-atac",
       "kind": "plugin",
       "pluginId": "single-cell-atac",
-      "version": "0.3.0",
+      "version": "1.0.0",
       "toolPrefix": "scatac",
       "inputs": [
         "SINGLE_CELL_OBJ",
@@ -382,7 +410,7 @@
       "id": "plugin:spatial-transcriptomics",
       "kind": "plugin",
       "pluginId": "spatial-transcriptomics",
-      "version": "0.4.0",
+      "version": "1.0.0",
       "toolPrefix": "st",
       "inputs": [
         "SINGLE_CELL_OBJ",
@@ -398,7 +426,7 @@
       "id": "plugin:statistical-genetics",
       "kind": "plugin",
       "pluginId": "statistical-genetics",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "toolPrefix": "gwas",
       "inputs": [
         "GWAS_SUMSTATS",
@@ -413,7 +441,7 @@
       "id": "plugin:visualization",
       "kind": "plugin",
       "pluginId": "visualization",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "toolPrefix": "viz",
       "inputs": [
         "DE_TABLE",
@@ -429,7 +457,7 @@
       "id": "plugin:wetlab-assay",
       "kind": "plugin",
       "pluginId": "wetlab-assay",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "toolPrefix": "wa",
       "inputs": [
         "GENBANK_CONSTRUCT",
@@ -441,6 +469,27 @@
       ]
     },
     {
+      "id": "wrapper:nf-core/fetchngs",
+      "kind": "wrapper",
+      "inputs": [
+        "ACCESSION_LIST"
+      ],
+      "outputs": [
+        "FASTQ",
+        "MS_RAW"
+      ]
+    },
+    {
+      "id": "wrapper:local/sra-fastq-fetch",
+      "kind": "wrapper",
+      "inputs": [
+        "ACCESSION_LIST"
+      ],
+      "outputs": [
+        "FASTQ"
+      ]
+    },
+    {
       "id": "wrapper:nf-core/rnaseq",
       "kind": "wrapper",
       "inputs": [
@@ -448,6 +497,18 @@
       ],
       "outputs": [
         "BAM",
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/rnafusion",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ",
+        "BAM"
+      ],
+      "outputs": [
+        "VCF",
         "COUNTS_MATRIX"
       ]
     },
@@ -493,6 +554,68 @@
       "outputs": [
         "BAM",
         "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/chipseq",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ"
+      ],
+      "outputs": [
+        "BAM",
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/methylseq",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ"
+      ],
+      "outputs": [
+        "BAM",
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/ampliseq",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ"
+      ],
+      "outputs": [
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/mag",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ"
+      ],
+      "outputs": [
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/quantms",
+      "kind": "wrapper",
+      "inputs": [
+        "MS_RAW"
+      ],
+      "outputs": [
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:local/wsi-tiling",
+      "kind": "wrapper",
+      "inputs": [
+        "WSI_IMAGE"
+      ],
+      "outputs": [
+        "WSI_IMAGE"
       ]
     }
   ],
@@ -873,6 +996,76 @@
     },
     {
       "from": "plugin:clinical-germline",
+      "to": "plugin:visualization",
+      "types": [
+        "CLINICAL_TABLE"
+      ],
+      "edam": [
+        "data:3671"
+      ]
+    },
+    {
+      "from": "plugin:computational-pathology",
+      "to": "plugin:clinical",
+      "types": [
+        "CLINICAL_TABLE"
+      ],
+      "edam": [
+        "data:3671"
+      ]
+    },
+    {
+      "from": "plugin:computational-pathology",
+      "to": "plugin:multi-omics",
+      "types": [
+        "CLINICAL_TABLE"
+      ],
+      "edam": [
+        "data:3671"
+      ]
+    },
+    {
+      "from": "plugin:computational-pathology",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "CLINICAL_TABLE"
+      ],
+      "edam": [
+        "data:3671"
+      ]
+    },
+    {
+      "from": "plugin:computational-pathology",
+      "to": "plugin:single-cell",
+      "types": [
+        "SINGLE_CELL_OBJ"
+      ],
+      "edam": [
+        "data:3112+sc"
+      ]
+    },
+    {
+      "from": "plugin:computational-pathology",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "SINGLE_CELL_OBJ"
+      ],
+      "edam": [
+        "data:3112+sc"
+      ]
+    },
+    {
+      "from": "plugin:computational-pathology",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "SINGLE_CELL_OBJ"
+      ],
+      "edam": [
+        "data:3112+sc"
+      ]
+    },
+    {
+      "from": "plugin:computational-pathology",
       "to": "plugin:visualization",
       "types": [
         "CLINICAL_TABLE"
@@ -1387,6 +1580,16 @@
     },
     {
       "from": "plugin:single-cell",
+      "to": "plugin:computational-pathology",
+      "types": [
+        "SINGLE_CELL_OBJ"
+      ],
+      "edam": [
+        "data:3112+sc"
+      ]
+    },
+    {
+      "from": "plugin:single-cell",
       "to": "plugin:crispr",
       "types": [
         "COUNTS_MATRIX"
@@ -1535,6 +1738,16 @@
     },
     {
       "from": "plugin:single-cell-atac",
+      "to": "plugin:computational-pathology",
+      "types": [
+        "SINGLE_CELL_OBJ"
+      ],
+      "edam": [
+        "data:3112+sc"
+      ]
+    },
+    {
+      "from": "plugin:single-cell-atac",
       "to": "plugin:multi-omics",
       "types": [
         "DE_TABLE"
@@ -1595,6 +1808,16 @@
     },
     {
       "from": "plugin:spatial-transcriptomics",
+      "to": "plugin:computational-pathology",
+      "types": [
+        "SINGLE_CELL_OBJ"
+      ],
+      "edam": [
+        "data:3112+sc"
+      ]
+    },
+    {
+      "from": "plugin:spatial-transcriptomics",
       "to": "plugin:multi-omics",
       "types": [
         "DE_TABLE"
@@ -1651,6 +1874,236 @@
       ],
       "edam": [
         "data:3914"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "plugin:crispr",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "plugin:metagenomics",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/rnaseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/sarek",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/scrnaseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/atacseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/chipseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/methylseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/ampliseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/mag",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/quantms",
+      "types": [
+        "MS_RAW"
+      ],
+      "edam": [
+        "format:3245"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "plugin:crispr",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "plugin:metagenomics",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/rnaseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/sarek",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/scrnaseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/atacseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/chipseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/methylseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/ampliseq",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/mag",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
       ]
     },
     {
@@ -1817,6 +2270,16 @@
     },
     {
       "from": "wrapper:nf-core/rnaseq",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnaseq",
       "to": "wrapper:nf-core/sarek",
       "types": [
         "BAM"
@@ -1827,6 +2290,208 @@
     },
     {
       "from": "wrapper:nf-core/rnaseq",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:clinical-germline",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:genomics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:immunoinformatics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "VCF",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "format:3016",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:statistical-genetics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -1898,6 +2563,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/sarek",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
       "from": "wrapper:local/differential-expression",
       "to": "plugin:bulk-rna-seq",
       "types": [
@@ -1965,6 +2640,16 @@
       ],
       "edam": [
         "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/scrnaseq",
+      "to": "plugin:computational-pathology",
+      "types": [
+        "SINGLE_CELL_OBJ"
+      ],
+      "edam": [
+        "data:3112+sc"
       ]
     },
     {
@@ -2267,6 +2952,16 @@
     },
     {
       "from": "wrapper:nf-core/atacseq",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/atacseq",
       "to": "wrapper:nf-core/sarek",
       "types": [
         "BAM"
@@ -2283,6 +2978,880 @@
       ],
       "edam": [
         "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "BAM",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "format:2572",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:genomics",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "wrapper:nf-core/sarek",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/chipseq",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "BAM",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "format:2572",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:genomics",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "wrapper:nf-core/sarek",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/methylseq",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/ampliseq",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/mag",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/quantms",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:local/wsi-tiling",
+      "to": "plugin:computational-pathology",
+      "types": [
+        "WSI_IMAGE"
+      ],
+      "edam": [
+        "format:3547"
       ]
     }
   ]

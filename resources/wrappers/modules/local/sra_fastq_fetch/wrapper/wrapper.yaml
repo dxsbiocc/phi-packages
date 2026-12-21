@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md.
 id: local/modules/sra-fastq-fetch
 name: SRA / ENA FASTQ Bulk Fetch (Resumable Multi-Mirror)
-summary: Download & verify raw sequencing reads (FASTQ.gz) for GEO/SRA/ENA accessions (GSE/SRP/PRJNA/SRR/ERR) with ENA HTTPS, AWS S3 ODP, and NCBI prefetch fallback, 10x --include-technical support, resume, and samplesheet output. Bulk read download only; not for genome assemblies or metadata-only queries.
+summary: Download and verify FASTQ.gz reads for GEO/SRA/ENA accessions with ENA HTTPS, AWS S3 ODP, and NCBI prefetch failover, HTTP Range resume, 10x index-skip pairing, and nf-core-compliant samplesheet.csv output. Not for genome assemblies or PRIDE MS raw data (use nf-core/workflows/fetchngs for PXD).
 params:
   id:
     kind: option
@@ -13,12 +13,59 @@ params:
     kind: option
     type: string
     required: false
-    description: Comma, semicolon, or whitespace-separated GEO/SRA/ENA accessions (GSE/GSM/PRJNA/PRJEB/PRJDB/SRP/ERP/DRP/SRX/ERX/DRX/SRR/ERR/DRR).
+    description: Comma, semicolon, or whitespace-separated GEO/SRA/ENA accessions (GSE/GSM/PRJNA/PRJEB/PRJDB/SRP/ERP/DRP/SRX/ERX/DRX/SRS/SAMN/SRR/ERR/DRR).
   accessions_file:
     kind: input
     type: file
     required: false
     description: Optional txt/csv/tsv file listing accessions (one per line or column named accession/run_accession/srr/id).
+  target_pipeline:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - generic
+      - rnaseq
+      - rna-seq
+      - rnafusion
+      - scrnaseq
+      - sarek
+      - atacseq
+      - chipseq
+      - methylseq
+      - ampliseq
+      - mag
+      - taxprofiler
+    description: Downstream nf-core pipeline schema to format samplesheet.csv columns and constraints for.
+  strandedness:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - auto
+      - forward
+      - reverse
+      - unstranded
+      - unknown
+    description: Strandedness column value when target_pipeline is rnaseq or rnafusion.
+  sample_id_by:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - sample
+      - experiment
+      - run
+      - alias
+    description: Metadata level for the samplesheet sample column (sample merges multi-lane technical replicates).
+  path_mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - absolute
+      - basename
+    description: Write resolved published paths (absolute, required by nf-schema exists checks) or bare filenames (basename) in samplesheet.csv.
   source_priority:
     kind: option
     type: string

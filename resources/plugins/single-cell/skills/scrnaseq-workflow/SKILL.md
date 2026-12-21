@@ -2,10 +2,11 @@
 name: scrnaseq-workflow
 description: >-
   Orchestrate upstream single-cell RNA-seq raw-read processing via Nextflow
-  wrappers (reference genome provisioning via local/modules/reference-genome-fetch,
-  FASTQ alignment and UMI quantification via nf-core/workflows/scrnaseq) and route
-  count matrices or .h5ad objects to scrnaseq-preprocess, scrnaseq-annotation-dge,
-  or scrnaseq-downstream.
+  wrappers (public 10x/SRA FASTQ downloading via local/modules/sra-fastq-fetch
+  or nf-core/workflows/fetchngs, reference genome provisioning via
+  local/modules/reference-genome-fetch, and FASTQ alignment/UMI quantification
+  via nf-core/workflows/scrnaseq) and route count matrices or .h5ad objects to
+  scrnaseq-preprocess, scrnaseq-annotation-dge, or scrnaseq-downstream.
 phi:
   attachTo:
     - SingleCell
@@ -13,15 +14,36 @@ phi:
 
 # Role & Scope
 
-You orchestrate upstream scRNA-seq raw-read processing (`FASTQ` → reference genome + 10x / STARsolo / Cell Ranger UMI count matrices or `.h5ad`) via Nextflow wrappers, then hand off verified outputs to the three focused Scanpy skills (`scrnaseq-preprocess`, `scrnaseq-annotation-dge`, `scrnaseq-downstream`).
+You orchestrate upstream scRNA-seq raw-read processing (`Accession` → `FASTQ` → reference genome + 10x / STARsolo / Cell Ranger UMI count matrices or `.h5ad`) via Nextflow wrappers, then hand off verified outputs to the three focused Scanpy skills (`scrnaseq-preprocess`, `scrnaseq-annotation-dge`, `scrnaseq-downstream`).
 
 # Wrappers & Downstream Handoff
 
 | Wrapper / Target | Purpose | Jump |
 | --- | --- | --- |
+| `local/modules/sra-fastq-fetch` | Resumable multi-mirror 10x/SRA FASTQ download (`include_technical: true`, automatic 8–10 bp `I1` index-read skip, `scrnaseq` `samplesheet.csv`) | [Usage](#stage-0-public-single-cell-fastq-download) |
+| `nf-core/workflows/fetchngs` | Per-run HPC fan-out download (`download_method: "sratools"` for 3-file 10x runs, `--skip_download` preview, or `--dbgap_key`) | [Usage](#stage-0-public-single-cell-fastq-download) |
 | `local/modules/reference-genome-fetch` | Fetch standardized FASTA & GTF (GENCODE `hg38`/`mm10` or NCBI `GCF_*`) | [Usage](#localmodulesreference-genome-fetch) |
 | `nf-core/workflows/scrnaseq` | FASTQ QC, barcode/UMI processing & alignment (`STARsolo`, `Cell Ranger`, `alevin-fry`, `kallisto`) | [Usage](#nf-coreworkflowsscrnaseq) |
 | Downstream Skills | `scrnaseq-preprocess` → `scrnaseq-annotation-dge` → `scrnaseq-downstream` | [Routing](#downstream-routing) |
+
+---
+
+## Stage 0: Public Single-Cell FASTQ Download
+
+### When to Use
+- Starting from public `GSE*`, `GSM*`, `PRJNA*`, `SRP*`, or `SRR*` accessions where raw 10x/Drop-seq/Smart-seq `FASTQ.gz` reads are required.
+- Prefer `local/modules/sra-fastq-fetch` for 10x Chromium SRA runs: it passes `--include-technical` during `.sra` conversion and automatically skips short `≤14 bp` `I1` sample-index files so `fastq_1` (barcode + UMI `R1`) and `fastq_2` (cDNA `R2`) pair accurately. Use `nf-core/workflows/fetchngs` (`download_method: "sratools"`) for large HPC Slurm cohorts or dbGaP datasets.
+
+### How to Use
+```text
+1. wrapper_inspect(id="local/modules/sra-fastq-fetch")
+2. wrapper_plan_run / wrapper_run:
+   - accessions: "GSE123456"
+   - target_pipeline: "scrnaseq"
+   - include_technical: true
+   - sample_id_by: "sample"
+   - outdir: "<project>/data/fastq"
+```
 
 ---
 
@@ -51,7 +73,7 @@ Verify `genome.fa` and `genes.gtf` exist in `outdir` after `wrapper_wait`.
 - Run `compute-preflight` (`scripts/check_resources.py`) first whenever raw FASTQ exceeds 5 GB.
 
 ### How to Use
-1. Prepare `samplesheet.csv`:
+1. Use the `samplesheet.csv` emitted by Stage 0 (`<project>/data/fastq/samplesheet.csv`) or prepare `samplesheet.csv` manually:
    ```csv
    sample,fastq_1,fastq_2,expected_cells
    CTRL_1,/data/CTRL_1_R1.fastq.gz,/data/CTRL_1_R2.fastq.gz,5000

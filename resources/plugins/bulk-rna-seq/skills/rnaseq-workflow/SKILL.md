@@ -1,11 +1,13 @@
 ---
 name: rnaseq-workflow
 description: >-
-  Orchestrate upstream bulk RNA-seq processing via Nextflow wrappers (reference
-  genome provisioning via local/modules/reference-genome-fetch, FASTQ QC,
-  alignment and quantification via nf-core/workflows/rna-seq, and alternative
-  splicing quantification via local/workflows/rnasplice) and route downstream
-  matrices to rnaseq-preprocess, rnaseq-de-enrichment, or rnaseq-downstream.
+  Orchestrate upstream bulk RNA-seq processing via Nextflow wrappers (public
+  FASTQ downloading via local/modules/sra-fastq-fetch or
+  nf-core/workflows/fetchngs, reference genome provisioning via
+  local/modules/reference-genome-fetch, alignment and quantification via
+  nf-core/workflows/rna-seq, and splicing quantification via
+  local/workflows/rnasplice) and route downstream matrices to rnaseq-preprocess,
+  rnaseq-de-enrichment, or rnaseq-downstream.
 phi:
   attachTo:
     - BulkRnaSeq
@@ -13,16 +15,47 @@ phi:
 
 # Role & Scope
 
-You orchestrate upstream bulk RNA-seq raw-read processing (`FASTQ`/`BAM` → reference files, gene/transcript quantifications, or splicing event tables) via Nextflow wrappers, then hand off verified outputs to downstream skills (`rnaseq-preprocess`, `rnaseq-de-enrichment`, `rnaseq-downstream`).
+You orchestrate upstream bulk RNA-seq raw-read processing (`Accession` → `FASTQ`/`BAM` → reference files, gene/transcript quantifications, or splicing event tables) via Nextflow wrappers, then hand off verified outputs to downstream skills (`rnaseq-preprocess`, `rnaseq-de-enrichment`, `rnaseq-downstream`).
 
 # Wrappers & Downstream Handoff
 
 | Wrapper / Target | Purpose | Jump |
 | --- | --- | --- |
+| `local/modules/sra-fastq-fetch` | Resumable multi-mirror (`ENA HTTPS → AWS S3 ODP → NCBI`) FASTQ download for `GSE`/`SRP`/`PRJNA`/`SRR` with `rnaseq`-compliant `samplesheet.csv` | [Usage](#stage-0-public-fastq-download) |
+| `nf-core/workflows/fetchngs` | Per-run HPC fan-out download for large cohorts, `--skip_download` metadata previews, custom `--sample_names`, or dbGaP (`--dbgap_key`) | [Usage](#stage-0-public-fastq-download) |
 | `local/modules/reference-genome-fetch` | Fetch standardized FASTA, GTF & `tx2gene.tsv` (GENCODE `hg38`/`mm10` or NCBI `GCF_*`) | [Usage](#localmodulesreference-genome-fetch) |
 | `nf-core/workflows/rna-seq` | FASTQ QC, alignment & gene/isoform quantification (STAR/Salmon/HISAT2 + MultiQC) | [Usage](#nf-coreworkflowsrna-seq) |
 | `local/workflows/rnasplice` | Upstream alternative splicing quantification (`rMATS` prep + `SUPPA2` PSI/diffSplice) | [Usage](#localworkflowsrnasplice) |
 | Downstream Skills | `rnaseq-preprocess` → `rnaseq-de-enrichment` → `rnaseq-downstream` | [Routing](#downstream-routing) |
+
+---
+
+## Stage 0: Public FASTQ Download
+
+### When to Use
+- The user provides public accessions (`GSE*`, `GSM*`, `PRJNA*`, `SRP*`, `SRX*`, `SRR*`, `ERR*`, `DRR*`) and needs raw `FASTQ.gz` reads rather than processed GEO Series Matrix tables (`rna_geo_import.R`).
+- **Default local / poor-network route (`local/modules/sra-fastq-fetch`)**: automatic three-mirror failover, HTTP `Range` resume, direct `GSE*` expansion, and direct `target_pipeline: "rnaseq"` `samplesheet.csv` emission.
+- **HPC / large-cohort / dbGaP route (`nf-core/workflows/fetchngs`)**: per-run Slurm fan-out, `--skip_download: true` dry-run metadata verification, `--sample_names` renaming templates, or controlled-access `--dbgap_key` (`cart.jwt`).
+
+### How to Use
+```text
+# Option A: Resumable multi-mirror fetch (local / small-to-medium cohorts)
+1. wrapper_inspect(id="local/modules/sra-fastq-fetch")
+2. wrapper_plan_run / wrapper_run:
+   - accessions: "GSE123456"        # or comma-separated SRR/GSM/PRJNA, or accessions_file
+   - target_pipeline: "rnaseq"      # emits sample,fastq_1,fastq_2,strandedness with resolved paths
+   - strandedness: "auto"
+   - sample_id_by: "sample"         # groups multi-lane technical replicates by biological sample
+   - outdir: "<project>/data/fastq"
+
+# Option B: nf-core/fetchngs v2.0.0 (HPC cohorts / metadata preview / dbGaP)
+1. wrapper_inspect(id="nf-core/workflows/fetchngs")
+2. wrapper_plan_run / wrapper_run:
+   - input: "<project>/ids.csv"     # one accession per line
+   - nf_core_pipeline: "rnaseq"
+   - nf_core_rnaseq_strandedness: "auto"
+   - outdir: "<project>/data/fetchngs"
+```
 
 ---
 
@@ -52,7 +85,7 @@ Verify `genome.fa`, `genes.gtf`, and `tx2gene.tsv` exist in `outdir` after `wrap
 - Run `compute-preflight` (`scripts/check_resources.py`) first whenever raw FASTQ/BAM exceeds 5 GB.
 
 ### How to Use
-1. Prepare `samplesheet.csv` (leave `fastq_2` empty for single-end; use `auto` if strandedness is unknown):
+1. Use the `samplesheet.csv` emitted by Stage 0 (`<project>/data/fastq/samplesheet.csv` or `<project>/data/fetchngs/ngs/samplesheet/samplesheet.csv`), or prepare one manually (leave `fastq_2` empty for single-end; use `auto` if strandedness is unknown):
    ```csv
    sample,fastq_1,fastq_2,strandedness
    CTRL_1,/data/CTRL_1_R1.fastq.gz,/data/CTRL_1_R2.fastq.gz,auto

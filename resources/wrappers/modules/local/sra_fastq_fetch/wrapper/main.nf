@@ -8,6 +8,10 @@ include { SRA_FASTQ_FETCH } from '../main.nf'
 params.id                = ''
 params.accessions        = ''
 params.accessions_file   = null
+params.target_pipeline   = 'generic'
+params.strandedness      = 'auto'
+params.sample_id_by      = 'sample'
+params.path_mode         = 'absolute'
 params.source_priority   = 'ena_first'
 params.max_concurrent    = 2
 params.threads           = 4
@@ -22,6 +26,7 @@ workflow {
     def runId = params.id ?: (params.accessions ? params.accessions.toString().split(/[\s,;]+/)[0] : 'sra_fastq')
     def accFile = params.accessions_file ? file(params.accessions_file, checkIfExists: true) : []
     def existDir = params.existing_dir ? file(params.existing_dir, checkIfExists: true) : []
+    def publishedDir = file(params.outdir).toAbsolutePath().toString()
 
     ch_input = Channel.of(
         tuple(
@@ -39,6 +44,11 @@ workflow {
         params.threads != null ? params.threads : 4,
         params.include_technical != null ? params.include_technical : true,
         params.verify_gzip != null ? params.verify_gzip : true,
-        params.max_retries != null ? params.max_retries : 5
+        params.max_retries != null ? params.max_retries : 5,
+        params.target_pipeline ?: 'generic',
+        params.strandedness ?: 'auto',
+        params.sample_id_by ?: 'sample',
+        params.path_mode ?: 'absolute',
+        publishedDir
     )
 }
