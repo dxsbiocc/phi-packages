@@ -140,7 +140,7 @@ Verify `mirna_quant/mirtop/mirna.tsv` (features × samples raw counts, ready for
    - quantification_method: "bambu"          # 'bambu' or 'stringtie2' (DNA requires skip_quantification: true)
    - outdir: "<project>/results/nfcore_nanoseq"
 ```
-Verify `bambu/counts_gene.txt`, `bambu/counts_transcript.txt`, `bambu/extended_annotations.gtf` (or `stringtie2/featureCounts/*`), `jaffal/*`, `rna_modifications/*`, and `multiqc/*/multiqc_report.html` after `wrapper_wait`. Pass `bambu/counts_gene.txt` or `counts_transcript.txt` (integer-rounded raw counts) to `rnaseq-preprocess` / `rnaseq-de-enrichment`.
+Verify `bambu/counts_gene.txt`, `bambu/counts_transcript.txt`, `bambu/extended_annotations.gtf` (or `stringtie2/featureCounts/*`), `jaffal/*`, `rna_modifications/*`, and `multiqc/*/multiqc_report.html` after `wrapper_wait`. **Matrix & scope warnings**: (1) `bambu/counts_gene.txt` (`GENEID\t<sample>...`) and `bambu/counts_transcript.txt` (`TXNAME\tGENEID\t<sample>...`, **two** leading ID columns) contain **floating-point EM expected counts**, not pre-rounded integers—always `round()` counts to integers (and drop the extra `GENEID` column for transcript-level matrices) before passing them to `rnaseq-preprocess` / `rnaseq-de-enrichment` (DESeq2/edgeR). (2) `rna_modifications/{nanopolish,xpore,m6anet}` reports **directRNA epitranscriptomic m6A** calls—do **not** route these outputs into `plugin:methylation`, which is strictly for DNA 5mC CpG methylation (`Bismark`/`MethylDackel`/Illumina arrays).
 
 ---
 

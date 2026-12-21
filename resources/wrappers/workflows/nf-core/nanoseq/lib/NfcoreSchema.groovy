@@ -144,8 +144,15 @@ class NfcoreSchema {
 
         Schema schema = SchemaLoader.load(raw_schema)
 
+        // Collect schema boolean param names for Nextflow 26 CLI string-boolean coercion
+        def boolParams = [] as Set
+        for (group in schemaParams) {
+            for (p in group.value['properties']) {
+                if (p.value['type'] == 'boolean') boolParams.add(p.key)
+            }
+        }
         // Clean the parameters
-        def cleanedParams = cleanParameters(params)
+        def cleanedParams = cleanParameters(params, boolParams)
 
         // Convert to JSONObject
         def jsonParams = new JsonBuilder(cleanedParams)
@@ -414,9 +421,15 @@ class NfcoreSchema {
     //
     // Clean and check parameters relative to Nextflow native classes
     //
-    private static Map cleanParameters(params) {
+    private static Map cleanParameters(params, Set boolParams = [] as Set) {
         def new_params = params.getClass().newInstance(params)
         for (p in params) {
+            // Coerce CLI boolean strings ('true'/'false') for boolean schema params
+            if (boolParams.contains(p.key) && p['value'] instanceof CharSequence) {
+                def sv = p['value'].toString().trim().toLowerCase()
+                if (sv == 'true') { new_params.replace(p.key, true); continue }
+                if (sv == 'false') { new_params.remove(p.key); continue }
+            }
             // remove anything evaluating to false
             if (!p['value']) {
                 new_params.remove(p.key)

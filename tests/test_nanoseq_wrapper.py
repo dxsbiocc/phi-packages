@@ -71,6 +71,25 @@ class TestNanoseqWrapper(unittest.TestCase):
         self.assertEqual(params["aligner"], "minimap2")
         self.assertEqual(params["quantification_method"], "bambu")
 
+    def test_bin_shebangs_and_cli_boolean_coercion(self) -> None:
+        import os
+
+        for rel in (
+            "bin/check_samplesheet.py",
+            "bin/create_yml.py",
+            "wrapper/bin/check_samplesheet.py",
+            "wrapper/bin/create_yml.py",
+        ):
+            p = NANO_DIR / rel
+            first_line = p.read_text(encoding="utf-8").splitlines()[0]
+            self.assertEqual(first_line, "#!/usr/bin/env python3", f"Expected python3 shebang in {rel}")
+            self.assertTrue(os.access(p, os.X_OK), f"Expected executable bit (+x) on {rel}")
+
+        for rel in ("lib/NfcoreSchema.groovy", "wrapper/lib/NfcoreSchema.groovy"):
+            groovy = (NANO_DIR / rel).read_text(encoding="utf-8")
+            self.assertIn("boolParams", groovy)
+            self.assertIn("cleanParameters(params, boolParams)", groovy)
+
 
 if __name__ == "__main__":
     unittest.main()
