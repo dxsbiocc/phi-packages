@@ -1469,6 +1469,55 @@ out_dir = Path(args[args.index("--outdir") + 1])
             self.assertIn("accession=SRR990001", ena_queries[0])
             self.assertNotIn("PRJNA999999", ena_queries[0])
 
+    def test_14_nextflow_26_parser_cpu_bounds_and_fasterq_precheck(self):
+        # RT-1: Nextflow 26.10 strict parser rejects inner `def sq = { s -> ... }` invoked via sq(...)
+        main_nf = (WRAPPER_DIR / "main.nf").read_text(encoding="utf-8")
+        self.assertIn("def sq(s)", main_nf)
+        self.assertNotIn("def sq             = {", main_nf)
+        self.assertNotRegex(main_nf, r"def\s+sq\s*=\s*\{")
+
+        # RT-2: wrapper/nextflow.config must bound default CPUs to host availableProcessors()
+        nf_cfg = (WRAPPER_DIR / "wrapper/nextflow.config").read_text(encoding="utf-8")
+        self.assertIn("Runtime.runtime.availableProcessors()", nf_cfg)
+
+        # RT-3: shared utils_nfcore_pipeline must decode versions.yml safely as UTF-8
+        utils_nf = (
+            REPO_ROOT
+            / "resources/wrappers/subworkflows/nf-core/utils_nfcore_pipeline/main.nf"
+        ).read_text(encoding="utf-8")
+        self.assertIn("StandardCharsets.UTF_8", utils_nf)
+
+        # RT-4: fetch_via_aws_s3 must fail fast BEFORE making any HTTP download of .sra when fasterq-dump is absent
+        import unittest.mock
+
+        mod = _load_script_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_path = os.environ.get("PATH", "")
+            empty_bin = Path(tmp) / "empty_bin"
+            empty_bin.mkdir()
+            os.environ["PATH"] = str(empty_bin)
+            try:
+                with unittest.mock.patch(
+                    "urllib.request.urlopen",
+                    side_effect=AssertionError(
+                        "aws_s3 must not open HTTP connection before checking fasterq-dump"
+                    ),
+                ):
+                    with self.assertRaises(FileNotFoundError):
+                        mod.fetch_via_aws_s3(
+                            mod.RunRecord(run_accession="SRR999111"),
+                            outdir=Path(tmp) / "out",
+                            aws_s3_base=mod.DEFAULT_AWS_S3_BASE,
+                            threads=1,
+                            include_technical=True,
+                            verify_gzip=True,
+                            max_retries=1,
+                            retry_base_delay=0.0,
+                            timeout=5.0,
+                        )
+            finally:
+                os.environ["PATH"] = orig_path
+
 
 if __name__ == "__main__":
     unittest.main()

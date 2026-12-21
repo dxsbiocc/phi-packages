@@ -79,7 +79,21 @@ def getWorkflowVersion() {
 //
 def processVersionsFromYAML(yaml_file) {
     def yaml = new org.yaml.snakeyaml.Yaml()
-    def versions = yaml.load(yaml_file).collectEntries { k, v -> [k.tokenize(':')[-1], v] }
+    def raw_text = yaml_file instanceof java.nio.file.Path
+        ? new String(java.nio.file.Files.readAllBytes(yaml_file), java.nio.charset.StandardCharsets.UTF_8)
+        : yaml_file.toString()
+    def safe_lines = raw_text.readLines().collect { line ->
+        def m = (line =~ /^(\s+[^:\s]+:\s+)(.+)$/)
+        if (m.matches()) {
+            def prefix = m.group(1)
+            def val = m.group(2).trim()
+            if (val.contains(': ') && !(val.startsWith('"') || val.startsWith("'"))) {
+                return prefix + '"' + val.split(/\s+/)[0].replace('"', '') + '"'
+            }
+        }
+        return line
+    }.join('\n')
+    def versions = yaml.load(safe_lines).collectEntries { k, v -> [k.tokenize(':')[-1], v] }
     return yaml.dumpAsMap(versions).trim()
 }
 

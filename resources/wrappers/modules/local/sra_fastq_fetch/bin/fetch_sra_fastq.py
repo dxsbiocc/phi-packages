@@ -35,7 +35,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Iterator
 
 
-USER_AGENT = "phi-sra-fastq-fetch/1.1"
+USER_AGENT = os.environ.get("PHI_HTTP_USER_AGENT") or "phi-sra-fastq-fetch/1.1"
 CHUNK_SIZE = 1024 * 1024  # 1 MiB streaming chunks
 
 DEFAULT_ENA_API_BASE = "https://www.ebi.ac.uk/ena/portal/api"
@@ -1282,6 +1282,10 @@ def fetch_via_aws_s3(
     retry_base_delay: float,
     timeout: float,
 ) -> list[dict[str, Any]]:
+    if not shutil.which("fasterq-dump"):
+        raise FileNotFoundError(
+            "fasterq-dump binary not found on PATH (required for aws_s3 / ncbi_prefetch conversion)"
+        )
     run_tmp = outdir / ".tmp" / f"{run.run_accession}_aws_s3"
     run_tmp.mkdir(parents=True, exist_ok=True)
     try:
@@ -1343,6 +1347,10 @@ def fetch_via_ncbi_prefetch(
     if not prefetch_bin:
         raise FileNotFoundError(
             "prefetch binary not found on PATH (required for ncbi_prefetch mirror)"
+        )
+    if not shutil.which("fasterq-dump"):
+        raise FileNotFoundError(
+            "fasterq-dump binary not found on PATH (required for aws_s3 / ncbi_prefetch conversion)"
         )
 
     run_tmp = outdir / ".tmp" / f"{run.run_accession}_ncbi_prefetch"

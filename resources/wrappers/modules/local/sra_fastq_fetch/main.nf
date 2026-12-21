@@ -1,3 +1,7 @@
+def sq(s) {
+    return s == null ? '' : s.toString().replace("'", "'\"'\"'")
+}
+
 process SRA_FASTQ_FETCH {
     tag "$meta.id"
     label 'process_medium'
@@ -33,7 +37,6 @@ process SRA_FASTQ_FETCH {
     task.ext.when == null || task.ext.when
 
     script:
-    def sq             = { s -> s.toString().replace("'", "'\"'\"'") }
     def args           = task.ext.args ?: ''
     def acc_opt        = accessions ? "--accessions '${sq(accessions)}'" : ''
     def acc_file_opt   = accessions_file ? "--accessions_file '${sq(accessions_file)}'" : ''
@@ -79,7 +82,6 @@ process SRA_FASTQ_FETCH {
     def eff_sample_by  = (sample_id_by ?: 'sample').toString()
     def eff_path_mode  = (path_mode ?: 'absolute').toString()
     def eff_ss_dir     = (samplesheet_fastq_dir ?: '').toString()
-    def sq             = { s -> s.toString().replace("'", "'\"'\"'") }
     """
     STUB_PIPELINE='${sq(eff_pipeline)}' \\
     STUB_STRAND='${sq(eff_strand)}' \\
