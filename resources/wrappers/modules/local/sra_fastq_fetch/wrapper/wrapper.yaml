@@ -37,6 +37,7 @@ params:
       - mag
       - taxprofiler
       - raredisease
+      - airrflow
     description: Downstream nf-core pipeline schema to format samplesheet.csv columns and constraints for.
   strandedness:
     kind: option

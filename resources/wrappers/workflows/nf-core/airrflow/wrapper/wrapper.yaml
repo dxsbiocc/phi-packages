@@ -1,0 +1,211 @@
+# Agent-facing wrapper adapter for the vendored nf-core/airrflow v5.1.2 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/airrflow
+name: nf-core/airrflow
+summary: Adaptive Immune Receptor Repertoire (AIRR) BCR/TCR sequencing pipeline using Immcantation (pRESTO, IgBLAST/Change-O, EnchantR, TIgGER, SCOPer, Dowser) for bulk and single-cell amplicon, RACE, 10x V(D)J, and assembled repertoire tables.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: AIRR samplesheet CSV with columns sample_id,subject_id,species,pcr_target_locus,tissue,sex,age,biomaterial_provider,single_cell plus filename_R1/filename_R2 (or filename for assembled input).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for pRESTO reads, V(D)J annotations, QC-filtered AIRR tables, clonal analysis, lineage trees, reports, and MultiQC.
+  mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - fastq
+      - assembled
+    description: Input data mode (fastq for raw reads or assembled for pre-assembled FASTA/AIRR tables).
+  library_generation_method:
+    kind: option
+    type: string
+    required: false
+    description: Sequencing library protocol (e.g. specific_pcr_umi, specific_pcr, dt_5p_race_umi, dt_5p_race, sc_10x_genomics, trust4).
+  cprimers:
+    kind: input
+    type: fasta
+    required: false
+    description: Constant-region primer FASTA file for pRESTO MaskPrimers.
+  vprimers:
+    kind: input
+    type: fasta
+    required: false
+    description: Variable-region primer FASTA file for pRESTO MaskPrimers.
+  race_linker:
+    kind: option
+    type: string
+    required: false
+    description: 5' RACE template-switch oligo linker sequence.
+  umi_length:
+    kind: option
+    type: integer
+    required: false
+    description: UMI barcode length (-1 disables fixed-length extraction).
+  umi_position:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - R1
+      - R2
+    description: Read mate carrying the UMI barcode (default R1).
+  umi_start:
+    kind: option
+    type: integer
+    required: false
+    description: Zero-based start offset of the UMI barcode.
+  cprimer_position:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - R1
+      - R2
+    description: Read mate carrying the constant-region primer (default R1).
+  reference_igblast:
+    kind: input
+    type: file
+    required: false
+    description: IgBLAST germline database archive (zip or directory).
+  reference_fasta:
+    kind: input
+    type: file
+    required: false
+    description: IMGT germline reference FASTA archive (zip or directory).
+  fetch_germlines:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - none
+      - imgt
+      - airrc
+    description: Germline database source to download automatically if local references are omitted.
+  reference_10x:
+    kind: input
+    type: path
+    required: false
+    description: Cell Ranger V(D)J reference directory for 10x single-cell raw FASTQ mode.
+  productive_only:
+    kind: option
+    type: boolean
+    required: false
+    description: Keep only productive V(D)J rearrangements (default true).
+  reassign:
+    kind: option
+    type: boolean
+    required: false
+    description: Reassign V(D)J genes using IgBLAST against the supplied germline reference (default true).
+  skip_alignment_filter:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip post-IgBLAST alignment quality filtering.
+  remove_chimeric:
+    kind: option
+    type: boolean
+    required: false
+    description: Detect and remove chimeric sequences in bulk sequencing mode.
+  detect_contamination:
+    kind: option
+    type: boolean
+    required: false
+    description: Run cross-sample contamination checks in bulk mode.
+  collapseby:
+    kind: option
+    type: string
+    required: false
+    description: Column used to collapse duplicate sequences (default sample_id).
+  cloneby:
+    kind: option
+    type: string
+    required: false
+    description: Column used to group sequences for clonal clustering (default subject_id).
+  crossby:
+    kind: option
+    type: string
+    required: false
+    description: Column used for cross-sample duplication checks (default subject_id).
+  singlecell:
+    kind: option
+    type: string
+    required: false
+    description: Samplesheet column indicating single-cell libraries (default single_cell).
+  clonal_threshold:
+    kind: option
+    type: string
+    required: false
+    description: Distance threshold for clonal definition or auto (default auto).
+  skip_clonal_analysis:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip clonal clustering and repertoire diversity analysis.
+  lineage_trees:
+    kind: option
+    type: boolean
+    required: false
+    description: Reconstruct B-cell clonal lineage trees (Dowser/RAxML/IgPhyML).
+  lineage_tree_builder:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - raxml
+      - igphyml
+      - dnaml
+      - dnapars
+    description: Phylogenetic tree builder used when lineage_trees is true.
+  genotyping:
+    kind: option
+    type: boolean
+    required: false
+    description: Run TIgGER novel allele detection and individual genotyping.
+  skip_report:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip the RMarkdown repertoire comparison report.
+  skip_multiqc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip MultiQC summary report generation.
+  publish_dir_mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - symlink
+      - rellink
+      - link
+      - copy
+      - copyNoFollow
+      - move
+    description: Nextflow workflow output publish mode (default copy).
+outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
+  vdj_annotation_dir:
+    type: directory
+    path: ${outdir}/vdj_annotation
+  qc_filtering_dir:
+    type: directory
+    path: ${outdir}/qc-filtering
+  clonal_analysis_dir:
+    type: directory
+    path: ${outdir}/clonal_analysis
+  presto_dir:
+    type: directory
+    path: ${outdir}/presto
+  multiqc_dir:
+    type: directory
+    path: ${outdir}/multiqc

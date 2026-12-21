@@ -1,0 +1,12 @@
+{
+  "input": null,
+  "outdir": "results/airrflow",
+  "mode": "fastq",
+  "library_generation_method": "specific_pcr_umi",
+  "fetch_germlines": "none",
+  "productive_only": true,
+  "reassign": true,
+  "skip_clonal_analysis": false,
+  "skip_report": false,
+  "skip_multiqc": false
+}

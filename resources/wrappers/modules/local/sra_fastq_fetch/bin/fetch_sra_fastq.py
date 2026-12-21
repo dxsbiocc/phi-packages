@@ -83,6 +83,7 @@ TARGET_PIPELINES = (
     "mag",
     "taxprofiler",
     "raredisease",
+    "airrflow",
 )
 
 SAMPLE_ID_BY_CHOICES = ("sample", "experiment", "run", "alias")
@@ -1706,6 +1707,7 @@ def build_samplesheet_rows(
         "ampliseq",
         "rnafusion",
         "raredisease",
+        "airrflow",
     )
     for idx, (res, sid, (_fq1, fq2)) in enumerate(
         zip(valid_runs, raw_sample_ids, paired_fastqs)
@@ -1809,6 +1811,21 @@ def build_samplesheet_rows(
             "paternal_id",
             "maternal_id",
             "case_id",
+        ]
+        eff_strand = strandedness
+    elif pipeline == "airrflow":
+        columns = [
+            "sample_id",
+            "subject_id",
+            "species",
+            "pcr_target_locus",
+            "tissue",
+            "sex",
+            "age",
+            "biomaterial_provider",
+            "single_cell",
+            "filename_R1",
+            "filename_R2",
         ]
         eff_strand = strandedness
     else:  # generic, scrnaseq, methylseq
@@ -1953,6 +1970,23 @@ def build_samplesheet_rows(
                     "paternal_id": "",
                     "maternal_id": "",
                     "case_id": raredisease_case_id,
+                }
+            )
+        elif pipeline == "airrflow":
+            subject_raw = str(res.get("sample_accession") or "").strip() or sid
+            rows.append(
+                {
+                    "sample_id": sid,
+                    "subject_id": sanitize_identifier(subject_raw, sid),
+                    "species": "human",
+                    "pcr_target_locus": "TR",
+                    "tissue": "NA",
+                    "sex": "NA",
+                    "age": "NA",
+                    "biomaterial_provider": "SRA",
+                    "single_cell": "FALSE",
+                    "filename_R1": fq1,
+                    "filename_R2": fq2,
                 }
             )
         else:

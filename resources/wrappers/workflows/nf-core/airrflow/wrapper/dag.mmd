@@ -1,0 +1,9 @@
+flowchart TD
+  input["samplesheet.csv (FASTQ or assembled AIRR)"] --> qc["FastQC / fastp"]
+  qc --> presto["pRESTO (FilterSeq / MaskPrimers / BuildConsensus / AssemblePairs)"]
+  presto --> igblast["Change-O IgBLAST V(D)J Annotation"]
+  igblast --> filter["QC Filtering (Bulk / Single-Cell EnchantR)"]
+  filter --> clones["Clonal Analysis & Genotyping (SCOPer / TIgGER / SHazaM)"]
+  clones --> trees["Lineage Trees (Dowser / RAxML / IgPhyML)"]
+  clones --> report["Repertoire Report & MultiQC"]
+  filter --> imm["immunoinformatics (imm_repertoire_inspect / imm_diversity)"]

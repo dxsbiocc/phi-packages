@@ -172,7 +172,7 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertTrue(CATALOG_GRAPH.is_file(), "docs/catalog-graph.json must be generated")
         graph = json.loads(CATALOG_GRAPH.read_text(encoding="utf-8"))
         self.assertEqual(graph["stats"]["pluginNodes"], 25)
-        self.assertEqual(graph["stats"]["wrapperNodes"], 16)
+        self.assertEqual(graph["stats"]["wrapperNodes"], 17)
         self.assertGreater(graph["stats"]["totalEdges"], 100)
 
         # Verify Stage 0 -> Stage 1 -> Stage 2 multi-hop transitions

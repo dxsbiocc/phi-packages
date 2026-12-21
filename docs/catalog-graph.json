@@ -80,10 +80,10 @@
     }
   },
   "stats": {
-    "totalNodes": 41,
+    "totalNodes": 42,
     "pluginNodes": 25,
-    "wrapperNodes": 16,
-    "totalEdges": 352
+    "wrapperNodes": 17,
+    "totalEdges": 355
   },
   "nodes": [
     {
@@ -535,6 +535,17 @@
       "outputs": [
         "BAM",
         "VCF"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/airrflow",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ"
+      ],
+      "outputs": [
+        "CLONALITY_TABLE",
+        "TSV"
       ]
     },
     {
@@ -1961,6 +1972,16 @@
     },
     {
       "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/airrflow",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
       "to": "wrapper:nf-core/scrnaseq",
       "types": [
         "FASTQ"
@@ -2092,6 +2113,16 @@
     {
       "from": "wrapper:local/sra-fastq-fetch",
       "to": "wrapper:nf-core/raredisease",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/airrflow",
       "types": [
         "FASTQ"
       ],
@@ -2747,6 +2778,16 @@
       ],
       "edam": [
         "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/airrflow",
+      "to": "plugin:immunoinformatics",
+      "types": [
+        "CLONALITY_TABLE"
+      ],
+      "edam": [
+        "data:3498+ccf"
       ]
     },
     {
