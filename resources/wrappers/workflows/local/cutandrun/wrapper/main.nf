@@ -18,7 +18,15 @@ params.run_align = null
 params.outdir = null
 
 workflow {
-    ch_rows_split = Channel
+    if (!params.samplesheet) {
+        error "Parameter --samplesheet is required."
+    }
+    def caller_val = params.caller ?: 'seacr'
+    if (!(caller_val in ['seacr', 'macs3', 'macs2', 'both'])) {
+        error "Invalid --caller '${caller_val}'. Must be one of: seacr, macs3, macs2, both."
+    }
+
+    ch_rows_split = channel
         .fromPath(params.samplesheet, checkIfExists: true)
         .splitCsv(header: true)
         .multiMap { row ->
@@ -59,13 +67,16 @@ workflow {
         }
 
     ch_index = params.bowtie2_index
-        ? Channel.of(tuple([id: 'index'], file(params.bowtie2_index, checkIfExists: true)))
-        : Channel.empty()
+        ? channel.of(tuple([id: 'index'], file(params.bowtie2_index, checkIfExists: true)))
+        : channel.empty()
 
     ch_fasta = params.fasta
-        ? Channel.of(tuple([id: 'fasta'], file(params.fasta, checkIfExists: true)))
-        : Channel.of(tuple([id: 'none'], []))
+        ? channel.of(tuple([id: 'fasta'], file(params.fasta, checkIfExists: true)))
+        : channel.of(tuple([id: 'none'], []))
 
+    if (params.run_align == true && !params.bowtie2_index) {
+        error "run_align=true requires --bowtie2_index to be provided."
+    }
     def do_align = (params.run_align == true) && (params.bowtie2_index != null)
 
     CUTANDRUN(
@@ -74,7 +85,7 @@ workflow {
         ch_fasta,
         ch_seacr,
         ch_macs2,
-        params.caller ?: 'seacr',
+        caller_val,
         params.seacr_threshold ?: 0.01,
         params.macs2_gsize ?: 'hs',
         do_align

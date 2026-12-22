@@ -74,9 +74,9 @@ workflow PROTEIN_BINDER_DESIGN {
     top_n                      // val: int
 
     main:
-    ch_versions = Channel.empty()
+    ch_versions = channel.empty()
 
-    ch_rfd3_chunks = Channel
+    ch_rfd3_chunks = channel
         .of(0 ..< (n_chunks as int))
         .combine(ch_inputs_json)
         .combine(ch_input_structure)
@@ -160,7 +160,7 @@ workflow PROTEIN_BINDER_DESIGN {
             .collect()
             .map { all_tables -> [[id: design_name], all_tables] }
     } else {
-        ch_foldseek_tsv = Channel.empty()
+        ch_foldseek_tsv = channel.empty()
 
         ch_campaign_tables = SEQ_FOLD_EVAL.out.all_metric_tables
             .flatMap { _meta, table_list -> table_list }

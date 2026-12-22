@@ -45,16 +45,6 @@ params:
     type: string
     required: false
     description: Institutional config description.
-  max_memory:
-    kind: option
-    type: string
-    required: false
-    description: Maximum amount of memory that can be requested for any single job.
-  max_time:
-    kind: option
-    type: string
-    required: false
-    description: Maximum amount of time that can be requested for any single job.
   aligner:
     kind: option
     type: string

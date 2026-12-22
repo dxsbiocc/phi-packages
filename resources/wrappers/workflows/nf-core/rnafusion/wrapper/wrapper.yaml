@@ -28,8 +28,8 @@ params:
   genomes_base:
     kind: option
     type: string
-    required: true
-    description: Path to reference folder
+    required: false
+    description: Path to reference folder (defaults to upstream S3 references if omitted).
   outdir:
     kind: output
     type: path
@@ -39,7 +39,7 @@ params:
     kind: option
     type: string
     required: true
-    description: Comma-delimited list of tools to run
+    description: Comma-delimited list of fusion tools to run (e.g. arriba,starfusion).
   config_profile_name:
     kind: option
     type: string

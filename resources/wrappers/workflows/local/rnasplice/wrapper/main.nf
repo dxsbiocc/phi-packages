@@ -22,11 +22,14 @@ params.suppa_method = null
 params.outdir = null
 
 workflow {
+    if (!params.gtf) {
+        error "Parameter --gtf is required."
+    }
     def run_id = params.id ?: 'rnasplice_run'
-    ch_gtf = Channel.of(tuple([id: run_id], file(params.gtf, checkIfExists: true)))
+    ch_gtf = channel.of(tuple([id: run_id], file(params.gtf, checkIfExists: true)))
 
     ch_bams = params.bam_samplesheet
-        ? Channel.fromPath(params.bam_samplesheet, checkIfExists: true)
+        ? channel.fromPath(params.bam_samplesheet, checkIfExists: true)
             .splitCsv(header: true)
             .map { row ->
                 def meta = [id: row.sample]
@@ -35,18 +38,26 @@ workflow {
                 }
                 tuple(meta, file(row.bam, checkIfExists: true))
             }
-        : Channel.empty()
+        : channel.empty()
 
     ch_tx_cond1 = params.tx_tpm_cond1
-        ? Channel.of(tuple([id: run_id], file(params.tx_tpm_cond1, checkIfExists: true)))
-        : Channel.empty()
+        ? channel.of(tuple([id: run_id], file(params.tx_tpm_cond1, checkIfExists: true)))
+        : channel.empty()
 
     ch_tx_cond2 = params.tx_tpm_cond2
-        ? Channel.of(tuple([id: run_id], file(params.tx_tpm_cond2, checkIfExists: true)))
-        : Channel.empty()
+        ? channel.of(tuple([id: run_id], file(params.tx_tpm_cond2, checkIfExists: true)))
+        : channel.empty()
+
+    if ((params.tx_tpm_cond1 != null) != (params.tx_tpm_cond2 != null)) {
+        error "SUPPA2 requires both --tx_tpm_cond1 and --tx_tpm_cond2 to be provided together."
+    }
 
     def do_rmats = (params.run_rmats != false) && (params.bam_samplesheet != null)
     def do_suppa = (params.run_suppa != false) && (params.tx_tpm_cond1 != null) && (params.tx_tpm_cond2 != null)
+
+    if (!do_rmats && !do_suppa) {
+        error "Neither rMATS nor SUPPA2 has inputs enabled; provide --bam_samplesheet (for rMATS) and/or both --tx_tpm_cond1 and --tx_tpm_cond2 (for SUPPA2)."
+    }
 
     if (do_suppa && file(params.tx_tpm_cond1).name == file(params.tx_tpm_cond2).name) {
         error "SUPPA2 diffSplice requires distinct filenames for --tx_tpm_cond1 and --tx_tpm_cond2 (both named '${file(params.tx_tpm_cond1).name}')."

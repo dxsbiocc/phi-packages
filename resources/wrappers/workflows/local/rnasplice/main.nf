@@ -61,12 +61,16 @@ workflow RNASPLICE {
     condition2_name    // val: string
 
     main:
+    if (condition1_name == condition2_name) {
+        error "condition1_name and condition2_name must be distinct (both set to '${condition1_name}')."
+    }
+
     ch_gtf_val   = ch_gtf.first()
-    ch_rmats     = Channel.empty()
-    ch_mats_jc   = Channel.empty()
-    ch_mats_jcec = Channel.empty()
-    ch_dpsi      = Channel.empty()
-    ch_psi       = Channel.empty()
+    ch_rmats     = channel.empty()
+    ch_mats_jc   = channel.empty()
+    ch_mats_jcec = channel.empty()
+    ch_dpsi      = channel.empty()
+    ch_psi       = channel.empty()
 
     if (run_rmats) {
         ch_bams_split = ch_bams.multiMap { meta, bam ->

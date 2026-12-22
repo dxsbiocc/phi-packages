@@ -30,11 +30,11 @@ workflow CUTANDRUN {
     run_align        // val: boolean
 
     main:
-    ch_bam            = Channel.empty()
-    ch_aligned_macs2  = Channel.empty()
-    ch_aligned_seacr  = Channel.empty()
-    ch_seacr_peaks    = Channel.empty()
-    ch_macs2_peaks    = Channel.empty()
+    ch_bam            = channel.empty()
+    ch_aligned_macs2  = channel.empty()
+    ch_aligned_seacr  = channel.empty()
+    ch_seacr_peaks    = channel.empty()
+    ch_macs2_peaks    = channel.empty()
 
     if (run_align) {
         ch_fasta_val = ch_fasta.first()
@@ -67,6 +67,15 @@ workflow CUTANDRUN {
             ch_aligned_macs2 = ch_bam_split.for_macs2
                 .collect(flat: false)
                 .flatMap { entries ->
+                    def ids = entries.collect { meta, _bam -> meta.id }
+                    if (ids.size() != ids.toSet().size()) {
+                        error "Duplicate sample IDs detected in CUT&RUN aligned samples: ${ids}"
+                    }
+                    entries.each { meta, _bam ->
+                        if (meta.control && meta.control == meta.id) {
+                            error "Sample '${meta.id}' cannot reference itself as its own IgG control."
+                        }
+                    }
                     def by_id = entries.collectEntries { meta, bam -> [(meta.id): bam] }
                     def ctrl_ids = entries.collect { meta, _bam -> meta.control }.findAll { it }.toSet()
                     entries
@@ -92,6 +101,15 @@ workflow CUTANDRUN {
             ch_aligned_seacr = BEDTOOLS_GENOMECOV.out.genomecov
                 .collect(flat: false)
                 .flatMap { entries ->
+                    def ids = entries.collect { meta, _bg -> meta.id }
+                    if (ids.size() != ids.toSet().size()) {
+                        error "Duplicate sample IDs detected in CUT&RUN aligned samples: ${ids}"
+                    }
+                    entries.each { meta, _bg ->
+                        if (meta.control && meta.control == meta.id) {
+                            error "Sample '${meta.id}' cannot reference itself as its own IgG control."
+                        }
+                    }
                     def by_id = entries.collectEntries { meta, bg -> [(meta.id): bg] }
                     def ctrl_ids = entries.collect { meta, _bg -> meta.control }.findAll { it }.toSet()
                     entries

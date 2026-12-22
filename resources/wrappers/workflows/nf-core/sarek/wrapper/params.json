@@ -2,7 +2,6 @@
   "outdir": "results",
   "input": null,
   "fasta": null,
-  "genome": null,
   "step": "mapping",
   "tools": null,
   "aligner": "bwa-mem",

@@ -63,8 +63,16 @@ params.top_n = null
 params.outdir = null
 
 workflow {
-    if (params.predictor == 'alphafold3' && !params.af3_model_dir) {
+    def predictor_val = params.predictor ?: 'boltz2'
+    if (!(predictor_val in ['boltz2', 'alphafold3', 'protenix', 'chai1'])) {
+        error "Invalid --predictor '${predictor_val}'. Must be one of: boltz2, alphafold3, protenix, chai1."
+    }
+    if (predictor_val == 'alphafold3' && !params.af3_model_dir) {
         error "protein-binder-design requires `af3_model_dir` when `predictor` is set to 'alphafold3'."
+    }
+    def n_chunks_val = (params.n_chunks != null ? params.n_chunks : 1) as Integer
+    if (n_chunks_val < 1) {
+        error "Parameter --n_chunks must be >= 1 (got ${n_chunks_val})."
     }
 
     def json_input = params.inputs_json ? file(params.inputs_json, checkIfExists: true) : []
@@ -79,21 +87,21 @@ workflow {
     def ref_file = params.reference ? file(params.reference, checkIfExists: true) : []
 
     PROTEIN_BINDER_DESIGN(
-        Channel.value(json_input),
-        Channel.value(struct_input),
-        Channel.value(rfd3_weights),
-        Channel.value(mpnn_weights),
-        Channel.value(boltz_cache),
-        Channel.value(af3_model),
-        Channel.value(af3_db),
-        Channel.value(protenix_cache),
-        Channel.value(chai1_cache),
-        Channel.value(ref_file),
-        params.predictor ?: 'boltz2',
+        channel.value(json_input),
+        channel.value(struct_input),
+        channel.value(rfd3_weights),
+        channel.value(mpnn_weights),
+        channel.value(boltz_cache),
+        channel.value(af3_model),
+        channel.value(af3_db),
+        channel.value(protenix_cache),
+        channel.value(chai1_cache),
+        channel.value(ref_file),
+        predictor_val,
         params.design_name ?: 'binder_campaign',
         params.contig ?: '',
         params.ligand ?: '',
-        params.n_chunks != null ? params.n_chunks : 1,
+        n_chunks_val,
         params.n_batches,
         params.diffusion_batch_size,
         params.num_timesteps,

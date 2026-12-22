@@ -382,7 +382,7 @@ class TestWorkflowIntegrity(unittest.TestCase):
                 self.assertRegex(wy_text, rf"(?m)^  {re.escape(k)}:\s*$", f"nf-core/{wf_name}/wrapper/wrapper.yaml missing {k}")
 
         # Prevent params.json from clobbering critical non-null upstream schema defaults with null
-        critical_non_null = ("max_memory", "max_time", "igenomes_base", "decontam", "dada_ref_taxonomy")
+        critical_non_null = ("max_memory", "max_time", "igenomes_base", "genomes_base", "decontam", "dada_ref_taxonomy")
         for wf in sorted((WORKFLOWS_ROOT / "nf-core").iterdir()):
             if not wf.is_dir():
                 continue
@@ -393,6 +393,71 @@ class TestWorkflowIntegrity(unittest.TestCase):
                         pj[key],
                         f"nf-core/{wf.name}/wrapper/params.json clobbers upstream default {key} with null",
                     )
+
+    def test_16_no_null_clobber_of_upstream_defaults_and_nf26_channel_syntax(self) -> None:
+        """Generic guard: no wrapper/params.json null-clobbering of upstream nextflow.config defaults; local workflows use lowercase channel.*."""
+        # 1. No nf-core wrapper/params.json may clobber a non-null upstream nextflow.config default with null
+        #    (except 'input', which intentionally clears upstream test-dataset URLs such as in rnafusion).
+        clobbers: list[str] = []
+        for wf in sorted((WORKFLOWS_ROOT / "nf-core").iterdir()):
+            if not wf.is_dir():
+                continue
+            cfg_path = wf / "nextflow.config"
+            pj_path = wf / "wrapper" / "params.json"
+            if not cfg_path.is_file() or not pj_path.is_file():
+                continue
+            cfg_txt = cfg_path.read_text(encoding="utf-8")
+            m = re.search(r"params\s*\{(.*?)\n\}", cfg_txt, re.S)
+            if not m:
+                continue
+            pblock = m.group(1)
+            pj = json.loads(pj_path.read_text(encoding="utf-8"))
+            for key, val in pj.items():
+                if val is not None or key == "input":
+                    continue
+                mc = re.search(rf"^\s*{re.escape(key)}\s*=\s*([^\n/]+)", pblock, re.M)
+                if mc:
+                    cval = mc.group(1).strip()
+                    if cval not in ("null", "''", '""'):
+                        clobbers.append(f"nf-core/{wf.name}[{key}]=null clobbers {cval}")
+        self.assertEqual(clobbers, [], f"params.json null-clobbering detected: {clobbers}")
+
+        # 2. rnafusion should not force tools='all' by default or carry stray wrapper/tests/
+        rnafusion_pj = json.loads((WORKFLOWS_ROOT / "nf-core" / "rnafusion" / "wrapper" / "params.json").read_text(encoding="utf-8"))
+        self.assertNotEqual(rnafusion_pj.get("tools"), "all", "rnafusion default tools must not force 'all'")
+        self.assertFalse((WORKFLOWS_ROOT / "nf-core" / "rnafusion" / "wrapper" / "tests").exists())
+
+        # 3. Local workflows must use Nextflow 26 strict lowercase channel.* factories (including multiline calls)
+        upper_channel_hits: list[str] = []
+        for nf in sorted((WORKFLOWS_ROOT / "local").rglob("*.nf")):
+            txt = nf.read_text(encoding="utf-8")
+            if re.search(r"\bChannel\b", txt):
+                upper_channel_hits.append(str(nf.relative_to(REPO_ROOT)))
+        self.assertEqual(upper_channel_hits, [], f"Deprecated uppercase Channel found in local workflows: {upper_channel_hits}")
+
+        # 4. CUT&RUN bioinformatics guards: --dovetail for short TF fragments, strict SAM flag filtering, fail-fast missing index
+        cr_cfg = (WORKFLOWS_ROOT / "local" / "cutandrun" / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
+        self.assertIn("--dovetail", cr_cfg, "CUT&RUN PE Bowtie2 must enable --dovetail for short TF fragments")
+        self.assertIn("-F 2828", cr_cfg, "CUT&RUN PE SAMTOOLS_VIEW must filter secondary/QC-fail/supplementary reads")
+        self.assertIn("-F 2820", cr_cfg, "CUT&RUN SE SAMTOOLS_VIEW must filter secondary/QC-fail/supplementary reads")
+        cr_wrap = (WORKFLOWS_ROOT / "local" / "cutandrun" / "wrapper" / "main.nf").read_text(encoding="utf-8")
+        self.assertIn("run_align=true requires --bowtie2_index", cr_wrap)
+        self.assertIn("Invalid --caller", cr_wrap)
+
+        # 5. rnasplice fail-fast guards: distinct condition names, paired TPM inputs, non-empty execution mode
+        rs_main = (WORKFLOWS_ROOT / "local" / "rnasplice" / "main.nf").read_text(encoding="utf-8")
+        self.assertIn("condition1_name and condition2_name must be distinct", rs_main)
+        rs_wrap = (WORKFLOWS_ROOT / "local" / "rnasplice" / "wrapper" / "main.nf").read_text(encoding="utf-8")
+        self.assertIn("SUPPA2 requires both --tx_tpm_cond1 and --tx_tpm_cond2", rs_wrap)
+        self.assertIn("Neither rMATS nor SUPPA2 has inputs enabled", rs_wrap)
+
+        # 6. protein_binder_design & cutandrun duplicate/self-control/predictor guards
+        pbd_wrap = (WORKFLOWS_ROOT / "local" / "protein_binder_design" / "wrapper" / "main.nf").read_text(encoding="utf-8")
+        self.assertIn("Invalid --predictor", pbd_wrap)
+        self.assertIn("Parameter --n_chunks must be >= 1", pbd_wrap)
+        cr_main = (WORKFLOWS_ROOT / "local" / "cutandrun" / "main.nf").read_text(encoding="utf-8")
+        self.assertIn("Duplicate sample IDs detected", cr_main)
+        self.assertIn("cannot reference itself as its own IgG control", cr_main)
 
 
 if __name__ == "__main__":

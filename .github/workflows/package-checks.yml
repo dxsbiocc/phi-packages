@@ -42,7 +42,7 @@ jobs:
           done
           for wf in resources/wrappers/workflows/nf-core/*; do
             echo "::group::nextflow lint ${wf}/wrapper"
-            nextflow lint "${wf}/wrapper/nextflow.config"
+            nextflow lint "${wf}/nextflow.config" "${wf}/wrapper/main.nf" "${wf}/wrapper/nextflow.config"
             echo "::endgroup::"
           done
 

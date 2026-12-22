@@ -60,7 +60,7 @@ workflow {
     def agg_script     = file("${projectDir}/../bin/aggregate_cohort_summaries.py", checkIfExists: true)
 
     def seen_ids = Collections.synchronizedSet(new HashSet<String>())
-    ch_slides = Channel
+    ch_slides = channel
         .fromPath(sheet_file)
         .splitCsv(header: true, sep: sep, strip: true)
         .map { row ->
