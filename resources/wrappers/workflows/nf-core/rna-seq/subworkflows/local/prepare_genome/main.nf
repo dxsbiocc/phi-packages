@@ -251,7 +251,7 @@ workflow PREPARE_GENOME {
         else if (fasta_provided) {
             // Build it from scratch if we have FASTA
             channel
-                .from(file(bbsplit_fasta_list, checkIfExists: true))
+                .fromPath(bbsplit_fasta_list, checkIfExists: true)
                 .splitCsv() // Read in 2 column csv file: short_name,path_to_fasta
                 .flatMap { id, fafile -> [ [ 'id', id ], [ 'fasta', file(fafile, checkIfExists: true) ] ] } // Flatten entries to be able to groupTuple by a common key
                 .groupTuple()
@@ -281,7 +281,7 @@ workflow PREPARE_GENOME {
     // manifest are decompressed first (the SortMeRNA v4.3 databases ship as .fasta.gz).
     if (ribo_removal_tool in ['sortmerna', 'bowtie2']) {
         def ribo_db = file(sortmerna_fasta_list)
-        def ch_rrna_inputs = channel.from(ribo_db.readLines())
+        def ch_rrna_inputs = channel.fromList(ribo_db.readLines())
             .map { row -> file(row) }
             .branch { rrna_fasta ->
                 gz:    rrna_fasta.name.endsWith('.gz')

@@ -116,7 +116,7 @@ workflow CUTANDRUN {
 
     def ch_blacklist = Channel.empty()
     if (params.blacklist) {
-        ch_blacklist = Channel.from( file(params.blacklist) )
+        ch_blacklist = Channel.value( file(params.blacklist) )
     }
     else {
         ch_blacklist = Channel.empty()
@@ -562,7 +562,7 @@ workflow CUTANDRUN {
             }
         }
 
-        if ("macs2" in params.callers) {
+        if ('macs2' in callers) {
             /*
             * MODULE: Convert narrow or broad peak to bed
             */

@@ -84,7 +84,7 @@ workflow QUANTMS {
     // MODULE: Generate decoy database
     //
     if (params.database) {
-        ch_db_for_decoy_creation = channel.from(file(params.database, checkIfExists: true))
+        ch_db_for_decoy_creation = channel.value(file(params.database, checkIfExists: true))
     }
     else {
         exit(1, 'No protein database provided')

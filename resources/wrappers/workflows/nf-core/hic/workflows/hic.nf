@@ -48,17 +48,17 @@ workflow HIC {
     //****************************************
     // Combine all maps resolution for downstream analysis
 
-    ch_map_res = channel.from( params.bin_size.toString()).splitCsv().flatten().toInteger()
+    ch_map_res = channel.of( params.bin_size.toString()).splitCsv().flatten().toInteger()
 
     if (params.res_zoomify){
-        ch_zoom_res = channel.from( params.res_zoomify.toString()).splitCsv().flatten().toInteger()
+        ch_zoom_res = channel.of( params.res_zoomify.toString()).splitCsv().flatten().toInteger()
         ch_map_res = ch_map_res.concat(ch_zoom_res)
     } else {
         ch_zoom_res = ch_map_res.min()
     }
 
     if (params.res_tads && !params.skip_tads){
-        ch_tads_res = channel.from( "${params.res_tads}" ).splitCsv().flatten().toInteger()
+        ch_tads_res = channel.of( "${params.res_tads}" ).splitCsv().flatten().toInteger()
         ch_map_res = ch_map_res.concat(ch_tads_res)
     }else{
         ch_tads_res=channel.empty()
@@ -68,7 +68,7 @@ workflow HIC {
     }
 
     if (params.res_dist_decay && !params.skip_dist_decay){
-        ch_ddecay_res = channel.from( "${params.res_dist_decay}" ).splitCsv().flatten().toInteger()
+        ch_ddecay_res = channel.of( "${params.res_dist_decay}" ).splitCsv().flatten().toInteger()
         ch_map_res = ch_map_res.concat(ch_ddecay_res)
     }else{
         ch_ddecay_res = channel.empty()
@@ -78,7 +78,7 @@ workflow HIC {
     }
 
     if (params.res_compartments && !params.skip_compartments){
-        ch_comp_res = channel.from( "${params.res_compartments}" ).splitCsv().flatten().toInteger()
+        ch_comp_res = channel.of( "${params.res_compartments}" ).splitCsv().flatten().toInteger()
         ch_map_res = ch_map_res.concat(ch_comp_res)
     }else{
         ch_comp_res = channel.empty()
@@ -88,7 +88,7 @@ workflow HIC {
     }
 
     if (params.loops_caller && params.res_loops){
-        ch_loops_res = channel.from( "${params.res_loops}" ).splitCsv().flatten().toInteger()
+        ch_loops_res = channel.of( "${params.res_loops}" ).splitCsv().flatten().toInteger()
         ch_map_res = ch_map_res.concat(ch_loops_res)
     }else{
         ch_loops_res = channel.empty()

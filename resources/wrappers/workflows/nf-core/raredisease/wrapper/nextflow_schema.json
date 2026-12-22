@@ -10,7 +10,9 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
-            "required": ["outdir"],
+            "required": [
+                "outdir"
+            ],
             "properties": {
                 "input": {
                     "type": "string",
@@ -138,7 +140,10 @@
                     "fa_icon": "fas fa-align-center",
                     "help_text": "If using a reference genome configured in the pipeline using iGenomes, use this parameter to give the ID for the reference. This is then used to build the full paths for all required reference genome files e.g. `--genome GRCh38`. \n\nSee the [nf-core website docs](https://nf-co.re/usage/reference_genomes) for more details.",
                     "default": "GRCh38",
-                    "enum": ["GRCh37", "GRCh38"]
+                    "enum": [
+                        "GRCh37",
+                        "GRCh38"
+                    ]
                 },
                 "gens_gnomad_pos": {
                     "type": "string",
@@ -205,8 +210,6 @@
                 },
                 "igenomes_base": {
                     "type": "string",
-                    "exists": true,
-                    "format": "directory-path",
                     "description": "The base path to the igenomes reference files",
                     "fa_icon": "fas fa-ban",
                     "hidden": true,
@@ -578,7 +581,11 @@
                     "help_text": "Peddy's built-in --sites hg19/hg38 lists are absolute-coordinate, real-genome common-SNP positions. They will not overlap a coordinate-remapped or sliced reference (e.g. a minimal test dataset), causing peddy's het_check to crash on zero overlapping sites. Set this to a sites file built from positions that actually exist in the reference/VCF being used."
                 }
             },
-            "required": ["fasta", "intervals_wgs", "intervals_y"]
+            "required": [
+                "fasta",
+                "intervals_wgs",
+                "intervals_y"
+            ]
         },
         "analysis_options": {
             "title": "Analysis options",
@@ -591,7 +598,11 @@
                     "default": "wgs",
                     "description": "Specifies which analysis type for the pipeline- either 'wgs', 'wes' or 'mito'. This changes resources consumed and tools used.",
                     "fa_icon": "fas fa-align-center",
-                    "enum": ["wgs", "wes", "mito"]
+                    "enum": [
+                        "wgs",
+                        "wes",
+                        "mito"
+                    ]
                 },
                 "concatenate_snv_calls": {
                     "type": "boolean",
@@ -644,7 +655,11 @@
                     "default": "xy",
                     "description": "Method selection for ngs-bits samplegender",
                     "fa_icon": "fas fa-align-center",
-                    "enum": ["xy", "hetx", "sry"]
+                    "enum": [
+                        "xy",
+                        "hetx",
+                        "sry"
+                    ]
                 },
                 "sex_source": {
                     "type": "string",
@@ -652,7 +667,11 @@
                     "description": "Source of sample sex for sex-dependent analysis steps (e.g. ExpansionHunter).",
                     "help_text": "`samplesheet`: always use the samplesheet `sex` value. `auto`: use the ngs-bits SampleGender estimate only for samples whose samplesheet `sex` is `0` or `other`. `estimated`: always use the ngs-bits SampleGender estimate. `auto` and `estimated` require the ngs-bits SampleGender step (i.e. `ngsbits` must not be in `--skip_tools`).",
                     "fa_icon": "fas fa-venus-mars",
-                    "enum": ["samplesheet", "auto", "estimated"]
+                    "enum": [
+                        "samplesheet",
+                        "auto",
+                        "estimated"
+                    ]
                 },
                 "restrict_to_contigs": {
                     "type": "string",
@@ -732,28 +751,44 @@
                     "default": "bwamem2",
                     "description": "Specifies the alignment algorithm to use - available options are 'bwamem2', 'bwa', 'bwameme' and 'sentieon'.",
                     "fa_icon": "fas fa-align-center",
-                    "enum": ["bwa", "bwafastalign", "bwamem2", "bwameme", "sentieon"]
+                    "enum": [
+                        "bwa",
+                        "bwafastalign",
+                        "bwamem2",
+                        "bwameme",
+                        "sentieon"
+                    ]
                 },
                 "mt_aligner": {
                     "type": "string",
                     "default": "bwamem2",
                     "description": "Specifies the alignment algorithm to use - available options are 'bwamem2', 'bwa' and 'sentieon'.",
                     "fa_icon": "fas fa-align-center",
-                    "enum": ["bwa", "bwamem2", "sentieon"]
+                    "enum": [
+                        "bwa",
+                        "bwamem2",
+                        "sentieon"
+                    ]
                 },
                 "qc_metrics_tool": {
                     "type": "string",
                     "default": "picard",
                     "description": "Specifies the tool to collect BAM QC metrics - available options are 'picard' and 'riker'.",
                     "fa_icon": "fas fa-ruler",
-                    "enum": ["picard", "riker"]
+                    "enum": [
+                        "picard",
+                        "riker"
+                    ]
                 },
                 "duplicates_marker": {
                     "type": "string",
                     "default": "markduplicates",
                     "description": "Specifies the tool to use for marking duplicates. The default is 'markduplicates', another option is the faster alternative 'fastdup'.",
                     "fa_icon": "fas fa-align-center",
-                    "enum": ["markduplicates", "fastdup"]
+                    "enum": [
+                        "markduplicates",
+                        "fastdup"
+                    ]
                 },
                 "samtools_sort_threads": {
                     "type": "integer",
@@ -780,7 +815,10 @@
                     "type": "string",
                     "default": "reads",
                     "description": "Subsample mitochondria based on fraction of reads or number of reads",
-                    "enum": ["fraction", "reads"],
+                    "enum": [
+                        "fraction",
+                        "reads"
+                    ],
                     "fa_icon": "fas fa-align-center"
                 },
                 "mt_subsample_reads": {
@@ -843,21 +881,33 @@
                     "fa_icon": "fas fa-bacon",
                     "description": "Option for selecting the PCR indel model used by Sentieon Dnascope.",
                     "help_text": "PCR indel model used to weed out false positive indels more or less aggressively. The possible MODELs are: NONE (used for PCR free samples), and HOSTILE, AGGRESSIVE and CONSERVATIVE, in order of decreasing aggressiveness. The default value is CONSERVATIVE.",
-                    "enum": ["NONE", "HOSTILE", "AGGRESSIVE", "CONSERVATIVE"]
+                    "enum": [
+                        "NONE",
+                        "HOSTILE",
+                        "AGGRESSIVE",
+                        "CONSERVATIVE"
+                    ]
                 },
                 "variant_caller": {
                     "type": "string",
                     "default": "deepvariant",
                     "description": "Specifies the variant caller to use - available options are 'deepvariant' and 'sentieon'.",
                     "fa_icon": "fas fa-random",
-                    "enum": ["deepvariant", "sentieon"]
+                    "enum": [
+                        "deepvariant",
+                        "sentieon"
+                    ]
                 },
                 "variant_type": {
                     "type": "string",
                     "default": "snp,indel",
                     "description": "Specifies the variant types for sentieon variant caller.",
                     "fa_icon": "fas fa-align-center",
-                    "enum": ["snp", "indel", "snp,indel"]
+                    "enum": [
+                        "snp",
+                        "indel",
+                        "snp,indel"
+                    ]
                 },
                 "ml_prob_threshold": {
                     "type": "number",
@@ -920,7 +970,7 @@
                 },
                 "mitosalt_evalue_threshold": {
                     "type": "number",
-                    "default": 1e-5,
+                    "default": 1e-05,
                     "description": "alignment e-value cutoff"
                 },
                 "mitosalt_exclude": {
@@ -1091,7 +1141,14 @@
                     "description": "Method used to save pipeline results to output directory.",
                     "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
                     "fa_icon": "fas fa-copy",
-                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "enum": [
+                        "symlink",
+                        "rellink",
+                        "link",
+                        "copy",
+                        "copyNoFollow",
+                        "move"
+                    ],
                     "hidden": true
                 },
                 "email_on_fail": {
@@ -1177,7 +1234,10 @@
                     "hidden": true
                 },
                 "help": {
-                    "type": ["boolean", "string"],
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
                     "description": "Display the help message."
                 },
                 "help_full": {

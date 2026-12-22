@@ -1202,7 +1202,7 @@ def calculate_precision_recall(
 
     \b
     Other options:
-        -k [column name]    Use other column (default \BF\)
+        -k [column name]    Use other column (default 'BF')
 
     \b
     Example:

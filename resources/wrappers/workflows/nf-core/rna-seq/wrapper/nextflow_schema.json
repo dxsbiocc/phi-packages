@@ -10,7 +10,10 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
-            "required": ["input", "outdir"],
+            "required": [
+                "input",
+                "outdir"
+            ],
             "properties": {
                 "input": {
                     "type": "string",
@@ -263,7 +266,10 @@
                     "default": "trimgalore",
                     "description": "Specifies the trimming tool to use - available options are 'trimgalore' and 'fastp'.",
                     "fa_icon": "fas fa-cut",
-                    "enum": ["trimgalore", "fastp"]
+                    "enum": [
+                        "trimgalore",
+                        "fastp"
+                    ]
                 },
                 "extra_trimgalore_args": {
                     "type": "string",
@@ -327,8 +333,12 @@
                     "default": "sortmerna",
                     "fa_icon": "fas fa-tools",
                     "description": "Tool to use for rRNA removal.",
-                    "help_text": "Choose between 'sortmerna' (default), 'bowtie2', or 'ribodetector' for rRNA removal.\n\n- **sortmerna**: Reference-based filtering (default). Requires `--ribo_database_manifest`. Note: Default databases include SILVA sequences requiring licensing for commercial use.\n- **bowtie2**: Alignment-based filtering. Requires `--ribo_database_manifest`. Recommended for users with SILVA licensing concerns as it supports custom databases.\n- **ribodetector**: \u26a0\ufe0f EXPERIMENTAL - ML-based detection without reference requirement. Known ONNX multiprocessing issues can cause hangs in containerized environments. See https://github.com/hzi-bifo/RiboDetector/pull/61",
-                    "enum": ["sortmerna", "ribodetector", "bowtie2"]
+                    "help_text": "Choose between 'sortmerna' (default), 'bowtie2', or 'ribodetector' for rRNA removal.\n\n- **sortmerna**: Reference-based filtering (default). Requires `--ribo_database_manifest`. Note: Default databases include SILVA sequences requiring licensing for commercial use.\n- **bowtie2**: Alignment-based filtering. Requires `--ribo_database_manifest`. Recommended for users with SILVA licensing concerns as it supports custom databases.\n- **ribodetector**: ⚠️ EXPERIMENTAL - ML-based detection without reference requirement. Known ONNX multiprocessing issues can cause hangs in containerized environments. See https://github.com/hzi-bifo/RiboDetector/pull/61",
+                    "enum": [
+                        "sortmerna",
+                        "ribodetector",
+                        "bowtie2"
+                    ]
                 },
                 "use_gpu_ribodetector": {
                     "type": "boolean",
@@ -365,7 +375,10 @@
                     "default": "umitools",
                     "description": "Specifies the tool to use for UMI deduplication - available options are 'umitools' and 'umicollapse'.",
                     "fa_icon": "fas fa-barcode",
-                    "enum": ["umitools", "umicollapse"]
+                    "enum": [
+                        "umitools",
+                        "umicollapse"
+                    ]
                 },
                 "umitools_extract_method": {
                     "type": "string",
@@ -406,7 +419,13 @@
                     "default": "directional",
                     "fa_icon": "far fa-object-ungroup",
                     "description": "Method to use to determine read groups by subsuming those with similar UMIs. All methods start by identifying the reads with the same mapping position, but treat similar yet nonidentical UMIs differently.",
-                    "enum": ["unique", "percentile", "cluster", "adjacency", "directional"]
+                    "enum": [
+                        "unique",
+                        "percentile",
+                        "cluster",
+                        "adjacency",
+                        "directional"
+                    ]
                 },
                 "umitools_dedup_stats": {
                     "type": "boolean",
@@ -434,7 +453,12 @@
                     "default": "star_salmon",
                     "description": "Specifies the alignment algorithm to use - available options are 'star_salmon', 'star_rsem', 'hisat2', and 'bowtie2_salmon'.",
                     "fa_icon": "fas fa-map-signs",
-                    "enum": ["star_salmon", "star_rsem", "hisat2", "bowtie2_salmon"],
+                    "enum": [
+                        "star_salmon",
+                        "star_rsem",
+                        "hisat2",
+                        "bowtie2_salmon"
+                    ],
                     "help_text": "Use 'bowtie2_salmon' for prokaryotic RNA-seq data. Bowtie2 is a splice-unaware aligner and is not recommended for eukaryotic data."
                 },
                 "use_sentieon_star": {
@@ -457,7 +481,10 @@
                     "type": "string",
                     "description": "Specifies the pseudo aligner to use - available options are 'salmon'. Runs in addition to '--aligner'.",
                     "fa_icon": "fas fa-hamburger",
-                    "enum": ["salmon", "kallisto"]
+                    "enum": [
+                        "salmon",
+                        "kallisto"
+                    ]
                 },
                 "pseudo_aligner_kmer_size": {
                     "type": "integer",
@@ -673,7 +700,11 @@
                     "type": "string",
                     "description": "Tool to use for detecting contaminants in the selected screening reads - available options are 'sylph', 'kraken2', or 'kraken2_bracken'",
                     "fa_icon": "fas fa-virus-slash",
-                    "enum": ["kraken2", "kraken2_bracken", "sylph"]
+                    "enum": [
+                        "kraken2",
+                        "kraken2_bracken",
+                        "sylph"
+                    ]
                 },
                 "contaminant_screening_input": {
                     "type": "string",
@@ -681,7 +712,10 @@
                     "help_text": "Use `unmapped` to preserve the existing behavior and focus screening on reads rejected by STAR/HISAT2. Use `trimmed` to screen the reads that enter alignment, for example to inspect contaminants removed earlier by BBSplit. `unmapped` requires alignment with `--aligner star_salmon`, `--aligner star_rsem`, or `--aligner hisat2`.",
                     "default": "unmapped",
                     "fa_icon": "fas fa-filter",
-                    "enum": ["trimmed", "unmapped"]
+                    "enum": [
+                        "trimmed",
+                        "unmapped"
+                    ]
                 },
                 "kraken_db": {
                     "type": "string",
@@ -696,7 +730,15 @@
                     "fa_icon": "fas fa-tree",
                     "description": "Taxonomic level for Bracken abundance estimations.",
                     "help_text": "Use the first letter of taxonomic levels: Domain, Phylum, Class, Order, Family, Genus, or Species. Requires --contaminant_screening option to be set to 'kraken2_bracken' to have an effect.",
-                    "enum": ["D", "P", "C", "O", "F", "G", "S"]
+                    "enum": [
+                        "D",
+                        "P",
+                        "C",
+                        "O",
+                        "F",
+                        "G",
+                        "S"
+                    ]
                 },
                 "sylph_db": {
                     "type": "string",
@@ -904,7 +946,14 @@
                     "description": "Method used to save pipeline results to output directory.",
                     "help_text": "Controls how files are saved to the output directory through Nextflow's `publishDir` directive. See the [Nextflow documentation](https://www.nextflow.io/docs/latest/process.html#publishdir) for available options.",
                     "fa_icon": "fas fa-copy",
-                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "enum": [
+                        "symlink",
+                        "rellink",
+                        "link",
+                        "copy",
+                        "copyNoFollow",
+                        "move"
+                    ],
                     "hidden": true
                 },
                 "email_on_fail": {
@@ -971,7 +1020,6 @@
                     "type": "string",
                     "minLength": 1,
                     "fa_icon": "far fa-check-circle",
-                    "format": "directory-path",
                     "description": "Base URL or local path to location of pipeline test dataset files",
                     "default": "https://raw.githubusercontent.com/nf-core/test-datasets/7f1614baeb0ddf66e60be78c3d9fa55440465ac8/",
                     "hidden": true
@@ -986,7 +1034,10 @@
                     "hidden": true
                 },
                 "help": {
-                    "type": ["boolean", "string"],
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
                     "description": "Display the help message."
                 },
                 "help_full": {

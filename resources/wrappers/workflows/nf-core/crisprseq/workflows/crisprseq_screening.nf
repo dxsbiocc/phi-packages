@@ -329,7 +329,7 @@ workflow CRISPRSEQ_SCREENING {
             ch_versions = ch_versions.mix(MAGECK_FLUTEMLE_CONTRASTS.out.versions)
         }
         if(params.day0_label) {
-            ch_mle = Channel.of([id: "day0"]).merge(Channel.of([[]])).merge(ch_counts)
+            ch_mle = ch_counts.map { count_file -> [ [id: "day0"], [], count_file ] }
             MAGECK_MLE_DAY0 (ch_mle, INITIALISATION_CHANNEL_CREATION_SCREENING.out.mle_control_sgrna)
             ch_versions = ch_versions.mix(MAGECK_MLE_DAY0.out.versions)
             MAGECK_FLUTEMLE_DAY0(MAGECK_MLE_DAY0.out.gene_summary)

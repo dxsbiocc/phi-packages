@@ -22,7 +22,7 @@ process IDR {
 
     script:
     def args = task.ext.args ?: ''
-    if (peaks.toList().size < 2) {
+    if (peaks.toList().size() < 2) {
         log.error "[ERROR] idr needs at least two replicates only one provided."
     }
     def peak_types = ['narrowPeak', 'broadPeak', 'bed']
@@ -41,7 +41,7 @@ process IDR {
     """
 
     stub:
-    if (peaks.toList().size < 2) {
+    if (peaks.toList().size() < 2) {
         log.error "[ERROR] idr needs at least two replicates only one provided."
     }
     def peak_types = ['narrowPeak', 'broadPeak', 'bed']

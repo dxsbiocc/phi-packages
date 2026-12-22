@@ -143,12 +143,10 @@ def parse_netmhc_params(tool_name, netmhc_software_meta) {
     def netmhc_software_meta_map = jsonSlurper.parse(netmhc_software_meta)
     def entry = netmhc_software_meta_map[tool_name]
     // If so, add the tool name and user installation path to the external tools import channel
-    def ch_netmhc_exe = channel.empty()
-    ch_netmhc_exe.bind([
+    return channel.of([
         tool_name,
         entry.version,
         file(params["${tool_name}_path"], checkIfExists:true),
         entry.binary_name
     ])
-    return ch_netmhc_exe
 }

@@ -13,7 +13,7 @@ workflow COMSEG {
 
     ch_patches
         .map { meta, sdata_path, patches_file_transcripts -> [meta, sdata_path, patches_file_transcripts.splitText()] }
-        .flatMap { meta, sdata_path, patches_indices -> patches_indices.collect { index -> [meta, sdata_path, comseg_args, index.trim().toInteger(), patches_indices.size] } }
+        .flatMap { meta, sdata_path, patches_indices -> patches_indices.collect { index -> [meta, sdata_path, comseg_args, index.trim().toInteger(), patches_indices.size()] } }
         .set { ch_comseg }
 
     ch_segmented = PATCH_SEGMENTATION_COMSEG(ch_comseg)

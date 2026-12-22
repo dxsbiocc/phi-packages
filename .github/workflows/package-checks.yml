@@ -81,6 +81,20 @@ jobs:
           python tests/test_reference_genome_fetch_wrapper.py -v
           python tests/test_sra_fastq_fetch_wrapper.py -v
           python tests/test_taxprofiler_wrapper.py -v
+          python tests/test_airrflow_wrapper.py -v
+          python tests/test_crisprseq_wrapper.py -v
+          python tests/test_cutandrun_wrapper.py -v
+          python tests/test_epitopeprediction_wrapper.py -v
+          python tests/test_funcscan_wrapper.py -v
+          python tests/test_hic_wrapper.py -v
+          python tests/test_hlatyping_wrapper.py -v
+          python tests/test_metaboigniter_wrapper.py -v
+          python tests/test_nanoseq_wrapper.py -v
+          python tests/test_oncoanalyser_wrapper.py -v
+          python tests/test_raredisease_wrapper.py -v
+          python tests/test_smrnaseq_wrapper.py -v
+          python tests/test_sopa_wrapper.py -v
+          python tests/test_viralrecon_wrapper.py -v
           python tests/test_single_cell_and_literature_plugins.py -v
           python tests/test_statistical_genetics_plugin.py -v
           python tests/test_wetlab_assay_plugin.py -v

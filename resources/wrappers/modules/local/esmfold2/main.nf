@@ -3,9 +3,9 @@ process ESMFOLD2 {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/rosettacommons/esmfold2:latest' :
-        'ghcr.io/rosettacommons/esmfold2:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://ghcr.io/rosettacommons/esmfold2:2.0.0' :
+        'ghcr.io/rosettacommons/esmfold2:2.0.0') }"
 
     input:
     tuple val(meta), path(fasta), path(sequences_tsv)

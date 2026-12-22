@@ -252,7 +252,7 @@ def validateInputSamplesheet(input) {
     def (meta, single_end) = input[0..1]
 
     // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
-    def endedness_ok = single_end.collect().unique().size == 1
+    def endedness_ok = single_end.collect().unique().size() == 1
     if (!endedness_ok && params.perform_runmerging && !params.shortread_qc_mergepairs) {
         error("[nf-core/taxprofiler] ERROR: If run merging is activated and short-read pair merging is disabled, all runs must be of same endedness. See https://nf-co.re/taxprofiler/usage#samplesheet-inputs. Check samplesheet for: ${meta}")
     }

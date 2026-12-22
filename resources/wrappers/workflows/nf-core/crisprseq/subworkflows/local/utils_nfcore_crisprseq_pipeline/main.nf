@@ -352,19 +352,19 @@ def validateInputSamplesheet(input) {
     def (metas, fastqs) = input[1..2]
 
     // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
-    def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size == 1
+    def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size() == 1
     if (!endedness_ok) {
         error("Please check input samplesheet -> Multiple runs of a sample must be of the same datatype i.e. single-end or paired-end: ${metas[0].id}")
     }
 
     // Check that multiple runs of the same sample contain a reference or not
-    def reference_ok = metas.collect{ it.self_reference }.unique().size == 1
+    def reference_ok = metas.collect{ it.self_reference }.unique().size() == 1
     if (!reference_ok) {
         error("Please check input samplesheet -> Multiple runs of a sample must all contain a reference or not: ${metas[0].id}")
     }
 
     // Check that multiple runs of the same sample contain a template or not
-    def template_ok = metas.collect{ it.template }.unique().size == 1
+    def template_ok = metas.collect{ it.template }.unique().size() == 1
     if (!template_ok) {
         error("Please check input samplesheet -> Multiple runs of a sample must all contain a template or not: ${metas[0].id}")
     }

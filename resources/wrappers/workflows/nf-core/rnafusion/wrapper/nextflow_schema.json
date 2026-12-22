@@ -34,7 +34,11 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
-            "required": ["outdir", "genomes_base", "tools"],
+            "required": [
+                "outdir",
+                "genomes_base",
+                "tools"
+            ],
             "properties": {
                 "input": {
                     "type": "string",
@@ -222,15 +226,12 @@
                 },
                 "ctatsplicing_cancer_introns": {
                     "type": "string",
-                    "format": "file-path",
                     "pattern": "\\S+\\.tsv\\.gz$",
-                    "exists": true,
                     "description": "Path to the cancer introns CSV file to create the CTAT-SPLICING reference with",
                     "default": "https://data.broadinstitute.org/Trinity/CTAT_RESOURCE_LIB/CANCER_SPLICING_LIB_SUPPLEMENT/cancer_introns.GRCh38.Jun232020.tsv.gz"
                 },
                 "dfam_hmm": {
                     "type": "string",
-                    "format": "file-path",
                     "pattern": "\\S+\\.hmm$",
                     "description": "Path to Dfam HMM database file",
                     "help_text": "Provide a valid path pointing to the Dfam HMM database file. Leave as null if using the automatical filling with `--dfam_version` and `--species`.",
@@ -238,7 +239,6 @@
                 },
                 "dfam_h3f": {
                     "type": "string",
-                    "format": "file-path",
                     "pattern": "\\S+\\.h3f$",
                     "description": "Path to Dfam H3F database file",
                     "help_text": "Provide a valid path pointing to the Dfam H3F database file. Leave as null if using the automatical filling with `--dfam_version` and `--species`.",
@@ -246,7 +246,6 @@
                 },
                 "dfam_h3i": {
                     "type": "string",
-                    "format": "file-path",
                     "pattern": "\\S+\\.h3i$",
                     "description": "Path to Dfam H3I database file",
                     "help_text": "Provide a valid path pointing to the Dfam H3I database file. Leave as null if using the automatical filling with `--dfam_version` and `--species`.",
@@ -254,7 +253,6 @@
                 },
                 "dfam_h3m": {
                     "type": "string",
-                    "format": "file-path",
                     "pattern": "\\S+\\.h3m$",
                     "description": "Path to Dfam H3M database file",
                     "help_text": "Provide a valid path pointing to the Dfam H3M database file. Leave as null if using the automatical filling with `--dfam_version` and `--species`.",
@@ -262,7 +260,6 @@
                 },
                 "dfam_h3p": {
                     "type": "string",
-                    "format": "file-path",
                     "pattern": "\\S+\\.h3p$",
                     "description": "Path to Dfam H3P database file",
                     "help_text": "Provide a valid path pointing to the Dfam H3P database file. Leave as null if using the automatical filling with `--dfam_version` and `--species`.",
@@ -270,7 +267,6 @@
                 },
                 "pfam_file": {
                     "type": "string",
-                    "format": "file-path",
                     "pattern": "\\S+\\.hmm(\\.gz)?$",
                     "description": "Path to Pfam database file",
                     "help_text": "Provide a valid path pointing to the Pfam database file. Leave as null if using the automatical filling with `--pfam_version`.",
@@ -425,8 +421,6 @@
                 },
                 "fusion_annot_lib": {
                     "type": "string",
-                    "format": "file-path",
-                    "exists": true,
                     "pattern": "\\S+\\.dat\\.gz$",
                     "description": "Path to Fusion Annotation Library to be used in STARFUSION_BUILD.",
                     "fa_icon": "far fa-file-code"
@@ -438,12 +432,18 @@
                     "default": "homo_sapiens"
                 },
                 "dfam_version": {
-                    "type": ["number", "null"],
+                    "type": [
+                        "number",
+                        "null"
+                    ],
                     "description": "Version of dfam to use",
                     "fa_icon": "fas fa-code-branch"
                 },
                 "pfam_version": {
-                    "type": ["number", "null"],
+                    "type": [
+                        "number",
+                        "null"
+                    ],
                     "description": "Version of pfam to use",
                     "fa_icon": "fas fa-code-branch"
                 }
@@ -516,7 +516,14 @@
                     "description": "Method used to save pipeline results to output directory.",
                     "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
                     "fa_icon": "fas fa-copy",
-                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "enum": [
+                        "symlink",
+                        "rellink",
+                        "link",
+                        "copy",
+                        "copyNoFollow",
+                        "move"
+                    ],
                     "hidden": true
                 },
                 "email_on_fail": {

@@ -153,7 +153,7 @@ if __name__ == "__main__":
                 sys.exit(-1)
 
         offset.append(offpos)
-        sequences.append(re.sub("\^", "", cseq))
+        sequences.append(re.sub(r"\^", "", cseq))
 
     # replace all N in restriction motif
     sequences_without_N = []

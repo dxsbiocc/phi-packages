@@ -118,7 +118,7 @@ input_gecco = []
 # Assign input files to respective tools
 if input:
     for path in input:
-        if path.endswith(".gbk") and not re.search("region\d\d\d\.gbk$", path): # Make sure to only fetch relevant GBK files, i.e. those containing all collective antiSMASH BGCs
+        if path.endswith(".gbk") and not re.search(r"region\d\d\d\.gbk$", path): # Make sure to only fetch relevant GBK files, i.e. those containing all collective antiSMASH BGCs
             with open(path) as infile:
                 for line in infile:
                     if re.search("##GECCO-Data-START##", line):
@@ -183,7 +183,7 @@ def parse_knownclusterblast(kcb_file_path):
             elif line == "\n" and hits:
                 break
             elif line != "Significant hits: \n" and hits:
-                MIBiG_ID = re.search("(BGC\d+)", line).group(1)
+                MIBiG_ID = re.search(r"(BGC\d+)", line).group(1)
                 MIBiG_IDs.append(MIBiG_ID)
     return MIBiG_IDs
 
@@ -340,7 +340,7 @@ def antismash_workflow(antismash_paths):
                             if "sec_met_domain" in feature.qualifiers.keys():
                                 for PFAM_domain in feature.qualifiers["sec_met_domain"]:
                                     PFAM_domain_name = re.search(
-                                        "(.+) \(E-value", PFAM_domain
+                                        r"(.+) \(E-value", PFAM_domain
                                     ).group(1)
                                     PFAM_domains.append(PFAM_domain_name)
 
@@ -482,7 +482,7 @@ def getInterProID(gbk_path):
 
     with open(gbk_path) as gbk:
         ip_ids = []
-        id_pattern = 'InterPro\:(.*)"'
+        id_pattern = r'InterPro:(.*)"'
 
         for line in gbk:
             if line.find("InterPro:") != -1:

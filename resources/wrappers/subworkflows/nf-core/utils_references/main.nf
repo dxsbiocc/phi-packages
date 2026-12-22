@@ -17,7 +17,7 @@ workflow UTILS_REFERENCES {
     main:
     references = channel.fromList(samplesheetToList(
         yaml_reference,
-        "${projectDir}/subworkflows/nf-core/utils_references/schema_references.json"
+        "${moduleDir}/schema_references.json"
     ))
 
     // GIVING up writing a test for the functions, so writing a subworkflow to test it

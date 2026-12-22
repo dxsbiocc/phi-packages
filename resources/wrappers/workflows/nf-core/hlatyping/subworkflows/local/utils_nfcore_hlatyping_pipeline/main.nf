@@ -226,12 +226,12 @@ def validateInputSamplesheet(input) {
     def (metas, fastqs) = input[1..2]
 
     // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
-    def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size == 1
+    def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size() == 1
     if (!endedness_ok) {
         error("Please check input samplesheet -> Multiple runs of a sample must be of the same datatype i.e. single-end or paired-end: ${metas[0].id}")
     }
 
-    def seq_type_ok = metas.collect{ it.seq_type }.unique().size == 1
+    def seq_type_ok = metas.collect{ it.seq_type }.unique().size() == 1
     if (!seq_type_ok) {
         error(
             "Check input samplesheet -> Multiple runs of the same " +
@@ -239,7 +239,7 @@ def validateInputSamplesheet(input) {
         )
     }
 
-    def data_type_ok = metas.collect{ it.data_type }.unique().size == 1
+    def data_type_ok = metas.collect{ it.data_type }.unique().size() == 1
     if (!data_type_ok) {
         error(
             "Check input samplesheet -> Multiple runs of the same " +

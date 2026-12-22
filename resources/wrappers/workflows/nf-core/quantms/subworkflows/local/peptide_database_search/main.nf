@@ -78,10 +78,10 @@ workflow PEPTIDE_DATABASE_SEARCH {
             // Handle cases where parameter might be empty string, null, boolean true, or whitespace
             // When --ms2features_model_dir is passed with no value, Nextflow may set it to boolean true
             if (params.ms2features_model_dir && params.ms2features_model_dir != true) {
-                ms2_model_dir = channel.from(file(params.ms2features_model_dir, checkIfExists: true))
+                ms2_model_dir = channel.value(file(params.ms2features_model_dir, checkIfExists: true))
             } else {
                 // create a fake channel when don't specify model dir
-                ms2_model_dir = channel.from(file("pretrained_models"))
+                ms2_model_dir = channel.value(file("pretrained_models"))
             }
 
             if (params.ms2features_fine_tuning == true) {

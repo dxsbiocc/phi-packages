@@ -3,9 +3,9 @@ process BINDCRAFT {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/martinpacesa/bindcraft:latest' :
-        'ghcr.io/martinpacesa/bindcraft:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://ghcr.io/martinpacesa/bindcraft:1.5.1' :
+        'ghcr.io/martinpacesa/bindcraft:1.5.1') }"
 
     input:
     tuple val(meta), path(starting_pdb), path(settings_json), path(filters_json), path(advanced_json)

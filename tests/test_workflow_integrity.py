@@ -493,6 +493,79 @@ class TestWorkflowIntegrity(unittest.TestCase):
                 queue.append(tgt)
         self.assertEqual(bare_imgs, [], f"Bare container images missing explicit registry under quay.io default: {bare_imgs}")
 
+    def test_17_nextflow26_removed_operators_dot_size_and_offline_validation_guards(self) -> None:
+        """Repo-wide guards against Nextflow 26 removed operators (Channel.from, .merge), Groovy .size on Lists, manifest.diagram, baseDir, Python SyntaxWarning, and remote startup hangs."""
+        import ast
+        import warnings
+
+        removed_op_hits: list[str] = []
+        dot_size_hits: list[str] = []
+        all_latest_hits: list[str] = []
+
+        for p in sorted(WRAPPERS_ROOT.rglob("*")):
+            if not p.is_file() or p.suffix not in (".nf", ".groovy", ".config"):
+                continue
+            txt = p.read_text(encoding="utf-8", errors="ignore")
+            clean = re.sub(r"//[^\n]*", "", txt)
+            clean = re.sub(r"/\*.*?\*/", "", clean, flags=re.S)
+
+            if p.suffix in (".nf", ".groovy"):
+                if re.search(r"\b(?:Channel|channel)\.from\s*\(", clean):
+                    removed_op_hits.append(f"{p.relative_to(REPO_ROOT)}: Channel.from()")
+                if p.suffix == ".nf" and re.search(r"\.merge\s*\(", clean):
+                    removed_op_hits.append(f"{p.relative_to(REPO_ROOT)}: .merge()")
+                for idx, ln in enumerate(clean.splitlines(), 1):
+                    if re.search(r"(?:\breadList|\bpatches_indices|\bfastq_entries|\.unique\(\)|\.toList\(\)|\.name)\.size\b(?!\s*\()", ln):
+                        dot_size_hits.append(f"{p.relative_to(REPO_ROOT)}:{idx}: {ln.strip()}")
+                if re.search(r"['\"][^'\"]+:latest['\"]", clean):
+                    all_latest_hits.append(str(p.relative_to(REPO_ROOT)))
+
+            if p.suffix == ".config":
+                self.assertNotRegex(
+                    clean,
+                    r"\$\{?baseDir\}?",
+                    f"{p.relative_to(REPO_ROOT)} uses deprecated baseDir instead of projectDir",
+                )
+                if p.name == "nextflow.config" and p.is_relative_to(WORKFLOWS_ROOT):
+                    self.assertNotRegex(
+                        clean,
+                        r"(?m)^[ \t]*diagram[ \t]*=",
+                        f"{p.relative_to(REPO_ROOT)} contains unrecognized manifest.diagram option",
+                    )
+
+        self.assertEqual(removed_op_hits, [], f"Removed Nextflow 26 channel operators found: {removed_op_hits}")
+        self.assertEqual(dot_size_hits, [], f"Groovy .size property access on collections found: {dot_size_hits}")
+        self.assertEqual(all_latest_hits, [], f"Mutable :latest container tag found in wrappers tree: {all_latest_hits}")
+
+        # Python 3.12-3.14 SyntaxWarning / SyntaxError zero-tolerance across all workflow bin/ scripts
+        py_warns: list[str] = []
+        for py in sorted(WORKFLOWS_ROOT.rglob("*.py")):
+            src = py.read_text(encoding="utf-8", errors="ignore")
+            with warnings.catch_warnings(record=True) as wlist:
+                warnings.simplefilter("always")
+                ast.parse(src, filename=str(py))
+                for w in wlist:
+                    if issubclass(w.category, SyntaxWarning):
+                        py_warns.append(f"{py.relative_to(REPO_ROOT)}:{w.lineno}: {w.message}")
+        self.assertEqual(py_warns, [], f"Python SyntaxWarning in workflow scripts: {py_warns}")
+
+        # mag wrapper must not auto-download 110 GB GTDB-Tk database by default
+        mag_pj = json.loads((WORKFLOWS_ROOT / "nf-core" / "mag" / "wrapper" / "params.json").read_text(encoding="utf-8"))
+        self.assertNotIn("gtdb_db", mag_pj)
+        self.assertIs(mag_pj.get("skip_gtdbtk"), True)
+
+        # oncoanalyser setParamsDefaults must be null-safe when nextflow.config predeclares genome_version = null
+        onco_wm = (WORKFLOWS_ROOT / "nf-core" / "oncoanalyser" / "wrapper" / "lib" / "WorkflowMain.groovy").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("params.genome_version == null", onco_wm)
+
+        # local workflows must all support both laptop and apptainer profiles
+        for name in LOCAL_WORKFLOWS:
+            cfg = (WORKFLOWS_ROOT / "local" / name / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
+            self.assertIn("laptop {", cfg, f"local/{name} missing laptop profile")
+            self.assertIn("apptainer {", cfg, f"local/{name} missing apptainer profile")
+
 
 if __name__ == "__main__":
     unittest.main()

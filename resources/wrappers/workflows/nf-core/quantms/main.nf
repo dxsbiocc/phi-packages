@@ -18,7 +18,7 @@
 include { QUANTMS  } from './workflows/quantms'
 include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_quantms_pipeline'
 include { UTILS_NEXTFLOW_PIPELINE   } from './subworkflows/nf-core/utils_nextflow_pipeline'
-include { paramsHelp                } from 'plugin/nf-schema'
+include { paramsHelp; validateParameters } from 'plugin/nf-schema'
 
 
 //
@@ -55,6 +55,10 @@ workflow {
             help_param
         )
         exit 0
+    }
+
+    if (params.validate_params) {
+        validateParameters()
     }
 
     // Dump parameters to JSON file for documenting the pipeline settings

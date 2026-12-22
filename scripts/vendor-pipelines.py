@@ -34,7 +34,7 @@ import yaml
 
 KEEP_FILES = ["main.nf", "nextflow.config", "nextflow_schema.json", "modules.json",
               "README.md", "LICENSE", "CITATIONS.md", "CHANGELOG.md"]
-KEEP_DIRS = ["conf", "assets", "bin", "workflows", "subworkflows"]
+KEEP_DIRS = ["conf", "assets", "bin", "data", "templates", "workflows", "subworkflows"]
 INCLUDE_RE = re.compile(r"(include\s*\{[^}]*\}\s*from\s*['\"])([^'\"]+)(['\"])")
 PROJECTDIR_RE = re.compile(r"(\$\{projectDir\}|\$projectDir)/")
 GROOVY_PROJECTDIR_RE = re.compile(r"(\$\{projectDir\}|\$projectDir|\$\{workflow\.projectDir\})/")
@@ -408,10 +408,11 @@ def make_wrapper(dest_root, name, comp_id, report):
     (wrapper_dir / "wrapper.yaml").write_text(comment + yaml.safe_dump(wrapper_yaml, sort_keys=False, allow_unicode=True, width=100))
     (wrapper_dir / "params.json").write_text(json.dumps(defaults, indent=2) + "\n")
 
-    bin_dir = dest_root / "bin"
-    if bin_dir.exists():
-        shutil.copytree(bin_dir, wrapper_dir / "bin", dirs_exist_ok=True)
-    # Materialise schema and assets into wrapper/ (no symlinks; nf-schema resolves relative to projectDir=wrapper/)
+    for sub in ("bin", "data", "templates"):
+        src_sub = dest_root / sub
+        if src_sub.exists():
+            shutil.copytree(src_sub, wrapper_dir / sub, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".DS_Store", "__pycache__", "*.pyc"))
+    # Materialise schema and assets into wrapper/ (no symlinks for dir; nf-schema resolves relative to projectDir=wrapper/)
     schema_file = dest_root / "nextflow_schema.json"
     if schema_file.exists():
         shutil.copy2(schema_file, wrapper_dir / "nextflow_schema.json")
@@ -434,11 +435,11 @@ def vendor_pipeline(src, tree_root, name, dest_rel, dry_run=False, dedupe=False)
     for f in KEEP_FILES:
         if (src / f).exists():
             shutil.copy2(src / f, dest / f)
-    # Nextflow >=26.12 removed manifest.defaultBranch (#8122); strip it on vendor.
+    # Nextflow >=26.04/26.12 removed manifest.defaultBranch (#8122) and warns on unrecognized manifest.diagram; strip on vendor.
     nf_cfg = dest / "nextflow.config"
     if nf_cfg.exists():
         cfg_text = nf_cfg.read_text()
-        cleaned_cfg = re.sub(r"^[ \t]*defaultBranch[ \t]*=.*\n", "", cfg_text, flags=re.M)
+        cleaned_cfg = re.sub(r"^[ \t]*(?:defaultBranch|diagram)[ \t]*=.*\n", "", cfg_text, flags=re.M)
         if cleaned_cfg != cfg_text:
             nf_cfg.write_text(cleaned_cfg)
     for d in KEEP_DIRS:

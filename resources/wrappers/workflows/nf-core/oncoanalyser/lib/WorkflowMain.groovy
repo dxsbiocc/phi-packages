@@ -16,11 +16,11 @@ class WorkflowMain {
         def default_invalid = false
 
         // Set defaults common to all run configuration
-        if (! params.containsKey('sequencing_platform')) {
+        if (! params.containsKey('sequencing_platform') || params.sequencing_platform == null) {
             params.sequencing_platform = 'illumina'
         }
 
-        if (! params.containsKey('genome_version')) {
+        if (! params.containsKey('genome_version') || params.genome_version == null) {
             if (Constants.GENOMES_VERSION_37.contains(params.genome)) {
                 params.genome_version = '37'
             } else if (Constants.GENOMES_VERSION_38.contains(params.genome)) {
@@ -30,7 +30,7 @@ class WorkflowMain {
             }
         }
 
-        if (! params.containsKey('genome_type')) {
+        if (! params.containsKey('genome_type') || params.genome_type == null) {
             if (Constants.GENOMES_ALT.contains(params.genome)) {
                 params.genome_type = 'alt'
             } else if (Constants.GENOMES_DEFINED.contains(params.genome)) {
@@ -40,7 +40,7 @@ class WorkflowMain {
             }
         }
 
-        if (! params.containsKey('ref_data_hmf_data_path')) {
+        if (! params.containsKey('ref_data_hmf_data_path') || params.ref_data_hmf_data_path == null) {
             if (params.genome_version.toString() == '37') {
                 params.ref_data_hmf_data_path = "${params.ref_data_base}/${Constants.HMF_DATA_37_PATH}"
             } else if (params.genome_version.toString() == '38') {
@@ -68,7 +68,7 @@ class WorkflowMain {
         // Attempt to set default panel data path; make no assumption on valid 'panel' value
         if (run_mode == Constants.RunMode.TARGETED || run_mode == Constants.RunMode.PREPARE_REFERENCE) {
 
-            if (params.containsKey('panel')) {
+            if (params.containsKey('panel') && params.panel) {
 
                 if (params.panel.toLowerCase() == 'tso500') {
                     if (params.genome_version.toString() == '37') {
@@ -93,7 +93,7 @@ class WorkflowMain {
         def umi_type
         if (params.containsKey('umi_type') && params.umi_type) {
             umi_type = Utils.getEnumFromString(params.umi_type, Constants.UmiType)
-        } else if (params.containsKey('panel') && Constants.PANELS_DEFINED.contains(params.panel.toLowerCase())) {
+        } else if (params.containsKey('panel') && params.panel && Constants.PANELS_DEFINED.contains(params.panel.toLowerCase())) {
             if (params.panel.toLowerCase() == 'tso500') {
                 umi_type = Constants.UmiType.TSO500
             }

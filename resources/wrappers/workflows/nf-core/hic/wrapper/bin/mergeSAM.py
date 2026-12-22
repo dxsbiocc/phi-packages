@@ -292,76 +292,76 @@ if __name__ == "__main__":
             if output == "-":
                 statfile = "pairing.stat"
             else:
-                statfile = re.sub("\.bam$", ".pairstat", output)
+                statfile = re.sub(r"\.bam$", ".pairstat", output)
             with open(statfile, "w") as handle_stat:
                 handle_stat.write(
                     "Total_pairs_processed\t"
                     + str(reads_counter)
                     + "\t"
-                    + str(round(float(reads_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(reads_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Unmapped_pairs\t"
                     + str(unmapped_pairs_counter)
                     + "\t"
-                    + str(round(float(unmapped_pairs_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(unmapped_pairs_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Low_qual_pairs\t"
                     + str(lowq_pairs_counter)
                     + "\t"
-                    + str(round(float(lowq_pairs_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(lowq_pairs_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Unique_paired_alignments\t"
                     + str(uniq_pairs_counter)
                     + "\t"
-                    + str(round(float(uniq_pairs_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(uniq_pairs_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Multiple_pairs_alignments\t"
                     + str(multi_pairs_counter)
                     + "\t"
-                    + str(round(float(multi_pairs_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(multi_pairs_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Pairs_with_singleton\t"
                     + str(singleton_counter)
                     + "\t"
-                    + str(round(float(singleton_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(singleton_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Low_qual_singleton\t"
                     + str(lowq_singles_counter)
                     + "\t"
-                    + str(round(float(lowq_singles_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(lowq_singles_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Unique_singleton_alignments\t"
                     + str(uniq_singles_counter)
                     + "\t"
-                    + str(round(float(uniq_singles_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(uniq_singles_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Multiple_singleton_alignments\t"
                     + str(multi_singles_counter)
                     + "\t"
-                    + str(round(float(multi_singles_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(multi_singles_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
                 handle_stat.write(
                     "Reported_pairs\t"
                     + str(tot_pairs_counter)
                     + "\t"
-                    + str(round(float(tot_pairs_counter) / float(reads_counter) * 100, 3))
+                    + str((round(float(tot_pairs_counter) / float(reads_counter) * 100, 3) if reads_counter > 0 else 0.0))
                     + "\n"
                 )
     hr1.close()

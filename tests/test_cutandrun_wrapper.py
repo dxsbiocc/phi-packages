@@ -42,7 +42,7 @@ class TestCutandrunWrapper(unittest.TestCase):
             self.assertTrue((WRAPPER / rel).exists(), f"Missing mirrored wrapper file: {rel}")
 
         wrapper_main = (WRAPPER / "main.nf").read_text(encoding="utf-8")
-        self.assertIn("include { CUTANDRUN } from '../workflows/cutandrun'", wrapper_main)
+        self.assertRegex(wrapper_main, r"include\s*\{\s*CUTANDRUN\s*\}\s*from\s*'\.\./workflows/cutandrun'")
 
     def test_nextflow26_resource_limits_and_no_check_max(self) -> None:
         for cfg in PKG.rglob("*.config"):
@@ -53,10 +53,18 @@ class TestCutandrunWrapper(unittest.TestCase):
         nf_cfg = (PKG / "nextflow.config").read_text(encoding="utf-8")
         self.assertIn("process.resourceLimits", nf_cfg)
 
-        # Ensure conf/resources.config wraps alignment withName blocks inside process { }
+        # Ensure conf/resources.config avoids Nextflow-26-illegal top-level if(...) blocks and wraps selectors in process { }
         res_cfg = (PKG / "conf/resources.config").read_text(encoding="utf-8")
-        m = re.search(r"if\(params\.run_alignment\)\s*\{\s*process\s*\{", res_cfg)
-        self.assertIsNotNone(m, "conf/resources.config must wrap run_alignment withName selectors in process { }")
+        self.assertNotRegex(res_cfg, r"(?m)^[ \t]*if\s*\(")
+        self.assertIn("withName: '.*:ALIGN_BOWTIE2:BOWTIE2_ALIGN'", res_cfg)
+
+        # Ensure undefined params.callers bug is fixed in workflows/cutandrun.nf and conf/modules.config
+        wf_txt = (PKG / "workflows/cutandrun.nf").read_text(encoding="utf-8")
+        mod_cfg = (PKG / "conf/modules.config").read_text(encoding="utf-8")
+        self.assertNotIn("params.callers", wf_txt)
+        self.assertNotIn("params.callers", mod_cfg)
+        self.assertNotIn("Channel.from(", wf_txt)
+        self.assertNotIn("Channel.from(", (PKG / "subworkflows/local/prepare_genome.nf").read_text(encoding="utf-8"))
 
     def test_bin_scripts_python3_shebang_and_executable_bits(self) -> None:
         for bdir in (PKG / "bin", WRAPPER / "bin"):

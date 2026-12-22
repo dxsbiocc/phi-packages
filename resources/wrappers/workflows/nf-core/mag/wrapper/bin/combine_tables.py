@@ -91,12 +91,12 @@ def parse_cat_table(cat_table):
     )
     ## merge all rank columns into a single column
     df["CAT_rank"] = (
-        df.filter(regex="rank_\d+")
+        df.filter(regex=r"rank_\d+")
         .apply(lambda x: ";".join(x.dropna()), axis=1)
         .str.lstrip()
     )
     ## remove rank_* columns
-    df.drop(df.filter(regex="rank_\d+").columns, axis=1, inplace=True)
+    df.drop(df.filter(regex=r"rank_\d+").columns, axis=1, inplace=True)
     df = df.add_suffix("_catpack")
 
     return df

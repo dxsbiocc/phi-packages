@@ -3,9 +3,9 @@ process GNINA {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://gnina/gnina:latest' :
-        'gnina/gnina:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://docker.io/gnina/gnina:v1.3.3' :
+        'docker.io/gnina/gnina:v1.3.3') }"
 
     input:
     tuple val(meta), path(receptor), path(ligands), path(autobox_ligand)

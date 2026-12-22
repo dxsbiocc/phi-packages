@@ -37,7 +37,7 @@ workflow PREPARE_GENOME {
         ch_fasta    = GUNZIP_FASTA ( [ [id:"target_fasta"], params.fasta ] ).gunzip
         ch_versions = ch_versions.mix(GUNZIP_FASTA.out.versions)
     } else {
-        ch_fasta = Channel.from( file(params.fasta) ).map { row -> [[id:"fasta"], row] }
+        ch_fasta = Channel.value( [[id:"fasta"], file(params.fasta)] )
     }
 
     /*
@@ -48,7 +48,7 @@ workflow PREPARE_GENOME {
             ch_spikein_fasta = GUNZIP_SPIKEIN_FASTA ( [ [id:"spikein_fasta"], params.spikein_fasta ] ).gunzip
             ch_versions      = ch_versions.mix(GUNZIP_SPIKEIN_FASTA.out.versions)
         } else {
-            ch_spikein_fasta = Channel.from( file(params.spikein_fasta) ).map { row -> [[id:"spikein_fasta"], row] }
+            ch_spikein_fasta = Channel.value( [[id:"spikein_fasta"], file(params.spikein_fasta)] )
         }
     }
     //ch_spikein_fasta | view
@@ -61,7 +61,7 @@ workflow PREPARE_GENOME {
         ch_gtf      = GUNZIP_GTF ( [ [:], params.gtf ] ).gunzip.map { it[1] }
         ch_versions = ch_versions.mix(GUNZIP_GTF.out.versions)
     } else {
-        ch_gtf = Channel.from( file(params.gtf) )
+        ch_gtf = Channel.value( file(params.gtf) )
     }
 
     ch_gene_bed = Channel.empty()
@@ -73,7 +73,7 @@ workflow PREPARE_GENOME {
             ch_gene_bed = GUNZIP_BED ( [ [:], params.gene_bed ] ).gunzip.map { it[1] }
             ch_versions = ch_versions.mix(GUNZIP_BED.out.versions)
         } else {
-            ch_gene_bed = Channel.from( file(params.gene_bed) )
+            ch_gene_bed = Channel.value( file(params.gene_bed) )
         }
     } else {
         /*

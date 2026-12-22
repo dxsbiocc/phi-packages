@@ -13,7 +13,7 @@ workflow BAYSOR {
 
     ch_patches
         .map { meta, sdata_path, patches_file_transcripts -> [meta, sdata_path, patches_file_transcripts.splitText()] }
-        .flatMap { meta, sdata_path, patches_indices -> patches_indices.collect { index -> [meta, sdata_path, baysor_args, index.trim().toInteger(), patches_indices.size] } }
+        .flatMap { meta, sdata_path, patches_indices -> patches_indices.collect { index -> [meta, sdata_path, baysor_args, index.trim().toInteger(), patches_indices.size()] } }
         .set { ch_baysor }
 
     ch_segmented = PATCH_SEGMENTATION_BAYSOR(ch_baysor)
