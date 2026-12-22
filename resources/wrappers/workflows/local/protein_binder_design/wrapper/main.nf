@@ -134,7 +134,7 @@ workflow {
         params.contact_cutoff,
         params.hbond_cutoff,
         params.clash_cutoff,
-        params.run_foldseek_cluster,
+        params.run_foldseek_cluster?.toString()?.toLowerCase() == 'true',
         params.foldseek_coverage,
         params.foldseek_tmscore_threshold,
         params.filter_expr ?: '',

@@ -35,14 +35,15 @@ jobs:
           nextflow -version
       - name: Lint local workflows and wrapper entrypoints
         run: |
-          for wf in resources/wrappers/workflows/local/*; do
+          for wf in resources/wrappers/workflows/local/*/; do
             echo "::group::nextflow lint ${wf}"
-            nextflow lint "${wf}/main.nf" "${wf}/wrapper/main.nf" "${wf}/wrapper/nextflow.config"
+            nextflow lint "${wf}main.nf" "${wf}wrapper/main.nf" "${wf}wrapper/nextflow.config"
             echo "::endgroup::"
           done
-          for wf in resources/wrappers/workflows/nf-core/*; do
-            echo "::group::nextflow lint ${wf}/wrapper"
-            nextflow lint "${wf}/nextflow.config" "${wf}/wrapper/main.nf" "${wf}/wrapper/nextflow.config"
+          for wf in resources/wrappers/workflows/nf-core/*/; do
+            echo "::group::nextflow lint ${wf}wrapper"
+            nextflow lint "${wf}nextflow.config"
+            (cd "${wf}wrapper" && nextflow lint .)
             echo "::endgroup::"
           done
 

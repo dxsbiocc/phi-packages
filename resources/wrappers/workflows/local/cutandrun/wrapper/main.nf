@@ -74,10 +74,11 @@ workflow {
         ? channel.of(tuple([id: 'fasta'], file(params.fasta, checkIfExists: true)))
         : channel.of(tuple([id: 'none'], []))
 
-    if (params.run_align == true && !params.bowtie2_index) {
+    def want_align = (params.run_align?.toString()?.toLowerCase() == 'true')
+    if (want_align && !params.bowtie2_index) {
         error "run_align=true requires --bowtie2_index to be provided."
     }
-    def do_align = (params.run_align == true) && (params.bowtie2_index != null)
+    def do_align = want_align && (params.bowtie2_index != null)
 
     CUTANDRUN(
         ch_reads,

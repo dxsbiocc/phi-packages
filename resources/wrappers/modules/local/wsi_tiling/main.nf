@@ -55,9 +55,11 @@ process WSI_TILING {
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"
+    def mk_tiles = save_tiles ? "mkdir -p ${prefix}_tiles" : ''
     """
     printf "slide_id\\ttile_id\\tx_px\\ty_px\\tx_um\\ty_um\\tlevel\\tdownsample\\ttissue_frac\\tblank_frac\\tblur_score\\tmean_r\\tmean_g\\tmean_b\\ttile_path\\n" > ${prefix}.tiles.tsv
     printf '{"slide_id":"%s","n_tiles_emitted":0,"status":"stub"}\\n' "${prefix}" > ${prefix}.tiling_summary.json
+    ${mk_tiles}
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

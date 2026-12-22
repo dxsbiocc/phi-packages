@@ -78,8 +78,8 @@ workflow PROTEIN_BINDER_DESIGN {
 
     ch_rfd3_chunks = channel
         .of(0 ..< (n_chunks as int))
-        .combine(ch_inputs_json)
-        .combine(ch_input_structure)
+        .combine(ch_inputs_json.map { x -> [x] })
+        .combine(ch_input_structure.map { x -> [x] })
         .multiMap { chunk_id, json_file, struct_file ->
             def meta = [id: "${design_name}_chunk${chunk_id}", chunk_id: chunk_id]
             inputs:   [meta, json_file, struct_file]
@@ -142,7 +142,7 @@ workflow PROTEIN_BINDER_DESIGN {
 
     if (run_foldseek_cluster) {
         ch_campaign_structures = SEQ_FOLD_EVAL.out.predicted_structures
-            .flatMap { _meta, structs -> structs instanceof List ? structs : [structs] }
+            .flatMap { _meta, structs -> (structs instanceof List) ? structs : [structs] }
             .collect()
             .map { all_structs -> [[id: design_name], all_structs] }
 

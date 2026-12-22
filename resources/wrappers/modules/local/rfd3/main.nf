@@ -19,7 +19,7 @@ process RFD3 {
     val(chunk_id)
 
     output:
-    tuple val(meta), path("rfd3_raw/**/*.{cif,cif.gz,pdb}") , emit: structures
+    tuple val(meta), path("rfd3_raw/**.{cif,cif.gz,pdb}")   , emit: structures
     tuple val(meta), path("${prefix}.rfd3_designs.tsv")     , emit: metrics_tsv
     tuple val(meta), path("${prefix}.rfd3_designs.json")    , emit: metrics_json
     path "versions.yml"                                     , emit: versions, topic: versions

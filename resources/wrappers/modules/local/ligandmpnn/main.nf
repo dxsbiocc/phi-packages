@@ -32,7 +32,7 @@ process LIGANDMPNN {
     script:
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
-    def n_batches = Math.max(1, (int) Math.ceil((num_seq_per_pdb as double) / (batch_size as double)))
+    def n_batches = Math.max(1, Math.ceil((num_seq_per_pdb as double) / (batch_size as double)) as int)
     def pack_opt = output_mode == 'structures' ? '--pack_side_chains 1 --number_of_packs_per_design 1' : '--pack_side_chains 0'
     def fixed_opt = fixed_residues ? "--fixed_residues '${fixed_residues}'" : ''
     def chains_opt = chains_to_design ? "--chains_to_design '${chains_to_design}'" : ''

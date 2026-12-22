@@ -52,8 +52,8 @@ workflow {
         error "SUPPA2 requires both --tx_tpm_cond1 and --tx_tpm_cond2 to be provided together."
     }
 
-    def do_rmats = (params.run_rmats != false) && (params.bam_samplesheet != null)
-    def do_suppa = (params.run_suppa != false) && (params.tx_tpm_cond1 != null) && (params.tx_tpm_cond2 != null)
+    def do_rmats = (params.run_rmats?.toString()?.toLowerCase() != 'false') && (params.bam_samplesheet != null)
+    def do_suppa = (params.run_suppa?.toString()?.toLowerCase() != 'false') && (params.tx_tpm_cond1 != null) && (params.tx_tpm_cond2 != null)
 
     if (!do_rmats && !do_suppa) {
         error "Neither rMATS nor SUPPA2 has inputs enabled; provide --bam_samplesheet (for rMATS) and/or both --tx_tpm_cond1 and --tx_tpm_cond2 (for SUPPA2)."
