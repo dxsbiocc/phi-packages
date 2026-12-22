@@ -21,25 +21,25 @@ workflow {
         error "align-star needs either `index` (a pre-built STAR index directory) or `fasta` to build one."
     }
 
-    gtf_ch = Channel.value([[id: 'genome'], [file(params.gtf, checkIfExists: true)]])
+    gtf_ch = channel.value([[id: 'genome'], [file(params.gtf, checkIfExists: true)]])
 
     if (params.index) {
-        index_ch = Channel.value([[id: 'genome'], file(params.index, checkIfExists: true)])
+        index_ch = channel.value([[id: 'genome'], file(params.index, checkIfExists: true)])
     } else {
-        STAR_GENOMEGENERATE(Channel.value([[id: 'genome'], [file(params.fasta, checkIfExists: true)]]), gtf_ch)
+        STAR_GENOMEGENERATE(channel.value([[id: 'genome'], [file(params.fasta, checkIfExists: true)]]), gtf_ch)
         index_ch = STAR_GENOMEGENERATE.out.index
     }
 
     def read1 = file(params.reads_1, checkIfExists: true)
-    reads_ch = Channel.of([
+    reads_ch = channel.of([
         [id: read1.simpleName.replaceAll(/[._-]R?1$/, ''), single_end: false],
         [read1, file(params.reads_2, checkIfExists: true)]
     ])
 
     // samtools stats only uses the FASTA as an optional reference.
     fasta_fai_ch = params.fasta
-        ? Channel.value([[id: 'genome'], file(params.fasta, checkIfExists: true), []])
-        : Channel.value([[id: 'genome'], [], []])
+        ? channel.value([[id: 'genome'], file(params.fasta, checkIfExists: true), []])
+        : channel.value([[id: 'genome'], [], []])
 
     ALIGN_STAR(
         reads_ch,

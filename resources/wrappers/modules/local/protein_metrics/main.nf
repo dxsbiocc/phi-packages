@@ -3,9 +3,9 @@ process PROTEIN_METRICS {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://python:3.12-slim' :
-        'python:3.12-slim' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://docker.io/library/python:3.12-slim' :
+        'docker.io/library/python:3.12-slim') }"
 
     input:
     tuple val(meta), path(structures)

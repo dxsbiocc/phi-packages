@@ -427,13 +427,16 @@ class TestWorkflowIntegrity(unittest.TestCase):
         self.assertNotEqual(rnafusion_pj.get("tools"), "all", "rnafusion default tools must not force 'all'")
         self.assertFalse((WORKFLOWS_ROOT / "nf-core" / "rnafusion" / "wrapper" / "tests").exists())
 
-        # 3. Local workflows must use Nextflow 26 strict lowercase channel.* factories (including multiline calls)
+        # 3. Local workflows and local subworkflows must use Nextflow 26 strict lowercase channel.* factories
         upper_channel_hits: list[str] = []
-        for nf in sorted((WORKFLOWS_ROOT / "local").rglob("*.nf")):
-            txt = nf.read_text(encoding="utf-8")
-            if re.search(r"\bChannel\b", txt):
-                upper_channel_hits.append(str(nf.relative_to(REPO_ROOT)))
-        self.assertEqual(upper_channel_hits, [], f"Deprecated uppercase Channel found in local workflows: {upper_channel_hits}")
+        for scan_root in (WORKFLOWS_ROOT / "local", REPO_ROOT / "resources" / "wrappers" / "subworkflows" / "local"):
+            if not scan_root.exists():
+                continue
+            for nf in sorted(scan_root.rglob("*.nf")):
+                txt = nf.read_text(encoding="utf-8")
+                if re.search(r"\bChannel\b", txt):
+                    upper_channel_hits.append(str(nf.relative_to(REPO_ROOT)))
+        self.assertEqual(upper_channel_hits, [], f"Deprecated uppercase Channel found in local workflows/subworkflows: {upper_channel_hits}")
 
         # 4. CUT&RUN bioinformatics guards: --dovetail for short TF fragments, strict SAM flag filtering, fail-fast missing index
         cr_cfg = (WORKFLOWS_ROOT / "local" / "cutandrun" / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
@@ -458,6 +461,37 @@ class TestWorkflowIntegrity(unittest.TestCase):
         cr_main = (WORKFLOWS_ROOT / "local" / "cutandrun" / "main.nf").read_text(encoding="utf-8")
         self.assertIn("Duplicate sample IDs detected", cr_main)
         self.assertIn("cannot reference itself as its own IgG control", cr_main)
+
+        # 7. No transitive module included by local/* workflows may use a bare container image without an explicit registry
+        #    (docker.registry = 'quay.io' would otherwise rewrite 'python:3.12-slim' to 'quay.io/python:3.12-slim' -> 404).
+        inc_re = re.compile(r"include\s*\{[^}]*\}\s*from\s*['\"]([^'\"]+)['\"]")
+        visited: set[Path] = set()
+        queue = list((WORKFLOWS_ROOT / "local").glob("*/*.nf")) + list((WORKFLOWS_ROOT / "local").glob("*/wrapper/*.nf"))
+        bare_imgs: list[str] = []
+        while queue:
+            cur = queue.pop().resolve()
+            if cur in visited or not cur.is_file():
+                continue
+            visited.add(cur)
+            txt = cur.read_text(encoding="utf-8")
+            for cm in re.finditer(r'container\s+"([^"]+)"', txt, re.S):
+                for img in re.findall(r"'([^']+)'", cm.group(1)):
+                    if img in ("singularity", "apptainer") or img.startswith("http"):
+                        continue
+                    raw = img.removeprefix("docker://")
+                    if "/" not in raw or "." not in raw.split("/")[0]:
+                        bare_imgs.append(f"{cur.relative_to(REPO_ROOT)}: {img}")
+            for im in inc_re.finditer(txt):
+                rel = im.group(1)
+                if rel.startswith("plugin/"):
+                    continue
+                tgt = (cur.parent / rel).resolve()
+                if tgt.is_dir():
+                    tgt = tgt / "main.nf"
+                elif not tgt.exists() and Path(f"{tgt}.nf").exists():
+                    tgt = Path(f"{tgt}.nf")
+                queue.append(tgt)
+        self.assertEqual(bare_imgs, [], f"Bare container images missing explicit registry under quay.io default: {bare_imgs}")
 
 
 if __name__ == "__main__":

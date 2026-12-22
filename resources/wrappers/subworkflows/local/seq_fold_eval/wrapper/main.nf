@@ -61,14 +61,14 @@ workflow {
     }
 
     SEQ_FOLD_EVAL(
-        Channel.value([meta, struct_list]),
-        Channel.value(mpnn_weights),
-        Channel.value(boltz_cache),
-        Channel.value(af3_model),
-        Channel.value(af3_db),
-        Channel.value(protenix_cache),
-        Channel.value(chai1_cache),
-        Channel.value(ref_file),
+        channel.value([meta, struct_list]),
+        channel.value(mpnn_weights),
+        channel.value(boltz_cache),
+        channel.value(af3_model),
+        channel.value(af3_db),
+        channel.value(protenix_cache),
+        channel.value(chai1_cache),
+        channel.value(ref_file),
         params.predictor ?: 'boltz2',
         params.mpnn_model_type,
         params.num_seq_per_pdb,

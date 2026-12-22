@@ -54,7 +54,7 @@ workflow SEQ_FOLD_EVAL {
     clash_cutoff           // val: float
 
     main:
-    ch_versions = Channel.empty()
+    ch_versions = channel.empty()
 
     LIGANDMPNN(
         ch_structures,

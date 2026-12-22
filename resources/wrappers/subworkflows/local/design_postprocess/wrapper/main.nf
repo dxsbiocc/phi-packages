@@ -36,9 +36,9 @@ workflow {
     def ref_file = params.reference ? file(params.reference, checkIfExists: true) : []
 
     DESIGN_POSTPROCESS(
-        Channel.value([meta, struct_list]),
-        Channel.value([meta, extra_list]),
-        Channel.value(ref_file),
+        channel.value([meta, struct_list]),
+        channel.value([meta, extra_list]),
+        channel.value(ref_file),
         params.binder_chains ?: '',
         params.target_chains ?: '',
         params.contact_cutoff,

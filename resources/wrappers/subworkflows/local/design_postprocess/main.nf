@@ -36,7 +36,7 @@ workflow DESIGN_POSTPROCESS {
     top_n                      // val: int
 
     main:
-    ch_versions = Channel.empty()
+    ch_versions = channel.empty()
 
     PROTEIN_METRICS(
         ch_structures,
@@ -75,7 +75,7 @@ workflow DESIGN_POSTPROCESS {
                 [meta, all_tables]
             }
     } else {
-        ch_foldseek_tsv = Channel.empty()
+        ch_foldseek_tsv = channel.empty()
 
         ch_filter_inputs = PROTEIN_METRICS.out.metrics_tsv
             .join(ch_extra_tables, by: 0, remainder: true)

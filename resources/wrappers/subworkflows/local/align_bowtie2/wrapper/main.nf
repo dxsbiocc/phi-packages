@@ -20,9 +20,9 @@ workflow {
     }
 
     if (params.index) {
-        index_ch = Channel.value(file(params.index, checkIfExists: true))
+        index_ch = channel.value(file(params.index, checkIfExists: true))
     } else {
-        fasta_ch = Channel
+        fasta_ch = channel
             .fromPath(params.fasta, checkIfExists: true)
             .map { fasta -> [[id: fasta.baseName], fasta] }
         BOWTIE2_BUILD(fasta_ch)
@@ -30,12 +30,12 @@ workflow {
     }
 
     def read1 = file(params.reads_1, checkIfExists: true)
-    reads_ch = Channel.of([
+    reads_ch = channel.of([
         [id: read1.simpleName.replaceAll(/[._-]R?1$/, ''), single_end: false],
         [read1, file(params.reads_2, checkIfExists: true)]
     ])
 
-    fasta_fai_ch = Channel.value([[:], [], []])
+    fasta_fai_ch = channel.value([[:], [], []])
 
     ALIGN_BOWTIE2(reads_ch, index_ch, fasta_fai_ch)
 }

@@ -346,6 +346,22 @@ def make_wrapper(dest_root, name, comp_id, report):
     # relative paths against launchDir, breaking bundled asset defaults. Let
     # nextflow.config resolve ${projectDir}/... natively against wrapper/.
 
+    # Collect keys that already have a non-null default in nextflow.config so we never
+    # emit `"key": null` into wrapper/params.json and clobber upstream defaults.
+    cfg_non_null_defaults = set()
+    nf_cfg_path = dest_root / "nextflow.config"
+    if nf_cfg_path.exists():
+        m_pblock = re.search(r"params\s*\{(.*?)\n\}", nf_cfg_path.read_text(), re.S)
+        if m_pblock:
+            for km in re.finditer(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([^\n/]+)", m_pblock.group(1), re.M):
+                if km.group(2).strip() not in ("null", "''", '""'):
+                    cfg_non_null_defaults.add(km.group(1))
+
+    def _set_default(k, val):
+        if val is None and k != "input" and k in cfg_non_null_defaults:
+            return
+        defaults.setdefault(k, val)
+
     params = {}
     summary = (props.get("input", {}) or {}).get("description") or f"nf-core/{name} pipeline."
     if "input" in props:
@@ -357,7 +373,7 @@ def make_wrapper(dest_root, name, comp_id, report):
             ptype = {"fasta": "fasta", "gtf": "gtf", "gff": "gff"}.get(key, "string")
             params[key] = {"kind": "input", "type": ptype, "required": key in required,
                            "description": (props[key].get("description") or key)[:300]}
-            defaults.setdefault(key, props[key].get("default"))
+            _set_default(key, props[key].get("default"))
     for key in required:
         if key in params or key not in props:
             continue
@@ -365,7 +381,7 @@ def make_wrapper(dest_root, name, comp_id, report):
         jtype = {"integer": "integer", "number": "number", "boolean": "boolean"}.get(spec.get("type"), "string")
         params[key] = {"kind": "option", "type": jtype, "required": True,
                        "description": (spec.get("description") or key)[:300]}
-        defaults.setdefault(key, spec.get("default"))
+        _set_default(key, spec.get("default"))
     params["outdir"] = {"kind": "output", "type": "path", "required": True,
                         "description": "Output directory for all pipeline results."}
     for key, value in defaults.items():
