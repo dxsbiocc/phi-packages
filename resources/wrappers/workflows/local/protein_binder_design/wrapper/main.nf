@@ -1,7 +1,6 @@
 #!/usr/bin/env nextflow
 // Agent-facing wrapper adapter for local/workflows/protein-binder-design.
 // Follows docs/contracts/wrapper.md.
-nextflow.enable.dsl = 2
 
 include { PROTEIN_BINDER_DESIGN } from '../main.nf'
 
@@ -94,7 +93,7 @@ workflow {
         params.design_name ?: 'binder_campaign',
         params.contig ?: '',
         params.ligand ?: '',
-        params.n_chunks,
+        params.n_chunks != null ? params.n_chunks : 1,
         params.n_batches,
         params.diffusion_batch_size,
         params.num_timesteps,

@@ -18,7 +18,7 @@ params:
     kind: input
     type: file
     required: false
-    description: Optional CSV samplesheet (sample,bam) for RMATS_PREP.
+    description: Optional CSV samplesheet (sample,bam[,group]) for RMATS_PREP and two-group RMATS_POST.
   tx_tpm_cond1:
     kind: input
     type: file
@@ -54,7 +54,29 @@ params:
     type: integer
     required: false
     minimum: 25
-    description: RNA-seq read length for rMATS prep.
+    description: Nominal RNA-seq read length for rMATS prep/post.
+  rmats_read_type:
+    kind: option
+    type: string
+    required: false
+    description: Sequencing layout for rMATS (paired or single).
+    enum:
+      - paired
+      - single
+  rmats_lib_type:
+    kind: option
+    type: string
+    required: false
+    description: Library strandedness for rMATS (fr-unstranded, fr-firststrand for Illumina TruSeq/dUTP, or fr-secondstrand).
+    enum:
+      - fr-unstranded
+      - fr-firststrand
+      - fr-secondstrand
+  rmats_variable_read_length:
+    kind: option
+    type: boolean
+    required: false
+    description: Allow variable read lengths in rMATS (--variable-read-length; recommended true for adapter/quality-trimmed RNA-seq).
   suppa_event_type:
     kind: option
     type: string

@@ -3,9 +3,9 @@ process RFD3 {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/rosettacommons/foundry:latest' :
-        'ghcr.io/rosettacommons/foundry:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://ghcr.io/rosettacommons/foundry:0.1.0' :
+        'ghcr.io/rosettacommons/foundry:0.1.0') }"
 
     input:
     tuple val(meta), path(inputs_json), path(input_structure)

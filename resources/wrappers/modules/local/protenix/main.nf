@@ -3,9 +3,9 @@ process PROTENIX {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/bytedance/protenix:latest' :
-        'ghcr.io/bytedance/protenix:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://ghcr.io/bytedance/protenix:1.0.0' :
+        'ghcr.io/bytedance/protenix:1.0.0') }"
 
     input:
     tuple val(meta), path(inputs), path(sequences_tsv)

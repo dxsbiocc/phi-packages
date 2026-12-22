@@ -7,6 +7,8 @@
   "seacr_mode": "stringent",
   "seacr_norm": "norm",
   "macs2_gsize": "hs",
+  "macs2_broad": false,
+  "min_mapq": 20,
   "run_align": false,
   "outdir": "results/cutandrun"
 }

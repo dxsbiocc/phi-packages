@@ -9,6 +9,9 @@
   "run_rmats": true,
   "run_suppa": true,
   "read_length": 150,
+  "rmats_read_type": "paired",
+  "rmats_lib_type": "fr-unstranded",
+  "rmats_variable_read_length": true,
   "suppa_event_type": "SE SS MX RI FL",
   "suppa_method": "empirical",
   "outdir": "results/rnasplice"

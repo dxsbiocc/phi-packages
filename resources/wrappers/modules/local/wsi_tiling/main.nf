@@ -3,7 +3,7 @@ process WSI_TILING {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ task.ext.container ?: '' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ? 'docker://ghcr.io/omicsagent/phi-computational-pathology:0.1.0' : 'ghcr.io/omicsagent/phi-computational-pathology:0.1.0') }"
 
     input:
     tuple val(meta), path(slide)

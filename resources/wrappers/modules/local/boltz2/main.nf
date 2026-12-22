@@ -3,9 +3,9 @@ process BOLTZ2 {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/jwohlwend/boltz:latest' :
-        'ghcr.io/jwohlwend/boltz:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://ghcr.io/jwohlwend/boltz:2.1.1' :
+        'ghcr.io/jwohlwend/boltz:2.1.1') }"
 
     input:
     tuple val(meta), path(inputs), path(sequences_tsv)

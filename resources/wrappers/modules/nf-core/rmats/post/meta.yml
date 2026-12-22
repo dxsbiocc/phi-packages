@@ -1,0 +1,49 @@
+name: rmats_post
+description: Statistical differential alternative splicing analysis from rMATS prep outputs
+keywords:
+  - splicing
+  - alternative splicing
+  - rnaseq
+  - rmats
+tools:
+  - rmats:
+      description: rMATS turbo detects differential alternative splicing events from replicate RNA-Seq data.
+      homepage: https://github.com/Xinglab/rmats-turbo
+      licence: ["MIT"]
+input:
+  - - meta:
+        type: map
+        description: Groovy Map containing contrast information
+    - bams_cond1:
+        type: file
+        description: BAM files for condition 1
+    - bams_cond2:
+        type: file
+        description: BAM files for condition 2
+    - rmats_prep_files:
+        type: file
+        description: Pre-processed .rmats files produced by RMATS_PREP
+  - - meta2:
+        type: map
+        description: Groovy Map containing reference GTF metadata
+    - reference_gtf:
+        type: file
+        description: Reference gene annotation GTF file
+  - read_length:
+      type: integer
+      description: RNA-seq read length
+output:
+  - mats_jc:
+      - meta:
+          type: map
+          description: Groovy Map containing contrast information
+      - "${prefix}_rmats_post/*.MATS.JC.txt":
+          type: file
+          description: Junction-count differential splicing tables
+  - mats_jcec:
+      - meta:
+          type: map
+          description: Groovy Map containing contrast information
+      - "${prefix}_rmats_post/*.MATS.JCEC.txt":
+          type: file
+          description: Junction + exon-count differential splicing tables

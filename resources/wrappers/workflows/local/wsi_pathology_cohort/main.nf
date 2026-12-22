@@ -1,5 +1,4 @@
 #!/usr/bin/env nextflow
-nextflow.enable.dsl = 2
 
 include { WSI_TILING }         from '../../../modules/local/wsi_tiling/main.nf'
 include { WSI_STAIN_FEATURES } from '../../../modules/local/wsi_stain_features/main.nf'
@@ -8,7 +7,8 @@ process COHORT_AGGREGATE_SUMMARIES {
     tag "cohort"
     label 'process_low'
 
-    container "${ task.ext.container ?: '' }"
+    conda "conda-forge::python=3.12"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ? 'docker://docker.io/library/python:3.12-slim' : 'docker.io/library/python:3.12-slim') }"
 
     input:
     path(tiling_jsons, stageAs: 'tiling_jsons/*')

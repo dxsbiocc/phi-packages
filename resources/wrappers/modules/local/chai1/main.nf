@@ -3,9 +3,9 @@ process CHAI1 {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/chaidiscovery/chai-lab:latest' :
-        'ghcr.io/chaidiscovery/chai-lab:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://ghcr.io/chaidiscovery/chai-lab:0.6.1' :
+        'ghcr.io/chaidiscovery/chai-lab:0.6.1') }"
 
     input:
     tuple val(meta), path(inputs), path(sequences_tsv)

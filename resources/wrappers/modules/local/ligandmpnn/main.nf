@@ -3,9 +3,9 @@ process LIGANDMPNN {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/rosettacommons/ligandmpnn:latest' :
-        'ghcr.io/rosettacommons/ligandmpnn:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://ghcr.io/rosettacommons/ligandmpnn:0.1.0' :
+        'ghcr.io/rosettacommons/ligandmpnn:0.1.0') }"
 
     input:
     tuple val(meta), path(structures)

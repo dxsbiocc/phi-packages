@@ -80,13 +80,14 @@ workflow PROTEIN_BINDER_DESIGN {
         .of(0 ..< (n_chunks as int))
         .combine(ch_inputs_json)
         .combine(ch_input_structure)
-        .map { chunk_id, json_file, struct_file ->
+        .multiMap { chunk_id, json_file, struct_file ->
             def meta = [id: "${design_name}_chunk${chunk_id}", chunk_id: chunk_id]
-            [meta, json_file, struct_file, chunk_id]
+            inputs:   [meta, json_file, struct_file]
+            chunk_id: chunk_id
         }
 
     RFD3(
-        ch_rfd3_chunks.map { meta, json_file, struct_file, _cid -> [meta, json_file, struct_file] },
+        ch_rfd3_chunks.inputs,
         ch_rfd3_weights,
         contig,
         ligand,
@@ -94,7 +95,7 @@ workflow PROTEIN_BINDER_DESIGN {
         diffusion_batch_size,
         num_timesteps,
         low_memory_mode,
-        ch_rfd3_chunks.map { _meta, _j, _s, cid -> cid }
+        ch_rfd3_chunks.chunk_id
     )
     ch_versions = ch_versions.mix(RFD3.out.versions)
 

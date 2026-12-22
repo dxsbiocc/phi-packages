@@ -3,9 +3,9 @@ process ALPHAFOLD3 {
     label 'process_gpu'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/google-deepmind/alphafold3:latest' :
-        'ghcr.io/google-deepmind/alphafold3:latest' }"
+    container "${ task.ext.container ?: (workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'docker://ghcr.io/google-deepmind/alphafold3:3.0.1' :
+        'ghcr.io/google-deepmind/alphafold3:3.0.1') }"
 
     input:
     tuple val(meta), path(inputs), path(sequences_tsv)
