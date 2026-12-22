@@ -112,6 +112,47 @@ class TestEpitopepredictionWrapper(unittest.TestCase):
             self.assertAlmostEqual(top["ic50_wt_nm"], 50000.0 ** 0.8, delta=1.0)
             self.assertGreater(top["agretopicity_dai"], 500.0)
             self.assertTrue(top["passes_all_gates"])
+            self.assertEqual(top["predictor"], "mhcflurry")
+
+    def test_imm_neoantigen_prioritize_adversarial_edge_cases(self) -> None:
+        """Verify same-predictor WT DAI isolation, rank-only mixmhcpred, and MHC-II heterodimers."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tsv = Path(tmp) / "MULTI_PRED.tsv"
+            tsv.write_text(
+                "sequence\tallele\tBA\trank\tbinder\tpredictor\tpeptide_origin\twildtype\tgene\ttpm\tvaf\n"
+                "KLVVVGADGV\tHLA-A*02:01\t0.8\t0.25\tTrue\tmhcflurry\tMT\tKLVVVGAGGV\tKRAS\t40.0\t0.30\n"
+                "KLVVVGAGGV\tHLA-A*02:01\t0.2\t15.0\tFalse\tmhcflurry\tWT\t\tKRAS\t40.0\t0.30\n"
+                "KLVVVGADGV\tHLA-A*02:01\t0.8\t0.30\tTrue\tmhcnuggets\tMT\tKLVVVGAGGV\tKRAS\t40.0\t0.30\n"
+                "KLVVVGAGGV\tHLA-A*02:01\t0.6\t4.0\tTrue\tmhcnuggets\tWT\t\tKRAS\t40.0\t0.30\n"
+                "YLQPRTFLL\tHLA-A*02:01\t\t0.5\tTrue\tmixmhcpred\tMT\tYLQPRTFAA\tTP53\t50.0\t0.40\n"
+                "YLQPRTFAA\tHLA-A*02:01\t\t10.0\tFalse\tmixmhcpred\tWT\t\tTP53\t50.0\t0.40\n"
+                "PKYVKQNTLKLAT\tHLA-DPA1*01:03/DPB1*104:01\t0.75\t0.8\tTrue\tnetmhciipan\tMT;WT\tPKYVKQNTLKLAA\tBRAF\t30.0\t0.25\n"
+                "PKYVKQNTLKLAA\tHLA-DPA1*01:03/DPB1*104:01\t0.25\t12.0\tFalse\tnetmhciipan\tWT\t\tBRAF\t30.0\t0.25\n",
+                encoding="utf-8",
+            )
+            out_dir = Path(tmp) / "out"
+            proc = subprocess.run(
+                [sys.executable, str(PRIORITIZE_SCRIPT), "--candidates", str(tsv), "--output_dir", str(out_dir)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["status"], "ok")
+            self.assertEqual(payload["n_candidates"], 4)
+            self.assertEqual(payload["ic50_source"], "mixed")
+
+            by_key = {(c["gene"], c["predictor"]): c for c in payload["top_candidates"]}
+            self.assertAlmostEqual(by_key[("KRAS", "mhcflurry")]["ic50_wt_nm"], 50000.0 ** 0.8, delta=1.0)
+            self.assertAlmostEqual(by_key[("KRAS", "mhcnuggets")]["ic50_wt_nm"], 50000.0 ** 0.4, delta=0.5)
+            tp53 = by_key[("TP53", "mixmhcpred")]
+            self.assertEqual(tp53["ic50_source"], "rank_derived")
+            self.assertAlmostEqual(tp53["ic50_mt_nm"], 50.0, delta=0.5)
+            self.assertAlmostEqual(tp53["ic50_wt_nm"], 5000.0, delta=5.0)
+            self.assertAlmostEqual(tp53["agretopicity_dai"], 100.0, delta=1.0)
+            braf = by_key[("BRAF", "netmhciipan")]
+            self.assertEqual(braf["hla_allele"], "HLA-DPA1*01:03/DPB1*104:01")
+            self.assertAlmostEqual(braf["ic50_wt_nm"], 50000.0 ** 0.75, delta=2.0)
 
 
 if __name__ == "__main__":

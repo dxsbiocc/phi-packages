@@ -123,8 +123,20 @@ HLA_MOTIFS: dict[str, dict[str, dict[str, float]]] = {
 }
 
 
+def _normalize_single_chain(chain: str) -> str:
+    c = str(chain).strip().upper().replace("'", "")
+    m = re.match(r"^(?:HLA-)?([A-Z0-9]+)\*?(\d{2,3}):(\d{2,3})", c)
+    if m:
+        return f"{m.group(1)}*{m.group(2)}:{m.group(3)}"
+    return c.removeprefix("HLA-")
+
+
 def _normalize_allele_name(raw: str) -> str:
     s = str(raw).strip().upper().replace("'", "")
+    if "/" in s:
+        chains = [_normalize_single_chain(p) for p in s.split("/") if p.strip()]
+        if len(chains) == 2:
+            return f"HLA-{chains[0]}/{chains[1]}"
     m = re.match(r"^(?:HLA-)?([A-Z0-9]+)\*?(\d{2,3}):(\d{2,3})", s)
     if m:
         return f"HLA-{m.group(1)}*{m.group(2)}:{m.group(3)}"
@@ -267,6 +279,20 @@ def _ba_to_ic50_nm(val: Any) -> float | None:
     return None
 
 
+def _rank_to_ic50_nm(val: Any) -> float | None:
+    """Calibrated monotone %Rank -> pseudo-IC50 (nM) fallback for rank-only predictors
+    (e.g. MixMHCpred/MixMHC2pred where BA is NaN): 0.5% -> 50 nM, 2.0% -> 500 nM, 10% -> 5000 nM.
+    """
+    num = pd.to_numeric(val, errors="coerce")
+    if pd.notna(num) and np.isfinite(float(num)) and float(num) >= 0.0:
+        r = float(num)
+        knots_r = [0.0, 0.5, 2.0, 10.0, 50.0, 100.0]
+        knots_log_ic = [math.log10(5.0), math.log10(50.0), math.log10(500.0), math.log10(5000.0), math.log10(50000.0), math.log10(50000.0)]
+        log_ic = float(np.interp(min(r, 100.0), knots_r, knots_log_ic))
+        return float(round(10.0 ** log_ic, 2))
+    return None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--candidates", required=True)
@@ -303,6 +329,11 @@ def main() -> None:
         required=False,
     )
     ba_col = resolve_column(df, ["ba", "ba_score", "binding_affinity"], "scaled BA (0..1)", required=False)
+    predictor_col = resolve_column(df, ["predictor", "method", "tool"], "predictor", required=False)
+    rank_aliases = ["%rank_el", "el_rank", "rank_el", "%rank_ba", "ba_rank", "rank_ba", "percentile_rank"]
+    if predictor_col is not None or ba_col is not None:
+        rank_aliases.append("rank")
+    rank_col = resolve_column(df, rank_aliases, "MHC percentile rank", required=False)
     origin_col = resolve_column(df, ["peptide_origin", "origin"], "peptide origin", required=False)
     tpm_col = resolve_column(df, ["tpm", "rna_tpm", "expression_tpm", "gene_expression", "expression"], "TPM", required=False)
     vaf_col = resolve_column(df, ["vaf", "dna_vaf", "tumor_vaf"], "VAF", required=False)
@@ -312,39 +343,51 @@ def main() -> None:
     cli_alleles = [_normalize_allele_name(a) for a in parse_str_list(args.hla_alleles)]
     warnings: list[str] = []
 
-    if ic50_mt_col is None and ba_col is None and not cli_alleles and hla_col is None:
+    if ic50_mt_col is None and ba_col is None and rank_col is None and not cli_alleles and hla_col is None:
         cli_alleles = ["HLA-A*02:01"]
         warnings.append(
             "Neither pre-computed ic50_mt nor hla_alleles/hla_allele was supplied; defaulted to HLA-A*02:01 for built-in PSSM estimation."
         )
 
-    # Index separate WT rows emitted by nf-core/epitopeprediction (--wild_type true)
-    # so they provide empirical ic50_wt for DAI without being double-counted as mutant candidates.
-    wt_ic50_lookup: dict[tuple[str, str], float] = {}
+    # Index WT rows emitted by nf-core/epitopeprediction (--wild_type true) per predictor
+    # so they provide same-predictor empirical ic50_wt for DAI without double-counting pure WT rows.
+    wt_ic50_by_pred: dict[tuple[str, str, str], float] = {}
+    wt_ic50_any: dict[tuple[str, str], float] = {}
     if origin_col is not None:
-        origins = df[origin_col].astype(str).str.strip().str.upper()
-        wt_mask = origins == "WT"
-        if wt_mask.any():
-            for _, wrow in df[wt_mask].iterrows():
+        origin_tokens = df[origin_col].fillna("").astype(str).map(
+            lambda s: {tok.strip().upper() for tok in re.split(r"[;,]+", s) if tok.strip()}
+        )
+        has_wt_mask = origin_tokens.map(lambda toks: "WT" in toks)
+        pure_wt_mask = origin_tokens.map(lambda toks: "WT" in toks and "MT" not in toks)
+        if has_wt_mask.any():
+            for _, wrow in df[has_wt_mask].iterrows():
                 w_seq = str(wrow[mt_col]).strip().upper() if pd.notna(wrow[mt_col]) else ""
                 if not w_seq or w_seq in {"NAN", "NONE", "NA"}:
                     continue
                 w_alleles: list[str] = []
                 if hla_col and pd.notna(wrow[hla_col]) and str(wrow[hla_col]).strip():
-                    w_alleles = [_normalize_allele_name(x) for x in re.split(r"[,;/\s]+", str(wrow[hla_col]).strip()) if x]
+                    w_alleles = [_normalize_allele_name(x) for x in re.split(r"[,;\s]+", str(wrow[hla_col]).strip()) if x]
                 w_al = w_alleles[0] if w_alleles else (cli_alleles[0] if cli_alleles else "HLA-A*02:01")
+                w_pred = str(wrow[predictor_col]).strip().lower() if predictor_col and pd.notna(wrow[predictor_col]) else ""
                 w_ic = pd.to_numeric(wrow[ic50_mt_col], errors="coerce") if ic50_mt_col else np.nan
                 if pd.isna(w_ic) or float(w_ic) <= 0:
                     w_ic_conv = _ba_to_ic50_nm(wrow[ba_col]) if ba_col else None
+                    if w_ic_conv is None and rank_col is not None:
+                        w_ic_conv = _rank_to_ic50_nm(wrow[rank_col])
                     w_ic = w_ic_conv if w_ic_conv is not None else np.nan
                 if pd.notna(w_ic) and float(w_ic) > 0:
-                    key = (w_seq, w_al)
-                    prev = wt_ic50_lookup.get(key)
-                    if prev is None or float(w_ic) < prev:
-                        wt_ic50_lookup[key] = float(w_ic)
-            df = df[~wt_mask].reset_index(drop=True)
+                    if w_pred:
+                        pk = (w_seq, w_al, w_pred)
+                        if pk not in wt_ic50_by_pred or float(w_ic) < wt_ic50_by_pred[pk]:
+                            wt_ic50_by_pred[pk] = float(w_ic)
+                    ak = (w_seq, w_al)
+                    if ak not in wt_ic50_any or float(w_ic) < wt_ic50_any[ak]:
+                        wt_ic50_any[ak] = float(w_ic)
+            if pure_wt_mask.any():
+                df = df[~pure_wt_mask].reset_index(drop=True)
 
     used_provided = 0
+    used_rank_derived = 0
     used_pssm = 0
     out_rows: list[dict[str, Any]] = []
 
@@ -361,18 +404,25 @@ def main() -> None:
 
         gene = str(row[gene_col]).strip() if gene_col and pd.notna(row[gene_col]) else f"CAND_{idx + 1}"
         mut_type = str(row[mut_col]).strip() if mut_col and pd.notna(row[mut_col]) else "missense"
+        row_pred = str(row[predictor_col]).strip().lower() if predictor_col and pd.notna(row[predictor_col]) else ""
 
         row_alleles: list[str] = []
         if hla_col and pd.notna(row[hla_col]) and str(row[hla_col]).strip():
-            row_alleles = [_normalize_allele_name(x) for x in re.split(r"[,;/\s]+", str(row[hla_col]).strip()) if x]
+            row_alleles = [_normalize_allele_name(x) for x in re.split(r"[,;\s]+", str(row[hla_col]).strip()) if x]
         if not row_alleles:
             row_alleles = cli_alleles if cli_alleles else ["HLA-A*02:01"]
 
         ic_mt_val = pd.to_numeric(row[ic50_mt_col], errors="coerce") if ic50_mt_col else np.nan
+        from_rank = False
         if (pd.isna(ic_mt_val) or float(ic_mt_val) <= 0) and ba_col is not None:
             ba_ic = _ba_to_ic50_nm(row[ba_col])
             if ba_ic is not None:
                 ic_mt_val = ba_ic
+        if (pd.isna(ic_mt_val) or float(ic_mt_val) <= 0) and rank_col is not None:
+            rk_ic = _rank_to_ic50_nm(row[rank_col])
+            if rk_ic is not None:
+                ic_mt_val = rk_ic
+                from_rank = True
         ic_wt_val = pd.to_numeric(row[ic50_wt_col], errors="coerce") if ic50_wt_col else np.nan
 
         if pd.notna(ic_mt_val) and float(ic_mt_val) > 0:
@@ -382,10 +432,20 @@ def main() -> None:
             wt_ep = raw_wt
             matched_wt_ic: float | None = None
             for w_cand in wt_candidates:
-                if (w_cand, chosen_allele) in wt_ic50_lookup:
+                if row_pred and (w_cand, chosen_allele, row_pred) in wt_ic50_by_pred:
                     wt_ep = w_cand
-                    matched_wt_ic = wt_ic50_lookup[(w_cand, chosen_allele)]
+                    matched_wt_ic = wt_ic50_by_pred[(w_cand, chosen_allele, row_pred)]
                     break
+                if not row_pred and (w_cand, chosen_allele) in wt_ic50_any:
+                    wt_ep = w_cand
+                    matched_wt_ic = wt_ic50_any[(w_cand, chosen_allele)]
+                    break
+            if matched_wt_ic is None and row_pred:
+                for w_cand in wt_candidates:
+                    if (w_cand, chosen_allele) in wt_ic50_any:
+                        wt_ep = w_cand
+                        matched_wt_ic = wt_ic50_any[(w_cand, chosen_allele)]
+                        break
             if pd.notna(ic_wt_val) and float(ic_wt_val) > 0:
                 ic_wt = float(ic_wt_val)
             elif matched_wt_ic is not None:
@@ -394,8 +454,12 @@ def main() -> None:
                 ic_wt = estimate_pssm_ic50(wt_ep, chosen_allele)
             else:
                 ic_wt = None
-            src_mode = "provided"
-            used_provided += 1
+            if from_rank:
+                src_mode = "rank_derived"
+                used_rank_derived += 1
+            else:
+                src_mode = "provided"
+                used_provided += 1
         else:
             chosen_allele, mt_ep, wt_ep, ic_mt, ic_wt = _select_best_9mer(raw_mt, raw_wt, row_alleles)
             src_mode = "pssm_estimate"
@@ -449,45 +513,49 @@ def main() -> None:
             clonal_pts = 5.0
         comp_score = round(float(np.clip(bind_pts + dai_total + foreign_pts + expr_pts + clonal_pts, 0.0, 100.0)), 2)
 
-        out_rows.append(
-            {
-                "gene": gene,
-                "mutation_type": mut_type,
-                "hla_allele": chosen_allele,
-                "mt_epitope": mt_ep,
-                "wt_epitope": wt_ep,
-                "ic50_mt_nm": round(ic_mt, 2),
-                "ic50_wt_nm": round(ic_wt, 2) if ic_wt is not None else np.nan,
-                "ic50_source": src_mode,
-                "binding_tier": tier,
-                "agretopicity_dai": dai if dai is not None else np.nan,
-                "anchor_mutation": anchor_mut,
-                "mutation_role": mut_role,
-                "mutated_positions": mut_pos,
-                "mt_kd_hydropathy": round(gravy, 3) if gravy is not None else np.nan,
-                "foreignness_score": foreignness,
-                "tpm": round(tpm, 2) if np.isfinite(tpm) else np.nan,
-                "vaf": round(vaf, 4) if np.isfinite(vaf) else np.nan,
-                "ccf": round(ccf, 4) if np.isfinite(ccf) else np.nan,
-                "passes_binding_gate": pass_bind,
-                "passes_expression_gate": pass_expr,
-                "passes_clonality_gate": pass_clonal,
-                "passes_all_gates": pass_all,
-                "immunogenicity_score": comp_score,
-            }
-        )
+        rec: dict[str, Any] = {
+            "gene": gene,
+            "mutation_type": mut_type,
+            "hla_allele": chosen_allele,
+            "mt_epitope": mt_ep,
+            "wt_epitope": wt_ep,
+            "ic50_mt_nm": round(ic_mt, 2),
+            "ic50_wt_nm": round(ic_wt, 2) if ic_wt is not None else np.nan,
+            "ic50_source": src_mode,
+            "binding_tier": tier,
+            "agretopicity_dai": dai if dai is not None else np.nan,
+            "anchor_mutation": anchor_mut,
+            "mutation_role": mut_role,
+            "mutated_positions": mut_pos,
+            "mt_kd_hydropathy": round(gravy, 3) if gravy is not None else np.nan,
+            "foreignness_score": foreignness,
+            "tpm": round(tpm, 2) if np.isfinite(tpm) else np.nan,
+            "vaf": round(vaf, 4) if np.isfinite(vaf) else np.nan,
+            "ccf": round(ccf, 4) if np.isfinite(ccf) else np.nan,
+            "passes_binding_gate": pass_bind,
+            "passes_expression_gate": pass_expr,
+            "passes_clonality_gate": pass_clonal,
+            "passes_all_gates": pass_all,
+            "immunogenicity_score": comp_score,
+        }
+        if predictor_col is not None:
+            rec["predictor"] = row_pred
+        out_rows.append(rec)
 
     if not out_rows:
         fail("No valid neoantigen candidates parsed from input table.")
 
+    if used_rank_derived > 0:
+        warnings.append(
+            f"Calibrated %Rank-to-IC50 conversion was used for {used_rank_derived} rank-only candidate(s) (e.g. MixMHCpred/MixMHC2pred where BA is NaN)."
+        )
     if used_pssm > 0:
         warnings.append(
             f"Built-in anchor-motif PSSM IC50 estimation was used for {used_pssm} candidate(s); validate top hits with NetMHCpan or MHCflurry before clinical selection."
         )
 
-    ic50_source_summary = (
-        "provided" if used_pssm == 0 else ("pssm_estimate" if used_provided == 0 else "mixed")
-    )
+    active_sources = [s for s, n in (("provided", used_provided), ("rank_derived", used_rank_derived), ("pssm_estimate", used_pssm)) if n > 0]
+    ic50_source_summary = active_sources[0] if len(active_sources) == 1 else "mixed"
 
     out_df = pd.DataFrame(out_rows)
     out_df = out_df.sort_values(["passes_all_gates", "immunogenicity_score"], ascending=[False, False]).reset_index(drop=True)
