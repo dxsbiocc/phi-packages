@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # Script originally written by Pranathi Vemuri (github.com/pranathivemuri)
 #   modified by Harshil Patel (github.com/drpatelh)
 

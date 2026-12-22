@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # This was downloaded on 2019-06-23 from https://github.com/bustools/getting_started/releases/
 # All credit goes to the original authors from the Kallisto/BUStools team!
 # BSD 2-Clause License

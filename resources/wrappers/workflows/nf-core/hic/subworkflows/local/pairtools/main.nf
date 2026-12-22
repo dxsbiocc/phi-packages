@@ -78,7 +78,7 @@ workflow PAIRTOOLS {
     // Manage BAM files
     SAMTOOLS_SORT(
         PAIRTOOLS_SPLIT.out.bam,
-        fasta,
+        fasta.collect(),
         "bai"
     )
 

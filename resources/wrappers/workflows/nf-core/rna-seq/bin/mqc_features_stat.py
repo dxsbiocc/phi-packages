@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 # Written by Senthilkumar Panneerselvam and released under the MIT license.
 

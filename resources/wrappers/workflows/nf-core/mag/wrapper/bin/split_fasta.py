@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 ## Originally written by Daniel Straub and Sabrina Krakau and released
 ## under the MIT license.

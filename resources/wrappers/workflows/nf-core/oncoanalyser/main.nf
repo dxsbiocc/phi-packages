@@ -111,8 +111,10 @@ workflow {
     //
     // STEP: Set defaults and apply extended, custom validation
     //
-    WorkflowMain.setParamsDefaults(params, log)
-    WorkflowMain.validateParams(params, log)
+    if (!params.help && !params.help_full && !params.version) {
+        WorkflowMain.setParamsDefaults(params, log)
+        WorkflowMain.validateParams(params, log)
+    }
 
     //
     // STEP: Create placeholders for stub runs if requested

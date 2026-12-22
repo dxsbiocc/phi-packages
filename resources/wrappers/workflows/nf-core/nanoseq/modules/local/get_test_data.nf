@@ -1,7 +1,7 @@
 process GET_TEST_DATA {
     label "process_single"
 
-    container "docker.io/alpine/git:v2.45.2"
+    container "docker.io/bitnamilegacy/git:2.49.0-debian-12-r9"
 
     output:
     path "test-datasets/fast5/$barcoded/*"        , emit: ch_input_fast5s_path

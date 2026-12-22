@@ -18,6 +18,7 @@
 include { QUANTMS  } from '../workflows/quantms'
 include { PIPELINE_COMPLETION     } from '../subworkflows/local/utils_nfcore_quantms_pipeline'
 include { UTILS_NEXTFLOW_PIPELINE   } from '../subworkflows/nf-core/utils_nextflow_pipeline'
+include { paramsHelp                } from 'plugin/nf-schema'
 
 
 //
@@ -46,6 +47,15 @@ workflow BIGBIO_QUANTMS {
 workflow {
 
     main:
+
+    if (params.help || params.help_full) {
+        def help_param = (params.help instanceof String && params.help != 'true') ? params.help : ''
+        log.info paramsHelp(
+            [command: "nextflow run ${workflow.manifest.name} --input samplesheet.sdrf.tsv --database proteome.fasta --outdir <OUTDIR> -profile docker", fullHelp: params.help_full, showHidden: params.show_hidden],
+            help_param
+        )
+        exit 0
+    }
 
     // Dump parameters to JSON file for documenting the pipeline settings
 

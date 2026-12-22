@@ -45,7 +45,7 @@ process IGV_SESSION {
             colours.put(group, colour_pallete[colour_pos])
 
             colour_pos = colour_pos + 1
-            if(colour_pos == colour_pallete.size) {
+            if(colour_pos == colour_pallete.size()) {
                 colour_pos = 0
             }
         }

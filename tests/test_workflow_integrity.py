@@ -180,7 +180,7 @@ class TestWorkflowIntegrity(unittest.TestCase):
         self.assertIn("meta.has_ctrl", cfg_text)
 
     def test_08_quantms_contract_and_pinned_plugin(self) -> None:
-        """quantms is upgraded to bigbio/quantms 1.10.0 on nf-schema@2.5.1 with accurate input types."""
+        """quantms is upgraded to bigbio/quantms 1.10.0 on nf-schema@2.7.2 with accurate input types."""
         wrapper_text = (WORKFLOWS_ROOT / "nf-core" / "quantms" / "wrapper" / "wrapper.yaml").read_text(
             encoding="utf-8"
         )
@@ -191,7 +191,7 @@ class TestWorkflowIntegrity(unittest.TestCase):
         )
 
         cfg_text = (WORKFLOWS_ROOT / "nf-core" / "quantms" / "nextflow.config").read_text(encoding="utf-8")
-        self.assertIn("nf-schema@2.5.1", cfg_text)
+        self.assertIn("nf-schema@2.7.2", cfg_text)
         self.assertNotIn("nf-validation", cfg_text)
         self.assertIn("version         = '1.10.0'", cfg_text)
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 ## Copied from nf-core/viralrecon and adjusted
 ## See git repository (https://github.com/nf-core/viralrecon) for full license text.
