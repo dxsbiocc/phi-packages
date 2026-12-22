@@ -1,0 +1,10 @@
+flowchart LR
+    v0(["MMSEQS_CREATEDB"])
+    v1(["MMSEQS_CLUSTER"])
+    v2(["MMSEQS_LINCLUST"])
+    v3(["MMSEQS_CREATETSV"])
+    v0 --> v1
+    v0 --> v2
+    v0 --> v3
+    v1 --> v3
+    v2 --> v3

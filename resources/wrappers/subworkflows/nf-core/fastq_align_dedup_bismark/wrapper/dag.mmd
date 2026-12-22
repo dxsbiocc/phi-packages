@@ -1,0 +1,22 @@
+flowchart LR
+    v0(["BISMARK_ALIGN"])
+    v1(["BISMARK_DEDUPLICATE"])
+    v2(["SAMTOOLS_SORT"])
+    v3(["SAMTOOLS_INDEX"])
+    v4(["BISMARK_METHYLATIONEXTRACTOR"])
+    v5(["BISMARK_COVERAGE2CYTOSINE"])
+    v6(["BISMARK_REPORT"])
+    v7(["BISMARK_SUMMARY"])
+    v0 --> v1
+    v0 --> v2
+    v1 --> v2
+    v2 --> v3
+    v0 --> v4
+    v1 --> v4
+    v4 --> v5
+    v0 --> v6
+    v1 --> v6
+    v4 --> v6
+    v0 --> v7
+    v1 --> v7
+    v4 --> v7

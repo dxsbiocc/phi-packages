@@ -1,0 +1,15 @@
+flowchart LR
+    v0(["CUSTOM_ORFNORMALISE"])
+    v1(["CUSTOM_ORFMERGE"])
+    v2(["BEDTOOLS_GETFASTA"])
+    v3(["SEQKIT_TRANSLATE"])
+    v4(["MMSEQS_EASYCLUSTER"])
+    v5(["CUSTOM_ORFCOLLAPSE"])
+    v0 --> v1
+    v1 --> v2
+    v2 --> v3
+    v1 --> v4
+    v3 --> v4
+    v4 --> v5
+    v1 --> v5
+    v3 --> v5

@@ -1,15 +1,190 @@
-flowchart TD
-  IN["Samplesheet CSV + FASTQ / fastq_dir"] --> PLAT{"platform"}
-  PLAT -->|illumina| QC["FastQC + fastp + Kraken2 host filter"]
-  QC --> VAR["Bowtie2 + iVar trim + iVar/BCFtools variants"]
-  QC --> ASM["Cutadapt + SPAdes / Unicycler / Minia de novo assembly"]
-  VAR --> CONS["Consensus FASTA + SnpEff + Mosdepth"]
-  VAR --> FREYJA["Freyja demix (wastewater/mixed)"]
-  CONS --> LIN["Pangolin + Nextclade"]
-  ASM --> ASMQC["QUAST + ABACAS + BLASTN + Bandage"]
-  PLAT -->|nanopore| ONT["ARTIC guppyplex + ARTIC minion (Clair3/Medaka)"]
-  ONT --> ONTPOST["SnpEff + Pangolin + Nextclade + Freyja + Mosdepth"]
-  LIN --> MQC["MultiQC Report"]
-  FREYJA --> MQC
-  ASMQC --> MQC
-  ONTPOST --> MQC
+flowchart LR
+    v0(["PREPARE_GENOME_ILLUMINA"])
+    v1(["PREPARE_GENOME_NANOPORE"])
+    v2(["CAT_FASTQ"])
+    v3(["FASTQ_TRIM_FASTP_FASTQC"])
+    v4(["KRAKEN2_KRAKEN2"])
+    v5(["FASTQ_ALIGN_BOWTIE2"])
+    v6(["BAM_TRIM_PRIMERS_IVAR"])
+    v7(["BAM_MARKDUPLICATES_PICARD"])
+    v8(["PICARD_COLLECTMULTIPLEMETRICS"])
+    v9(["MOSDEPTH_GENOME"])
+    v10(["PLOT_MOSDEPTH_REGIONS_GENOME"])
+    v11(["MOSDEPTH_AMPLICON"])
+    v12(["PLOT_MOSDEPTH_REGIONS_AMPLICON"])
+    v13(["VARIANTS_IVAR"])
+    v14(["VARIANTS_BCFTOOLS"])
+    v15(["BAM_VARIANT_DEMIX_BOOT_FREYJA"])
+    v16(["CONSENSUS_IVAR"])
+    v17(["CONSENSUS_BCFTOOLS"])
+    v18(["VARIANTS_LONG_TABLE"])
+    v19(["ADDITIONAL_ANNOTATION"])
+    v20(["PREPARE_PRIMER_FASTA"])
+    v21(["CUTADAPT"])
+    v22(["FASTQC"])
+    v23(["ASSEMBLY_SPADES"])
+    v24(["ASSEMBLY_UNICYCLER"])
+    v25(["ASSEMBLY_MINIA"])
+    v26(["PYCOQC"])
+    v27(["ARTIC_GUPPYPLEX"])
+    v28(["NANOPLOT"])
+    v29(["ARTIC_MINION"])
+    v30(["VCFLIB_VCFUNIQ"])
+    v31(["TABIX_TABIX"])
+    v32(["BCFTOOLS_STATS"])
+    v33(["FILTER_BAM_SAMTOOLS"])
+    v34(["PANGOLIN_UPDATEDATA"])
+    v35(["PANGOLIN_RUN"])
+    v36(["NEXTCLADE_RUN"])
+    v37(["QUAST"])
+    v38(["SNPEFF_SNPSIFT"])
+    v39(["MULTIQC"])
+    v3 --> v4
+    v0 --> v4
+    v1 --> v4
+    v3 --> v5
+    v4 --> v5
+    v0 --> v5
+    v1 --> v5
+    v5 --> v6
+    v0 --> v6
+    v1 --> v6
+    v5 --> v7
+    v6 --> v7
+    v0 --> v7
+    v1 --> v7
+    v5 --> v8
+    v6 --> v8
+    v7 --> v8
+    v0 --> v8
+    v1 --> v8
+    v5 --> v9
+    v6 --> v9
+    v7 --> v9
+    v9 --> v10
+    v5 --> v11
+    v6 --> v11
+    v7 --> v11
+    v0 --> v11
+    v1 --> v11
+    v11 --> v12
+    v5 --> v13
+    v6 --> v13
+    v7 --> v13
+    v0 --> v13
+    v1 --> v13
+    v5 --> v14
+    v6 --> v14
+    v7 --> v14
+    v0 --> v14
+    v1 --> v14
+    v5 --> v15
+    v6 --> v15
+    v7 --> v15
+    v0 --> v15
+    v1 --> v15
+    v5 --> v16
+    v6 --> v16
+    v7 --> v16
+    v0 --> v16
+    v1 --> v16
+    v5 --> v17
+    v6 --> v17
+    v7 --> v17
+    v13 --> v17
+    v14 --> v17
+    v0 --> v17
+    v1 --> v17
+    v13 --> v18
+    v14 --> v18
+    v16 --> v18
+    v17 --> v18
+    v13 --> v19
+    v14 --> v19
+    v0 --> v19
+    v1 --> v19
+    v16 --> v19
+    v17 --> v19
+    v0 --> v20
+    v3 --> v21
+    v4 --> v21
+    v0 --> v21
+    v20 --> v21
+    v21 --> v22
+    v3 --> v23
+    v4 --> v23
+    v21 --> v23
+    v0 --> v23
+    v1 --> v23
+    v3 --> v24
+    v4 --> v24
+    v21 --> v24
+    v0 --> v24
+    v1 --> v24
+    v3 --> v25
+    v4 --> v25
+    v21 --> v25
+    v0 --> v25
+    v1 --> v25
+    v27 --> v4
+    v27 --> v28
+    v27 --> v29
+    v0 --> v29
+    v1 --> v29
+    v29 --> v30
+    v30 --> v31
+    v30 --> v32
+    v31 --> v32
+    v29 --> v33
+    v29 --> v9
+    v33 --> v9
+    v29 --> v11
+    v33 --> v11
+    v29 --> v35
+    v0 --> v35
+    v1 --> v35
+    v34 --> v35
+    v29 --> v36
+    v0 --> v36
+    v1 --> v36
+    v29 --> v15
+    v33 --> v15
+    v29 --> v37
+    v0 --> v37
+    v1 --> v37
+    v33 --> v37
+    v30 --> v38
+    v0 --> v38
+    v1 --> v38
+    v30 --> v18
+    v31 --> v18
+    v38 --> v18
+    v35 --> v18
+    v30 --> v19
+    v31 --> v19
+    v35 --> v19
+    v3 --> v39
+    v4 --> v39
+    v5 --> v39
+    v6 --> v39
+    v7 --> v39
+    v9 --> v39
+    v12 --> v39
+    v13 --> v39
+    v14 --> v39
+    v15 --> v39
+    v16 --> v39
+    v17 --> v39
+    v21 --> v39
+    v23 --> v39
+    v24 --> v39
+    v25 --> v39
+    v26 --> v39
+    v27 --> v39
+    v29 --> v39
+    v32 --> v39
+    v33 --> v39
+    v35 --> v39
+    v36 --> v39
+    v37 --> v39
+    v38 --> v39

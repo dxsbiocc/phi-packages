@@ -1,0 +1,43 @@
+flowchart LR
+    v0(["FASTQTOBAM"])
+    v1(["BAM2FASTQ_PRE"])
+    v2(["BWAMEM1_INDEX"])
+    v3(["BWAMEM1_MEM_PRE"])
+    v4(["BWAMEM2_INDEX"])
+    v5(["BWAMEM2_MEM_PRE"])
+    v6(["ZIPPERBAMS_PRE"])
+    v7(["GROUPREADSBYUMI"])
+    v8(["CALLDUPLEXCONSENSUS"])
+    v9(["CALLUMICONSENSUS"])
+    v10(["FILTERCONSENSUS"])
+    v11(["BAM2FASTQ_POST"])
+    v12(["BWAMEM1_MEM_POST"])
+    v13(["BWAMEM2_MEM_POST"])
+    v14(["ZIPPERBAMS_POST"])
+    v15(["SORTBAM"])
+    v0 --> v1
+    v1 --> v3
+    v2 --> v3
+    v1 --> v5
+    v2 --> v5
+    v4 --> v5
+    v0 --> v6
+    v3 --> v6
+    v5 --> v6
+    v6 --> v7
+    v7 --> v8
+    v7 --> v9
+    v8 --> v10
+    v9 --> v10
+    v10 --> v11
+    v11 --> v12
+    v2 --> v12
+    v4 --> v12
+    v11 --> v13
+    v2 --> v13
+    v4 --> v13
+    v12 --> v14
+    v13 --> v14
+    v8 --> v14
+    v9 --> v14
+    v14 --> v15

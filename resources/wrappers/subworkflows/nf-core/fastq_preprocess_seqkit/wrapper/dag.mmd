@@ -1,0 +1,11 @@
+flowchart LR
+    v0(["FASTQ_SANITISE_SEQKIT"])
+    v1(["SEQKIT_SEQ"])
+    v2(["SEQKIT_REPLACE"])
+    v3(["SEQKIT_RMDUP"])
+    v0 --> v1
+    v0 --> v2
+    v1 --> v2
+    v0 --> v3
+    v1 --> v3
+    v2 --> v3

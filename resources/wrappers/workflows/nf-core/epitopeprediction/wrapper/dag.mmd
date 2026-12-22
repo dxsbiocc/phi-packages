@@ -1,13 +1,13 @@
-flowchart TD
-  IN["Samplesheet CSV (VCF / FASTA / Peptide TSV + HLA alleles)"] --> INIT["PIPELINE_INITIALISATION (nf-schema)"]
-  INIT --> SPLIT_TYPE{"Input Type"}
-  SPLIT_TYPE -->|".vcf / .vcf.gz"| VEP["ENSEMBLVEP_VEP + pVACseq Variant Protein FASTA"]
-  VEP --> F2P_VAR["FASTA2PEPTIDES_FROM_VARIANTS (MT + optional WT)"]
-  SPLIT_TYPE -->|".fasta / .fa"| F2P["FASTA2PEPTIDES"]
-  SPLIT_TYPE -->|".tsv"| CHUNK["SPLIT_PEPTIDES"]
-  F2P_VAR --> CHUNK
-  F2P --> CHUNK
-  CHUNK --> PRED["MHC Binding Predictors (MHCnuggets / MHCflurry / NetMHCpan / NetMHCIIpan / MixMHCpred / MixMHC2pred)"]
-  PRED --> MERGE["MERGE_PREDICTIONS (0-1 BA & percentile rank)"]
-  MERGE --> SUM["SUMMARIZE_RESULTS (predictions/*.tsv)"]
-  SUM --> MQC["MULTIQC"]
+flowchart LR
+    v0(["GENERATE_VARIANT_PEPTIDES"])
+    v1(["FASTA2PEPTIDES"])
+    v2(["SPLIT_PEPTIDES"])
+    v3(["MHC_BINDING_PREDICTION"])
+    v4(["SUMMARIZE_RESULTS"])
+    v5(["MULTIQC"])
+    v1 --> v2
+    v0 --> v2
+    v2 --> v3
+    v3 --> v4
+    v0 --> v5
+    v4 --> v5

@@ -1,13 +1,24 @@
 flowchart LR
-  S["Samplesheet CSV (sample, fastq_1, fastq_2)"] --> QC["FastQC"]
-  S --> P["Hi-C Processing (HiC-Pro / Bowtie2 or Pairtools / BWA-MEM)"]
-  P --> C["Contact Maps (.cool / .mcool, KR/ICE balancing)"]
-  C --> D["Distance Decay (HiCExplorer)"]
-  C --> AB["A/B Compartments (cooltools / CALDER2)"]
-  C --> TAD["TAD Calling (cooltools insulation / hicexplorer)"]
-  C --> L["Chromatin Loops (fithichip / hicexplorer hicDetectLoops)"]
-  QC --> M["MultiQC"]
-  P --> M
-  AB --> OUT["Downstream: plugin:chromatin-profiling (3D Enhancer-Promoter Integration)"]
-  TAD --> OUT
-  L --> OUT
+    v0(["TRIMGALORE"])
+    v1(["FASTQC"])
+    v2(["HICPRO"])
+    v3(["PAIRTOOLS"])
+    v4(["COOLER"])
+    v5(["HIC_PLOT_DIST_VS_COUNTS"])
+    v6(["COMPARTMENTS"])
+    v7(["TADS"])
+    v8(["LOOPS"])
+    v9(["MULTIQC"])
+    v0 --> v1
+    v0 --> v2
+    v0 --> v3
+    v2 --> v4
+    v3 --> v4
+    v4 --> v5
+    v4 --> v6
+    v4 --> v7
+    v2 --> v8
+    v3 --> v8
+    v4 --> v8
+    v1 --> v9
+    v2 --> v9

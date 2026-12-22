@@ -1,12 +1,39 @@
 flowchart LR
-  S["Samplesheet CSV (sample, fasta, optional protein/gbk/gff)"] --> A["Annotation (Pyrodigal / Prodigal / Prokka / Bakta)"]
-  A --> T["Optional Taxa (MMseqs2)"]
-  A --> ARG["ARG Screening (AMRFinderPlus / ABRicate / RGI / DeepARG / fARGene -> hAMRonization / argNorm)"]
-  A --> AMP["AMP Screening (AMPlify / ampir / Macrel / HMMER -> AMPcombi2)"]
-  A --> BGC["BGC Screening (antiSMASH / DeepBGC / GECCO / HMMsearch -> comBGC / BiG-SLiCE)"]
-  A --> CAZ["CAZyme Screening (dbCAN / CGC / Substrate)"]
-  ARG --> M["MultiQC + Summary Tables"]
-  AMP --> M
-  BGC --> M
-  CAZ --> M
-  M --> D["Downstream: plugin:metagenomics (mg_mag_traits.R)"]
+    v0(["GUNZIP_INPUT_PREP"])
+    v1(["SEQKIT_SEQ_LENGTH"])
+    v2(["ANNOTATION"])
+    v3(["TAXA_CLASS"])
+    v4(["SEQKIT_SEQ_FILTER"])
+    v5(["PROTEIN_ANNOTATION"])
+    v6(["AMP"])
+    v7(["ARG"])
+    v8(["BGC"])
+    v9(["CAZYME"])
+    v10(["MULTIQC"])
+    v0 --> v1
+    v1 --> v2
+    v0 --> v2
+    v2 --> v3
+    v1 --> v3
+    v0 --> v3
+    v2 --> v4
+    v1 --> v4
+    v0 --> v4
+    v4 --> v5
+    v2 --> v6
+    v1 --> v6
+    v0 --> v6
+    v3 --> v6
+    v5 --> v6
+    v2 --> v7
+    v1 --> v7
+    v0 --> v7
+    v3 --> v7
+    v2 --> v8
+    v1 --> v8
+    v0 --> v8
+    v3 --> v8
+    v2 --> v9
+    v1 --> v9
+    v0 --> v9
+    v2 --> v10

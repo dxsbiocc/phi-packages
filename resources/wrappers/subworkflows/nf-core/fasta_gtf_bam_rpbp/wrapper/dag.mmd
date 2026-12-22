@@ -1,0 +1,18 @@
+flowchart LR
+    v0(["RPBP_PREPAREGENOME"])
+    v1(["RPBP_EXTRACTMETAGENEPROFILES"])
+    v2(["RPBP_ESTIMATEMETAGENEBAYESFACTORS"])
+    v3(["RPBP_SELECTPERIODICOFFSETS"])
+    v4(["RPBP_GETPERIODICLENGTHSOFFSETS"])
+    v5(["RPBP_EXTRACTORFPROFILES"])
+    v6(["RPBP_ESTIMATEORFBAYESFACTORS"])
+    v7(["RPBP_SELECTFINALPREDICTIONSET"])
+    v0 --> v1
+    v1 --> v2
+    v2 --> v3
+    v3 --> v4
+    v4 --> v5
+    v0 --> v5
+    v5 --> v6
+    v0 --> v6
+    v6 --> v7

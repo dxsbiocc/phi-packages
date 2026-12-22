@@ -1,0 +1,7 @@
+flowchart LR
+    v0(["BCFTOOLS_CONCAT"])
+    v1(["BCFTOOLS_SORT"])
+    v2(["HTSLIB_BGZIPTABIX"])
+    v0 --> v1
+    v1 --> v2
+    v0 --> v2

@@ -1,0 +1,10 @@
+flowchart LR
+    v0(["UNZIP"])
+    v1(["HOMER_MAKETAGDIRECTORY"])
+    v2(["HOMER_MAKEUCSCFILE"])
+    v3(["HOMER_FINDPEAKS"])
+    v4(["HOMER_POS2BED"])
+    v1 --> v2
+    v1 --> v3
+    v0 --> v3
+    v3 --> v4

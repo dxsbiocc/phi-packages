@@ -1,14 +1,22 @@
-flowchart TD
-    A["samplesheet.csv (mzML MS1/MS2/MS12)"] --> B["QUANTIFICATION (OpenMS PeakPicker / FeatureFinderMetabo / MapAligner)"]
-    B --> C["ANNOTATION (MetaboliteAdductDecharger + optional C13)"]
-    C --> D["LINKER (FeatureLinkerUnlabeledKD -> ConsensusXML)"]
-    D --> E{"requantification?"}
-    E -- Yes --> F["REQUANTIFICATION (FeatureFinderMetaboIdent + Gapfill)"]
-    F --> G["TABLE_OUTPUT/*_gapfilled.tsv"]
-    D --> H{"identification?"}
-    H -- No --> I["TABLE_OUTPUT/output_quantification_*.tsv"]
-    H -- Yes --> J["IDENTIFICATION (PyOpenMS MSmapping + MS2Query / SIRIUS)"]
-    J --> K["TABLE_OUTPUT/output_*.tsv"]
-    I --> L["plugin:metabolomics (mb_inspect / mb_qc / mb_preprocess)"]
-    G --> L
-    K --> L
+flowchart LR
+    v0(["QUANTIFICATION"])
+    v1(["ANNOTATION"])
+    v2(["LINKER"])
+    v3(["REQUANTIFICATION"])
+    v4(["PYOPENMS_EXPORTGAPFILLED"])
+    v5(["PYOPENMS_EXPORTQUANTIFICATION"])
+    v6(["IDENTIFICATION"])
+    v7(["PYOPENMS_EXPORTIDENTIFICATION"])
+    v8(["MULTIQC"])
+    v0 --> v1
+    v0 --> v2
+    v1 --> v2
+    v2 --> v3
+    v0 --> v3
+    v1 --> v3
+    v3 --> v4
+    v2 --> v5
+    v2 --> v6
+    v0 --> v6
+    v6 --> v7
+    v2 --> v7

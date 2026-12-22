@@ -1,0 +1,9 @@
+flowchart LR
+    v0(["STITCH"])
+    v1(["BCFTOOLS_INDEX_PHASE"])
+    v2(["GLIMPSE2_LIGATE"])
+    v3(["BCFTOOLS_INDEX_LIGATE"])
+    v0 --> v1
+    v0 --> v2
+    v1 --> v2
+    v2 --> v3

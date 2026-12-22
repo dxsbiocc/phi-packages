@@ -1,0 +1,13 @@
+flowchart LR
+    v0(["GATK4_MUTECT2"])
+    v1(["GATK4_LEARNREADORIENTATIONMODEL"])
+    v2(["GATK4_GETPILEUPSUMMARIES_TUMOR"])
+    v3(["GATK4_GETPILEUPSUMMARIES_NORMAL"])
+    v4(["GATK4_CALCULATECONTAMINATION"])
+    v5(["GATK4_FILTERMUTECTCALLS"])
+    v0 --> v1
+    v2 --> v4
+    v3 --> v4
+    v0 --> v5
+    v1 --> v5
+    v4 --> v5

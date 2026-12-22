@@ -1,0 +1,9 @@
+flowchart LR
+    v0(["SEQFU_STATS_BEFORE"])
+    v1(["SEQKIT_SEQ"])
+    v2(["SEQKIT_REPLACE"])
+    v3(["SEQKIT_RMDUP"])
+    v4(["SEQFU_STATS_AFTER"])
+    v1 --> v2
+    v2 --> v3
+    v3 --> v4

@@ -1,10 +1,59 @@
 flowchart LR
-  S["Samplesheet CSV (sample, fastq_1, optional fastq_2)"] --> QC["FastQC + fastp Adapter Trimming"]
-  QC --> UMI["Optional UMI Extract & Dedup (chelae/UMI-tools + UMICollapse/fgumi)"]
-  UMI --> CONT["Optional Contamination Filter (rRNA / tRNA / cDNA / piRNA)"]
-  CONT --> MT["miRTrace QC"]
-  CONT --> MQ["miRNA Quantification (Bowtie1 mature/hairpin -> seqcluster/mirtop/edgeR QC)"]
-  CONT --> MD["Novel miRNA Discovery (miRDeep2 + Consensus)"]
-  MQ --> M["MultiQC"]
-  MT --> M
-  MQ --> OUT["Downstream: plugin:bulk-rna-seq (DE / ORA / GSEA) & plugin:multi-omics"]
+    v0(["CAT_FASTQ"])
+    v1(["FASTQC_RAW_READS"])
+    v2(["CHELAE_TRIM"])
+    v3(["FASTQ_FASTQC_UMITOOLS_FASTP"])
+    v4(["FASTP3"])
+    v5(["UMI_DEDUP_REFERENCE"])
+    v6(["UMI_DEDUP_FGUMI"])
+    v7(["UMI_TO_SEQUENCE"])
+    v8(["UMICOLLAPSE_FASTQ"])
+    v9(["UMI_FROM_SEQUENCE"])
+    v10(["MIRTRACE_QC"])
+    v11(["CONTAMINANT_FILTER"])
+    v12(["MIRNA_QUANT"])
+    v13(["GENOME_QUANT"])
+    v14(["FASTQ_FIND_MIRNA_MIRDEEP2"])
+    v15(["MIRDEEP2_CONSENSUS"])
+    v16(["MIRNA_REFERENCE_VERSIONS"])
+    v17(["MULTIQC"])
+    v0 --> v1
+    v0 --> v2
+    v0 --> v3
+    v2 --> v3
+    v3 --> v4
+    v5 --> v6
+    v3 --> v6
+    v4 --> v6
+    v3 --> v7
+    v4 --> v7
+    v6 --> v7
+    v7 --> v8
+    v8 --> v9
+    v0 --> v10
+    v3 --> v11
+    v4 --> v11
+    v6 --> v11
+    v9 --> v11
+    v3 --> v12
+    v4 --> v12
+    v6 --> v12
+    v9 --> v12
+    v11 --> v12
+    v12 --> v13
+    v3 --> v14
+    v4 --> v14
+    v6 --> v14
+    v9 --> v14
+    v11 --> v14
+    v12 --> v14
+    v14 --> v15
+    v12 --> v17
+    v16 --> v17
+    v5 --> v17
+    v3 --> v17
+    v1 --> v17
+    v8 --> v17
+    v11 --> v17
+    v13 --> v17
+    v10 --> v17

@@ -1,0 +1,12 @@
+flowchart LR
+    v0(["GUNZIP"])
+    v1(["SEQKIT_SEQ"])
+    v2(["SEQKIT_DOTS"])
+    v3(["SAMTOOLS_FAIDX"])
+    v4(["SAMTOOLS_DICT"])
+    v0 --> v1
+    v1 --> v2
+    v2 --> v3
+    v1 --> v3
+    v2 --> v4
+    v1 --> v4

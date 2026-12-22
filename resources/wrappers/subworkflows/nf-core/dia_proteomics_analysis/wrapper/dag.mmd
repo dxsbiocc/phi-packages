@@ -1,0 +1,18 @@
+flowchart LR
+    v0(["QUANTMSUTILS_DIANNCFG"])
+    v1(["DIANN_INSILICOLIBRARYGENERATION"])
+    v2(["DIANN_PRELIMINARYANALYSIS"])
+    v3(["DIANN_ASSEMBLEEMPIRICALLIBRARY"])
+    v4(["DIANN_INDIVIDUALANALYSIS"])
+    v5(["DIANN_FINALQUANTIFICATION"])
+    v6(["QUANTMSUTILS_MZMLSTATISTICS"])
+    v7(["QUANTMSUTILS_DIANN2MZTAB"])
+    v0 --> v1
+    v1 --> v2
+    v2 --> v3
+    v1 --> v3
+    v3 --> v4
+    v4 --> v5
+    v3 --> v5
+    v5 --> v7
+    v6 --> v7

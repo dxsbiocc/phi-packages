@@ -1,9 +1,50 @@
-flowchart TD
-  input["samplesheet.tsv (FASTQ or assembled AIRR)"] --> qc["FastQC / fastp"]
-  qc --> presto["pRESTO (FilterSeq / MaskPrimers / BuildConsensus / AssemblePairs)"]
-  presto --> igblast["Change-O IgBLAST V(D)J Annotation"]
-  igblast --> filter["QC Filtering (Bulk / Single-Cell EnchantR)"]
-  filter --> clones["Clonal Analysis & Genotyping (SCOPer / TIgGER / SHazaM)"]
-  clones --> trees["Lineage Trees (Dowser / RAxML / IgPhyML)"]
-  clones --> report["Repertoire Report & MultiQC"]
-  filter --> imm["immunoinformatics (imm_repertoire_inspect / imm_diversity)"]
+flowchart LR
+    v0(["DATABASES"])
+    v1(["SC_RAW_INPUT"])
+    v2(["RNASEQ_INPUT"])
+    v3(["SEQUENCE_ASSEMBLY"])
+    v4(["ASSEMBLED_INPUT_CHECK"])
+    v5(["CHANGEO_CONVERTDB_FASTA_FROM_AIRR"])
+    v6(["VDJ_ANNOTATION"])
+    v7(["BULK_QC_AND_FILTER"])
+    v8(["SINGLE_CELL_QC_AND_FILTERING"])
+    v9(["NOVEL_ALLELES_AND_GENOTYPING"])
+    v10(["CLONAL_ANALYSIS"])
+    v11(["TRANSLATE_EMBED"])
+    v12(["REPERTOIRE_ANALYSIS_REPORTING"])
+    v13(["MULTIQC"])
+    v0 --> v2
+    v0 --> v3
+    v4 --> v5
+    v0 --> v6
+    v1 --> v6
+    v2 --> v6
+    v3 --> v6
+    v4 --> v6
+    v5 --> v6
+    v6 --> v7
+    v6 --> v8
+    v6 --> v9
+    v8 --> v9
+    v7 --> v9
+    v1 --> v9
+    v2 --> v9
+    v3 --> v9
+    v4 --> v9
+    v9 --> v10
+    v6 --> v10
+    v8 --> v10
+    v7 --> v10
+    v0 --> v11
+    v8 --> v11
+    v7 --> v11
+    v6 --> v12
+    v7 --> v12
+    v8 --> v12
+    v3 --> v12
+    v4 --> v12
+    v5 --> v12
+    v1 --> v12
+    v2 --> v12
+    v2 --> v13
+    v3 --> v13

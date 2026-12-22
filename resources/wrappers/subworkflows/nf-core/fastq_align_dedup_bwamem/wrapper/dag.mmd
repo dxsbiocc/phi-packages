@@ -1,0 +1,13 @@
+flowchart LR
+    v0(["PARABRICKS_FQ2BAM"])
+    v1(["BAM_SORT_STATS_SAMTOOLS"])
+    v2(["FASTQ_ALIGN_BWA"])
+    v3(["PICARD_ADDORREPLACEREADGROUPS"])
+    v4(["PICARD_MARKDUPLICATES"])
+    v5(["SAMTOOLS_INDEX"])
+    v0 --> v1
+    v0 --> v3
+    v1 --> v3
+    v2 --> v3
+    v3 --> v4
+    v4 --> v5

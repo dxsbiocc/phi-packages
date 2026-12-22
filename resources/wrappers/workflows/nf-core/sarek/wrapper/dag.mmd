@@ -1,0 +1,60 @@
+flowchart LR
+    v0(["SPRING_DECOMPRESS_TO_FQ_PAIR"])
+    v1(["SPRING_DECOMPRESS_TO_R1_FQ"])
+    v2(["SPRING_DECOMPRESS_TO_R2_FQ"])
+    v3(["CONVERT_FASTQ_INPUT"])
+    v4(["FASTQC"])
+    v5(["FASTQ_PREPROCESS_PARABRICKS"])
+    v6(["FASTQ_PREPROCESS_GATK"])
+    v7(["CRAM_SAMPLEQC"])
+    v8(["CRAM_TO_BAM"])
+    v9(["BAM_VARIANT_CALLING_GERMLINE_ALL"])
+    v10(["BAM_VARIANT_CALLING_TUMOR_ONLY_ALL"])
+    v11(["BAM_VARIANT_CALLING_SOMATIC_ALL"])
+    v12(["VCF_QC_BCFTOOLS_VCFTOOLS"])
+    v13(["POST_VARIANTCALLING"])
+    v14(["CHANNEL_VARIANT_CALLING_CREATE_CSV"])
+    v15(["VCF_ANNOTATE_ALL"])
+    v16(["MULTIQC"])
+    v3 --> v4
+    v0 --> v4
+    v1 --> v4
+    v2 --> v4
+    v3 --> v5
+    v0 --> v5
+    v1 --> v5
+    v2 --> v5
+    v3 --> v6
+    v0 --> v6
+    v1 --> v6
+    v2 --> v6
+    v5 --> v7
+    v6 --> v7
+    v5 --> v8
+    v6 --> v8
+    v8 --> v9
+    v5 --> v9
+    v6 --> v9
+    v8 --> v10
+    v5 --> v10
+    v6 --> v10
+    v8 --> v11
+    v5 --> v11
+    v6 --> v11
+    v9 --> v12
+    v10 --> v12
+    v11 --> v12
+    v9 --> v13
+    v10 --> v13
+    v11 --> v13
+    v5 --> v13
+    v6 --> v13
+    v13 --> v14
+    v13 --> v15
+    v4 --> v16
+    v5 --> v16
+    v6 --> v16
+    v7 --> v16
+    v12 --> v16
+    v9 --> v16
+    v11 --> v16

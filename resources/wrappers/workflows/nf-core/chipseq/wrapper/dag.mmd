@@ -1,0 +1,66 @@
+flowchart LR
+    v0(["INPUT_CHECK"])
+    v1(["FASTQ_FASTQC_UMITOOLS_TRIMGALORE"])
+    v2(["FASTQ_ALIGN_BWA"])
+    v3(["FASTQ_ALIGN_BOWTIE2"])
+    v4(["FASTQ_ALIGN_CHROMAP"])
+    v5(["ALIGN_STAR"])
+    v6(["PICARD_MERGESAMFILES"])
+    v7(["BAM_MARKDUPLICATES_PICARD"])
+    v8(["BAM_FILTER_BAMTOOLS"])
+    v9(["PRESEQ_LCEXTRAP"])
+    v10(["PICARD_COLLECTMULTIPLEMETRICS"])
+    v11(["PHANTOMPEAKQUALTOOLS"])
+    v12(["MULTIQC_CUSTOM_PHANTOMPEAKQUALTOOLS"])
+    v13(["BAM_BEDGRAPH_BIGWIG_BEDTOOLS_UCSC"])
+    v14(["DEEPTOOLS_COMPUTEMATRIX"])
+    v15(["DEEPTOOLS_PLOTPROFILE"])
+    v16(["DEEPTOOLS_PLOTHEATMAP"])
+    v17(["DEEPTOOLS_PLOTFINGERPRINT"])
+    v18(["KHMER_UNIQUEKMERS"])
+    v19(["BAM_PEAKS_CALL_QC_ANNOTATE_MACS3_HOMER"])
+    v20(["BED_CONSENSUS_QUANTIFY_QC_BEDTOOLS_FEATURECOUNTS_DESEQ2"])
+    v21(["IGV"])
+    v22(["MULTIQC"])
+    v0 --> v1
+    v1 --> v2
+    v1 --> v3
+    v1 --> v4
+    v1 --> v5
+    v2 --> v6
+    v3 --> v6
+    v4 --> v6
+    v5 --> v6
+    v6 --> v7
+    v7 --> v8
+    v7 --> v9
+    v8 --> v10
+    v8 --> v11
+    v11 --> v12
+    v8 --> v13
+    v13 --> v14
+    v14 --> v15
+    v14 --> v16
+    v8 --> v17
+    v8 --> v19
+    v18 --> v19
+    v19 --> v20
+    v8 --> v20
+    v13 --> v21
+    v19 --> v21
+    v20 --> v21
+    v1 --> v22
+    v7 --> v22
+    v8 --> v22
+    v19 --> v22
+    v2 --> v22
+    v3 --> v22
+    v4 --> v22
+    v5 --> v22
+    v10 --> v22
+    v9 --> v22
+    v15 --> v22
+    v17 --> v22
+    v11 --> v22
+    v12 --> v22
+    v20 --> v22

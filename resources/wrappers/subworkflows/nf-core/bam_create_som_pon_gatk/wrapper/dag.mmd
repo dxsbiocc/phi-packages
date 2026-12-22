@@ -1,0 +1,11 @@
+flowchart LR
+    v0(["GATK4_MUTECT2"])
+    v1(["GATK4_MERGEMUTECTSTATS"])
+    v2(["GATK4_MERGEVCFS"])
+    v3(["GATK4_GENOMICSDBIMPORT"])
+    v4(["GATK4_CREATESOMATICPANELOFNORMALS"])
+    v0 --> v1
+    v0 --> v2
+    v2 --> v3
+    v0 --> v3
+    v3 --> v4

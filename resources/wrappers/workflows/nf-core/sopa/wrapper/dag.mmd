@@ -1,20 +1,40 @@
 flowchart LR
-    IN["samplesheet.csv<br/>(Xenium/MERSCOPE/CosMx/Visium HD/OME-TIFF)"] --> SR["SPACERANGER_COUNT<br/>(optional Visium HD)"]
-    IN --> TSD["TO_SPATIALDATA<br/>(SpatialData .zarr)"]
-    SR --> TSD
-    TSD --> EXR["EXPLORER_RAW"]
-    TSD --> TSEG["TISSUE_SEGMENTATION<br/>(optional)"]
-    TSEG --> MIP["MAKE_IMAGE_PATCHES"]
-    TSD --> MIP
-    MIP --> ISEG["CELLPOSE / STARDIST<br/>+ RESOLVE"]
-    ISEG --> MTP["MAKE_TRANSCRIPT_PATCHES"]
-    TSD --> MTP
-    MTP --> TSEG2["PROSEG / BAYSOR / COMSEG<br/>+ RESOLVE"]
-    ISEG --> AGG["AGGREGATE<br/>(gene counts & channel intensities)"]
-    TSEG2 --> AGG
-    AGG --> FLUO["FLUO_ANNOTATION<br/>(optional)"]
-    FLUO --> SC["SCANPY_PREPROCESS<br/>(optional)"]
-    AGG --> SC
-    SC --> EXP["EXPLORER<br/>(<sample>.explorer/adata.h5ad)"]
-    SC --> RPT["REPORT<br/>(<sample>.zarr + analysis_summary.html)"]
-    EXP --> DOWN["plugin:spatial-transcriptomics<br/>(spatial-preprocess / domains / downstream)"]
+    v0(["INPUT_CHECK"])
+    v1(["SPACERANGER"])
+    v2(["TO_SPATIALDATA"])
+    v3(["EXPLORER_RAW"])
+    v4(["TISSUE_SEGMENTATION"])
+    v5(["MAKE_IMAGE_PATCHES"])
+    v6(["CELLPOSE"])
+    v7(["STARDIST"])
+    v8(["MAKE_TRANSCRIPT_PATCHES"])
+    v9(["BAYSOR"])
+    v10(["COMSEG"])
+    v11(["PROSEG"])
+    v12(["AGGREGATE"])
+    v13(["FLUO_ANNOTATION"])
+    v14(["SCANPY_PREPROCESS"])
+    v15(["EXPLORER"])
+    v16(["REPORT"])
+    v0 --> v1
+    v4 --> v5
+    v4 --> v6
+    v5 --> v6
+    v4 --> v7
+    v5 --> v7
+    v4 --> v8
+    v4 --> v9
+    v8 --> v9
+    v4 --> v10
+    v8 --> v10
+    v4 --> v11
+    v8 --> v11
+    v4 --> v12
+    v4 --> v13
+    v12 --> v13
+    v4 --> v14
+    v12 --> v14
+    v4 --> v15
+    v12 --> v15
+    v4 --> v16
+    v12 --> v16

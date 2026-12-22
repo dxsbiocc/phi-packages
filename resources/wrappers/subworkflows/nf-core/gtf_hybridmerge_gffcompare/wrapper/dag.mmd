@@ -1,0 +1,9 @@
+flowchart LR
+    v0(["GFFCOMPARE"])
+    v1(["GAWK_FILTER"])
+    v2(["BEDTOOLS_INTERSECT"])
+    v3(["GAWK_CONCAT"])
+    v0 --> v1
+    v1 --> v2
+    v2 --> v3
+    v1 --> v3

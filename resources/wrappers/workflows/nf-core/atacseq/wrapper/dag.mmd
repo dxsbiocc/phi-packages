@@ -1,0 +1,94 @@
+flowchart LR
+    v0(["PREPARE_GENOME"])
+    v1(["INPUT_CHECK"])
+    v2(["FASTQ_FASTQC_UMITOOLS_TRIMGALORE"])
+    v3(["FASTQ_ALIGN_BWA"])
+    v4(["FASTQ_ALIGN_BOWTIE2"])
+    v5(["FASTQ_ALIGN_CHROMAP"])
+    v6(["ALIGN_STAR"])
+    v7(["PICARD_MERGESAMFILES_LIBRARY"])
+    v8(["MERGED_LIBRARY_MARKDUPLICATES_PICARD"])
+    v9(["MERGED_LIBRARY_FILTER_BAM"])
+    v10(["MERGED_LIBRARY_PRESEQ_LCEXTRAP"])
+    v11(["MERGED_LIBRARY_PICARD_COLLECTMULTIPLEMETRICS"])
+    v12(["MERGED_LIBRARY_BAM_TO_BIGWIG"])
+    v13(["MERGED_LIBRARY_BIGWIG_PLOT_DEEPTOOLS"])
+    v14(["MERGED_LIBRARY_DEEPTOOLS_PLOTFINGERPRINT"])
+    v15(["MERGED_LIBRARY_CALL_ANNOTATE_PEAKS"])
+    v16(["MERGED_LIBRARY_CONSENSUS_PEAKS"])
+    v17(["MERGED_LIBRARY_ATAQV_ATAQV"])
+    v18(["MERGED_LIBRARY_ATAQV_MKARV"])
+    v19(["PICARD_MERGESAMFILES_REPLICATE"])
+    v20(["MERGED_REPLICATE_MARKDUPLICATES_PICARD"])
+    v21(["MERGED_REPLICATE_BAM_TO_BIGWIG"])
+    v22(["MERGED_REPLICATE_CALL_ANNOTATE_PEAKS"])
+    v23(["MERGED_REPLICATE_CONSENSUS_PEAKS"])
+    v24(["IGV"])
+    v25(["MULTIQC"])
+    v1 --> v2
+    v2 --> v3
+    v0 --> v3
+    v2 --> v4
+    v0 --> v4
+    v2 --> v5
+    v0 --> v5
+    v2 --> v6
+    v0 --> v6
+    v3 --> v7
+    v4 --> v7
+    v5 --> v7
+    v6 --> v7
+    v7 --> v8
+    v0 --> v8
+    v8 --> v9
+    v0 --> v9
+    v8 --> v10
+    v9 --> v11
+    v0 --> v11
+    v9 --> v12
+    v0 --> v12
+    v12 --> v13
+    v0 --> v13
+    v9 --> v14
+    v0 --> v15
+    v9 --> v15
+    v15 --> v16
+    v0 --> v16
+    v9 --> v16
+    v0 --> v17
+    v8 --> v17
+    v15 --> v17
+    v17 --> v18
+    v9 --> v19
+    v19 --> v20
+    v0 --> v20
+    v20 --> v21
+    v0 --> v21
+    v0 --> v22
+    v20 --> v22
+    v22 --> v23
+    v0 --> v23
+    v9 --> v23
+    v0 --> v24
+    v12 --> v24
+    v15 --> v24
+    v16 --> v24
+    v21 --> v24
+    v22 --> v24
+    v23 --> v24
+    v2 --> v25
+    v3 --> v25
+    v4 --> v25
+    v5 --> v25
+    v6 --> v25
+    v8 --> v25
+    v9 --> v25
+    v11 --> v25
+    v10 --> v25
+    v13 --> v25
+    v14 --> v25
+    v15 --> v25
+    v16 --> v25
+    v20 --> v25
+    v22 --> v25
+    v23 --> v25

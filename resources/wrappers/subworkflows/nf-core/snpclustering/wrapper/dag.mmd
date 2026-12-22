@@ -1,0 +1,14 @@
+flowchart LR
+    v0(["BEAGLE5_BEAGLE"])
+    v1(["PLINK2_VCF"])
+    v2(["PLINK2_PCA"])
+    v3(["CUSTOM_PCACLUSTERING"])
+    v4(["CUSTOM_CLUSTERMETRICS"])
+    v5(["CUSTOM_CLUSTERVISUALIZATION"])
+    v0 --> v1
+    v1 --> v2
+    v2 --> v3
+    v2 --> v4
+    v3 --> v4
+    v2 --> v5
+    v3 --> v5

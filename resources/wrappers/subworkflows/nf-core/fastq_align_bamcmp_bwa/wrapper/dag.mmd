@@ -1,0 +1,10 @@
+flowchart LR
+    v0(["BWA_MEM_PRIMARY"])
+    v1(["BWA_MEM_CONTAMINANT"])
+    v2(["BAMCMP"])
+    v3(["BAM_SORT_STATS_SAMTOOLS_UNFILTERED"])
+    v4(["BAM_SORT_STATS_SAMTOOLS_FILTERED"])
+    v0 --> v2
+    v1 --> v2
+    v0 --> v3
+    v2 --> v4

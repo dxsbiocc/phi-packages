@@ -1,10 +1,57 @@
 flowchart LR
-  S["Samplesheet CSV (group, replicate, barcode, input_file, fasta, gtf)"] --> QC["Optional qcat Demux + NanoPlot / FastQC"]
-  QC --> ALN["minimap2 / graphmap2 Long-Read Alignment + Samtools"]
-  ALN --> VC["DNA: Medaka/DeepVariant/PEPPER-Margin + Sniffles/cuteSV"]
-  ALN --> QUANT["cDNA/directRNA: Bambu or StringTie2 + featureCounts -> DESeq2/DEXSeq"]
-  ALN --> FUS["cDNA/directRNA: JAFFAL RNA Fusions"]
-  ALN --> MOD["directRNA: Nanopolish + xPore / m6Anet RNA Modifications"]
-  QUANT --> MQ["MultiQC + Downstream: plugin:bulk-rna-seq / plugin:genomics / plugin:methylation"]
-  VC --> MQ
-  MOD --> MQ
+    v0(["GET_TEST_DATA"])
+    v1(["INPUT_CHECK"])
+    v2(["QCAT"])
+    v3(["GET_NANOLYSE_FASTA"])
+    v4(["NANOLYSE"])
+    v5(["QCFASTQ_NANOPLOT_FASTQC"])
+    v6(["PREPARE_GENOME"])
+    v7(["ALIGN_MINIMAP2"])
+    v8(["ALIGN_GRAPHMAP2"])
+    v9(["BAM_SORT_INDEX_SAMTOOLS"])
+    v10(["SHORT_VARIANT_CALLING"])
+    v11(["STRUCTURAL_VARIANT_CALLING"])
+    v12(["BEDTOOLS_UCSC_BIGWIG"])
+    v13(["BEDTOOLS_UCSC_BIGBED"])
+    v14(["BAM_RENAME"])
+    v15(["BAMBU"])
+    v16(["QUANTIFY_STRINGTIE_FEATURECOUNTS"])
+    v17(["DIFFERENTIAL_DESEQ2_DEXSEQ"])
+    v18(["RNA_MODIFICATION_XPORE_M6ANET"])
+    v19(["RNA_FUSIONS_JAFFAL"])
+    v20(["MULTIQC"])
+    v0 --> v1
+    v0 --> v2
+    v2 --> v4
+    v3 --> v4
+    v2 --> v5
+    v4 --> v5
+    v2 --> v6
+    v4 --> v6
+    v6 --> v7
+    v2 --> v7
+    v4 --> v7
+    v6 --> v8
+    v2 --> v8
+    v4 --> v8
+    v7 --> v9
+    v8 --> v9
+    v6 --> v9
+    v9 --> v10
+    v6 --> v10
+    v9 --> v11
+    v6 --> v11
+    v9 --> v12
+    v9 --> v13
+    v9 --> v15
+    v14 --> v15
+    v9 --> v16
+    v14 --> v16
+    v15 --> v17
+    v16 --> v17
+    v9 --> v18
+    v2 --> v19
+    v4 --> v19
+    v5 --> v20
+    v9 --> v20
+    v16 --> v20

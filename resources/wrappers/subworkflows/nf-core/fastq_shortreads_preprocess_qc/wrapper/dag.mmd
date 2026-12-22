@@ -1,0 +1,38 @@
+flowchart LR
+    v0(["PRE_STATS"])
+    v1(["FASTQ_PREPROCESS_SEQKIT"])
+    v2(["UMITOOLS_EXTRACT"])
+    v3(["FASTQ_REMOVEADAPTERS_MERGE"])
+    v4(["FASTQ_COMPLEXITY_FILTER"])
+    v5(["BBMAP_CLUMPIFY"])
+    v6(["FASTQ_DECONTAMINATE_DEACON_HOSTILE"])
+    v7(["CAT_FASTQ"])
+    v8(["POST_STATS"])
+    v1 --> v2
+    v1 --> v3
+    v2 --> v3
+    v1 --> v4
+    v2 --> v4
+    v3 --> v4
+    v1 --> v5
+    v2 --> v5
+    v3 --> v5
+    v4 --> v5
+    v1 --> v6
+    v2 --> v6
+    v3 --> v6
+    v4 --> v6
+    v5 --> v6
+    v1 --> v7
+    v2 --> v7
+    v3 --> v7
+    v4 --> v7
+    v5 --> v7
+    v6 --> v7
+    v1 --> v8
+    v2 --> v8
+    v3 --> v8
+    v4 --> v8
+    v5 --> v8
+    v6 --> v8
+    v7 --> v8

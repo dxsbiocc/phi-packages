@@ -1,0 +1,8 @@
+flowchart LR
+    v0(["GATK4_MUTECT2"])
+    v1(["GATK4_GETPILEUPSUMMARIES"])
+    v2(["GATK4_CALCULATECONTAMINATION"])
+    v3(["GATK4_FILTERMUTECTCALLS"])
+    v1 --> v2
+    v0 --> v3
+    v2 --> v3

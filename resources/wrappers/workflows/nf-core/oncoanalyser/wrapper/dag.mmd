@@ -1,14 +1,36 @@
-flowchart TD
-    IN[CSV Samplesheet\nDNA/RNA FASTQ or BAM/CRAM] --> MODE{mode}
-    MODE -->|wgts| ALN[BWA-MEM2 / STAR\n+ Redux MarkDups]
-    MODE -->|targeted| TARG[Targeted Panel\nAlignment & Calling]
-    MODE -->|purity_estimate| PE[Wisp / Amber / Cobalt\nPurity Estimate]
-    ALN --> SOM[SAGE SNV/Indel + PAVE\nGRIPSS + ESVEE SV]
-    ALN --> CNV[AMBER + COBALT\n+ PURPLE Purity/Ploidy/CNV]
-    SOM --> LINX[LINX SV/Driver\n& Fusion Interpretation]
-    CNV --> LINX
-    LINX --> BIO[CHORD HRD + CUPPA\n+ LILAC HLA + VIRUSBreakend]
-    ALN --> RNA[Isofox WTS\nExpression & Fusions]
-    BIO --> ORANGE[ORANGE Clinical Report\n+ MultiQC]
-    RNA --> ORANGE
-    CNV --> GENOMICS[Downstream: genomics plugin\ngen_vcf2maf / gen_signatures / gen_cnv / gen_hrd_msi]
+flowchart LR
+    v0(["PREPARE_REFERENCE"])
+    v1(["READ_UMI_PROCESSING"])
+    v2(["READ_ALIGNMENT_DNA"])
+    v3(["READ_ALIGNMENT_RNA"])
+    v4(["REDUX_PROCESSING"])
+    v5(["ISOFOX_QUANTIFICATION"])
+    v6(["AMBER_PROFILING"])
+    v7(["COBALT_PROFILING"])
+    v8(["SAGE_CALLING"])
+    v9(["COBALT_NORMALISATION"])
+    v10(["PAVE_PON_CREATION"])
+    v11(["ISOFOX_NORMALISATION"])
+    v12(["PREPARE_OUTPUTS_PANEL_RESOURCE_CREATION"])
+    v0 --> v1
+    v1 --> v2
+    v0 --> v2
+    v1 --> v3
+    v0 --> v3
+    v2 --> v4
+    v0 --> v4
+    v3 --> v5
+    v0 --> v5
+    v4 --> v6
+    v0 --> v6
+    v4 --> v7
+    v0 --> v7
+    v4 --> v8
+    v0 --> v8
+    v6 --> v9
+    v7 --> v9
+    v0 --> v9
+    v8 --> v10
+    v0 --> v10
+    v5 --> v11
+    v0 --> v11

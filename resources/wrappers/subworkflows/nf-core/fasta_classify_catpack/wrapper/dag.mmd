@@ -1,0 +1,23 @@
+flowchart LR
+    v0(["CAT_DB_UNTAR"])
+    v1(["CATPACK_DOWNLOAD"])
+    v2(["CATPACK_PREPARE"])
+    v3(["CATPACK_BINS"])
+    v4(["CATPACK_ADDNAMES_BINS"])
+    v5(["CATPACK_SUMMARISE_BINS"])
+    v6(["CATPACK_CONTIGS"])
+    v7(["CATPACK_ADDNAMES_CONTIGS"])
+    v8(["CATPACK_SUMMARISE_CONTIGS"])
+    v1 --> v2
+    v2 --> v3
+    v0 --> v3
+    v3 --> v4
+    v2 --> v4
+    v0 --> v4
+    v4 --> v5
+    v2 --> v6
+    v0 --> v6
+    v6 --> v7
+    v2 --> v7
+    v0 --> v7
+    v7 --> v8

@@ -1,0 +1,33 @@
+flowchart LR
+    v0(["HMMER_HMMBUILD"])
+    v1(["HMMER_UNALIGNREF"])
+    v2(["HMMER_HMMALIGNREF"])
+    v3(["HMMER_HMMALIGNQUERY"])
+    v4(["HMMER_MASKREF"])
+    v5(["HMMER_MASKQUERY"])
+    v6(["HMMER_AFAFORMATREF"])
+    v7(["HMMER_AFAFORMATQUERY"])
+    v8(["CLUSTALO_ALIGN"])
+    v9(["EPANG_SPLIT_CLUSTALO"])
+    v10(["MAFFT_ALIGN"])
+    v11(["EPANG_SPLIT_MAFFT"])
+    v12(["EPANG_PLACE"])
+    v13(["GAPPA_GRAFT"])
+    v14(["GAPPA_ASSIGN"])
+    v15(["GAPPA_HEATTREE"])
+    v0 --> v2
+    v1 --> v2
+    v0 --> v3
+    v2 --> v4
+    v3 --> v5
+    v4 --> v6
+    v5 --> v7
+    v8 --> v9
+    v10 --> v11
+    v7 --> v12
+    v6 --> v12
+    v9 --> v12
+    v11 --> v12
+    v12 --> v13
+    v12 --> v14
+    v12 --> v15

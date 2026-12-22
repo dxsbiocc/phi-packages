@@ -1,0 +1,11 @@
+flowchart LR
+    v0(["GUNZIP"])
+    v1(["SAMTOOLS_FAIDX"])
+    v2(["UNTAR"])
+    v3(["BISMARK_GENOMEPREPARATION"])
+    v4(["BWAMETH_INDEX"])
+    v0 --> v1
+    v0 --> v3
+    v1 --> v3
+    v0 --> v4
+    v1 --> v4

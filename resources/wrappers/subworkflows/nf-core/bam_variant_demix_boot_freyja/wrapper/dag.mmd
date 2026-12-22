@@ -1,0 +1,9 @@
+flowchart LR
+    v0(["FREYJA_VARIANTS"])
+    v1(["FREYJA_UPDATE"])
+    v2(["FREYJA_DEMIX"])
+    v3(["FREYJA_BOOT"])
+    v0 --> v2
+    v1 --> v2
+    v0 --> v3
+    v1 --> v3

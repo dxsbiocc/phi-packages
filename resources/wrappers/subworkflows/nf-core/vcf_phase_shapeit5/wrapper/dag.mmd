@@ -1,0 +1,11 @@
+flowchart LR
+    v0(["GLIMPSE2_CHUNK"])
+    v1(["SHAPEIT5_PHASECOMMON"])
+    v2(["BCFTOOLS_INDEX_PHASE"])
+    v3(["SHAPEIT5_LIGATE"])
+    v4(["BCFTOOLS_INDEX_LIGATE"])
+    v0 --> v1
+    v1 --> v2
+    v1 --> v3
+    v2 --> v3
+    v3 --> v4

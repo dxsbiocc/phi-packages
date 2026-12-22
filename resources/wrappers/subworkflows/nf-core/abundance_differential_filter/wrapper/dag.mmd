@@ -1,0 +1,13 @@
+flowchart LR
+    v0(["LIMMA_NORM"])
+    v1(["LIMMA_DIFFERENTIAL"])
+    v2(["DESEQ2_NORM"])
+    v3(["DESEQ2_DIFFERENTIAL"])
+    v4(["PROPR_PROPD"])
+    v5(["DREAM_NORM"])
+    v6(["VARIANCEPARTITION_DREAM"])
+    v7(["CUSTOM_FILTERDIFFERENTIALTABLE"])
+    v3 --> v7
+    v1 --> v7
+    v4 --> v7
+    v6 --> v7

@@ -1,0 +1,116 @@
+flowchart LR
+    v0(["SAMTOOLS_INDEX"])
+    v1(["FASTQ_QC_TRIM_FILTER_SETSTRANDEDNESS"])
+    v2(["ALIGN_STAR"])
+    v3(["ALIGN_BOWTIE2"])
+    v4(["FASTQ_ALIGN_HISAT2"])
+    v5(["BAM_DEDUP_UMI"])
+    v6(["QUANTIFY_RSEM"])
+    v7(["DESEQ2_QC_RSEM"])
+    v8(["QUANTIFY_BAM_SALMON"])
+    v9(["DESEQ2_QC_BAM_SALMON"])
+    v10(["BAM_MARKDUPLICATES_PICARD"])
+    v11(["BAM_STRINGTIE_MERGE"])
+    v12(["STRINGTIE_STRINGTIE"])
+    v13(["RUSTQC"])
+    v14(["BAM_QC_RNASEQ"])
+    v15(["BEDTOOLS_GENOMECOV_FW"])
+    v16(["BEDTOOLS_GENOMECOV_REV"])
+    v17(["BEDTOOLS_GENOMECOV_COMBINED"])
+    v18(["BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_FORWARD"])
+    v19(["BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_REVERSE"])
+    v20(["BEDGRAPH_BEDCLIP_BEDGRAPHTOBIGWIG_COMBINED"])
+    v21(["KRAKEN2"])
+    v22(["BRACKEN"])
+    v23(["SYLPH_PROFILE"])
+    v24(["SYLPHTAX_TAXPROF"])
+    v25(["QUANTIFY_PSEUDO_ALIGNMENT"])
+    v26(["DESEQ2_QC_PSEUDO"])
+    v27(["MULTIQC_RNASEQ"])
+    v1 --> v2
+    v1 --> v3
+    v1 --> v4
+    v2 --> v5
+    v3 --> v5
+    v4 --> v5
+    v0 --> v5
+    v2 --> v6
+    v3 --> v6
+    v5 --> v6
+    v6 --> v7
+    v2 --> v8
+    v3 --> v8
+    v5 --> v8
+    v8 --> v9
+    v2 --> v10
+    v3 --> v10
+    v4 --> v10
+    v5 --> v10
+    v0 --> v10
+    v2 --> v11
+    v3 --> v11
+    v4 --> v11
+    v5 --> v11
+    v0 --> v11
+    v10 --> v11
+    v2 --> v12
+    v3 --> v12
+    v4 --> v12
+    v5 --> v12
+    v0 --> v12
+    v10 --> v12
+    v11 --> v12
+    v2 --> v13
+    v3 --> v13
+    v4 --> v13
+    v5 --> v13
+    v0 --> v13
+    v10 --> v13
+    v2 --> v14
+    v3 --> v14
+    v4 --> v14
+    v5 --> v14
+    v0 --> v14
+    v10 --> v14
+    v2 --> v15
+    v3 --> v15
+    v4 --> v15
+    v5 --> v15
+    v0 --> v15
+    v10 --> v15
+    v2 --> v16
+    v3 --> v16
+    v4 --> v16
+    v5 --> v16
+    v0 --> v16
+    v10 --> v16
+    v2 --> v17
+    v3 --> v17
+    v4 --> v17
+    v5 --> v17
+    v0 --> v17
+    v10 --> v17
+    v15 --> v18
+    v16 --> v19
+    v17 --> v20
+    v21 --> v22
+    v23 --> v24
+    v1 --> v25
+    v25 --> v26
+    v1 --> v27
+    v2 --> v27
+    v3 --> v27
+    v4 --> v27
+    v5 --> v27
+    v6 --> v27
+    v7 --> v27
+    v9 --> v27
+    v10 --> v27
+    v13 --> v27
+    v14 --> v27
+    v21 --> v27
+    v22 --> v27
+    v24 --> v27
+    v25 --> v27
+    v26 --> v27
+    v0 --> v27

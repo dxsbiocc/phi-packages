@@ -1,0 +1,63 @@
+flowchart LR
+    v0(["BUILD_REFERENCES"])
+    v1(["SAMTOOLS_COLLATEFASTQ"])
+    v2(["SAMTOOLS_CONVERT"])
+    v3(["FASTQ_FASTQC_UMITOOLS_FASTP"])
+    v4(["SALMON_QUANT"])
+    v5(["FASTQ_ALIGN_STAR"])
+    v6(["SAMTOOLS_INDEX"])
+    v7(["CTATSPLICING_STARTOCANCERINTRONS"])
+    v8(["ARRIBA_ARRIBA"])
+    v9(["STARFUSION_DETECT"])
+    v10(["FUSIONCATCHER_WORKFLOW"])
+    v11(["BAM_STRINGTIE_MERGE"])
+    v12(["FUSIONREPORT_DETECT"])
+    v13(["FUSIONINSPECTOR_WORKFLOW"])
+    v14(["QC_WORKFLOW"])
+    v15(["MULTIQC"])
+    v0 --> v1
+    v0 --> v2
+    v1 --> v3
+    v0 --> v4
+    v3 --> v4
+    v0 --> v5
+    v3 --> v5
+    v5 --> v6
+    v0 --> v7
+    v5 --> v7
+    v2 --> v7
+    v6 --> v7
+    v0 --> v8
+    v2 --> v8
+    v5 --> v8
+    v6 --> v8
+    v0 --> v9
+    v5 --> v9
+    v0 --> v10
+    v3 --> v10
+    v0 --> v11
+    v2 --> v11
+    v5 --> v11
+    v6 --> v11
+    v0 --> v12
+    v2 --> v12
+    v5 --> v12
+    v6 --> v12
+    v8 --> v12
+    v9 --> v12
+    v10 --> v12
+    v0 --> v13
+    v3 --> v13
+    v12 --> v13
+    v2 --> v13
+    v5 --> v13
+    v6 --> v13
+    v0 --> v14
+    v2 --> v14
+    v5 --> v14
+    v6 --> v14
+    v3 --> v15
+    v4 --> v15
+    v5 --> v15
+    v13 --> v15
+    v14 --> v15
