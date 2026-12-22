@@ -94,6 +94,27 @@ class TestViralreconWrapper(unittest.TestCase):
         self.assertIn("nf-core/workflows/viralrecon", MG_SKILL.read_text(encoding="utf-8"))
         self.assertIn("viralrecon", MG_AGENT.read_text(encoding="utf-8"))
 
+    def test_adversarial_config_and_nanopore_offline_contract(self) -> None:
+        nf_cfg = (PKG / "nextflow.config").read_text(encoding="utf-8")
+        # Upstream typo ebabled = true must be fixed to enabled = true
+        self.assertNotIn("ebabled", nf_cfg)
+        self.assertIn("enabled = true", nf_cfg)
+        # Every includeConfig 'conf/...' target must exist on disk
+        self.assertNotIn("conf/test_full_sispa.config", nf_cfg)
+
+        yaml_txt = (WRAPPER / "wrapper.yaml").read_text(encoding="utf-8")
+        # Nanopore runs can supply --fastq_dir without --input, so input must not be unconditionally required
+        self.assertRegex(yaml_txt, r"  input:\n(?:    .*\n)*?    required: false\n")
+        for expected in (
+            "kraken2_db:",
+            "artic_minion_model_dir:",
+            "nextclade_dataset:",
+            "freyja_barcodes:",
+            "skip_freyja_boot:",
+            "barcode MUST be an integer",
+        ):
+            self.assertIn(expected, yaml_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

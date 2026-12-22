@@ -7,8 +7,8 @@ params:
   input:
     kind: input
     type: csv
-    required: true
-    description: CSV samplesheet (Illumina columns sample,fastq_1,fastq_2; Nanopore columns sample,barcode paired with --fastq_dir).
+    required: false
+    description: CSV samplesheet. Required for Illumina (columns sample,fastq_1,fastq_2); optional for Nanopore (columns sample,barcode where barcode MUST be an integer such as 1 -> barcode01, paired with --fastq_dir).
   outdir:
     kind: output
     type: path
@@ -111,6 +111,11 @@ params:
     type: boolean
     required: false
     description: Remove host reads via Kraken2 before Illumina de novo assembly (default true).
+  kraken2_db:
+    kind: input
+    type: path
+    required: false
+    description: Local directory or .tar.gz archive for Kraken2 host-depletion database (overrides default remote S3 kraken2_human.tar.gz for offline runs).
   fastq_dir:
     kind: input
     type: path
@@ -126,6 +131,41 @@ params:
     type: string
     required: false
     description: Clair3 / Medaka model name for Nanopore ARTIC minion variant calling.
+  artic_minion_model_dir:
+    kind: input
+    type: path
+    required: false
+    description: Local directory containing custom/offline Clair3 or Medaka models for Nanopore ARTIC minion.
+  nextclade_dataset:
+    kind: input
+    type: path
+    required: false
+    description: Local Nextclade dataset directory or .tar.gz archive for offline runs or non-SARS-CoV-2 pathogens.
+  nextclade_dataset_name:
+    kind: option
+    type: string
+    required: false
+    description: Nextclade dataset name (e.g. 'sars-cov-2', 'MPXV', 'rsv_a') when fetching online.
+  nextclade_dataset_tag:
+    kind: option
+    type: string
+    required: false
+    description: Specific Nextclade dataset version tag for reproducible clade calling.
+  freyja_barcodes:
+    kind: input
+    type: csv
+    required: false
+    description: Local Freyja usher_barcodes.csv for offline wastewater lineage demixing.
+  freyja_lineages:
+    kind: input
+    type: yaml
+    required: false
+    description: Local Freyja curated_lineages.json/yaml metadata for offline demixing.
+  skip_freyja_boot:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip Freyja bootstrap resampling to speed up surveillance runs (default false).
   skip_variants:
     kind: option
     type: boolean
