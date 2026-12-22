@@ -131,6 +131,18 @@ class TestCutandrunWrapper(unittest.TestCase):
         self.assertIn("headerless 3-column nf-core/cutandrun scale-factors", spikein_r)
         self.assertIn('spikein_col <- "scale_factor"', spikein_r)
 
+    def test_runtime_stage_switches_and_seacr_threshold_non_norm(self) -> None:
+        wf_txt = (PKG / "workflows" / "cutandrun.nf").read_text(encoding="utf-8")
+        # Stage switches must be evaluated at workflow runtime (not frozen in flowswitch.config)
+        self.assertIn("def run_peak_calling", wf_txt)
+        self.assertIn("def run_remove_linear_dups", wf_txt)
+        self.assertNotRegex(wf_txt, r"\bif\s*\(\s*params\.run_")
+
+        seacr_txt = (PKG / "modules" / "nf-core" / "seacr" / "callpeak" / "main.nf").read_text(encoding="utf-8")
+        # Numeric threshold mode (no control or 0-byte control) must coerce norm -> non for SEACR_1.3.sh
+        self.assertIn("def fallback_args = args.replaceAll(/\\bnorm\\b/, 'non')", seacr_txt)
+        self.assertIn("def effective_args = ctrlbedgraph ? args : fallback_args", seacr_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

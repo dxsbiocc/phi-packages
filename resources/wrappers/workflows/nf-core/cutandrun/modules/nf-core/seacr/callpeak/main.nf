@@ -23,6 +23,8 @@ process SEACR_CALLPEAK {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def function_switch = ctrlbedgraph ? "$ctrlbedgraph" : "$threshold"
+    def fallback_args = args.replaceAll(/\bnorm\b/, 'non')
+    def effective_args = ctrlbedgraph ? args : fallback_args
     def stringency = args.contains('relaxed') ? 'relaxed' : 'stringent'
     def VERSION = '1.3' // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     """
@@ -30,17 +32,17 @@ process SEACR_CALLPEAK {
         echo "WARNING: Empty bedGraph '$bedgraph' for ${prefix}; emitting empty SEACR BED without invoking SEACR_1.3.sh" >&2
         : > "${prefix}.${stringency}.bed"
     elif [ -n "${ctrlbedgraph}" ] && [ ! -s "${ctrlbedgraph}" ]; then
-        echo "WARNING: Empty control bedGraph '${ctrlbedgraph}' for ${prefix}; falling back to threshold ${threshold}" >&2
+        echo "WARNING: Empty control bedGraph '${ctrlbedgraph}' for ${prefix}; falling back to threshold ${threshold} (non)" >&2
         SEACR_1.3.sh \\
             $bedgraph \\
             $threshold \\
-            $args \\
+            $fallback_args \\
             $prefix
     else
         SEACR_1.3.sh \\
             $bedgraph \\
             $function_switch \\
-            $args \\
+            $effective_args \\
             $prefix
     fi
 

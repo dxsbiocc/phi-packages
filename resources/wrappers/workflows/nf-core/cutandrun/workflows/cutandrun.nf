@@ -159,13 +159,34 @@ workflow CUTANDRUN {
         error "Invalid variant caller option: ${params.peakcaller}. Valid options: ${caller_list.join(', ')}"
     }
 
+    // Compute stage switches at workflow runtime so CLI / -params-file overrides
+    // (--only_*, --skip_*, --remove_linear_duplicates, --consensus_peak_mode) always take effect.
+    def run_input_check        = !params.only_genome
+    def run_genome_prep        = !params.only_input && !params.only_preqc
+    def run_cat_fastq          = !params.only_input && !params.only_genome
+    def run_trim_galore_fastqc = !params.only_input && !params.only_genome
+    def run_alignment          = !params.only_input && !params.only_genome && !params.only_preqc
+    def run_read_filter        = !params.only_input && !params.only_genome && !params.only_preqc && !params.only_alignment
+    def run_mark_dups          = !params.only_input && !params.only_genome && !params.only_preqc && !params.only_alignment
+    def run_remove_dups        = !params.skip_removeduplicates && !params.only_input && !params.only_genome && !params.only_preqc && !params.only_alignment
+    def run_remove_linear_dups = (params.remove_linear_duplicates ? true : false) && !params.skip_removeduplicates && !params.only_input && !params.only_genome && !params.only_preqc && !params.only_alignment
+    def run_preseq             = !params.skip_preseq && !params.skip_reporting && !params.only_input && !params.only_genome && !params.only_preqc && !params.only_alignment
+    def run_peak_calling       = !params.only_input && !params.only_genome && !params.only_preqc && !params.only_alignment && !params.only_filtering
+    def run_consensus_all      = params.consensus_peak_mode == 'all'
+    def run_reporting          = !params.skip_reporting && !params.only_input && !params.only_genome && !params.only_preqc && !params.only_alignment && !params.only_filtering && !params.only_peak_calling
+    def run_deeptools_heatmaps = !params.skip_heatmaps
+    def run_deeptools_qc       = !params.skip_dt_qc
+    def run_peak_qc            = !params.skip_peak_qc
+    def run_igv                = !params.skip_igv
+    def run_multiqc            = !params.skip_multiqc && (params.only_preqc || params.only_alignment || params.only_filtering || params.only_peak_calling || (!params.skip_reporting && !params.only_input && !params.only_genome))
+
     // Init
     ch_software_versions = Channel.empty()
 
     /*
      * SUBWORKFLOW: Uncompress and prepare reference genome files
      */
-    if(params.run_genome_prep) {
+    if(run_genome_prep) {
         PREPARE_GENOME (
             prepare_tool_indices,
             ch_blacklist
@@ -176,7 +197,7 @@ workflow CUTANDRUN {
     /*
      * SUBWORKFLOW: Read in samplesheet, validate and stage input files
      */
-    if(params.run_input_check) {
+    if(run_input_check) {
         INPUT_CHECK (
             ch_input
         )
@@ -200,7 +221,7 @@ workflow CUTANDRUN {
     /*
      * MODULE: Concatenate FastQ files from same sample if required
      */
-    if(params.run_cat_fastq) {
+    if(run_cat_fastq) {
         CAT_FASTQ (
             ch_fastq.multiple
         )
@@ -216,7 +237,7 @@ workflow CUTANDRUN {
     /*
      * SUBWORKFLOW: Read QC, trim adapters and perform post-trim read QC
      */
-    if(params.run_trim_galore_fastqc) {
+    if(run_trim_galore_fastqc) {
         FASTQC_TRIMGALORE (
             ch_cat_fastq,
             params.skip_fastqc,
@@ -245,7 +266,7 @@ workflow CUTANDRUN {
     ch_samtools_spikein_stats     = Channel.empty()
     ch_samtools_spikein_flagstat  = Channel.empty()
     ch_samtools_spikein_idxstats  = Channel.empty()
-    if(params.run_alignment) {
+    if(run_alignment) {
         if (params.aligner == "bowtie2") {
             ALIGN_BOWTIE2 (
                 ch_trimmed_reads,
@@ -281,7 +302,7 @@ workflow CUTANDRUN {
      */
     ch_metadata_bt2_target  = Channel.empty()
     ch_metadata_bt2_spikein = Channel.empty()
-    if (params.aligner == "bowtie2" && params.run_alignment) {
+    if (params.aligner == "bowtie2" && run_alignment) {
         EXTRACT_BT2_TARGET_META (
             ch_bowtie2_log,
             ch_bt2_to_csv_awk,
@@ -309,7 +330,7 @@ workflow CUTANDRUN {
      *  - Filter out reads below a threshold q score
      *  - Filter out mitochondrial reads (if required)
      */
-    if (params.run_read_filter) {
+    if (run_read_filter) {
         FILTER_READS (
             ch_samtools_bam,
             PREPARE_GENOME.out.allowed_regions.collect{it[1]}.ifEmpty([]),
@@ -329,7 +350,7 @@ workflow CUTANDRUN {
      * MODULE: Run preseq on BAM files before de-duplication
     */
     ch_preseq_output = Channel.empty()
-    if (params.run_preseq) {
+    if (run_preseq) {
         PRESEQ_LCEXTRAP (
             ch_samtools_bam
         )
@@ -341,7 +362,7 @@ workflow CUTANDRUN {
      * SUBWORKFLOW: Mark duplicates on all samples
      */
     ch_markduplicates_metrics = Channel.empty()
-    if (params.run_mark_dups) {
+    if (run_mark_dups) {
         MARK_DUPLICATES_PICARD (
             ch_samtools_bam,
             ch_samtools_bai,
@@ -363,7 +384,7 @@ workflow CUTANDRUN {
     /*
      * SUBWORKFLOW: Remove duplicates - default is on IgG controls only
      */
-    if (params.run_remove_dups) {
+    if (run_remove_dups) {
         DEDUPLICATE_PICARD (
             ch_samtools_bam,
             ch_samtools_bai,
@@ -385,7 +406,7 @@ workflow CUTANDRUN {
     * SUBWORKFLOW: extract duplication stats from picard report
     */
     ch_metadata_picard_duplicates = Channel.empty()
-    if (params.run_mark_dups) {
+    if (run_mark_dups) {
         EXTRACT_PICARD_DUP_META (
             ch_markduplicates_metrics,
             ch_dummy_file.collect(),
@@ -402,7 +423,7 @@ workflow CUTANDRUN {
      */
     ch_linear_metrics         = Channel.empty()
     ch_linear_duplication_mqc = Channel.empty()
-    if (params.run_remove_linear_dups) {
+    if (run_remove_linear_dups) {
         DEDUPLICATE_LINEAR (
             ch_samtools_bam,
             ch_samtools_bai,
@@ -430,7 +451,7 @@ workflow CUTANDRUN {
     ch_peaks_summits          = Channel.empty()
     ch_consensus_peaks        = Channel.empty()
     ch_consensus_peaks_unfilt = Channel.empty()
-    if(params.run_peak_calling) {
+    if(run_peak_calling) {
         /*
         * SUBWORKFLOW: Convert BAM files to bedgraph/bigwig and apply configured normalisation strategy
         */
@@ -605,7 +626,7 @@ workflow CUTANDRUN {
         // EXAMPLE CHANNEL STRUCT: [[META], BED]
         //AWK_NAME_PEAK_BED.out.file | view
 
-        if(params.run_consensus_all) {
+        if(run_consensus_all) {
             /*
             * CHANNEL: Group all samples, filter where the number in the group is > 1
             */
@@ -674,8 +695,8 @@ workflow CUTANDRUN {
     ch_peakqc_count_consensus_mqc = Channel.empty()
     ch_peakqc_reprod_perc_mqc     = Channel.empty()
     ch_frag_len_hist_mqc          = Channel.empty()
-    if(params.run_reporting) {
-        if(params.run_igv) {
+    if(run_reporting) {
+        if(run_igv) {
             /*
             * MODULE: Create igv session
             */
@@ -692,7 +713,7 @@ workflow CUTANDRUN {
             //ch_software_versions = ch_software_versions.mix(IGV_SESSION.out.versions)
         }
 
-        if (params.run_deeptools_heatmaps && params.run_peak_calling) {
+        if (run_deeptools_heatmaps && run_peak_calling) {
             /*
             * CHANNEL: Remove IgG from bigwig channel
             */
@@ -784,7 +805,7 @@ workflow CUTANDRUN {
             }
         }
 
-        if(params.run_deeptools_qc) {
+        if(run_deeptools_qc) {
             /*
             * SUBWORKFLOW: Run suite of deeptools QC on bam files
             */
@@ -806,7 +827,7 @@ workflow CUTANDRUN {
         .set { ch_bai_target }
         //ch_bai_target | view
 
-        if (params.run_peak_qc && params.run_peak_calling) {
+        if (run_peak_qc && run_peak_calling) {
             /*
             * CHANNEL: Filter flagstat for target only
             */
@@ -893,7 +914,7 @@ workflow CUTANDRUN {
 
 
     def multiqc_report = []
-    if (params.run_multiqc) {
+    if (run_multiqc) {
         workflow_summary    = WorkflowCutandrun.paramsSummaryMultiqc(workflow, summary_params)
         ch_workflow_summary = Channel.value(workflow_summary)
 
