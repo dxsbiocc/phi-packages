@@ -22,20 +22,20 @@ tools:
     run: [Rscript, ./scripts/mg_merge.R]
     approval: write
     timeoutSeconds: 300
-    description: Merge Kraken2/Bracken or MetaPhlAn taxonomic reports into a taxa x sample matrix at rank D/K/P/C/O/F/G/S/T.
+    description: Merge Kraken2/Bracken or MetaPhlAn reports—or filter a TaxPasta standardized table—into a taxa x sample matrix at rank D/K/P/C/O/F/G/S/T.
     params:
       input_dir:
         type: string
         required: true
-        description: Directory containing per-sample reports.
+        description: Directory containing per-sample reports or TaxPasta standardized tables.
       pattern:
         type: string
-        default: "\\.(txt|tsv|report)$"
+        default: "\\.(txt|tsv|csv|report)$"
         description: Regex filename pattern for reports.
       format:
         type: string
         default: auto
-        description: Report format (auto|kraken2|metaphlan).
+        description: Report format (auto|kraken2|bracken|metaphlan|taxpasta).
       rank:
         type: string
         default: S
@@ -43,7 +43,7 @@ tools:
       value_col:
         type: string
         default: clade_reads
-        description: For Kraken2 clade_reads (counts) or pct (relative).
+        description: For Kraken2/Bracken clade_reads (counts) or pct (relative).
       output_dir:
         type: string
         format: project-path

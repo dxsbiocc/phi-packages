@@ -15,11 +15,17 @@ import threading
 import unittest
 import urllib.parse
 from pathlib import Path
+from typing import Any
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WRAPPER_DIR = REPO_ROOT / "resources/wrappers/modules/local/sra_fastq_fetch"
+FETCHNGS_DIR = REPO_ROOT / "resources/wrappers/workflows/nf-core/fetchngs"
 SCRIPT_PATH = WRAPPER_DIR / "bin/fetch_sra_fastq.py"
+
+# Ensure local 127.0.0.1 mock HTTP servers bypass macOS/Linux system HTTP proxies
+os.environ.setdefault("NO_PROXY", "127.0.0.1,localhost")
+os.environ.setdefault("no_proxy", "127.0.0.1,localhost")
 
 
 def _load_script_module():
@@ -62,6 +68,11 @@ class _MockBioServer:
 
             def log_message(self, fmt, *args):  # silence stderr noise
                 return
+
+            def end_headers(self):
+                self.send_header("Connection", "close")
+                self.close_connection = True
+                super().end_headers()
 
             def do_GET(self):
                 parsed = urllib.parse.urlsplit(self.path)
@@ -152,6 +163,11 @@ class _MockBioServer:
             daemon_threads = True
             allow_reuse_address = True
 
+            def server_bind(self):
+                socketserver.TCPServer.server_bind(self)
+                self.server_name = "127.0.0.1"
+                self.server_port = self.server_address[1]
+
         self._server = ReusableThreadingTCPServer(("127.0.0.1", 0), Handler)
         self.port = self._server.server_address[1]
         self.base_url = f"http://127.0.0.1:{self.port}"
@@ -177,6 +193,7 @@ def _ena_filereport_tsv(rows: list[dict[str, str]]) -> str:
         "sample_title",
         "library_layout",
         "library_strategy",
+        "instrument_platform",
         "fastq_ftp",
         "fastq_bytes",
         "fastq_md5",
@@ -200,6 +217,132 @@ def _yaml_scalar(yaml_text: str, key: str) -> str:
     return m.group(1).strip().strip("'\"")
 
 
+def _validate_samplesheet_against_nfcore_schema(
+    csv_path: Path, schema_path: Path
+) -> list[dict[str, Any]]:
+    """Validate a generated samplesheet.csv directly against a vendored nf-core schema_input.json."""
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    items_schema = schema.get("items", {})
+    props = items_schema.get("properties", {})
+
+    with csv_path.open("r", encoding="utf-8") as fh:
+        raw_rows = list(csv.DictReader(fh))
+    assert len(raw_rows) > 0, f"Empty samplesheet: {csv_path}"
+
+    parsed_rows: list[dict[str, Any]] = []
+    for row_idx, raw_row in enumerate(raw_rows):
+        # nf-schema strips empty CSV cells before JSON Schema object validation
+        non_empty: dict[str, Any] = {
+            k: v for k, v in raw_row.items() if v is not None and v != ""
+        }
+        for col, val in list(non_empty.items()):
+            p_spec = props.get(col, {})
+            p_type = p_spec.get("type")
+            allowed_types = p_type if isinstance(p_type, list) else ([p_type] if p_type else [])
+            if allowed_types == ["integer"]:
+                assert re.match(r"^-?\d+$", str(val)), (
+                    f"{schema_path.parent.parent.name} row {row_idx} {col}={val!r} is not integer"
+                )
+                if "pattern" in p_spec:
+                    assert re.match(p_spec["pattern"], str(val)), (
+                        f"{schema_path.parent.parent.name} row {row_idx} {col}={val!r} "
+                        f"fails pattern {p_spec['pattern']!r}"
+                    )
+                non_empty[col] = int(val)
+            else:
+                if "pattern" in p_spec:
+                    assert re.match(p_spec["pattern"], str(val)), (
+                        f"{schema_path.parent.parent.name} row {row_idx} {col}={val!r} "
+                        f"fails pattern {p_spec['pattern']!r}"
+                    )
+            if "enum" in p_spec:
+                assert non_empty[col] in p_spec["enum"], (
+                    f"{schema_path.parent.parent.name} row {row_idx} {col}={non_empty[col]!r} "
+                    f"not in enum {p_spec['enum']}"
+                )
+            if p_spec.get("exists") is True:
+                p_obj = Path(str(val))
+                assert p_obj.is_absolute(), (
+                    f"{schema_path.parent.parent.name} row {row_idx} {col}={val!r} "
+                    "must be an existing path (absolute required for cross-workdir execution)"
+                )
+                assert p_obj.is_file(), (
+                    f"{schema_path.parent.parent.name} row {row_idx} {col}={val!r} does not exist"
+                )
+
+        for req_key in items_schema.get("required") or []:
+            assert req_key in non_empty, (
+                f"{schema_path.parent.parent.name} row {row_idx} missing required {req_key!r}"
+            )
+
+        dep_req = items_schema.get("dependentRequired") or {}
+        for trigger_key, needed_keys in dep_req.items():
+            if trigger_key in non_empty:
+                for nk in needed_keys:
+                    assert nk in non_empty, (
+                        f"{schema_path.parent.parent.name} row {row_idx} has {trigger_key!r} "
+                        f"but misses dependentRequired {nk!r}"
+                    )
+
+        if "anyOf" in items_schema:
+            matched_any = False
+            for branch in items_schema["anyOf"]:
+                ok = True
+                for rk in branch.get("required") or []:
+                    if rk not in non_empty:
+                        ok = False
+                        break
+                for tk, nks in (branch.get("dependentRequired") or {}).items():
+                    if tk in non_empty and any(nk not in non_empty for nk in nks):
+                        ok = False
+                        break
+                if ok:
+                    matched_any = True
+                    break
+            assert matched_any, (
+                f"{schema_path.parent.parent.name} row {row_idx} failed items.anyOf: {non_empty}"
+            )
+
+        if "oneOf" in items_schema:
+            matches = 0
+            for branch in items_schema["oneOf"]:
+                ok = all(rk in non_empty for rk in (branch.get("required") or []))
+                not_any = (branch.get("not") or {}).get("anyOf") or []
+                for forbidden_branch in not_any:
+                    if all(fk in non_empty for fk in (forbidden_branch.get("required") or [])):
+                        ok = False
+                if ok:
+                    matches += 1
+            assert matches == 1, (
+                f"{schema_path.parent.parent.name} row {row_idx} matched {matches} oneOf branches"
+            )
+
+        parsed_rows.append(non_empty)
+
+    # Check uniqueEntries at top-level, top-level allOf, and items-level
+    unique_specs: list[list[str]] = []
+    if schema.get("uniqueEntries"):
+        unique_specs.append(list(schema["uniqueEntries"]))
+    for entry in schema.get("allOf") or []:
+        if entry.get("uniqueEntries"):
+            unique_specs.append(list(entry["uniqueEntries"]))
+    if items_schema.get("uniqueEntries"):
+        unique_specs.append(list(items_schema["uniqueEntries"]))
+
+    for ucols in unique_specs:
+        seen_tuples: set[tuple[Any, ...]] = set()
+        for r in parsed_rows:
+            if all(c not in r for c in ucols):
+                continue
+            key_tuple = tuple(r.get(c, "") for c in ucols)
+            assert key_tuple not in seen_tuples, (
+                f"{schema_path.parent.parent.name} duplicate uniqueEntries {ucols}: {key_tuple}"
+            )
+            seen_tuples.add(key_tuple)
+
+    return parsed_rows
+
+
 class TestSraFastqFetchWrapper(unittest.TestCase):
     def test_01_ena_https_multi_file_download_md5_gzip_and_outputs(self):
         r1 = _make_fastq_gz("read1/1", "ACGTACGTACGT", "IIIIIIIIIIII")
@@ -220,6 +363,7 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
                         "sample_alias": "ctrl_rep1",
                         "library_layout": "PAIRED",
                         "library_strategy": "RNA-Seq",
+                        "instrument_platform": "ILLUMINA",
                         "fastq_ftp": f"{srv.base_url}/vol1/fastq/SRR100001_1.fastq.gz;{srv.base_url}/vol1/fastq/SRR100001_2.fastq.gz",
                         "fastq_bytes": f"{len(r1)};{len(r2)}",
                         "fastq_md5": f"{_md5_bytes(r1)};{_md5_bytes(r2)}",
@@ -247,6 +391,7 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
+            resolved_out = outdir.resolve()
             self.assertEqual((outdir / "SRR100001_1.fastq.gz").read_bytes(), r1)
             self.assertEqual((outdir / "SRR100001_2.fastq.gz").read_bytes(), r2)
 
@@ -256,9 +401,9 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
                 ss_rows,
                 [
                     {
-                        "sample": "SRR100001",
-                        "fastq_1": "SRR100001_1.fastq.gz",
-                        "fastq_2": "SRR100001_2.fastq.gz",
+                        "sample": "SRS100001",
+                        "fastq_1": str(resolved_out / "SRR100001_1.fastq.gz"),
+                        "fastq_2": str(resolved_out / "SRR100001_2.fastq.gz"),
                     }
                 ],
             )
@@ -268,6 +413,8 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
             self.assertEqual(len(meta_rows), 1)
             self.assertEqual(meta_rows[0]["source_used"], "ena_https")
             self.assertEqual(meta_rows[0]["status"], "succeeded")
+            self.assertEqual(meta_rows[0]["samplesheet_sample"], "SRS100001")
+            self.assertEqual(meta_rows[0]["instrument_platform"], "ILLUMINA")
             self.assertEqual(
                 meta_rows[0]["fastq_files"], "SRR100001_1.fastq.gz;SRR100001_2.fastq.gz"
             )
@@ -275,6 +422,10 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
 
             manifest = json.loads((outdir / "download_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["schema_version"], 1)
+            self.assertEqual(manifest["target_pipeline"], "generic")
+            self.assertEqual(manifest["sample_id_by"], "sample")
+            self.assertEqual(manifest["path_mode"], "absolute")
+            self.assertEqual(manifest["samplesheet_columns"], ["sample", "fastq_1", "fastq_2"])
             self.assertEqual(manifest["succeeded"], 1)
             self.assertEqual(manifest["reused"], 0)
             self.assertEqual(manifest["failed"], 0)
@@ -282,7 +433,6 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
             self.assertTrue(manifest["runs"][0]["files"][0]["gzip_ok"])
 
     def test_02_http_range_resume_from_existing_part_file(self):
-        # Larger gzipped read payload so we can split mid-stream
         big_fq = ("@r1\n" + ("ACGT" * 200) + "\n+\n" + ("I" * 800) + "\n") * 20
         r1 = gzip.compress(big_fq.encode("utf-8"))
         split_at = len(r1) // 2
@@ -292,7 +442,6 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
             outdir = Path(tmp) / "out"
             part_dir = outdir / ".tmp" / "SRR200001"
             part_dir.mkdir(parents=True, exist_ok=True)
-            # Pre-seed half-downloaded .part file
             (part_dir / "SRR200001_1.fastq.gz.part").write_bytes(r1[:split_at])
 
             srv.routes_bytes["/vol1/fastq/SRR200001_1.fastq.gz"] = (200, r1, "application/gzip")
@@ -331,7 +480,6 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
             self.assertEqual((outdir / "SRR200001_1.fastq.gz").read_bytes(), r1)
             self.assertEqual(_md5_bytes((outdir / "SRR200001_1.fastq.gz").read_bytes()), _md5_bytes(r1))
 
-            # Verify server actually received HTTP Range header starting at split_at
             fq_reqs = [
                 req
                 for req in srv.requests_log
@@ -348,7 +496,6 @@ class TestSraFastqFetchWrapper(unittest.TestCase):
             fake_bin.mkdir()
             fasterq_args_log = tmp_path / "fasterq_args.json"
 
-            # Mock fasterq-dump producing 3 10x-style FASTQ files when --include-technical is set
             _write_executable(
                 fake_bin / "fasterq-dump",
                 f"""#!/usr/bin/env python3
@@ -365,7 +512,6 @@ assert sra.is_file(), f"Missing sra: {{sra}}"
 """,
             )
 
-            # ENA returns HTTP 503 for fastq file; AWS S3 ODP returns mock .sra bytes
             srv.routes_bytes["/vol1/fastq/SRR300001_1.fastq.gz"] = (
                 503,
                 b"service unavailable",
@@ -422,19 +568,16 @@ assert sra.is_file(), f"Missing sra: {{sra}}"
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
-            # Verify fasterq-dump flags
             recorded_args = json.loads(fasterq_args_log.read_text(encoding="utf-8"))
             self.assertIn("--split-files", recorded_args)
             self.assertIn("--include-technical", recorded_args)
 
-            # Verify all 3 gzipped FASTQs exist and decompress cleanly
             for idx in (1, 2, 3):
                 gz_path = outdir / f"SRR300001_{idx}.fastq.gz"
                 self.assertTrue(gz_path.is_file(), f"Missing {gz_path}")
                 with gzip.open(gz_path, "rt", encoding="utf-8") as fh:
                     self.assertTrue(fh.read().startswith(f"@r1/{idx}\n"))
 
-            # Verify temporary .sra and uncompressed .fastq files were immediately deleted
             leftover_sra = list(outdir.rglob("*.sra*"))
             leftover_fq = [p for p in outdir.rglob("*.fastq") if p.is_file()]
             self.assertEqual(leftover_sra, [])
@@ -484,7 +627,6 @@ out_dir = Path(args[args.index("--outdir") + 1])
 """,
             )
 
-            # ENA returns empty for SRR400001; AWS S3 returns 404 -> falls back to ncbi_prefetch
             srv.routes_text["/ena/filereport"] = (200, "", "text/plain")
             srv.routes_bytes["/sra/SRR400001/SRR400001"] = (404, b"missing", "text/plain")
 
@@ -616,7 +758,6 @@ out_dir = Path(args[args.index("--outdir") + 1])
             (existing_dir / "SRR600001_1.fastq.gz").write_bytes(r1)
             (existing_dir / "SRR600001_2.fastq.gz").write_bytes(r2)
 
-            # Even though FASTQ URLs would return 500 if fetched, reuse must skip all downloads
             srv.routes_bytes["/vol1/fastq/SRR600001_1.fastq.gz"] = (500, b"boom", "text/plain")
             srv.routes_bytes["/vol1/fastq/SRR600001_2.fastq.gz"] = (500, b"boom", "text/plain")
             tsv = _ena_filereport_tsv(
@@ -656,7 +797,6 @@ out_dir = Path(args[args.index("--outdir") + 1])
             self.assertEqual((outdir / "SRR600001_1.fastq.gz").read_bytes(), r1)
             self.assertEqual((outdir / "SRR600001_2.fastq.gz").read_bytes(), r2)
 
-            # Assert zero HTTP requests hit the FASTQ download paths
             fq_hits = [r for r in srv.requests_log if "/vol1/fastq/" in r["path_only"]]
             self.assertEqual(fq_hits, [])
 
@@ -667,7 +807,7 @@ out_dir = Path(args[args.index("--outdir") + 1])
             self.assertEqual(manifest["runs"][0]["status"], "reused")
             self.assertEqual(manifest["runs"][0]["source_used"], "existing_dir")
 
-    def test_07_concurrency_clamping_lock_safety_and_accessions_file(self):
+    def test_07_concurrency_clamping_lock_safety_and_accessions_file_headers(self):
         mod = _load_script_module()
         self.assertEqual(mod.clamp_max_concurrent(-5), 1)
         self.assertEqual(mod.clamp_max_concurrent(0), 1)
@@ -684,8 +824,18 @@ out_dir = Path(args[args.index("--outdir") + 1])
                 "# comment line\nrun_accession,condition\nSRR700001,ctrl\nSRR700002,treat\n",
                 encoding="utf-8",
             )
-            parsed = mod.parse_accessions("SRR700001, ERR700003", str(csv_file))
-            self.assertEqual(parsed, ["SRR700001", "ERR700003", "SRR700002"])
+            parsed = mod.parse_accessions("SRR700001, ERR700003, SRA800004", str(csv_file))
+            self.assertEqual(parsed, ["SRR700001", "ERR700003", "SRA800004", "SRR700002"])
+
+            # Single-column CSV with header (pandas .to_csv(index=False) / SRA Run Selector)
+            single_col = tmp_path / "single_col.csv"
+            single_col.write_text("run_accession\nSRR700010\n\"ERR700011\"\n", encoding="utf-8")
+            self.assertEqual(mod.parse_accessions("", str(single_col)), ["SRR700010", "ERR700011"])
+
+            # Multi-column CSV with geo_accession header
+            geo_csv = tmp_path / "geo.csv"
+            geo_csv.write_text("geo_accession,group\nGSE123456,case\nGSM4432381,ctrl\n", encoding="utf-8")
+            self.assertEqual(mod.parse_accessions("", str(geo_csv)), ["GSE123456", "GSM4432381"])
 
             # Verify per-run advisory file lock serializes concurrent writers cleanly
             locks_dir = tmp_path / ".locks"
@@ -694,7 +844,6 @@ out_dir = Path(args[args.index("--outdir") + 1])
             def worker(label: str):
                 with mod.run_file_lock(locks_dir, "SRR700001"):
                     events.append(f"enter:{label}")
-                    # Hold briefly so second thread blocks on flock
                     import time
                     time.sleep(0.05)
                     events.append(f"exit:{label}")
@@ -705,17 +854,16 @@ out_dir = Path(args[args.index("--outdir") + 1])
             t2.start()
             t1.join()
             t2.join()
-            # Must not interleave enter:A, enter:B before exit
             self.assertEqual(len(events), 4)
             self.assertEqual(events[0].split(":")[1], events[1].split(":")[1])
             self.assertEqual(events[2].split(":")[1], events[3].split(":")[1])
 
-    def test_08_wrapper_contract_docker_mount_and_sibling_differentiation(self):
-        # Executable bit on helper script
+    def test_08_wrapper_contract_fetchngs_v2_and_sibling_differentiation(self):
         self.assertTrue(os.access(SCRIPT_PATH, os.X_OK), "fetch_sra_fastq.py must be executable")
 
         allowed_keys = {"id", "name", "summary", "params", "outputs"}
         sibling_wrappers = {
+            "fetchngs": FETCHNGS_DIR / "wrapper/wrapper.yaml",
             "sra_fastq_fetch": WRAPPER_DIR / "wrapper/wrapper.yaml",
             "pysradb": REPO_ROOT / "resources/wrappers/modules/local/pysradb/wrapper/wrapper.yaml",
             "reference_genome_fetch": REPO_ROOT / "resources/wrappers/modules/local/reference_genome_fetch/wrapper/wrapper.yaml",
@@ -725,7 +873,6 @@ out_dir = Path(args[args.index("--outdir") + 1])
         }
 
         summaries: dict[str, str] = {}
-        names: dict[str, str] = {}
         for label, wy_path in sibling_wrappers.items():
             text = wy_path.read_text(encoding="utf-8")
             keys = set(_top_yaml_keys(text))
@@ -736,17 +883,49 @@ out_dir = Path(args[args.index("--outdir") + 1])
             self.assertLessEqual(len(name), 80, f"{label}: name > 80 chars ({len(name)})")
             self.assertGreaterEqual(len(summary), 1, f"{label}: empty summary")
             self.assertLessEqual(len(summary), 300, f"{label}: summary > 300 chars ({len(summary)})")
-            names[label] = name
             summaries[label] = summary
 
-        # Verify params.json validity for sra_fastq_fetch
+        # Verify sra_fastq_fetch main.nf isolates staged inputs via stageAs
+        sra_main_nf = (WRAPPER_DIR / "main.nf").read_text(encoding="utf-8")
+        self.assertIn("stageAs: 'inputs_acc/*'", sra_main_nf)
+        self.assertIn("stageAs: 'inputs_existing_dir'", sra_main_nf)
+
+        # Verify params.json validity for sra_fastq_fetch v1.1.0
         params_json = json.loads((WRAPPER_DIR / "wrapper/params.json").read_text(encoding="utf-8"))
         self.assertEqual(params_json["source_priority"], "ena_first")
+        self.assertEqual(params_json["target_pipeline"], "generic")
+        self.assertEqual(params_json["strandedness"], "auto")
+        self.assertEqual(params_json["sample_id_by"], "sample")
+        self.assertEqual(params_json["path_mode"], "absolute")
         self.assertEqual(params_json["max_concurrent"], 2)
         self.assertTrue(params_json["include_technical"])
         self.assertEqual(params_json["publish_mode"], "symlink")
 
-        # Verify Docker ${projectDir}/.. mount present in both sra_fastq_fetch and reference_genome_fetch
+        # Verify nf-core/fetchngs v2.0.0 wrapper structure, output paths, and clean params.json
+        fetchngs_wy_text = (FETCHNGS_DIR / "wrapper/wrapper.yaml").read_text(encoding="utf-8")
+        self.assertEqual(_yaml_scalar(fetchngs_wy_text, "id"), "nf-core/workflows/fetchngs")
+        self.assertIn("${outdir}/ngs/samplesheet/multiqc_config.yml", fetchngs_wy_text)
+        self.assertNotIn("ngs/multiqc_config", fetchngs_wy_text)
+
+        fetchngs_params = json.loads((FETCHNGS_DIR / "wrapper/params.json").read_text(encoding="utf-8"))
+        self.assertIsNone(fetchngs_params["input"])
+        self.assertIsNone(fetchngs_params["config_profile_name"])
+        self.assertEqual(fetchngs_params["download_method"], "ftp")
+        self.assertEqual(fetchngs_params["proteomics_file_categories"], "RAW")
+        self.assertFalse(fetchngs_params["skip_download"])
+
+        for req_asset in (
+            FETCHNGS_DIR / "wrapper/main.nf",
+            FETCHNGS_DIR / "wrapper/nextflow.config",
+            FETCHNGS_DIR / "wrapper/nextflow_schema.json",
+            FETCHNGS_DIR / "wrapper/dag.mmd",
+            FETCHNGS_DIR / "wrapper/assets/schema_input.json",
+            FETCHNGS_DIR / "wrapper/assets/schema_sample_names.json",
+        ):
+            self.assertTrue(req_asset.is_file(), f"Missing fetchngs wrapper asset: {req_asset}")
+        self.assertEqual(list(FETCHNGS_DIR.rglob("*.nf.test*")), [])
+        self.assertEqual(list(FETCHNGS_DIR.rglob("*.pyc")), [])
+
         for nf_cfg in (
             WRAPPER_DIR / "wrapper/nextflow.config",
             REPO_ROOT / "resources/wrappers/modules/local/reference_genome_fetch/wrapper/nextflow.config",
@@ -758,8 +937,10 @@ out_dir = Path(args[args.index("--outdir") + 1])
                 f"Missing Docker moduleDir bind mount in {nf_cfg}",
             )
 
-        # Differentiation sanity checks across all 6 wrappers
+        self.assertIn("pride", summaries["fetchngs"].lower())
+        self.assertIn("local/modules/sra-fastq-fetch", summaries["fetchngs"])
         self.assertIn("not for genome assemblies", summaries["sra_fastq_fetch"].lower())
+        self.assertIn("nf-core/workflows/fetchngs", summaries["sra_fastq_fetch"])
         self.assertIn("metadata lookup only", summaries["pysradb"].lower())
         self.assertIn("local/modules/sra-fastq-fetch", summaries["pysradb"])
         self.assertIn("not for sequencing reads", summaries["reference_genome_fetch"].lower())
@@ -776,10 +957,8 @@ out_dir = Path(args[args.index("--outdir") + 1])
         mod = _load_script_module()
         with tempfile.TemporaryDirectory() as tmp:
             outdir = Path(tmp)
-            # Simulate 10x Chromium 3-file archive: _1 = 8bp I1 index, _2 = 28bp R1 barcode+UMI, _3 = 91bp R2 cDNA
             i1_bytes = gzip.compress(b"@read1\nACGTACGT\n+\nIIIIIIII\n")
             r1_bytes = gzip.compress(b"@read1\n" + (b"A" * 28) + b"\n+\n" + (b"I" * 28) + b"\n")
-            # Concatenate two gzip members (like pigz / bgzip) to verify multi-member streaming MD5+gzip
             r2_part1 = gzip.compress(b"@read1\n" + (b"C" * 91) + b"\n+\n" + (b"I" * 91) + b"\n")
             r2_part2 = gzip.compress(b"@read2\n" + (b"G" * 91) + b"\n+\n" + (b"I" * 91) + b"\n")
             r2_bytes = r2_part1 + r2_part2
@@ -816,7 +995,6 @@ out_dir = Path(args[args.index("--outdir") + 1])
                 _TruncateOnceHandler.calls += 1
                 rng = self.headers.get("Range")
                 if not rng:
-                    # Advertise full Content-Length, send only half, then close connection
                     self.send_response(200)
                     self.send_header("Content-Length", str(len(payload)))
                     self.end_headers()
@@ -833,7 +1011,13 @@ out_dir = Path(args[args.index("--outdir") + 1])
                 self.end_headers()
                 self.wfile.write(rest)
 
-        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _TruncateOnceHandler)
+        class _FastThreadingHTTPServer(http.server.ThreadingHTTPServer):
+            def server_bind(self):
+                socketserver.TCPServer.server_bind(self)
+                self.server_name = "127.0.0.1"
+                self.server_port = self.server_address[1]
+
+        httpd = _FastThreadingHTTPServer(("127.0.0.1", 0), _TruncateOnceHandler)
         port = httpd.server_address[1]
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
@@ -856,6 +1040,484 @@ out_dir = Path(args[args.index("--outdir") + 1])
         finally:
             httpd.shutdown()
             httpd.server_close()
+
+    def test_11_target_pipeline_samplesheets_validate_against_nfcore_schemas_and_checkers(self):
+        mod = _load_script_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            outdir = tmp_root / "fastq_out"
+            outdir.mkdir(parents=True, exist_ok=True)
+
+            r1 = _make_fastq_gz("r1/1", "ACGTACGTACGTACGTACGTACGT", "IIIIIIIIIIIIIIIIIIIIIIII")
+            r2 = _make_fastq_gz("r1/2", "TGCATGCATGCATGCATGCATGCA", "IIIIIIIIIIIIIIIIIIIIIIII")
+            long_fq = _make_fastq_gz("ont1", "ACGT" * 50, "IIII" * 50)
+            for acc in ("SRR800001", "SRR800002", "SRR800003"):
+                (outdir / f"{acc}_1.fastq.gz").write_bytes(r1)
+                (outdir / f"{acc}_2.fastq.gz").write_bytes(r2)
+            (outdir / "SRR800004.fastq.gz").write_bytes(long_fq)
+
+            paired_results = [
+                {
+                    "run_accession": "SRR800001",
+                    "experiment_accession": "SRX800001",
+                    "study_accession": "SRP800001",
+                    "sample_accession": "SRS800001",
+                    "sample_name": "123-ctrl.rep#1",
+                    "library_layout": "PAIRED",
+                    "library_strategy": "RNA-Seq",
+                    "instrument_platform": "ILLUMINA",
+                    "status": "succeeded",
+                    "source_used": "ena_https",
+                    "fastq_files": ["SRR800001_1.fastq.gz", "SRR800001_2.fastq.gz"],
+                    "files": [],
+                    "total_bytes": len(r1) + len(r2),
+                },
+                {
+                    "run_accession": "SRR800002",
+                    "experiment_accession": "SRX800001",
+                    "study_accession": "SRP800001",
+                    "sample_accession": "SRS800001",
+                    "sample_name": "123-ctrl.rep#1",
+                    "library_layout": "PAIRED",
+                    "library_strategy": "RNA-Seq",
+                    "instrument_platform": "ILLUMINA",
+                    "status": "succeeded",
+                    "source_used": "ena_https",
+                    "fastq_files": ["SRR800002_1.fastq.gz", "SRR800002_2.fastq.gz"],
+                    "files": [],
+                    "total_bytes": len(r1) + len(r2),
+                },
+                {
+                    "run_accession": "SRR800003",
+                    "experiment_accession": "SRX800002",
+                    "study_accession": "SRP800001",
+                    "sample_accession": "SRS800002",
+                    "sample_name": "treat-rep2",
+                    "library_layout": "PAIRED",
+                    "library_strategy": "RNA-Seq",
+                    "instrument_platform": "DNBSEQ",
+                    "status": "succeeded",
+                    "source_used": "ena_https",
+                    "fastq_files": ["SRR800003_1.fastq.gz", "SRR800003_2.fastq.gz"],
+                    "files": [],
+                    "total_bytes": len(r1) + len(r2),
+                },
+            ]
+
+            schema_map = {
+                "rnaseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/rna-seq/assets/schema_input.json",
+                "rna-seq": REPO_ROOT / "resources/wrappers/workflows/nf-core/rna-seq/assets/schema_input.json",
+                "rnafusion": REPO_ROOT / "resources/wrappers/workflows/nf-core/rnafusion/assets/schema_input.json",
+                "scrnaseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/scrnaseq/assets/schema_input.json",
+                "sarek": REPO_ROOT / "resources/wrappers/workflows/nf-core/sarek/assets/schema_input.json",
+                "atacseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/atacseq/assets/schema_input.json",
+                "chipseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/chipseq/assets/schema_input.json",
+                "methylseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/methylseq/assets/schema_input.json",
+                "ampliseq": REPO_ROOT / "resources/wrappers/workflows/nf-core/ampliseq/assets/schema_input.json",
+                "taxprofiler": REPO_ROOT / "resources/wrappers/workflows/nf-core/taxprofiler/assets/schema_input.json",
+            }
+
+            for target, schema_path in schema_map.items():
+                mod.write_outputs(
+                    outdir,
+                    paired_results,
+                    source_priority="ena_first",
+                    max_concurrent=2,
+                    threads=2,
+                    include_technical=True,
+                    verify_gzip=True,
+                    target_pipeline=target,
+                    strandedness="auto",
+                    sample_id_by="alias" if target == "ampliseq" else "sample",
+                    path_mode="absolute",
+                )
+                validated = _validate_samplesheet_against_nfcore_schema(
+                    outdir / "samplesheet.csv", schema_path
+                )
+                self.assertEqual(len(validated), 3)
+                if target == "rnafusion":
+                    self.assertTrue(all(r["strandedness"] == "unknown" for r in validated))
+                    self.assertEqual(len({r["sample"] for r in validated}), 3)
+                elif target in ("rnaseq", "rna-seq"):
+                    self.assertEqual([r["sample"] for r in validated], ["SRS800001", "SRS800001", "SRS800002"])
+                elif target == "ampliseq":
+                    for r in validated:
+                        self.assertRegex(r["sample"], r"^[a-zA-Z][a-zA-Z0-9_]+$")
+                elif target in ("atacseq", "chipseq"):
+                    # Execute the real vendored nf-core check_samplesheet.py runtime script
+                    # using bare output filename in cwd (matching Nextflow INPUT_CHECK)
+                    checker = REPO_ROOT / f"resources/wrappers/workflows/nf-core/{target}/bin/check_samplesheet.py"
+                    checked_name = f"checked_{target}.csv"
+                    chk_proc = subprocess.run(
+                        [sys.executable, "-B", str(checker), str(outdir / "samplesheet.csv"), checked_name],
+                        cwd=str(tmp_root),
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(
+                        chk_proc.returncode,
+                        0,
+                        f"{target} check_samplesheet.py failed: {chk_proc.stdout} {chk_proc.stderr}",
+                    )
+                    self.assertTrue((tmp_root / checked_name).is_file())
+
+            # Test nf-core/mag with mixed platforms (ILLUMINA + DNBSEQ + PACBIO_SMRT in SRP800001):
+            # group must partition by platform so binning_map_mode='group' never crashes
+            mag_results = paired_results + [
+                {
+                    "run_accession": "SRR800004",
+                    "experiment_accession": "SRX800004",
+                    "study_accession": "SRP800001",
+                    "sample_accession": "SRS800001",
+                    "sample_name": "ont_long",
+                    "library_layout": "SINGLE",
+                    "library_strategy": "WGS",
+                    "instrument_platform": "PACBIO_SMRT",
+                    "status": "succeeded",
+                    "source_used": "ena_https",
+                    "fastq_files": ["SRR800004.fastq.gz"],
+                    "files": [],
+                    "total_bytes": len(long_fq),
+                }
+            ]
+            mod.write_outputs(
+                outdir,
+                mag_results,
+                source_priority="ena_first",
+                max_concurrent=2,
+                threads=2,
+                include_technical=True,
+                verify_gzip=True,
+                target_pipeline="mag",
+            )
+            mag_rows = _validate_samplesheet_against_nfcore_schema(
+                outdir / "samplesheet.csv",
+                REPO_ROOT / "resources/wrappers/workflows/nf-core/mag/assets/schema_input.json",
+            )
+            self.assertEqual(len(mag_rows), 4)
+            self.assertEqual(mag_rows[0]["group"], "SRP800001_ILLUMINA")
+            self.assertEqual(mag_rows[2]["group"], "SRP800001_DNBSEQ")
+            self.assertEqual(mag_rows[3]["group"], "SRP800001_PACBIO_HIFI")
+            self.assertEqual(mag_rows[3]["long_reads_platform"], "PACBIO_HIFI")
+            self.assertNotIn("short_reads_1", mag_rows[3])
+
+            # Uniform single-platform mag study preserves clean study_accession group
+            mod.write_outputs(
+                outdir,
+                paired_results[:2],
+                source_priority="ena_first",
+                max_concurrent=2,
+                threads=2,
+                include_technical=True,
+                verify_gzip=True,
+                target_pipeline="mag",
+            )
+            uniform_mag = _validate_samplesheet_against_nfcore_schema(
+                outdir / "samplesheet.csv",
+                REPO_ROOT / "resources/wrappers/workflows/nf-core/mag/assets/schema_input.json",
+            )
+            self.assertTrue(all(r["group"] == "SRP800001" for r in uniform_mag))
+
+            # Test taxprofiler
+            mod.write_outputs(
+                outdir,
+                paired_results,
+                source_priority="ena_first",
+                max_concurrent=2,
+                threads=2,
+                include_technical=True,
+                verify_gzip=True,
+                target_pipeline="taxprofiler",
+            )
+            with (outdir / "samplesheet.csv").open("r", encoding="utf-8") as fh:
+                tp_rows = list(csv.DictReader(fh))
+            self.assertEqual(
+                list(tp_rows[0].keys()),
+                ["sample", "run_accession", "instrument_platform", "fastq_1", "fastq_2", "fasta"],
+            )
+            self.assertEqual(tp_rows[2]["instrument_platform"], "DNBSEQ")
+
+    def test_12_edge_cases_mixed_endedness_sarek_patient_atomic_symlink_and_paired_cache(self):
+        mod = _load_script_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            work_dir = tmp_path / "work_stage"
+            work_dir.mkdir()
+            pub_dir = "/published/results/sra_fastq"
+
+            # 1. Published dir & basename modes
+            synthetic = [
+                {
+                    "run_accession": "SRR910001",
+                    "experiment_accession": "SRX910001",
+                    "study_accession": "SRP910001",
+                    "sample_accession": "SRS910001",
+                    "sample_name": "Tumor",
+                    "instrument_platform": "ILLUMINA",
+                    "status": "succeeded",
+                    "fastq_files": ["SRR910001_1.fastq.gz", "SRR910001_2.fastq.gz"],
+                }
+            ]
+            cols, rows, _ = mod.build_samplesheet_rows(
+                synthetic,
+                outdir=work_dir,
+                target_pipeline="rnaseq",
+                strandedness="reverse",
+                sample_id_by="run",
+                path_mode="absolute",
+                samplesheet_fastq_dir=pub_dir,
+            )
+            self.assertEqual(cols, ["sample", "fastq_1", "fastq_2", "strandedness"])
+            self.assertEqual(
+                rows,
+                [
+                    {
+                        "sample": "SRR910001",
+                        "fastq_1": "/published/results/sra_fastq/SRR910001_1.fastq.gz",
+                        "fastq_2": "/published/results/sra_fastq/SRR910001_2.fastq.gz",
+                        "strandedness": "reverse",
+                    }
+                ],
+            )
+
+            # 2. Mixed single-end + paired-end runs under the same BioSample SRS910001
+            mixed_se_pe = synthetic + [
+                {
+                    "run_accession": "SRR910002",
+                    "experiment_accession": "SRX910002",
+                    "study_accession": "SRP910001",
+                    "sample_accession": "SRS910001",
+                    "sample_name": "Tumor",
+                    "instrument_platform": "ILLUMINA",
+                    "status": "succeeded",
+                    "fastq_files": ["SRR910002.fastq.gz"],
+                }
+            ]
+            _, mixed_rows, _ = mod.build_samplesheet_rows(
+                mixed_se_pe,
+                outdir=work_dir,
+                target_pipeline="rnaseq",
+                sample_id_by="sample",
+                path_mode="basename",
+            )
+            self.assertEqual([r["sample"] for r in mixed_rows], ["SRS910001_PE", "SRS910001_SE"])
+
+            # 3. sarek multi-patient alias collision ("Tumor" shared by SRS910001 and SRS910002)
+            sarek_collision = synthetic + [
+                {
+                    "run_accession": "SRR910003",
+                    "experiment_accession": "SRX910003",
+                    "study_accession": "SRP910001",
+                    "sample_accession": "SRS910002",
+                    "sample_name": "Tumor",
+                    "instrument_platform": "ILLUMINA",
+                    "status": "succeeded",
+                    "fastq_files": ["SRR910003_1.fastq.gz", "SRR910003_2.fastq.gz"],
+                }
+            ]
+            _, sarek_rows, _ = mod.build_samplesheet_rows(
+                sarek_collision,
+                outdir=work_dir,
+                target_pipeline="sarek",
+                sample_id_by="alias",
+                path_mode="basename",
+            )
+            self.assertEqual(sarek_rows[0]["patient"], "SRS910001")
+            self.assertEqual(sarek_rows[1]["patient"], "SRS910002")
+            self.assertNotEqual(sarek_rows[0]["sample"], sarek_rows[1]["sample"])
+
+            # 4. Atomic output write must replace symlink rather than mutating symlink target
+            cached_work_csv = tmp_path / "old_work_samplesheet.csv"
+            cached_work_csv.write_text("OLD_IMMUTABLE_WORK_CACHE\n", encoding="utf-8")
+            (work_dir / "samplesheet.csv").symlink_to(cached_work_csv)
+            mod.write_outputs(
+                work_dir,
+                synthetic,
+                source_priority="ena_first",
+                max_concurrent=1,
+                threads=1,
+                include_technical=True,
+                verify_gzip=True,
+                target_pipeline="generic",
+                path_mode="basename",
+            )
+            self.assertFalse((work_dir / "samplesheet.csv").is_symlink())
+            self.assertEqual(cached_work_csv.read_text(encoding="utf-8"), "OLD_IMMUTABLE_WORK_CACHE\n")
+
+            # 5. Generic cache reuse rejects half-downloaded PAIRED run (only _1.fastq.gz present)
+            half_dir = tmp_path / "half_cache"
+            half_dir.mkdir()
+            (half_dir / "SRR920001_1.fastq.gz").write_bytes(_make_fastq_gz("r1", "ACGT", "IIII"))
+            half_run = mod.RunRecord(run_accession="SRR920001", library_layout="PAIRED")
+            self.assertIsNone(
+                mod.find_reusable_files(
+                    half_run, outdir=work_dir, existing_dir=half_dir, verify_gzip=True
+                )
+            )
+            (half_dir / "SRR920001_2.fastq.gz").write_bytes(_make_fastq_gz("r2", "TGCA", "IIII"))
+            reused = mod.find_reusable_files(
+                half_run, outdir=work_dir, existing_dir=half_dir, verify_gzip=True
+            )
+            self.assertIsNotNone(reused)
+            self.assertEqual(len(reused[1]), 2)
+
+    def test_13_gsm_accession_never_leaks_to_whole_bioproject_and_falls_back_to_elink(self):
+        r1 = _make_fastq_gz("gsm_read1", "CCCCGGGG", "IIIIIIII")
+
+        with _MockBioServer() as srv, tempfile.TemporaryDirectory() as tmp:
+            outdir = Path(tmp) / "out_gsm"
+            srv.routes_text["/eutils/esearch.fcgi"] = (
+                200,
+                json.dumps({"esearchresult": {"idlist": ["304432381"]}}),
+                "application/json",
+            )
+            # GDS esummary for GSM lists parent bioproject PRJNA999999 without inline SRX
+            srv.routes_text["/eutils/esummary.fcgi?db=gds&id=304432381&retmode=json"] = (
+                200,
+                json.dumps(
+                    {
+                        "result": {
+                            "uids": ["304432381"],
+                            "304432381": {
+                                "accession": "GSM4432381",
+                                "entrytype": "GSM",
+                                "bioproject": "PRJNA999999",
+                                "extrelations": [],
+                            },
+                        }
+                    }
+                ),
+                "application/json",
+            )
+            srv.routes_text["/eutils/elink.fcgi"] = (
+                200,
+                json.dumps(
+                    {
+                        "linksets": [
+                            {"linksetdbs": [{"links": ["990001"]}]}
+                        ]
+                    }
+                ),
+                "application/json",
+            )
+            srv.routes_text["/eutils/esummary.fcgi?db=sra&id=990001&retmode=json"] = (
+                200,
+                json.dumps(
+                    {
+                        "result": {
+                            "uids": ["990001"],
+                            "990001": {
+                                "runs": '<Run acc="SRR990001" total_spots="1"/>',
+                                "expxml": '<Experiment acc="SRX990001"/>',
+                            },
+                        }
+                    }
+                ),
+                "application/json",
+            )
+            # If PRJNA999999 were queried on ENA, fail the test by returning 500
+            srv.routes_text["/ena/filereport?accession=PRJNA999999&result=read_run&fields=" + urllib.parse.quote(_load_script_module().ENA_FILEREPORT_FIELDS) + "&format=tsv"] = (
+                500,
+                "MUST_NOT_QUERY_WHOLE_BIOPROJECT_FOR_SINGLE_GSM",
+                "text/plain",
+            )
+            srv.routes_bytes["/vol1/fastq/SRR990001.fastq.gz"] = (200, r1, "application/gzip")
+            srv.routes_text["/ena/filereport"] = (
+                200,
+                _ena_filereport_tsv(
+                    [
+                        {
+                            "run_accession": "SRR990001",
+                            "experiment_accession": "SRX990001",
+                            "study_accession": "SRP999999",
+                            "sample_accession": "SRS990001",
+                            "library_layout": "SINGLE",
+                            "fastq_ftp": f"{srv.base_url}/vol1/fastq/SRR990001.fastq.gz",
+                            "fastq_bytes": str(len(r1)),
+                            "fastq_md5": _md5_bytes(r1),
+                        }
+                    ]
+                ),
+                "text/tab-separated-values",
+            )
+
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(SCRIPT_PATH),
+                    "--accessions",
+                    "GSM4432381",
+                    "--outdir",
+                    str(outdir),
+                    "--ncbi_eutils_base",
+                    f"{srv.base_url}/eutils",
+                    "--ena_api_base",
+                    f"{srv.base_url}/ena",
+                    "--retry_base_delay",
+                    "0",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            ena_queries = [
+                r["query"] for r in srv.requests_log if r["path_only"] == "/ena/filereport"
+            ]
+            self.assertEqual(len(ena_queries), 1)
+            self.assertIn("accession=SRR990001", ena_queries[0])
+            self.assertNotIn("PRJNA999999", ena_queries[0])
+
+    def test_14_nextflow_26_parser_cpu_bounds_and_fasterq_precheck(self):
+        # RT-1: Nextflow 26.10 strict parser rejects inner `def sq = { s -> ... }` invoked via sq(...)
+        main_nf = (WRAPPER_DIR / "main.nf").read_text(encoding="utf-8")
+        self.assertIn("def sq(s)", main_nf)
+        self.assertNotIn("def sq             = {", main_nf)
+        self.assertNotRegex(main_nf, r"def\s+sq\s*=\s*\{")
+
+        # RT-2: wrapper/nextflow.config must bound default CPUs to host availableProcessors()
+        nf_cfg = (WRAPPER_DIR / "wrapper/nextflow.config").read_text(encoding="utf-8")
+        self.assertIn("Runtime.runtime.availableProcessors()", nf_cfg)
+
+        # RT-3: shared utils_nfcore_pipeline must decode versions.yml safely as UTF-8
+        utils_nf = (
+            REPO_ROOT
+            / "resources/wrappers/subworkflows/nf-core/utils_nfcore_pipeline/main.nf"
+        ).read_text(encoding="utf-8")
+        self.assertIn("StandardCharsets.UTF_8", utils_nf)
+
+        # RT-4: fetch_via_aws_s3 must fail fast BEFORE making any HTTP download of .sra when fasterq-dump is absent
+        import unittest.mock
+
+        mod = _load_script_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_path = os.environ.get("PATH", "")
+            empty_bin = Path(tmp) / "empty_bin"
+            empty_bin.mkdir()
+            os.environ["PATH"] = str(empty_bin)
+            try:
+                with unittest.mock.patch(
+                    "urllib.request.urlopen",
+                    side_effect=AssertionError(
+                        "aws_s3 must not open HTTP connection before checking fasterq-dump"
+                    ),
+                ):
+                    with self.assertRaises(FileNotFoundError):
+                        mod.fetch_via_aws_s3(
+                            mod.RunRecord(run_accession="SRR999111"),
+                            outdir=Path(tmp) / "out",
+                            aws_s3_base=mod.DEFAULT_AWS_S3_BASE,
+                            threads=1,
+                            include_technical=True,
+                            verify_gzip=True,
+                            max_retries=1,
+                            retry_base_delay=0.0,
+                            timeout=5.0,
+                        )
+            finally:
+                os.environ["PATH"] = orig_path
 
 
 if __name__ == "__main__":

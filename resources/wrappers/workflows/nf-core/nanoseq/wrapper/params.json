@@ -1,0 +1,15 @@
+{
+  "input": null,
+  "outdir": "results/nanoseq",
+  "protocol": "cDNA",
+  "skip_demultiplexing": true,
+  "aligner": "minimap2",
+  "call_variants": false,
+  "variant_caller": "medaka",
+  "structural_variant_caller": "sniffles",
+  "quantification_method": "bambu",
+  "skip_quantification": false,
+  "skip_differential_analysis": false,
+  "skip_fusion_analysis": false,
+  "skip_modification_analysis": true
+}

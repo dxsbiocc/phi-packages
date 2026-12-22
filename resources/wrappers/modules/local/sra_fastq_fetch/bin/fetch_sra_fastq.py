@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Resumable multi-mirror SRA / ENA / GEO FASTQ bulk fetcher for Phi.
 
-Resolves GEO (GSE/GSM), BioProject (PRJNA/PRJEB/PRJDB), SRA/ENA/DDBJ study/experiment/run
+Resolves GEO (GSE/GSM), BioProject (PRJNA/PRJEB/PRJDB), SRA/ENA/DDBJ study/experiment/sample/run
 accessions into run-level records, downloads FASTQ.gz files with deterministic failover
 across ENA HTTPS, AWS S3 Open Data Program (ODP), and NCBI sra-tools prefetch, verifies
-sizes/MD5/gzip integrity, and emits samplesheet.csv, run_metadata.tsv, and
-download_manifest.json.
+sizes/MD5/gzip integrity, and emits downstream schema-compliant samplesheet.csv,
+run_metadata.tsv, and download_manifest.json.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Iterator
 
 
-USER_AGENT = "phi-sra-fastq-fetch/1.0"
+USER_AGENT = os.environ.get("PHI_HTTP_USER_AGENT") or "phi-sra-fastq-fetch/1.1"
 CHUNK_SIZE = 1024 * 1024  # 1 MiB streaming chunks
 
 DEFAULT_ENA_API_BASE = "https://www.ebi.ac.uk/ena/portal/api"
@@ -52,6 +52,7 @@ ENA_FILEREPORT_FIELDS = ",".join(
         "sample_title",
         "library_layout",
         "library_strategy",
+        "instrument_platform",
         "fastq_ftp",
         "fastq_bytes",
         "fastq_md5",
@@ -68,15 +69,82 @@ SOURCE_PRIORITY_MAP: dict[str, list[str]] = {
     "ncbi_only": ["ncbi_prefetch"],
 }
 
+TARGET_PIPELINES = (
+    "generic",
+    "rnaseq",
+    "rna-seq",
+    "rnafusion",
+    "scrnaseq",
+    "sarek",
+    "atacseq",
+    "chipseq",
+    "methylseq",
+    "ampliseq",
+    "mag",
+    "taxprofiler",
+    "raredisease",
+    "airrflow",
+    "crisprseq",
+)
+
+SAMPLE_ID_BY_CHOICES = ("sample", "experiment", "run", "alias")
+PATH_MODE_CHOICES = ("absolute", "basename")
+STRANDEDNESS_CHOICES = ("auto", "forward", "reverse", "unstranded", "unknown")
+
+ACCESSION_HEADER_NAMES = (
+    "accession",
+    "accessions",
+    "run_accession",
+    "experiment_accession",
+    "sample_accession",
+    "study_accession",
+    "geo_accession",
+    "bioproject",
+    "srr",
+    "err",
+    "drr",
+    "sra",
+    "id",
+    "run",
+)
+
+MAG_SHORT_PLATFORMS = {
+    "ILLUMINA",
+    "BGISEQ",
+    "LS454",
+    "ION_TORRENT",
+    "DNBSEQ",
+    "ELEMENT",
+    "ULTIMA",
+    "VELA_DIAGNOSTICS",
+    "GENAPSYS",
+    "GENEMIND",
+    "TAPESTRI",
+}
+
+TAXPROFILER_PLATFORMS = {
+    "ABI_SOLID",
+    "BGISEQ",
+    "CAPILLARY",
+    "COMPLETE_GENOMICS",
+    "DNBSEQ",
+    "HELICOS",
+    "ILLUMINA",
+    "ION_TORRENT",
+    "LS454",
+    "OXFORD_NANOPORE",
+    "PACBIO_SMRT",
+}
+
 VALID_ACCESSION_RE = re.compile(
-    r"^(?:[SED]R[RPXS]|PRJ[NED][AB]|SAM[NED]A?|GS[EM])\d+$", re.IGNORECASE
+    r"^(?:[SED]R[APRXS]|PRJ(?:NA|EB|DB)|SAM(?:N|EA?|D)|GS[EM])\d+$", re.IGNORECASE
 )
 DIRECT_RUN_RE = re.compile(r"^[SED]RR\d+$", re.IGNORECASE)
 GEO_ACCESSION_RE = re.compile(r"^GS[EM]\d+$", re.IGNORECASE)
 SRA_ANY_TOKEN_RE = re.compile(
-    r"\b(?:[SED]R[RPX]\d+|PRJ[NED][AB]\d+)\b", re.IGNORECASE
+    r"\b(?:[SED]R[APRXS]\d+|PRJ(?:NA|EB|DB)\d+|SAM(?:N|EA?|D)\d+)\b", re.IGNORECASE
 )
-FASTQ_INDEX_RE = re.compile(r"(?:_R?|_read)?(\d+)(?:_\d+)?\.f(?:ast)?q\.gz$", re.IGNORECASE)
+FASTQ_INDEX_RE = re.compile(r"(?:_R?|_read)([1-4])(?:_\d+)?\.f(?:ast)?q\.gz$", re.IGNORECASE)
 
 
 @dataclass
@@ -96,6 +164,7 @@ class RunRecord:
     sample_name: str = ""
     library_layout: str = ""
     library_strategy: str = ""
+    instrument_platform: str = ""
     fastq_entries: list[FastqSourceEntry] = field(default_factory=list)
     sra_url: str = ""
     sra_bytes: int = 0
@@ -119,6 +188,86 @@ def clamp_max_concurrent(value: int) -> int:
 
 def clamp_threads(value: int) -> int:
     return max(1, int(value))
+
+
+def normalize_target_pipeline(pipeline: str) -> str:
+    cleaned = (pipeline or "generic").strip().lower()
+    if cleaned == "rna-seq":
+        return "rnaseq"
+    if cleaned not in TARGET_PIPELINES:
+        raise ValueError(
+            f"Unsupported target_pipeline {pipeline!r}; expected one of {', '.join(TARGET_PIPELINES)}"
+        )
+    return cleaned
+
+
+def sanitize_identifier(raw: str, fallback: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", (raw or "").strip()).strip("_")
+    return cleaned or fallback
+
+
+def sanitize_ampliseq_sample_id(raw: str, fallback: str) -> str:
+    """Conform strictly to nf-core/ampliseq schema_input.json: ^[a-zA-Z][a-zA-Z0-9_]+$."""
+    token = re.sub(r"[^A-Za-z0-9_]+", "_", (raw or "").strip())
+    token = re.sub(r"_+", "_", token).strip("_")
+    if not token:
+        token = re.sub(r"[^A-Za-z0-9_]+", "_", fallback).strip("_") or "S1"
+    if not re.match(r"^[A-Za-z]", token):
+        token = f"S_{token}"
+    if len(token) < 2:
+        token = f"{token}_1"
+    return token
+
+
+def resolve_sample_id(res: dict[str, Any], sample_id_by: str) -> str:
+    run_acc = str(res.get("run_accession") or "").strip() or "SAMPLE"
+    exp_acc = str(res.get("experiment_accession") or "").strip()
+    smp_acc = str(res.get("sample_accession") or "").strip()
+    alias = str(res.get("sample_name") or "").strip()
+
+    if sample_id_by == "run":
+        chosen = run_acc
+    elif sample_id_by == "experiment":
+        chosen = exp_acc or smp_acc or run_acc
+    elif sample_id_by == "alias":
+        chosen = alias or smp_acc or exp_acc or run_acc
+    else:  # "sample"
+        chosen = smp_acc or exp_acc or run_acc
+    return sanitize_identifier(chosen, run_acc)
+
+
+def normalize_taxprofiler_platform(raw_platform: str) -> str:
+    """Return an instrument_platform value compliant with nf-core/taxprofiler v2.x schema_input.json."""
+    up = re.sub(r"[\s-]+", "_", (raw_platform or "").strip().upper())
+    if up in TAXPROFILER_PLATFORMS:
+        return up
+    if "NANOPORE" in up or up == "ONT" or up.startswith("ONT_"):
+        return "OXFORD_NANOPORE"
+    if "PACBIO" in up or "SMRT" in up or "SEQUEL" in up or "REVIO" in up:
+        return "PACBIO_SMRT"
+    if "SOLID" in up:
+        return "ABI_SOLID"
+    if "COMPLETE" in up and "GENOMICS" in up:
+        return "COMPLETE_GENOMICS"
+    for cand in ("BGISEQ", "DNBSEQ", "ION_TORRENT", "LS454", "HELICOS", "CAPILLARY", "ILLUMINA"):
+        if cand in up:
+            return cand
+    return "ILLUMINA"
+
+
+def normalize_mag_platform(raw_platform: str) -> tuple[bool, str]:
+    """Return (is_long_read, normalized_mag_platform) compliant with nf-core/mag 5.x schema."""
+    up = re.sub(r"[\s-]+", "_", (raw_platform or "").strip().upper())
+    if "NANOPORE" in up or up == "ONT":
+        return True, "OXFORD_NANOPORE_HQ" if "HQ" in up else "OXFORD_NANOPORE"
+    if "PACBIO" in up or "SMRT" in up:
+        return True, "PACBIO_CLR" if "CLR" in up else "PACBIO_HIFI"
+    if up in MAG_SHORT_PLATFORMS:
+        return False, up
+    for cand in ("BGISEQ", "DNBSEQ", "ION_TORRENT", "LS454", "ELEMENT", "ULTIMA", "ILLUMINA"):
+        if cand in up:
+            return False, cand
+    return False, "ILLUMINA"
 
 
 def normalize_ena_url(raw_url: str) -> str:
@@ -170,8 +319,11 @@ def parse_accessions(
 
             header_col: int | None = None
             if delim is not None:
-                header_cells = [c.strip().lower() for c in next(csv.reader([first], delimiter=delim))]
-                for preferred in ("accession", "run_accession", "srr", "id"):
+                header_cells = [
+                    c.strip().strip('"').strip("'").lower()
+                    for c in next(csv.reader([first], delimiter=delim))
+                ]
+                for preferred in ACCESSION_HEADER_NAMES:
                     if preferred in header_cells:
                         header_col = header_cells.index(preferred)
                         break
@@ -184,7 +336,12 @@ def parse_accessions(
                         if cell:
                             raw_tokens.append(cell)
             else:
-                for ln in lines:
+                start_idx = (
+                    1
+                    if first.strip().strip('"').strip("'").lower() in ACCESSION_HEADER_NAMES
+                    else 0
+                )
+                for ln in lines[start_idx:]:
                     for tok in re.split(r"[\s,;]+", ln):
                         if tok:
                             raw_tokens.append(tok)
@@ -193,7 +350,7 @@ def parse_accessions(
     normalized: list[str] = []
     invalid: list[str] = []
     for tok in raw_tokens:
-        acc = tok.strip().upper()
+        acc = tok.strip().strip('"').strip("'").upper()
         if not acc:
             continue
         if not VALID_ACCESSION_RE.match(acc):
@@ -206,7 +363,7 @@ def parse_accessions(
     if invalid:
         raise ValueError(
             f"Unrecognized accession(s): {', '.join(invalid)}. "
-            "Expected GSE/GSM/PRJNA/PRJEB/PRJDB/SRP/ERP/DRP/SRX/ERX/DRX/SRR/ERR/DRR."
+            "Expected GSE/GSM/PRJNA/PRJEB/PRJDB/SRP/ERP/DRP/SRA/ERA/DRA/SRX/ERX/DRX/SRS/ERS/DRS/SAMN/SAMEA/SAMD/SRR/ERR/DRR."
         )
     if not normalized:
         raise ValueError(
@@ -269,8 +426,10 @@ def resolve_geo_accession(
     timeout: float,
 ) -> list[str]:
     base = ncbi_eutils_base.rstrip("/")
+    is_gsm = geo_acc.upper().startswith("GSM")
+    term = f"{geo_acc}[ACCN]" if is_gsm else f"{geo_acc}[ACCN] AND gse[ETYP]"
     esearch_url = (
-        f"{base}/esearch.fcgi?db=gds&term={urllib.parse.quote(geo_acc)}[ACCN]&retmode=json"
+        f"{base}/esearch.fcgi?db=gds&term={urllib.parse.quote(term)}&retmax=500&retmode=json"
     )
     esearch_json = json.loads(
         http_get_text(
@@ -281,6 +440,20 @@ def resolve_geo_accession(
         )
     )
     idlist = [str(uid) for uid in esearch_json.get("esearchresult", {}).get("idlist", [])]
+    if not idlist and not is_gsm:
+        # Fallback if test/custom endpoint expects plain {geo_acc}[ACCN] query
+        fallback_url = (
+            f"{base}/esearch.fcgi?db=gds&term={urllib.parse.quote(f'{geo_acc}[ACCN]')}&retmax=500&retmode=json"
+        )
+        esearch_json = json.loads(
+            http_get_text(
+                fallback_url,
+                max_retries=max_retries,
+                retry_base_delay=retry_base_delay,
+                timeout=timeout,
+            )
+        )
+        idlist = [str(uid) for uid in esearch_json.get("esearchresult", {}).get("idlist", [])]
     if not idlist:
         return []
 
@@ -302,6 +475,15 @@ def resolve_geo_accession(
         r for r in records if str(r.get("accession", "")).upper() == geo_acc.upper()
     ]
     selected_records = exact_matches if exact_matches else records
+    selected_uids = [
+        str(u)
+        for u in uids
+        if isinstance(result.get(u), dict)
+        and (
+            not exact_matches
+            or str(result[u].get("accession", "")).upper() == geo_acc.upper()
+        )
+    ] or idlist
 
     specific_targets: list[str] = []
     study_targets: list[str] = []
@@ -310,17 +492,18 @@ def resolve_geo_accession(
         up = token.strip().upper()
         if not up or not VALID_ACCESSION_RE.match(up):
             return
-        if up.startswith(("SRR", "ERR", "DRR", "SRX", "ERX", "DRX")):
+        if up.startswith(("SRR", "ERR", "DRR", "SRX", "ERX", "DRX", "SRS", "ERS", "DRS", "SAM")):
             if up not in specific_targets:
                 specific_targets.append(up)
-        elif up.startswith(("SRP", "ERP", "DRP", "PRJNA", "PRJEB", "PRJDB")):
+        elif not is_gsm and up.startswith(("SRP", "ERP", "DRP", "SRA", "ERA", "DRA", "PRJNA", "PRJEB", "PRJDB")):
             if up not in study_targets:
                 study_targets.append(up)
 
     for rec in selected_records:
-        bioproject = str(rec.get("bioproject") or "").strip()
-        if bioproject:
-            _collect(bioproject)
+        if not is_gsm:
+            bioproject = str(rec.get("bioproject") or "").strip()
+            if bioproject:
+                _collect(bioproject)
         for rel in rec.get("extrelations") or []:
             if not isinstance(rel, dict):
                 continue
@@ -334,18 +517,20 @@ def resolve_geo_accession(
                 for m in SRA_ANY_TOKEN_RE.findall(val):
                     _collect(m)
 
-    if geo_acc.upper().startswith("GSM") and specific_targets:
-        return specific_targets
-    if study_targets or specific_targets:
+    if is_gsm:
+        if specific_targets:
+            return specific_targets
+    elif study_targets or specific_targets:
         combined: list[str] = []
         for item in study_targets + specific_targets:
             if item not in combined:
                 combined.append(item)
         return combined
 
-    # Fallback: elink gds -> sra, then esummary db=sra
+    # Fallback: elink gds -> sra on selected_uids, then esummary db=sra
+    elink_ids = ",".join(selected_uids)
     elink_url = (
-        f"{base}/elink.fcgi?dbfrom=gds&db=sra&id={urllib.parse.quote(ids_param)}&retmode=json"
+        f"{base}/elink.fcgi?dbfrom=gds&db=sra&id={urllib.parse.quote(elink_ids)}&retmode=json"
     )
     elink_json = json.loads(
         http_get_text(
@@ -378,6 +563,7 @@ def resolve_geo_accession(
     )
     sra_res = sra_summary_json.get("result", {})
     sra_runs: list[str] = []
+    sra_exps: list[str] = []
     sra_other: list[str] = []
     for suid in sra_res.get("uids", sra_ids):
         srec = sra_res.get(str(suid))
@@ -389,10 +575,17 @@ def resolve_geo_accession(
             if DIRECT_RUN_RE.match(up):
                 if up not in sra_runs:
                     sra_runs.append(up)
-            else:
+            elif up.startswith(("SRX", "ERX", "DRX", "SRS", "ERS", "DRS", "SAM")):
+                if up not in sra_exps:
+                    sra_exps.append(up)
+            elif not is_gsm:
                 if up not in sra_other:
                     sra_other.append(up)
-    return sra_runs if sra_runs else sra_other
+    if sra_runs:
+        return sra_runs
+    if sra_exps:
+        return sra_exps
+    return sra_other
 
 
 def query_ena_filereport(
@@ -486,6 +679,7 @@ def query_ena_filereport(
                 sample_name=sample_name,
                 library_layout=(row.get("library_layout") or "").strip(),
                 library_strategy=(row.get("library_strategy") or "").strip(),
+                instrument_platform=(row.get("instrument_platform") or "").strip(),
                 fastq_entries=entries,
                 sra_url=sra_url,
                 sra_bytes=sra_bytes,
@@ -639,8 +833,9 @@ def sort_fastq_names(names: list[str]) -> list[str]:
 
 def _link_or_copy(src: Path, dst: Path) -> None:
     if dst.exists() or dst.is_symlink():
-        if dst.resolve() == src.resolve():
-            return
+        with contextlib.suppress(OSError):
+            if dst.exists() and dst.resolve() == src.resolve():
+                return
         dst.unlink()
     try:
         os.symlink(src.resolve(), dst)
@@ -702,16 +897,18 @@ def find_reusable_files(
                 return source_label, files_info
         else:
             prefix = run.run_accession
+            canonical_re = re.compile(
+                rf"^{re.escape(prefix)}(?:_(?:R?[1-4]|[1-4]))?\.f(?:ast)?q\.gz$",
+                re.IGNORECASE,
+            )
             found = [
                 p
                 for p in cand_dir.iterdir()
-                if p.is_file()
-                and (
-                    p.name == f"{prefix}.fastq.gz"
-                    or (p.name.startswith(f"{prefix}_") and p.name.endswith(".fastq.gz"))
-                )
+                if p.is_file() and canonical_re.match(p.name)
             ]
             if not found:
+                continue
+            if run.library_layout.strip().upper() == "PAIRED" and len(found) < 2:
                 continue
             ordered_names = sort_fastq_names([p.name for p in found])
             matched_generic: list[tuple[Path, str, int, str, bool]] = []
@@ -846,8 +1043,8 @@ def download_file_resumable(
                             effective_expected = existing_size + content_length
                     mode = "ab"
                 else:
-                    if effective_expected == 0 and content_length > 0:
-                        effective_expected = content_length
+                    if expected_bytes == 0:
+                        effective_expected = content_length if content_length > 0 else 0
                     mode = "wb"
                 with part_path.open(mode) as out_fh:
                     while True:
@@ -1042,7 +1239,10 @@ def convert_sra_to_fastq_gz(
     files_info: list[dict[str, Any]] = []
     for fname in ordered_names:
         gz_part, _, size, md5_val, gz_ok = staged_by_name[fname]
-        os.replace(gz_part, outdir / fname)
+        dst_file = outdir / fname
+        if dst_file.is_symlink():
+            dst_file.unlink()
+        os.replace(gz_part, dst_file)
         files_info.append(
             {
                 "name": fname,
@@ -1082,14 +1282,17 @@ def fetch_via_ena_https(
             retry_base_delay=retry_base_delay,
             timeout=timeout,
         )
-        staged.append((part_path, entry.name, size, md5_val, True))
+        staged.append((part_path, entry.name, size, md5_val, bool(verify_gzip)))
 
     ordered_names = sort_fastq_names([item[1] for item in staged])
     staged_by_name = {item[1]: item for item in staged}
     files_info: list[dict[str, Any]] = []
     for fname in ordered_names:
         part_path, _, size, md5_val, gz_ok = staged_by_name[fname]
-        os.replace(part_path, outdir / fname)
+        dst_file = outdir / fname
+        if dst_file.is_symlink():
+            dst_file.unlink()
+        os.replace(part_path, dst_file)
         files_info.append(
             {
                 "name": fname,
@@ -1115,6 +1318,10 @@ def fetch_via_aws_s3(
     retry_base_delay: float,
     timeout: float,
 ) -> list[dict[str, Any]]:
+    if not shutil.which("fasterq-dump"):
+        raise FileNotFoundError(
+            "fasterq-dump binary not found on PATH (required for aws_s3 / ncbi_prefetch conversion)"
+        )
     run_tmp = outdir / ".tmp" / f"{run.run_accession}_aws_s3"
     run_tmp.mkdir(parents=True, exist_ok=True)
     try:
@@ -1176,6 +1383,10 @@ def fetch_via_ncbi_prefetch(
     if not prefetch_bin:
         raise FileNotFoundError(
             "prefetch binary not found on PATH (required for ncbi_prefetch mirror)"
+        )
+    if not shutil.which("fasterq-dump"):
+        raise FileNotFoundError(
+            "fasterq-dump binary not found on PATH (required for aws_s3 / ncbi_prefetch conversion)"
         )
 
     run_tmp = outdir / ".tmp" / f"{run.run_accession}_ncbi_prefetch"
@@ -1247,6 +1458,7 @@ def process_single_run(
                 "sample_name": run.sample_name or run.run_accession,
                 "library_layout": run.library_layout,
                 "library_strategy": run.library_strategy,
+                "instrument_platform": run.instrument_platform,
                 "status": "reused",
                 "source_used": source_label,
                 "fastq_files": [f["name"] for f in files_info],
@@ -1310,6 +1522,7 @@ def process_single_run(
                     "sample_name": run.sample_name or run.run_accession,
                     "library_layout": run.library_layout,
                     "library_strategy": run.library_strategy,
+                    "instrument_platform": run.instrument_platform,
                     "status": "succeeded",
                     "source_used": mirror,
                     "fastq_files": [f["name"] for f in files_info],
@@ -1339,6 +1552,7 @@ def process_single_run(
             "sample_name": run.sample_name or run.run_accession,
             "library_layout": run.library_layout,
             "library_strategy": run.library_strategy,
+            "instrument_platform": run.instrument_platform,
             "status": "failed",
             "source_used": None,
             "fastq_files": [],
@@ -1392,6 +1606,426 @@ def pair_fastq_for_samplesheet(
     return ordered[0], ordered[1]
 
 
+def _atomic_write_text(target: Path, content: str) -> None:
+    """Write text atomically via a sibling temporary file so existing publishDir symlinks
+    in outdir are replaced rather than mutating cached Nextflow work/ files."""
+    tmp_path = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    tmp_path.write_text(content, encoding="utf-8")
+    if target.is_symlink():
+        target.unlink()
+    os.replace(tmp_path, target)
+
+
+def build_samplesheet_rows(
+    results: list[dict[str, Any]],
+    *,
+    outdir: Path,
+    target_pipeline: str = "generic",
+    strandedness: str = "auto",
+    sample_id_by: str = "sample",
+    path_mode: str = "absolute",
+    samplesheet_fastq_dir: str | None = None,
+) -> tuple[list[str], list[dict[str, Any]], dict[str, str]]:
+    """Build downstream nf-core schema-compliant and runtime-validated samplesheet rows."""
+    pipeline = normalize_target_pipeline(target_pipeline)
+    base_dir = Path(samplesheet_fastq_dir) if samplesheet_fastq_dir else outdir
+
+    def _fmt_path(fname: str) -> str:
+        if not fname:
+            return ""
+        if path_mode == "basename":
+            return fname
+        full = str(base_dir / fname)
+        if re.search(r"\s", full):
+            print(
+                f"[warn] Output path contains whitespace ({full!r}), which nf-core schema_input.json "
+                "patterns forbid; consider using a whitespace-free --outdir.",
+                file=sys.stderr,
+            )
+        return full
+
+    def _clean_sid(raw_id: str, fallback: str) -> str:
+        if pipeline == "ampliseq":
+            return sanitize_ampliseq_sample_id(raw_id, fallback)
+        return sanitize_identifier(raw_id, fallback)
+
+    valid_runs = [
+        res
+        for res in results
+        if res.get("status") in ("succeeded", "reused") and res.get("fastq_files")
+    ]
+
+    # Pre-pair FASTQs and inspect layouts/platforms across runs
+    paired_fastqs: list[tuple[str, str]] = [
+        pair_fastq_for_samplesheet(res["fastq_files"], outdir=outdir)
+        for res in valid_runs
+    ]
+    raw_sample_ids: list[str] = [
+        _clean_sid(
+            resolve_sample_id(res, sample_id_by),
+            str(res.get("run_accession") or "S1"),
+        )
+        for res in valid_runs
+    ]
+
+    # Pre-normalize taxprofiler platform and effective fastq_2 (ONT/PacBio require fastq_2 == "")
+    tp_norms: list[tuple[str, str]] = []
+    tp_platforms_by_sid: dict[str, set[str]] = {}
+    tp_endedness_by_sid_plat: dict[tuple[str, str], set[bool]] = {}
+    if pipeline == "taxprofiler":
+        for res, sid, (_fq1, fq2) in zip(valid_runs, raw_sample_ids, paired_fastqs):
+            plat = normalize_taxprofiler_platform(str(res.get("instrument_platform") or ""))
+            eff_fq2 = "" if plat in ("OXFORD_NANOPORE", "PACBIO_SMRT") else fq2
+            tp_norms.append((plat, eff_fq2))
+            tp_platforms_by_sid.setdefault(sid, set()).add(plat)
+            # Match taxprofiler Groovy single_end rule:
+            # single_end = (fastq_1 && !fastq_2 && instrument_platform not in ['OXFORD_NANOPORE', 'PACBIO_SMRT'])
+            is_se = bool(not eff_fq2 and plat not in ("OXFORD_NANOPORE", "PACBIO_SMRT"))
+            tp_endedness_by_sid_plat.setdefault((sid, plat), set()).add(is_se)
+
+    # Detect samples that mix single-end and paired-end runs (rejected at runtime by
+    # nf-core/rnaseq, scrnaseq, atacseq, chipseq, ampliseq, and rnafusion)
+    layouts_by_sid: dict[str, set[bool]] = {}
+    for sid, (_fq1, fq2) in zip(raw_sample_ids, paired_fastqs):
+        layouts_by_sid.setdefault(sid, set()).add(bool(fq2))
+
+    # For nf-core/mag, detect studies that span >1 platform/modality so binning_map_mode='group'
+    # never crashes with "Multiple short- or long read sequencing platforms found for group"
+    mag_platforms_by_study: dict[str, set[tuple[bool, str]]] = {}
+    if pipeline == "mag":
+        for res in valid_runs:
+            study_id = sanitize_identifier(str(res.get("study_accession") or ""), "0")
+            plat_key = normalize_mag_platform(str(res.get("instrument_platform") or ""))
+            mag_platforms_by_study.setdefault(study_id, set()).add(plat_key)
+
+    if pipeline == "crisprseq":
+        cohort_endedness = {bool(fq2) for _fq1, fq2 in paired_fastqs}
+        if len(cohort_endedness) > 1:
+            print(
+                "[warn] Cohort mixes single-end and paired-end runs across samples; "
+                "nf-core/crisprseq screening mode rejects mixed SE/PE samplesheets.",
+                file=sys.stderr,
+            )
+
+    # Apply mixed-endedness / multi-platform disambiguation before uniqueness counting
+    layout_adjusted_sids: list[str] = []
+    enforces_uniform_endedness = pipeline in (
+        "rnaseq",
+        "scrnaseq",
+        "atacseq",
+        "chipseq",
+        "ampliseq",
+        "rnafusion",
+        "raredisease",
+        "airrflow",
+        "crisprseq",
+    )
+    for idx, (res, sid, (_fq1, fq2)) in enumerate(
+        zip(valid_runs, raw_sample_ids, paired_fastqs)
+    ):
+        run_acc = sanitize_identifier(str(res.get("run_accession") or ""), "RUN1")
+        if pipeline == "taxprofiler":
+            tp_plat, tp_fq2 = tp_norms[idx]
+            multi_plat = len(tp_platforms_by_sid.get(sid, set())) > 1
+            mixed_end = len(tp_endedness_by_sid_plat.get((sid, tp_plat), set())) > 1
+            if multi_plat or mixed_end:
+                parts = [sid]
+                if multi_plat:
+                    parts.append(tp_plat)
+                if mixed_end:
+                    parts.append("PE" if tp_fq2 else "SE")
+                new_sid = _clean_sid("_".join(parts), run_acc)
+                print(
+                    f"[warn] Sample {sid!r} spans multiple platforms or endedness; "
+                    f"disambiguating {run_acc} as {new_sid!r} for nf-core/taxprofiler.",
+                    file=sys.stderr,
+                )
+                layout_adjusted_sids.append(new_sid)
+            else:
+                layout_adjusted_sids.append(sid)
+        elif enforces_uniform_endedness and len(layouts_by_sid.get(sid, set())) > 1:
+            suffix = "PE" if fq2 else "SE"
+            new_sid = _clean_sid(f"{sid}_{suffix}", run_acc)
+            print(
+                f"[warn] Sample {sid!r} mixes single-end and paired-end runs; "
+                f"disambiguating {run_acc} as {new_sid!r} for nf-core/{pipeline}.",
+                file=sys.stderr,
+            )
+            layout_adjusted_sids.append(new_sid)
+        else:
+            layout_adjusted_sids.append(sid)
+
+    counts: dict[str, int] = {}
+    for sid in layout_adjusted_sids:
+        counts[sid] = counts.get(sid, 0) + 1
+
+    # Pipelines whose schema_input.json enforces uniqueEntries: ["sample"]
+    requires_unique_sample = pipeline in ("ampliseq", "rnafusion")
+
+    if pipeline == "rnaseq":
+        columns = ["sample", "fastq_1", "fastq_2", "strandedness"]
+        eff_strand = "auto" if strandedness == "unknown" else strandedness
+    elif pipeline == "rnafusion":
+        columns = ["sample", "fastq_1", "fastq_2", "strandedness"]
+        eff_strand = "unknown" if strandedness == "auto" else strandedness
+    elif pipeline == "sarek":
+        columns = ["patient", "sample", "lane", "fastq_1", "fastq_2"]
+        eff_strand = strandedness
+    elif pipeline == "atacseq":
+        columns = ["sample", "fastq_1", "fastq_2", "replicate"]
+        eff_strand = strandedness
+    elif pipeline == "chipseq":
+        # nf-core/chipseq bin/check_samplesheet.py requires all 7 header columns even without control/antibody
+        columns = [
+            "sample",
+            "fastq_1",
+            "fastq_2",
+            "replicate",
+            "antibody",
+            "control",
+            "control_replicate",
+        ]
+        eff_strand = strandedness
+    elif pipeline == "ampliseq":
+        columns = ["sample", "fastq_1", "fastq_2", "run"]
+        eff_strand = strandedness
+    elif pipeline == "mag":
+        columns = [
+            "sample",
+            "run",
+            "group",
+            "short_reads_1",
+            "short_reads_2",
+            "short_reads_platform",
+            "long_reads",
+            "long_reads_platform",
+        ]
+        eff_strand = strandedness
+    elif pipeline == "taxprofiler":
+        columns = [
+            "sample",
+            "run_accession",
+            "instrument_platform",
+            "fastq_1",
+            "fastq_2",
+            "fasta",
+        ]
+        eff_strand = strandedness
+    elif pipeline == "raredisease":
+        columns = [
+            "sample",
+            "lane",
+            "fastq_1",
+            "fastq_2",
+            "sex",
+            "phenotype",
+            "paternal_id",
+            "maternal_id",
+            "case_id",
+        ]
+        eff_strand = strandedness
+    elif pipeline == "airrflow":
+        columns = [
+            "sample_id",
+            "subject_id",
+            "species",
+            "pcr_target_locus",
+            "tissue",
+            "sex",
+            "age",
+            "biomaterial_provider",
+            "single_cell",
+            "filename_R1",
+            "filename_R2",
+        ]
+        eff_strand = strandedness
+    elif pipeline == "crisprseq":
+        columns = ["sample", "fastq_1", "fastq_2", "condition"]
+        eff_strand = strandedness
+    else:  # generic, scrnaseq, methylseq
+        columns = ["sample", "fastq_1", "fastq_2"]
+        eff_strand = strandedness
+
+    rows: list[dict[str, Any]] = []
+    sample_by_run: dict[str, str] = {}
+    used_sids: set[str] = set()
+    sarek_patient_by_sid: dict[str, str] = {}
+    first_study = next(
+        (
+            str(r.get("study_accession") or "").strip()
+            for r in valid_runs
+            if str(r.get("study_accession") or "").strip()
+        ),
+        "",
+    )
+    raredisease_case_id = sanitize_identifier(first_study, "case_1")
+
+    for res, base_sid, (fq1_raw, fq2_raw) in zip(
+        valid_runs, layout_adjusted_sids, paired_fastqs
+    ):
+        run_acc = sanitize_identifier(str(res.get("run_accession") or ""), "RUN1")
+        sid = base_sid
+        if requires_unique_sample and (counts.get(base_sid, 0) > 1 or sid in used_sids):
+            sid = _clean_sid(f"{base_sid}_{run_acc}", run_acc)
+            dedup_idx = 2
+            orig_sid = sid
+            while sid in used_sids:
+                sid = _clean_sid(f"{orig_sid}_{dedup_idx}", run_acc)
+                dedup_idx += 1
+        used_sids.add(sid)
+
+        fq1 = _fmt_path(fq1_raw)
+        fq2 = _fmt_path(fq2_raw)
+
+        if pipeline in ("scrnaseq", "rnafusion", "sarek", "raredisease", "airrflow") and not fq2:
+            print(
+                f"[warn] Run {run_acc} is single-end (missing fastq_2), which "
+                f"nf-core/{pipeline} requires for paired-end FASTQ mapping.",
+                file=sys.stderr,
+            )
+
+        if pipeline in ("rnaseq", "rnafusion"):
+            rows.append(
+                {
+                    "sample": sid,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                    "strandedness": eff_strand,
+                }
+            )
+        elif pipeline == "sarek":
+            patient_raw = str(res.get("sample_accession") or "").strip() or sid
+            patient_id = sanitize_identifier(patient_raw, sid)
+            # sarek SAMPLESHEET_TO_CHANNEL halts if one sample ID maps to >1 patient ID
+            if sid in sarek_patient_by_sid and sarek_patient_by_sid[sid] != patient_id:
+                sid = sanitize_identifier(f"{sid}_{patient_id}", run_acc)
+            sarek_patient_by_sid[sid] = patient_id
+            rows.append(
+                {
+                    "patient": patient_id,
+                    "sample": sid,
+                    "lane": run_acc,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                }
+            )
+        elif pipeline == "atacseq":
+            rows.append(
+                {
+                    "sample": sid,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                    "replicate": 1,
+                }
+            )
+        elif pipeline == "chipseq":
+            rows.append(
+                {
+                    "sample": sid,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                    "replicate": 1,
+                    "antibody": "",
+                    "control": "",
+                    "control_replicate": "",
+                }
+            )
+        elif pipeline == "ampliseq":
+            rows.append(
+                {
+                    "sample": sid,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                    "run": "1",
+                }
+            )
+        elif pipeline == "mag":
+            is_long, mag_plat = normalize_mag_platform(str(res.get("instrument_platform") or ""))
+            study_id = sanitize_identifier(str(res.get("study_accession") or ""), "0")
+            if len(mag_platforms_by_study.get(study_id, set())) > 1:
+                group_id = sanitize_identifier(f"{study_id}_{mag_plat}", study_id)
+            else:
+                group_id = study_id
+            rows.append(
+                {
+                    "sample": sid,
+                    "run": run_acc,
+                    "group": group_id,
+                    "short_reads_1": "" if is_long else fq1,
+                    "short_reads_2": "" if is_long else fq2,
+                    "short_reads_platform": "" if is_long else mag_plat,
+                    "long_reads": fq1 if is_long else "",
+                    "long_reads_platform": mag_plat if is_long else "",
+                }
+            )
+        elif pipeline == "taxprofiler":
+            plat = normalize_taxprofiler_platform(str(res.get("instrument_platform") or ""))
+            # nf-core/taxprofiler halts if fastq_2 is non-empty for OXFORD_NANOPORE or PACBIO_SMRT
+            tp_fq2 = "" if plat in ("OXFORD_NANOPORE", "PACBIO_SMRT") else fq2
+            rows.append(
+                {
+                    "sample": sid,
+                    "run_accession": run_acc,
+                    "instrument_platform": plat,
+                    "fastq_1": fq1,
+                    "fastq_2": tp_fq2,
+                    "fasta": "",
+                }
+            )
+        elif pipeline == "raredisease":
+            rows.append(
+                {
+                    "sample": sid,
+                    "lane": run_acc,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                    "sex": 0,
+                    "phenotype": 0,
+                    "paternal_id": "",
+                    "maternal_id": "",
+                    "case_id": raredisease_case_id,
+                }
+            )
+        elif pipeline == "airrflow":
+            subject_raw = str(res.get("sample_accession") or "").strip() or sid
+            rows.append(
+                {
+                    "sample_id": sid,
+                    "subject_id": sanitize_identifier(subject_raw, sid),
+                    "species": "human",
+                    "pcr_target_locus": "TR",
+                    "tissue": "NA",
+                    "sex": "NA",
+                    "age": "NA",
+                    "biomaterial_provider": "SRA",
+                    "single_cell": "FALSE",
+                    "filename_R1": fq1,
+                    "filename_R2": fq2,
+                }
+            )
+        elif pipeline == "crisprseq":
+            rows.append(
+                {
+                    "sample": sid,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                    "condition": sid,
+                }
+            )
+        else:
+            rows.append(
+                {
+                    "sample": sid,
+                    "fastq_1": fq1,
+                    "fastq_2": fq2,
+                }
+            )
+
+        sample_by_run[str(res.get("run_accession") or run_acc)] = sid
+
+    return columns, rows, sample_by_run
+
+
 def write_outputs(
     outdir: Path,
     results: list[dict[str, Any]],
@@ -1401,49 +2035,84 @@ def write_outputs(
     threads: int,
     include_technical: bool,
     verify_gzip: bool,
+    target_pipeline: str = "generic",
+    strandedness: str = "auto",
+    sample_id_by: str = "sample",
+    path_mode: str = "absolute",
+    samplesheet_fastq_dir: str | None = None,
 ) -> dict[str, Any]:
-    samplesheet_path = outdir / "samplesheet.csv"
-    with samplesheet_path.open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.writer(fh)
-        writer.writerow(["sample", "fastq_1", "fastq_2"])
-        for res in results:
-            if res["status"] in ("succeeded", "reused") and res["fastq_files"]:
-                fq1, fq2 = pair_fastq_for_samplesheet(res["fastq_files"], outdir=outdir)
-                writer.writerow([res["run_accession"], fq1, fq2])
+    import io
 
-    metadata_path = outdir / "run_metadata.tsv"
+    norm_pipeline = normalize_target_pipeline(target_pipeline)
+    ss_columns, ss_rows, sample_by_run = build_samplesheet_rows(
+        results,
+        outdir=outdir,
+        target_pipeline=norm_pipeline,
+        strandedness=strandedness,
+        sample_id_by=sample_id_by,
+        path_mode=path_mode,
+        samplesheet_fastq_dir=samplesheet_fastq_dir,
+    )
+
+    ss_buf = io.StringIO()
+    ss_writer = csv.DictWriter(ss_buf, fieldnames=ss_columns, lineterminator="\n")
+    ss_writer.writeheader()
+    for row in ss_rows:
+        ss_writer.writerow(row)
+    _atomic_write_text(outdir / "samplesheet.csv", ss_buf.getvalue())
+
+    samplesheet_tsv_name: str | None = None
+    if norm_pipeline == "airrflow":
+        tsv_buf = io.StringIO()
+        tsv_writer = csv.DictWriter(
+            tsv_buf, fieldnames=ss_columns, delimiter="\t", lineterminator="\n"
+        )
+        tsv_writer.writeheader()
+        for row in ss_rows:
+            tsv_writer.writerow(row)
+        _atomic_write_text(outdir / "samplesheet.tsv", tsv_buf.getvalue())
+        samplesheet_tsv_name = "samplesheet.tsv"
+
     meta_columns = [
         "run_accession",
         "experiment_accession",
         "study_accession",
         "sample_accession",
         "sample_name",
+        "samplesheet_sample",
         "library_layout",
         "library_strategy",
+        "instrument_platform",
         "source_used",
         "status",
         "fastq_files",
         "total_bytes",
     ]
-    with metadata_path.open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=meta_columns, delimiter="\t")
-        writer.writeheader()
-        for res in results:
-            writer.writerow(
-                {
-                    "run_accession": res["run_accession"],
-                    "experiment_accession": res["experiment_accession"],
-                    "study_accession": res["study_accession"],
-                    "sample_accession": res["sample_accession"],
-                    "sample_name": res["sample_name"],
-                    "library_layout": res["library_layout"],
-                    "library_strategy": res["library_strategy"],
-                    "source_used": res["source_used"] or "",
-                    "status": res["status"],
-                    "fastq_files": ";".join(res["fastq_files"]),
-                    "total_bytes": res["total_bytes"],
-                }
-            )
+    meta_buf = io.StringIO()
+    meta_writer = csv.DictWriter(
+        meta_buf, fieldnames=meta_columns, delimiter="\t", lineterminator="\n"
+    )
+    meta_writer.writeheader()
+    for res in results:
+        r_acc = str(res.get("run_accession") or "")
+        meta_writer.writerow(
+            {
+                "run_accession": r_acc,
+                "experiment_accession": res.get("experiment_accession", ""),
+                "study_accession": res.get("study_accession", ""),
+                "sample_accession": res.get("sample_accession", ""),
+                "sample_name": res.get("sample_name", r_acc),
+                "samplesheet_sample": sample_by_run.get(r_acc, ""),
+                "library_layout": res.get("library_layout", ""),
+                "library_strategy": res.get("library_strategy", ""),
+                "instrument_platform": res.get("instrument_platform", ""),
+                "source_used": res.get("source_used") or "",
+                "status": res.get("status", ""),
+                "fastq_files": ";".join(res.get("fastq_files") or []),
+                "total_bytes": res.get("total_bytes", 0),
+            }
+        )
+    _atomic_write_text(outdir / "run_metadata.tsv", meta_buf.getvalue())
 
     succeeded_count = sum(1 for r in results if r["status"] == "succeeded")
     reused_count = sum(1 for r in results if r["status"] == "reused")
@@ -1456,13 +2125,20 @@ def write_outputs(
         "threads": threads,
         "include_technical": include_technical,
         "verify_gzip": verify_gzip,
+        "target_pipeline": norm_pipeline,
+        "strandedness": strandedness,
+        "sample_id_by": sample_id_by,
+        "path_mode": path_mode,
+        "samplesheet_columns": ss_columns,
+        "samplesheet_file": samplesheet_tsv_name or "samplesheet.csv",
         "succeeded": succeeded_count,
         "reused": reused_count,
         "failed": failed_count,
         "runs": results,
     }
-    manifest_path = outdir / "download_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    _atomic_write_text(
+        outdir / "download_manifest.json", json.dumps(manifest, indent=2) + "\n"
+    )
     return manifest
 
 
@@ -1527,6 +2203,35 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Optional directory of already-downloaded verified *.fastq.gz files to reuse idempotently.",
     )
     parser.add_argument(
+        "--target_pipeline",
+        default="generic",
+        choices=list(TARGET_PIPELINES),
+        help="Downstream nf-core pipeline schema to format samplesheet.csv for.",
+    )
+    parser.add_argument(
+        "--strandedness",
+        default="auto",
+        choices=list(STRANDEDNESS_CHOICES),
+        help="Strandedness value written when --target_pipeline is rnaseq or rnafusion.",
+    )
+    parser.add_argument(
+        "--sample_id_by",
+        default="sample",
+        choices=list(SAMPLE_ID_BY_CHOICES),
+        help="Metadata level used for the samplesheet sample column (merges multi-run technical replicates when set to sample or experiment).",
+    )
+    parser.add_argument(
+        "--path_mode",
+        default="absolute",
+        choices=list(PATH_MODE_CHOICES),
+        help="Write resolved full file paths (absolute) or bare filenames (basename) in samplesheet.csv.",
+    )
+    parser.add_argument(
+        "--samplesheet_fastq_dir",
+        default=None,
+        help="Optional published directory prefix used for FASTQ paths in samplesheet.csv when running inside a staging work directory.",
+    )
+    parser.add_argument(
         "--ena_api_base",
         default=DEFAULT_ENA_API_BASE,
         help="Base URL for ENA Portal API (overridable for hermetic tests).",
@@ -1565,6 +2270,7 @@ def main(argv: list[str] | None = None) -> int:
     max_retries = max(1, int(args.max_retries))
     retry_base_delay = max(0.0, float(args.retry_base_delay))
     timeout = max(1.0, float(args.timeout))
+    target_pipeline = normalize_target_pipeline(args.target_pipeline)
 
     outdir = Path(args.outdir).resolve()
     outdir.mkdir(parents=True, exist_ok=True)
@@ -1614,6 +2320,11 @@ def main(argv: list[str] | None = None) -> int:
         threads=threads,
         include_technical=args.include_technical,
         verify_gzip=args.verify_gzip,
+        target_pipeline=target_pipeline,
+        strandedness=args.strandedness,
+        sample_id_by=args.sample_id_by,
+        path_mode=args.path_mode,
+        samplesheet_fastq_dir=args.samplesheet_fastq_dir,
     )
 
     # Clean up empty .tmp / .locks directories without unlinking active lockfiles

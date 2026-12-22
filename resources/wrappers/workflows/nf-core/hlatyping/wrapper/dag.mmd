@@ -1,0 +1,7 @@
+flowchart LR
+  S["Samplesheet CSV (sample, fastq_1, fastq_2, bam, seq_type=dna|rna)"] --> M["YARA HLA Reference Pre-filtering / BAM->FASTQ"]
+  M --> O["OptiType (HLA Class I: A/B/C 4-digit ILP typing)"]
+  M --> H["Optional HLA-HD (Class I + Class II typing, requires user hlahd_path)"]
+  O --> MQ["MultiQC + TSV/PDF Reports"]
+  H --> MQ
+  MQ --> OUT["Downstream: plugin:immunoinformatics (imm_hla_summary & imm_neoantigen_prioritize)"]

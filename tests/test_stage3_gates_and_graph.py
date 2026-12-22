@@ -168,21 +168,71 @@ class TestClinicalDeidentify(unittest.TestCase):
 
 
 class TestEdamCatalogGraph(unittest.TestCase):
-    def test_catalog_graph_covers_all_24_plugins_and_multihop_paths(self) -> None:
+    def test_catalog_graph_covers_all_25_plugins_stage0_fetch_and_multihop_paths(self) -> None:
         self.assertTrue(CATALOG_GRAPH.is_file(), "docs/catalog-graph.json must be generated")
         graph = json.loads(CATALOG_GRAPH.read_text(encoding="utf-8"))
-        self.assertEqual(graph["stats"]["pluginNodes"], 24)
-        self.assertGreater(graph["stats"]["totalEdges"], 40)
+        self.assertEqual(graph["stats"]["pluginNodes"], 25)
+        self.assertEqual(graph["stats"]["wrapperNodes"], 29)
+        self.assertGreater(graph["stats"]["totalEdges"], 100)
 
-        # Verify multi-hop path: wrapper:nf-core/sarek -> plugin:genomics -> plugin:immunoinformatics
+        vocab = set(graph["edamVocabulary"].keys())
+        for node in graph["nodes"]:
+            for tok in node["inputs"] + node["outputs"]:
+                self.assertIn(tok, vocab, f"Undefined EDAM token {tok!r} on node {node['id']}")
+
+        # Verify Stage 0 -> Stage 1 -> Stage 2 multi-hop transitions
         adj: dict[str, set[str]] = {}
         for e in graph["edges"]:
             adj.setdefault(e["from"], set()).add(e["to"])
+
+        # Stage 0 public accession downloaders -> upstream workflows -> downstream plugins
+        self.assertIn("wrapper:nf-core/rnaseq", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/taxprofiler", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/taxprofiler", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:metagenomics", adj["wrapper:nf-core/taxprofiler"])
+        self.assertIn("plugin:metagenomics", adj["wrapper:nf-core/funcscan"])
+        self.assertIn("wrapper:nf-core/viralrecon", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/viralrecon", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:metagenomics", adj["wrapper:nf-core/viralrecon"])
+        self.assertIn("wrapper:nf-core/quantms", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("plugin:proteomics", adj["wrapper:nf-core/quantms"])
+        self.assertIn("wrapper:nf-core/metaboigniter", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("plugin:metabolomics", adj["wrapper:nf-core/metaboigniter"])
+        self.assertIn("plugin:multi-omics", adj["wrapper:nf-core/metaboigniter"])
+        self.assertIn("plugin:spatial-transcriptomics", adj["wrapper:nf-core/sopa"])
+        self.assertIn("wrapper:nf-core/scrnaseq", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("wrapper:nf-core/sarek", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("wrapper:nf-core/cutandrun", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/cutandrun", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:chromatin-profiling", adj["wrapper:nf-core/cutandrun"])
+        self.assertIn("wrapper:nf-core/hic", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/hic", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:chromatin-profiling", adj["wrapper:nf-core/hic"])
+        self.assertIn("wrapper:nf-core/smrnaseq", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/smrnaseq", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:bulk-rna-seq", adj["wrapper:nf-core/smrnaseq"])
+        self.assertIn("plugin:multi-omics", adj["wrapper:nf-core/smrnaseq"])
+        self.assertIn("wrapper:nf-core/hlatyping", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("plugin:immunoinformatics", adj["wrapper:nf-core/hlatyping"])
+        self.assertIn("wrapper:nf-core/epitopeprediction", adj["wrapper:nf-core/sarek"])
+        self.assertIn("wrapper:nf-core/epitopeprediction", adj["wrapper:nf-core/hlatyping"])
+        self.assertIn("plugin:immunoinformatics", adj["wrapper:nf-core/epitopeprediction"])
+        self.assertIn("wrapper:nf-core/nanoseq", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/nanoseq", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:bulk-rna-seq", adj["wrapper:nf-core/nanoseq"])
+        self.assertIn("plugin:genomics", adj["wrapper:nf-core/nanoseq"])
+        self.assertIn("plugin:clinical-germline", adj["wrapper:nf-core/nanoseq"])
+        self.assertIn("plugin:methylation", adj["wrapper:nf-core/nanoseq"])
+        self.assertIn("plugin:computational-pathology", adj["wrapper:local/wsi-tiling"])
+
+        # Existing cross-plugin chains
         self.assertIn("plugin:genomics", adj["wrapper:nf-core/sarek"])
+        self.assertIn("plugin:genomics", adj["wrapper:nf-core/oncoanalyser"])
         self.assertIn("plugin:immunoinformatics", adj["plugin:genomics"])
         self.assertIn("plugin:mendelian-randomization", adj["plugin:statistical-genetics"])
         self.assertIn("plugin:molecular-cloning", adj["plugin:protein-design"])
         self.assertIn("plugin:wetlab-assay", adj["plugin:molecular-cloning"])
+        self.assertIn("plugin:spatial-transcriptomics", adj["plugin:computational-pathology"])
 
 
 if __name__ == "__main__":

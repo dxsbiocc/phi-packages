@@ -1,0 +1,195 @@
+# Agent-facing wrapper adapter for the vendored nf-core/funcscan v4.0.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/funcscan
+name: nf-core/funcscan
+summary: Metagenomic & MAG functional screening pipeline for antimicrobial resistance genes (AMRFinderPlus, ABRicate, RGI, DeepARG, fARGene -> hAMRonization), antimicrobial peptides (AMPcombi2), and biosynthetic gene clusters (antiSMASH, DeepBGC, GECCO -> comBGC).
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: CSV samplesheet of assembled contigs/MAGs (columns sample, fasta, optional protein, gbk, gff, gff_type).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for annotation, arg/, amp/, bgc/, taxa_classification/, reports/, multiqc/, and pipeline_info/.
+  annotation_tool:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - prodigal
+      - pyrodigal
+      - prokka
+      - bakta
+    description: Gene prediction/annotation tool run on input FASTA assemblies (default pyrodigal).
+  save_annotations:
+    kind: option
+    type: boolean
+    required: false
+    description: Publish predicted protein/GFF/GBK annotations to outdir.
+  run_arg_screening:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable antimicrobial resistance gene (ARG) screening and hAMRonization harmonization.
+  run_amp_screening:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable antimicrobial peptide (AMP) screening and AMPcombi2 summarization.
+  run_bgc_screening:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable biosynthetic gene cluster (BGC) screening (antiSMASH/DeepBGC/GECCO) and comBGC summarization.
+  run_cazyme_screening:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable carbohydrate-active enzyme (CAZyme) screening via dbCAN.
+  cazyme_skip_dbcan:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip dbCAN during CAZyme screening.
+  cazyme_dbcan_db:
+    kind: option
+    type: string
+    required: false
+    description: Path to local dbCAN database directory for CAZyme screening.
+  run_taxa_classification:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable contig/MAG taxonomic classification via MMseqs2.
+  arg_skip_amrfinderplus:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip NCBI AMRFinderPlus during ARG screening.
+  arg_skip_abricate:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip ABRicate during ARG screening.
+  arg_skip_rgi:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip CARD RGI during ARG screening.
+  arg_skip_deeparg:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip DeepARG during ARG screening.
+  arg_skip_fargene:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip fARGene during ARG screening.
+  arg_hamronization_summarizeformat:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - interactive
+      - tsv
+      - json
+    description: Output format for hAMRonization ARG summary report (default tsv).
+  amp_skip_amplify:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip AMPlify during AMP screening.
+  amp_skip_ampir:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip ampir during AMP screening.
+  amp_skip_macrel:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip Macrel during AMP screening.
+  bgc_skip_antismash:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip antiSMASH during BGC screening.
+  bgc_skip_deepbgc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip DeepBGC during BGC screening.
+  bgc_skip_gecco:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip GECCO during BGC screening.
+  bgc_antismash_hmmdetectionstrictness:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - relaxed
+      - strict
+      - loose
+    description: antiSMASH HMM detection strictness (default relaxed).
+  bgc_antismash_taxon:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - bacteria
+      - fungi
+    description: Target taxon for antiSMASH BGC screening (default bacteria).
+  save_db:
+    kind: option
+    type: boolean
+    required: false
+    description: Save downloaded reference databases to outdir for reuse.
+  email:
+    kind: option
+    type: string
+    required: false
+    description: Email address for pipeline completion summary.
+  multiqc_title:
+    kind: option
+    type: string
+    required: false
+    description: Custom title for the MultiQC report.
+outputs:
+  arg_hamronization:
+    type: directory
+    glob: "reports/hamronization_summarize/*"
+    description: Harmonized cross-tool ARG summary tables (hAMRonization TSV/JSON/HTML) consumable by metagenomics mg_mag_traits.R.
+  arg_calls:
+    type: directory
+    glob: "arg/*"
+    description: Per-tool ARG calls from AMRFinderPlus, ABRicate, RGI, DeepARG, and fARGene.
+  amp_summary:
+    type: directory
+    glob: "reports/ampcombi2/*"
+    description: AMPcombi2 consolidated antimicrobial peptide screening tables and cluster summaries.
+  bgc_summary:
+    type: directory
+    glob: "reports/combgc/*"
+    description: comBGC consolidated biosynthetic gene cluster summary across antiSMASH, DeepBGC, and GECCO.
+  cazyme:
+    type: directory
+    glob: "cazyme/*"
+    description: dbCAN CAZyme annotation, CGC, and substrate prediction outputs when run_cazyme_screening is enabled.
+  annotations:
+    type: directory
+    glob: "annotation/*"
+    description: Gene predictions and annotations (FASTA/FAA/GFF/GBK) when save_annotations is enabled.
+  multiqc:
+    type: html
+    glob: "multiqc/multiqc_report.html"
+    description: MultiQC aggregated quality control report.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.

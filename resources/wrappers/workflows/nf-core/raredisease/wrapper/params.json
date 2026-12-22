@@ -1,0 +1,11 @@
+{
+  "input": null,
+  "outdir": "results/raredisease",
+  "genome": "GRCh38",
+  "analysis_type": "wgs",
+  "aligner": "bwamem2",
+  "variant_caller": "deepvariant",
+  "platform": "illumina",
+  "skip_tools": null,
+  "skip_subworkflows": null
+}

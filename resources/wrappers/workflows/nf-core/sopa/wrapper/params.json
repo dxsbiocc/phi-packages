@@ -1,0 +1,16 @@
+{
+  "input": null,
+  "outdir": "results/sopa",
+  "technology": "xenium",
+  "use_cellpose": true,
+  "cellpose_channels": "DAPI",
+  "cellpose_diameter": 30,
+  "use_stardist": false,
+  "use_proseg": false,
+  "use_baysor": false,
+  "use_comseg": false,
+  "use_tissue_segmentation": false,
+  "use_fluorescence_annotation": false,
+  "use_scanpy_preprocessing": false,
+  "publish_dir_mode": "copy"
+}

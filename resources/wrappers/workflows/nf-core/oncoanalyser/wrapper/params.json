@@ -1,0 +1,11 @@
+{
+  "outdir": "results/oncoanalyser",
+  "mode": "wgts",
+  "genome": "GRCh38_hmf",
+  "genome_version": "38",
+  "genome_type": "no_alt",
+  "sequencing_platform": "illumina",
+  "processes_manual": false,
+  "force_genome": false,
+  "force_panel": false
+}

@@ -1,0 +1,177 @@
+# Agent-facing wrapper adapter for the vendored nf-core/cutandrun v3.2.2 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/cutandrun
+name: nf-core/cutandrun
+summary: Full-featured CUT&RUN and CUT&Tag sequencing pipeline with FastQC/TrimGalore QC, Bowtie2 target + spike-in alignment, spike-in or library-size normalization, IgG control normalization, SEACR and/or MACS2 peak calling, replicate consensus peaks, deepTools heatmaps/QC, IGV session, and MultiQC, feeding plugin:chromatin-profiling.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: CSV samplesheet with columns group, replicate, fastq_1, fastq_2, control (group ID of IgG/control sample; leave blank when use_control=false).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for 01_prealign/, 02_alignment/, 03_peak_calling/, 04_reporting/, and pipeline_info/.
+  genome:
+    kind: input
+    type: string
+    required: false
+    description: Name of iGenomes target reference (e.g. GRCh38, GRCm38, hg38, mm10).
+  fasta:
+    kind: input
+    type: fasta
+    required: false
+    description: Path to target reference genome FASTA file (alternative to --genome).
+  gtf:
+    kind: input
+    type: gtf
+    required: false
+    description: Path to target GTF gene annotation file.
+  gene_bed:
+    kind: input
+    type: bed
+    required: false
+    description: Path to BED12 gene annotation file for deepTools gene heatmaps.
+  blacklist:
+    kind: input
+    type: bed
+    required: false
+    description: Path to ENCODE blacklist BED file for filtering artefact regions.
+  bowtie2:
+    kind: input
+    type: path
+    required: false
+    description: Path to pre-built Bowtie2 index directory for the target genome.
+  spikein_genome:
+    kind: option
+    type: string
+    required: false
+    description: iGenomes spike-in reference name when normalisation_mode=Spikein (default 'K12-MG1655' for E. coli; use 'R64-1-1' for yeast or 'BDGP6' for Drosophila).
+  spikein_fasta:
+    kind: input
+    type: fasta
+    required: false
+    description: Custom spike-in reference genome FASTA file.
+  spikein_bowtie2:
+    kind: input
+    type: path
+    required: false
+    description: Pre-built Bowtie2 index directory for the spike-in genome.
+  normalisation_mode:
+    kind: option
+    type: string
+    required: false
+    description: Signal normalization mode before peak calling ('Spikein', 'RPKM', 'CPM', 'BPM', or 'None'; default 'Spikein').
+    enum:
+      - Spikein
+      - RPKM
+      - CPM
+      - BPM
+      - None
+  peakcaller:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated peak callers to run ('seacr', 'macs2', or 'seacr,macs2'; default 'seacr'; first listed is primary for consensus peaks).
+  use_control:
+    kind: option
+    type: boolean
+    required: false
+    description: Normalize target signal against matched IgG/control samples specified in the samplesheet control column (default true).
+  seacr_norm:
+    kind: option
+    type: string
+    required: false
+    description: SEACR internal normalization mode ('non' when already spike-in normalized, or 'norm'; default 'non').
+    enum:
+      - non
+      - norm
+  seacr_stringent:
+    kind: option
+    type: string
+    required: false
+    description: SEACR stringency mode ('stringent' or 'relaxed'; default 'stringent').
+    enum:
+      - stringent
+      - relaxed
+  seacr_peak_threshold:
+    kind: option
+    type: number
+    required: false
+    description: Top-fraction numeric threshold for SEACR when use_control=false (default 0.05).
+  consensus_peak_mode:
+    kind: option
+    type: string
+    required: false
+    description: Consensus peak merging scope ('group' per experimental group or 'all' across all samples; default 'group').
+    enum:
+      - group
+      - all
+  replicate_threshold:
+    kind: option
+    type: number
+    required: false
+    description: Minimum number of replicates supporting a consensus peak (default 1.0).
+  dedup_target_reads:
+    kind: option
+    type: boolean
+    required: false
+    description: Remove Picard PCR duplicates from target alignments in addition to IgG controls (default false).
+  remove_linear_duplicates:
+    kind: option
+    type: boolean
+    required: false
+    description: Remove linear/optical duplicates using custom Python deduplication (default false).
+  dump_scale_factors:
+    kind: option
+    type: boolean
+    required: false
+    description: Write per-sample headerless CSV (sample_id,group,scale_factor) to scale-factors.csv in the Nextflow launch directory; produces ChIP-Rx spike-in scale factors when normalisation_mode=Spikein, directly readable by chip_spikein_diff.R --spikein_mode scale_factor (default false).
+  multiqc_title:
+    kind: option
+    type: string
+    required: false
+    description: Custom title for the MultiQC summary report.
+outputs:
+  target_bams:
+    type: directory
+    glob: "02_alignment/bowtie2/target/**/*.bam"
+    description: Sorted and filtered/markdup/dedup target genome BAM alignments and BAI indexes (under target/, target/markdup/, target/dedup/, or target/linear_dedup/).
+  seacr_peaks:
+    type: directory
+    glob: "03_peak_calling/04_called_peaks/seacr/*.bed"
+    description: SEACR 6-column called peaks (*.stringent.bed / *.relaxed.bed), directly consumable by plugin:chromatin-profiling.
+  macs2_peaks:
+    type: directory
+    glob: "03_peak_calling/04_called_peaks/macs2/*.{narrowPeak,broadPeak,bed}"
+    description: MACS2 called peaks (narrowPeak, broadPeak, and 6-column BED) when 'macs2' is included in peakcaller.
+  consensus_peaks:
+    type: directory
+    glob: "03_peak_calling/05_consensus_peaks/*.consensus.peaks.bed"
+    description: Replicate-filtered consensus peak BED files per group or across all samples, plus *.consensus.peak_counts.bed.
+  bigwigs:
+    type: directory
+    glob: "03_peak_calling/03_bed_to_bigwig/*.bigWig"
+    description: Normalized BigWig coverage tracks for genome browser visualization and deepTools profiles.
+  deeptools_qc:
+    type: directory
+    glob: "04_reporting/deeptools_qc/*"
+    description: deepTools multiBamSummary, correlation, PCA, and fingerprint QC plots.
+  deeptools_heatmaps:
+    type: directory
+    glob: "04_reporting/deeptools_heatmaps/**/*"
+    description: deepTools signal heatmaps over genes and called peaks.
+  igv_session:
+    type: directory
+    glob: "04_reporting/igv/*"
+    description: Pre-configured IGV session XML and track paths.
+  multiqc:
+    type: html
+    glob: "04_reporting/multiqc/multiqc_report.html"
+    description: MultiQC summary report aggregating FastQC, TrimGalore, Bowtie2, Picard, spike-in, FRiP, and peak reproducibility metrics.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.

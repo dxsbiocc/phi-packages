@@ -124,14 +124,112 @@ read_table_auto <- function(path) {
                 stringsAsFactors = FALSE)
 }
 
+TAXPASTA_META_COLS <- c("taxonomy_id", "name", "rank", "lineage", "id_lineage", "rank_lineage")
+
+is_taxpasta_header_file <- function(path) {
+  if (!file.exists(path) || dir.exists(path)) return(FALSE)
+  lines <- tryCatch(readLines(path, n = 10L, warn = FALSE), error = function(e) character(0))
+  lines <- trimws(lines)
+  lines <- lines[nzchar(lines)]
+  if (length(lines) == 0L) return(FALSE)
+  toks <- tolower(trimws(strsplit(lines[[1L]], "[\t,]")[[1L]]))
+  length(toks) >= 2L && identical(toks[[1L]], "taxonomy_id")
+}
+
+normalize_profiler_sample_ids <- function(raw_names, context_path = NULL) {
+  cleaned <- sub(
+    "(\\.(kreport|kraken2|krakenuniq|bracken|report_bracken|metaphlan|mpa|centrifuge|kaiju|diamond|ganon|kmcp|motus|sylph|melon|metacache|malt|profile|report|tsv|txt|csv|gz))+$",
+    "",
+    as.character(raw_names),
+    ignore.case = TRUE
+  )
+  if (!is.null(context_path) && length(cleaned) > 0L && all(nzchar(cleaned))) {
+    norm_ctx <- normalizePath(context_path[[1L]], winslash = "/", mustWork = FALSE)
+    cand_dbs <- character(0)
+    if (dir.exists(norm_ctx)) {
+      cand_dbs <- c(cand_dbs, basename(norm_ctx))
+    } else {
+      stem <- sub("\\.(tsv|csv|txt)(\\.gz)?$", "", basename(norm_ctx), ignore.case = TRUE)
+      m <- regexec("^(kraken2|krakenuniq|bracken|metaphlan|centrifuge|kaiju|diamond|ganon|kmcp|motus|sylph|melon|metacache|malt)_(.+?)(-bracken)?$",
+                   stem, ignore.case = TRUE)
+      reg_m <- regmatches(stem, m)[[1L]]
+      if (length(reg_m) >= 3L && nzchar(reg_m[[3L]])) {
+        cand_dbs <- c(cand_dbs, reg_m[[3L]])
+      }
+      cand_dbs <- c(cand_dbs, basename(dirname(norm_ctx)))
+    }
+    cand_dbs <- unique(cand_dbs[nzchar(cand_dbs) & !tolower(cand_dbs) %in% c(".", "taxpasta", "kraken2", "bracken", "metaphlan", "results")])
+    for (db_nm in cand_dbs) {
+      suf <- paste0("_", db_nm)
+      has_suf <- endsWith(tolower(cleaned), tolower(suf))
+      if (all(has_suf)) {
+        stripped <- substr(cleaned, 1L, nchar(cleaned) - nchar(suf))
+        if (all(nzchar(stripped)) && length(unique(stripped)) == length(unique(cleaned))) {
+          cleaned <- stripped
+          break
+        }
+      }
+    }
+  }
+  cleaned
+}
+
 read_abundance_matrix <- function(path) {
   df <- read_table_auto(path)
   if (ncol(df) < 2L) fail(paste0("Abundance table must have taxon column + >=1 sample columns: ", path))
+  cnames_lc <- tolower(trimws(colnames(df)))
+
+  if (identical(cnames_lc[[1L]], "taxonomy_id")) {
+    meta_mask <- cnames_lc %in% TAXPASTA_META_COLS
+    first_sample_idx <- which(!meta_mask)
+    if (length(first_sample_idx) == 0L) {
+      fail(paste0("TaxPasta table contains no sample abundance columns: ", path))
+    }
+    tax_ids_raw <- trimws(as.character(df[[1L]]))
+    non_unclass <- !tax_ids_raw %in% c("0", "-1", "")
+    if (any(non_unclass) && !all(non_unclass)) {
+      df <- df[non_unclass, , drop = FALSE]
+    }
+    sample_cols <- seq.int(first_sample_idx[[1L]], ncol(df))
+    tax_ids <- trimws(as.character(df[[1L]]))
+    name_idx <- match("name", cnames_lc[seq_len(first_sample_idx[[1L]] - 1L)])
+    rank_idx <- match("rank", cnames_lc[seq_len(first_sample_idx[[1L]] - 1L)])
+    if (!is.na(rank_idx)) {
+      ranks <- unique(tolower(trimws(as.character(df[[rank_idx]]))))
+      ranks <- ranks[nzchar(ranks) & !ranks %in% c("no rank", "unclassified", "root")]
+      if (length(ranks) > 1L) {
+        info("WARNING: TaxPasta table contains multiple taxonomic ranks (",
+             paste(head(ranks, 6L), collapse = ", "),
+             "); consider filtering/rolling up to a single rank via mg_merge.R --format taxpasta --rank S first.")
+      }
+    }
+    if (!is.na(name_idx)) {
+      nm <- trimws(as.character(df[[name_idx]]))
+      raw_labels <- ifelse(nzchar(nm) & !is.na(nm), nm, tax_ids)
+    } else {
+      raw_labels <- tax_ids
+    }
+    taxa <- make.unique(raw_labels)
+    sub_df <- df[, sample_cols, drop = FALSE]
+    mat <- vapply(sub_df, function(x) suppressWarnings(as.numeric(x)), numeric(nrow(sub_df)))
+    if (is.null(dim(mat))) {
+      mat <- matrix(mat, nrow = nrow(sub_df), ncol = ncol(sub_df))
+    }
+    mat[!is.finite(mat)] <- 0
+    rownames(mat) <- taxa
+    colnames(mat) <- make.unique(normalize_profiler_sample_ids(colnames(sub_df), context_path = path))
+    return(mat)
+  }
+
   taxa <- make.unique(as.character(df[[1L]]))
-  mat <- as.matrix(apply(df[, -1L, drop = FALSE], 2L, function(x) suppressWarnings(as.numeric(x))))
+  sub_df <- df[, -1L, drop = FALSE]
+  mat <- vapply(sub_df, function(x) suppressWarnings(as.numeric(x)), numeric(nrow(sub_df)))
+  if (is.null(dim(mat))) {
+    mat <- matrix(mat, nrow = nrow(sub_df), ncol = ncol(sub_df))
+  }
   mat[!is.finite(mat)] <- 0
   rownames(mat) <- taxa
-  colnames(mat) <- as.character(colnames(df)[-1L])
+  colnames(mat) <- as.character(colnames(sub_df))
   mat
 }
 
@@ -205,5 +303,5 @@ save_png <- function(plot_obj, path, width = 8, height = 6, dpi = 300) {
     ggplot2::ggsave(filename = path, plot = plot_obj, width = width, height = height,
                     dpi = dpi, bg = "white")
   }
-  path
+  invisible(path)
 }

@@ -31,6 +31,7 @@ Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygos
 
 ### When to Use
 - Standardize OptiType, arcasHLA, seq2HLA, HLA-LA, and cohort HLA tables to 2-field (4-digit) alleles across Class I (HLA-A/B/C) and Class II (HLA-DRB1/DQB1/DPB1), flag Class I homozygosity, and compute approximate pocket-Grantham HLA Evolutionary Divergence (HED).
+- **Upstream raw-read HLA genotyping**: When starting from raw DNA/RNA FASTQ or BAM files rather than called HLA tables, run the vendored `nf-core/workflows/hlatyping` v2.2.0 wrapper (`samplesheet.csv`: `sample,fastq_1,fastq_2,bam,seq_type` with `seq_type` in `dna|rna`; `tools: optitype` or `optitype,hlahd`) first, then pass its `optitype/*/*_result.tsv` outputs into `imm_hla_summary.py`. Note: `imm_hla_summary.py` parses OptiType `*_result.tsv` natively, whereas HLA-HD (`hlahd/<sample>/result/<sample>_final.result.txt`, headerless `locus\tallele1\tallele2`) must be reformatted into a wide/long cohort table (`sample,A1,A2,...,DRB1_1,DRB1_2` or `sample,allele`) before passing Class II calls into `imm_hla_summary.py`.
 
 ### How to Use
 ```bash
@@ -46,6 +47,7 @@ Verify the structured JSON output on stdout and inspect generated tables, figure
 
 ### When to Use
 - Prioritize candidate neoantigens from upstream MHC binding predictions or somatic peptide tables (with built-in anchor-motif PSSM IC50 estimation), computing Differential Agretopicity Index (DAI), anchor vs TCR-contact mutation status, foreignness/hydropathy, TPM/VAF/CCF gates, and composite immunogenicity score (0..100).
+- **Upstream MHC binding prediction (`nf-core/workflows/epitopeprediction` v3.2.0)**: When starting from somatic VCFs (from `sarek`/`oncoanalyser`), protein FASTAs, or raw peptide TSVs + patient HLA alleles (from `hlatyping`), run `nf-core/workflows/epitopeprediction` (`samplesheet.csv`: `sample,alleles,mhc_class,filename`; defaults to MIT-licensed `mhcflurry` with `wild_type: true` so WT counterparts are predicted alongside MT peptides for accurate DAI—note `netmhcpan`/`netmhciipan`/`mixmhcpred` require separate user-supplied academic/commercial licenses). Pass its long-format `predictions/<sample>.tsv` directly into `imm_neoantigen_prioritize.py`, which automatically converts `epitopeprediction`'s normalized `0..1` `BA` score back to nM IC50 (`50000 ** (1 - BA)`), preserves MHC-II heterodimers (e.g. `HLA-DPA1*01:03/DPB1*104:01`), matches `peptide_origin == WT` rows within the same `predictor` for DAI, and falls back to calibrated `%Rank`-to-IC50 conversion for rank-only predictors (`mixmhcpred`/`mixmhciipred` where `BA = NaN`).
 
 ### How to Use
 ```bash

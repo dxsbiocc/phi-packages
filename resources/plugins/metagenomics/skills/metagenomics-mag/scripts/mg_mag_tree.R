@@ -86,7 +86,7 @@ if (length(plot_tips) >= 3L) {
     if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png(tree_png, width = 9, height = 9, units = "in", res = 300)
     else png(tree_png, width = 9, height = 9, units = "in", res = 300)
     plot(tr_plot, type = "fan", cex = 0.65, main = sprintf("MAG Phylogenetic Tree (n = %d MAGs)", length(plot_tips)))
-    dev.off()
+    invisible(dev.off())
   }
   artifacts$tree_png <- write_artifact(tree_png, tool = "mg_mag_tree.R", title = "MAG Phylogenetic Tree", inputs = opts$tree)
 }

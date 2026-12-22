@@ -3,7 +3,7 @@ name: Metabolomics
 description: >-
   Untargeted LC-MS metabolomics & lipidomics R/Bioconductor specialist
   (RforMassSpectrometry): xcms raw mzML peak picking & alignment, feature-table
-  audit (xcms/MZmine/MS-DIAL/MetaboAnalyst), QC RSD/blank filtering, QC-RLSC
+  audit (MetaboIgniter/xcms/MZmine/MS-DIAL/MetaboAnalyst), QC RSD/blank filtering, QC-RLSC
   LOESS drift correction, imputation/PQN normalization, ropls PCA/PLS-DA/binary
   OPLS-DA & S-plot, scale-aware paired/covariate limma/Welch/Wilcoxon tests,
   MS1 isotope/adduct grouping (MSI L3), MS2 MSP/MGF cosine matching (MSI L2),
@@ -32,7 +32,7 @@ skills:
 delegationMode: preferred
 delegation: >-
   Pass: (1) input paths (centroided mzML/mzXML/CDF directory, or quantified
-  feature table from xcms/MZmine/MS-DIAL/MetaboAnalyst); (2) sample metadata
+  feature table from MetaboIgniter/xcms/MZmine/MS-DIAL/MetaboAnalyst); (2) sample metadata
   with biological groups, pooled QC / blank labels, injection order, and
   batch/donor/paired covariates; (3) ESI polarity (pos/neg), confirmed intensity
   scale (linear vs log), biological contrast(s), and any user-supplied MSP/MGF
@@ -49,6 +49,8 @@ fallback:
     - 代谢物
     - LC-MS
     - mzML
+    - metaboigniter
+    - openms
     - xcms
     - mzmine
     - msdial
@@ -79,8 +81,9 @@ Load only the skill(s) matching the active stage of the study:
 
 # Research Scenario Playbooks
 
-1. **End-to-End Untargeted LC-MS from Centroided `mzML` Files**:
-   - `mb_inspect.R --mzml_dir` → `mb_xcms.R` (`CentWaveParam` + `ObiwarpParam` + `PeakDensityParam` + `ChromPeakAreaParam` + MS2 MGF extraction) → `mb_drift_correct.R` (if pooled QC + injection order exist) → `mb_qc.R` (RSD ≤ 30%, det ≥ 80%, blank fold ≥ 3) → `mb_preprocess.R` (`half_min` → `pqn` → `log2`) → `mb_multivariate.R` + `mb_univariate.R` → `mb_annotate.R` + `mb_ms2_match.R` + `mb_pathway.R`.
+1. **End-to-End Untargeted LC-MS from Raw `mzML` Files**:
+   - **HPC / OpenMS + MS2Query/SIRIUS route (`nf-core/workflows/metaboigniter` v2.1.0)**: For large LC-MS cohorts, targeted gap-filling requantification (`requantification: true`), or automated MS2Query/SIRIUS identification (`identification: true`), run `nf-core/workflows/metaboigniter` (`samplesheet.csv`: `sample,type,level,msfile` with `level` in `MS1|MS2|MS12`), then pass `TABLE_OUTPUT/output_quantification_*.tsv` (or `*_gapfilled.tsv`) directly into `mb_inspect.R` → `mb_drift_correct.R` → `mb_qc.R` → `mb_preprocess.R` → `metabolomics-stats`.
+   - **Local R/Bioconductor `xcms` route**: `mb_inspect.R --mzml_dir` → `mb_xcms.R` (`CentWaveParam` + `ObiwarpParam` + `PeakDensityParam` + `ChromPeakAreaParam` + MS2 MGF extraction) → `mb_drift_correct.R` (if pooled QC + injection order exist) → `mb_qc.R` (RSD ≤ 30%, det ≥ 80%, blank fold ≥ 3) → `mb_preprocess.R` (`half_min` → `pqn` → `log2`) → `mb_multivariate.R` + `mb_univariate.R` → `mb_annotate.R` + `mb_ms2_match.R` + `mb_pathway.R`.
 2. **Pre-Quantified Feature Table (MZmine / MS-DIAL / xcms / MetaboAnalyst)**:
    - Start with `mb_inspect.R` to verify format, sample alignment, QC/blank labels, `rt_unit`, missingness, and `likely_logged`.
    - If intensities are linear, run `mb_drift_correct.R` (when injection order + ≥3 QCs exist) → `mb_qc.R` → `mb_preprocess.R`. If already log-transformed, skip drift correction and pass `--transform none` to `mb_preprocess.R` (or go directly to `metabolomics-stats` with `--logged true`).
@@ -104,7 +107,7 @@ Load only the skill(s) matching the active stage of the study:
    - `mb_ms2_match.R` (MS2 spectral library match) = **MSI Level 2** (putative identification).
    - **MSI Level 1** requires orthogonal RT + MS2 confirmation against an authentic reference standard. Never call Level 2/3 annotations "confirmed identifications".
 5. **Network consent**: Before running `mb_fetch_pathways.R`, inform the user of the Reactome CC0 source and obtain consent.
-6. **Honest gap reporting**: Vendor `.raw`/`.wiff`/`.d` conversion (`msconvert`), GC-MS RI calibration/NIST EI, NMR, targeted MRM, and `SIRIUS`/`MetFrag`/`GNPS` de novo elucidation are out of scope — state these gaps honestly.
+6. **Honest gap reporting**: Vendor `.raw`/`.wiff`/`.d` conversion (`msconvert`), GC-MS RI calibration/NIST EI, NMR, targeted MRM, and `MetFrag`/`GNPS` de novo elucidation are out of scope in `plugin:metabolomics` R scripts (route SIRIUS/MS2Query identification to `nf-core/workflows/metaboigniter` with `identification: true`) — state remaining gaps honestly.
 
 # Deliverables
 

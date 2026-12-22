@@ -17,7 +17,7 @@ phi:
 
 Execute **downstream** MAG quality grading, master table integration, functional/metabolic trait summarization, and GTDB phylogenetic tree analysis (`ape` + `ggtree`) in R/Bioconductor (`plugin:metagenomics`). Full CLI flags live in [tools.yaml](tools.yaml); per-tool methodological notes live in [references/README.md](references/README.md).
 
-> **Heavy Upstream Boundary (Use Wrappers)**: Metagenome assembly (`MEGAHIT`/`SPAdes`), binning (`MetaBAT2`/`MaxBin2`/`CONCOCT`/`DAS Tool`), `CheckM2`, `dRep`, `GTDB-Tk`, `CoverM`, `Prokka`, `eggNOG-mapper`, `AMRFinderPlus`/`ABRicate`, and `antiSMASH` are heavy compute tasks that run via **`nf-core/workflows/mag`**, **`nf-core/modules/checkm2`**, and **`nf-core/modules/drep`** (documented in `metagenomics-workflow`), never inside this plugin.
+> **Heavy Upstream Boundary (Use Wrappers)**: Metagenome assembly (`MEGAHIT`/`SPAdes`), binning (`MetaBAT2`/`MaxBin2`/`CONCOCT`/`DAS Tool`), `CheckM2`, `dRep`, `GTDB-Tk`, `CoverM`, `Prokka`, `eggNOG-mapper`, `AMRFinderPlus`/`ABRicate`/`RGI`, `AMPcombi2`, and `antiSMASH`/`DeepBGC`/`GECCO` are heavy compute tasks that run via **`nf-core/workflows/mag`**, **`nf-core/workflows/funcscan`**, **`nf-core/modules/checkm2`**, and **`nf-core/modules/drep`** (documented in `metagenomics-workflow`), never inside this plugin.
 
 **Workspace rule**: Run scripts directly from the plugin for standard MAG downstream reporting. For custom KEGG module sets or custom `ggtree` ring annotations, copy the script + `../../lib/_common.R` into `<project>/scripts/`, adapt it, and run the workspace copy. Never edit plugin files.
 
@@ -83,7 +83,7 @@ Rscript ./scripts/mg_mag_function.R \
 ## `mg_mag_traits.R`
 
 ### When to Use
-- Summarize AMR/virulence gene presence (`AMRFinderPlus`/`ABRicate`) and compute core microbial KEGG metabolic module completeness (glycolysis, TCA, butyrate/propionate, nitrogen/sulfur cycling, B12).
+- Summarize AMR/virulence gene presence (`AMRFinderPlus`/`ABRicate`, including upstream `nf-core/workflows/funcscan` outputs under `arg/amrfinderplus/`, `arg/abricate/`, `reports/hamronization_summarize/`, and `reports/combgc/`) and compute core microbial KEGG metabolic module completeness (glycolysis, TCA, butyrate/propionate, nitrogen/sulfur cycling, B12).
 
 ### How to Use
 ```bash

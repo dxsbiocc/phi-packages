@@ -1,0 +1,127 @@
+# Agent-facing wrapper adapter for the vendored nf-core/metaboigniter v2.1.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/metaboigniter
+name: nf-core/metaboigniter
+summary: Untargeted LC-MS metabolomics pre-processing, OpenMS feature detection, RT alignment, adduct decharging, consensus linking, targeted gap-filling requantification, and optional MS2Query/SIRIUS MS2 identification from raw mzML files, feeding plugin:metabolomics downstream QC and statistics.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: CSV samplesheet with columns sample, type, level (MS1, MS2, or MS12), msfile (.mzML path).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for TABLE_OUTPUT/, quantification/, alignment/, annotation/, linker/, requantification/, identification, multiqc/, and pipeline_info/.
+  polarity:
+    kind: option
+    type: string
+    required: false
+    description: ESI ionization polarity ('positive' or 'negative'; default 'positive').
+  skip_centroiding:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip OpenMS PeakPickerHiRes centroiding when input mzML files are already centroided (default true).
+  skip_alignment:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip OpenMS MapAlignerPoseClustering retention time alignment (default false).
+  skip_adduct_detection:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip OpenMS MetaboliteAdductDecharger adduct grouping (default false).
+  parallel_linking:
+    kind: option
+    type: boolean
+    required: false
+    description: Run FeatureLinkerUnlabeledKD in parallel batches (default false).
+  requantification:
+    kind: option
+    type: boolean
+    required: false
+    description: Perform targeted gap-filling requantification via FeatureFinderMetaboIdent on missing consensus features (default false).
+  identification:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable MS2 metabolite identification using MS2Query and/or SIRIUS (default false).
+  ms2_collection_model:
+    kind: option
+    type: string
+    required: false
+    description: MS2 acquisition model ('paired' when MS1 and MS2 are in the same mzML or 'separate' for dedicated MS2 files; default 'paired').
+  run_ms2query:
+    kind: option
+    type: boolean
+    required: false
+    description: Run MS2Query analog/library search when identification=true (default false).
+  run_sirius:
+    kind: option
+    type: boolean
+    required: false
+    description: Run SIRIUS/CSI:FingerID de novo formula and structure elucidation when identification=true (default false).
+  adducts_pos:
+    kind: option
+    type: string
+    required: false
+    description: Positive-mode adduct specification for MetaboliteAdductDecharger.
+  adducts_neg:
+    kind: option
+    type: string
+    required: false
+    description: Negative-mode adduct specification for MetaboliteAdductDecharger.
+  save_intermeds:
+    kind: option
+    type: boolean
+    required: false
+    description: Publish intermediate outputs including requantification targets/candidates/QC and raw MS2QUERY_SEARCH/SIRIUS_SEARCH directories (default false).
+  multiqc_title:
+    kind: option
+    type: string
+    required: false
+    description: Custom title for the MultiQC summary report.
+outputs:
+  table_output:
+    type: directory
+    glob: "TABLE_OUTPUT/output_*.tsv"
+    description: Consensus feature quantification (output_quantification_*.tsv, *_gapfilled.tsv), requantification summary (output_requantification_*.tsv), and MS2Query/SIRIUS/CSI:FingerID identification TSV tables consumable by plugin:metabolomics mb_inspect.R / mb_qc.R / mb_preprocess.R.
+  quantification:
+    type: directory
+    glob: "quantification/*/*.featureXML"
+    description: Per-sample OpenMS FeatureFinderMetabo featureXML files.
+  alignment:
+    type: directory
+    glob: "alignment/*"
+    description: OpenMS MapAlignerPoseClustering aligned featureXML and trafoXML files (when skip_alignment=false).
+  annotation:
+    type: directory
+    glob: "annotation/*/*.featureXML"
+    description: OpenMS MetaboliteAdductDecharger adduct-annotated featureXML files (when skip_adduct_detection=false).
+  linker:
+    type: directory
+    glob: "linker/output/*.consensusXML"
+    description: Cross-sample linked OpenMS ConsensusXML feature map.
+  requantification:
+    type: directory
+    glob: "requantification/*.consensusXML"
+    description: Gap-filled ConsensusXML from targeted requantification (when requantification=true; targets/, candidates/, and qc/ subdirectories also publish when save_intermeds=true).
+  ms2query:
+    type: directory
+    glob: "MS2QUERY_SEARCH/output/*"
+    description: Raw intermediate MS2Query outputs (published only when identification=true, run_ms2query=true, and save_intermeds=true; final tables are in TABLE_OUTPUT/).
+  sirius:
+    type: directory
+    glob: "SIRIUS_SEARCH/output/*"
+    description: Raw intermediate SIRIUS/CSI:FingerID outputs (published only when identification=true, run_sirius=true, and save_intermeds=true; final tables are in TABLE_OUTPUT/).
+  multiqc:
+    type: html
+    glob: "multiqc/multiqc_report.html"
+    description: MultiQC summary report.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.

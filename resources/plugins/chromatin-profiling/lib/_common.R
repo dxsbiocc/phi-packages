@@ -318,6 +318,53 @@ ensure_dir <- function(path, fallback) {
   target
 }
 
+.parse_seacr_or_consensus_bed <- function(path) {
+  all_lines <- readLines(path, warn = FALSE)
+  data_lines <- all_lines[nzchar(trimws(all_lines)) & !grepl("^(#|track\\b|browser\\b)", all_lines)]
+  if (length(data_lines) == 0L) {
+    info("empty BED file (0 peaks): ", path)
+    return(GenomicRanges::GRanges())
+  }
+  fields <- strsplit(data_lines[[1L]], "\t", fixed = TRUE)[[1L]]
+  n_cols <- length(fields)
+  is_seacr <- (n_cols == 6L) && grepl("^[^:]+:[0-9]+-[0-9]+$", fields[[6L]])
+  is_cutandrun_consensus <- (n_cols == 10L) && !(fields[[6L]] %in% c("+", "-", "*", ".")) && !is.na(suppressWarnings(as.numeric(fields[[10L]])))
+  if (!is_seacr && !is_cutandrun_consensus) return(NULL)
+
+  df <- utils::read.table(text = data_lines, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
+                          comment.char = "", quote = "", fill = TRUE)
+  if (nrow(df) == 0L) return(GenomicRanges::GRanges())
+  starts <- suppressWarnings(as.integer(df[[2L]])) + 1L
+  ends <- suppressWarnings(as.integer(df[[3L]]))
+  ok <- !is.na(df[[1L]]) & nzchar(df[[1L]]) & !is.na(starts) & !is.na(ends) & ends >= starts
+  if (!any(ok)) return(GenomicRanges::GRanges())
+  gr <- GenomicRanges::GRanges(
+    seqnames = as.character(df[[1L]][ok]),
+    ranges = IRanges::IRanges(start = starts[ok], end = ends[ok]),
+    strand = "*"
+  )
+  if (is_seacr) {
+    tot_sig <- suppressWarnings(as.numeric(df[[4L]][ok]))
+    max_sig <- suppressWarnings(as.numeric(df[[5L]][ok]))
+    S4Vectors::mcols(gr) <- S4Vectors::DataFrame(
+      score = max_sig,
+      total_signal = tot_sig,
+      max_signal = max_sig,
+      max_signal_region = as.character(df[[6L]][ok])
+    )
+    info("parsed SEACR 6-column BED: ", path, " (", length(gr), " peaks)")
+  } else {
+    rep_cnt <- suppressWarnings(as.integer(df[[10L]][ok]))
+    S4Vectors::mcols(gr) <- S4Vectors::DataFrame(
+      score = rep_cnt,
+      replicate_count = rep_cnt,
+      source_peaks = as.character(df[[9L]][ok])
+    )
+    info("parsed nf-core/cutandrun 10-column consensus BED: ", path, " (", length(gr), " peaks)")
+  }
+  gr
+}
+
 import_peaks <- function(path) {
   if (!file.exists(path)) fail("peak file not found: ", path)
   lower <- tolower(path)
@@ -326,6 +373,13 @@ import_peaks <- function(path) {
     else if (grepl("[.]bed$", lower)) "BED"
     else if (grepl("[.]gff[23]?$", lower)) "GFF"
     else "BED"
+  if (identical(format, "BED")) {
+    special <- tryCatch(.parse_seacr_or_consensus_bed(path), error = function(e) NULL)
+    if (!is.null(special)) {
+      if (length(special) == 0L) info("warning: no peaks imported from ", path)
+      return(special)
+    }
+  }
   info("importing peaks ", path, " as ", format)
   peaks <- tryCatch(
     rtracklayer::import(path, format = format),
@@ -495,7 +549,7 @@ load_peaks <- function(data_path, peak_paths = character(0), sample_sheet = NULL
   }
   peak_list <- GenomicRanges::GRangesList(lapply(paths, function(p) {
     if (!file.exists(p)) fail("peak file not found: ", p)
-    rtracklayer::import(p)
+    import_peaks(p)
   }))
   if (from_sheet && "SampleID" %in% colnames(sample_sheet) && length(peak_list) == nrow(sample_sheet)) {
     names(peak_list) <- make.unique(as.character(sample_sheet$SampleID))

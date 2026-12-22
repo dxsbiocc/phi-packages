@@ -1,0 +1,10 @@
+flowchart LR
+  S["Samplesheet CSV (sample, fastq_1, optional fastq_2)"] --> QC["FastQC + fastp Adapter Trimming"]
+  QC --> UMI["Optional UMI Extract & Dedup (chelae/UMI-tools + UMICollapse/fgumi)"]
+  UMI --> CONT["Optional Contamination Filter (rRNA / tRNA / cDNA / piRNA)"]
+  CONT --> MT["miRTrace QC"]
+  CONT --> MQ["miRNA Quantification (Bowtie1 mature/hairpin -> seqcluster/mirtop/edgeR QC)"]
+  CONT --> MD["Novel miRNA Discovery (miRDeep2 + Consensus)"]
+  MQ --> M["MultiQC"]
+  MT --> M
+  MQ --> OUT["Downstream: plugin:bulk-rna-seq (DE / ORA / GSEA) & plugin:multi-omics"]

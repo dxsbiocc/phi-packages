@@ -13,7 +13,7 @@ phi:
 
 # Role & Scope
 
-Inspect and validate AIRR/MiXCR/10x VDJ immune repertoire tables (productive fraction, chain composition, CDR3 length, V/J gene usage) and compute Shannon/Simpson/Chao1/D50 clonality and Hill diversity spectra. Full CLI flags and defaults live in [tools.yaml](tools.yaml).
+Inspect and validate AIRR/MiXCR/10x VDJ immune repertoire tables (productive fraction, chain composition, CDR3 length, V/J gene usage) and compute Shannon/Simpson/Chao1/D50 clonality and Hill diversity spectra. Full CLI flags and defaults live in [tools.yaml](tools.yaml). Raw BCR/TCR FASTQ preprocessing, Immcantation V(D)J annotation, and clonal clustering belong in the upstream `nf-core/workflows/airrflow` v5.1.2 wrapper (fetch public cohorts via `local/modules/sra-fastq-fetch --target_pipeline airrflow`, then pass its published `<outdir>/samplesheet.tsv` into `airrflow`).
 
 **Workspace rule**: Run standard analysis steps directly from the plugin to avoid extra copy overhead. Whenever you need custom logic or standalone reproducible project scripts, copy the script + `../../../lib/_common.py` into `<project>/scripts/` (`cp <skill_dir>/scripts/<script>.py <skill_dir>/../../../lib/_common.py <project>/scripts/`), adapt it, and run the workspace copy. Never edit files inside the plugin directory.
 

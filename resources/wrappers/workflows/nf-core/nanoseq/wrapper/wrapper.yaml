@@ -1,0 +1,168 @@
+# Agent-facing wrapper adapter for the vendored nf-core/nanoseq v3.1.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/nanoseq
+name: nf-core/nanoseq
+summary: Oxford Nanopore (ONT) long-read DNA, cDNA, and directRNA analysis covering demultiplexing, minimap2/graphmap2 alignment, Medaka/DeepVariant/Sniffles/cuteSV variant calling, Bambu/StringTie2 isoform quantification, JAFFAL fusions, and xPore/m6Anet RNA modifications.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: CSV samplesheet with 6 columns (group, replicate, barcode, input_file, fasta, gtf) where input_file is FASTQ/BAM/fast5-dir.
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for minimap2/, variant_calling/, bambu/, stringtie2/, jaffal/, rna_modifications/, nanoplot/, multiqc/, and pipeline_info/.
+  protocol:
+    kind: option
+    type: string
+    required: true
+    description: Nanopore sequencing protocol ('DNA', 'cDNA', or 'directRNA').
+  input_path:
+    kind: input
+    type: path
+    required: false
+    description: Path to raw FASTQ or fast5 directory when demultiplexing or running directRNA modification analysis.
+  barcode_kit:
+    kind: option
+    type: string
+    required: false
+    description: ONT barcoding kit for qcat demultiplexing (e.g., 'Auto', 'RBK004', 'NBD104/NBD114').
+  skip_demultiplexing:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip qcat demultiplexing when samplesheet already points to per-sample FASTQ/BAM files.
+  aligner:
+    kind: option
+    type: string
+    required: false
+    description: Long-read aligner ('minimap2' or 'graphmap2'; default 'minimap2').
+  stranded:
+    kind: option
+    type: boolean
+    required: false
+    description: Specify whether cDNA/directRNA reads are strand-specific.
+  skip_alignment:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip alignment when samplesheet provides pre-aligned BAM files.
+  call_variants:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable DNA short-variant and structural-variant calling (requires protocol='DNA' and skip_quantification=true).
+  variant_caller:
+    kind: option
+    type: string
+    required: false
+    description: Short-variant caller for DNA ('medaka', 'deepvariant', or 'pepper_margin_deepvariant'; default 'medaka').
+  structural_variant_caller:
+    kind: option
+    type: string
+    required: false
+    description: Structural-variant caller for DNA ('sniffles' or 'cutesv'; default 'sniffles').
+  skip_vc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip short-variant calling when call_variants is true.
+  skip_sv:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip structural-variant calling when call_variants is true.
+  quantification_method:
+    kind: option
+    type: string
+    required: false
+    description: Transcript/isoform quantification method for cDNA/directRNA ('bambu' or 'stringtie2'; default 'bambu').
+  skip_quantification:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip transcript quantification and differential analysis (required when protocol='DNA').
+  skip_differential_analysis:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip DESeq2/DEXSeq differential gene and transcript usage analysis.
+  skip_fusion_analysis:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip JAFFAL RNA fusion detection.
+  jaffal_ref_dir:
+    kind: input
+    type: path
+    required: false
+    description: Path to JAFFAL reference directory when running RNA fusion detection.
+  skip_modification_analysis:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip directRNA modification analysis (Nanopolish + xPore/m6Anet).
+  skip_xpore:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip xPore differential RNA modification analysis.
+  skip_m6anet:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip m6Anet m6A site prediction.
+  skip_qc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip NanoPlot and FastQC read quality control.
+  skip_multiqc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip MultiQC report generation.
+  multiqc_title:
+    kind: option
+    type: string
+    required: false
+    description: Custom title for the MultiQC report.
+outputs:
+  alignments:
+    type: directory
+    glob: "minimap2/*"
+    description: Sorted and indexed minimap2 BAM alignments, samtools stats/flagstat/idxstats, and optional bigWig/bigBed tracks (or graphmap2/*).
+  variants:
+    type: directory
+    glob: "variant_calling/*"
+    description: DNA short-variant VCFs (medaka_variant/, deepvariant/, margin_pepper_deepvariant/) and structural-variant VCFs (sniffles/, cutesv/).
+  bambu:
+    type: directory
+    glob: "bambu/*"
+    description: Bambu gene/transcript count matrices (counts_gene.txt, counts_transcript.txt), extended_annotations.gtf, and DESeq2/DEXSeq outputs.
+  stringtie2:
+    type: directory
+    glob: "stringtie2/*"
+    description: StringTie2 assembled transcripts and featureCounts gene/transcript count tables (when quantification_method='stringtie2').
+  jaffal:
+    type: directory
+    glob: "jaffal/*"
+    description: JAFFAL long-read RNA fusion calls (when skip_fusion_analysis=false).
+  rna_modifications:
+    type: directory
+    glob: "rna_modifications/*"
+    description: DirectRNA modification results from nanopolish/, xpore/, and m6anet/.
+  qc:
+    type: directory
+    glob: "nanoplot/*"
+    description: NanoPlot long-read quality reports and FastQC summaries (fastqc/*).
+  multiqc:
+    type: html
+    glob: "multiqc/*/multiqc_report.html"
+    description: MultiQC aggregated quality control report.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.

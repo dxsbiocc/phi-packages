@@ -1,0 +1,232 @@
+# Agent-facing wrapper adapter for the vendored nf-core/hic v3.0.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/hic
+name: nf-core/hic
+summary: 3D genome Hi-C analysis pipeline supporting HiC-Pro and Pairtools processing, multi-resolution .cool/.mcool contact maps, distance decay, A/B compartments, TAD calling (insulation/HiCExplorer), and chromatin loop detection.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: Paired-end Hi-C samplesheet CSV (columns sample, fastq_1, fastq_2).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for hicpro/, pairtools/, contact_maps/, distance_decay/, compartments/, tads/, loops/, multiqc/, and pipeline_info/.
+  genome:
+    kind: option
+    type: string
+    required: false
+    description: Name of iGenomes reference genome (e.g., GRCh38, GRCm38).
+  fasta:
+    kind: input
+    type: file
+    required: false
+    description: Path to reference genome FASTA file when not using iGenomes.
+  bwt2_index:
+    kind: input
+    type: path
+    required: false
+    description: Pre-built Bowtie2 index directory for HiC-Pro alignment.
+  bwa_index:
+    kind: input
+    type: path
+    required: false
+    description: Pre-built BWA index directory for Pairtools alignment.
+  igenomes_ignore:
+    kind: option
+    type: boolean
+    required: false
+    description: Ignore iGenomes reference config (recommended for offline/local FASTA runs).
+  processing:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - hicpro
+      - pairtools
+    description: Core Hi-C alignment and valid-pair processing engine (default hicpro).
+  digestion:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - hindiii
+      - mboi
+      - dpnii
+      - arima
+      - arimaV2
+    description: Restriction enzyme preset for in-silico genome digestion and ligation-site trimming.
+  restriction_site:
+    kind: option
+    type: string
+    required: false
+    description: Custom restriction site motif(s) when not using a digestion preset.
+  ligation_site:
+    kind: option
+    type: string
+    required: false
+    description: Custom ligation junction motif(s) for read trimming.
+  chromosome_size:
+    kind: input
+    type: file
+    required: false
+    description: Pre-computed chromosome sizes file (chrom.sizes).
+  restriction_fragments:
+    kind: input
+    type: file
+    required: false
+    description: Pre-computed restriction fragment BED file.
+  no_digestion:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable digestion-free mode (e.g., Micro-C or DNase Hi-C).
+  min_cis_dist:
+    kind: option
+    type: integer
+    required: false
+    description: Minimum genomic distance (bp) to retain cis-interactions in digestion-free mode.
+  min_mapq:
+    kind: option
+    type: integer
+    required: false
+    description: Minimum alignment MAPQ threshold for retaining valid Hi-C read pairs (default 10).
+  bin_size:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated contact matrix bin resolutions in bp (default '1000000').
+  hicpro_maps:
+    kind: option
+    type: boolean
+    required: false
+    description: Also generate HiC-Pro raw and ICE-normalized matrix files.
+  res_zoomify:
+    kind: option
+    type: string
+    required: false
+    description: Base resolution in bp to zoomify into multi-resolution .mcool contact maps.
+  tads_caller:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated lowercase TAD caller backend(s) ('insulation', 'hicexplorer'; default 'insulation').
+  compartments_caller:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated lowercase A/B compartment caller backend(s) ('cooltools', 'calder2'; default 'cooltools').
+  res_tads:
+    kind: option
+    type: string
+    required: false
+    description: Contact matrix resolution(s) in bp used for TAD calling (must match a resolution in bin_size; default '40000').
+  res_compartments:
+    kind: option
+    type: string
+    required: false
+    description: Contact matrix resolution(s) in bp used for A/B compartment calling (must match a resolution in bin_size; default '250000').
+  loops_caller:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated lowercase chromatin loop caller backend(s) ('fithichip', 'hicexplorer'; runs FitHiChIP and/or hicDetectLoops).
+  res_loops:
+    kind: option
+    type: string
+    required: false
+    description: Contact matrix resolution in bp used for chromatin loop calling (must match a resolution in bin_size; default '5000').
+  loops_peaks:
+    kind: input
+    type: file
+    required: false
+    description: Optional 1D ChIP-seq/ATAC-seq peak BED file for FitHiChIP (if omitted, 1D anchors are inferred from valid pairs via MACS3).
+  skip_fastqc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip FastQC quality control on input FASTQ files.
+  skip_maps:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip cooler contact map generation.
+  skip_dist_decay:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip contact probability distance-decay analysis.
+  skip_tads:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip TAD calling.
+  skip_compartments:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip A/B compartment calling.
+  skip_balancing:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip KR/ICE cooler matrix balancing.
+  skip_mcool:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip multi-resolution .mcool zoomify generation.
+  skip_multiqc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip MultiQC report generation.
+  email:
+    kind: option
+    type: string
+    required: false
+    description: Email address for pipeline completion summary.
+  multiqc_title:
+    kind: option
+    type: string
+    required: false
+    description: Custom title for the MultiQC report.
+outputs:
+  contact_maps:
+    type: directory
+    glob: "contact_maps/cool/*"
+    description: Single- and multi-resolution Hi-C contact matrices (.cool and .mcool) with balancing weights.
+  hicpro_valid_pairs:
+    type: directory
+    glob: "hicpro/valid_pairs/*"
+    description: Deduplicated valid Hi-C interaction pairs and pairix indices produced by HiC-Pro.
+  pairtools_pairs:
+    type: directory
+    glob: "pairtools/*"
+    description: Parsed, sorted, and deduplicated .pairs files and QC stats produced by Pairtools.
+  compartments:
+    type: directory
+    glob: "compartments/*"
+    description: A/B compartment eigenvector tracks and sub-compartments (cooltools/CALDER2) for 3D chromatin state integration.
+  tads:
+    type: directory
+    glob: "tads/*"
+    description: Topologically associating domain (TAD) boundaries and insulation score tracks.
+  loops:
+    type: directory
+    glob: "loops/*"
+    description: Significant chromatin loops and enhancer-promoter interactions (FitHiChIP/hicDetectLoops).
+  distance_decay:
+    type: directory
+    glob: "distance_decay/*"
+    description: Genomic distance vs. contact frequency decay curves and plots.
+  multiqc:
+    type: html
+    glob: "multiqc/multiqc_report.html"
+    description: MultiQC aggregated Hi-C quality control report.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.

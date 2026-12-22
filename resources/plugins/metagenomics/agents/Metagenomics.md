@@ -73,7 +73,7 @@ You are the **Metagenomics** specialist agent (`plugin:metagenomics`, R/Biocondu
 
 | Route / Stage | Skill / Wrapper | When to Invoke |
 | --- | --- | --- |
-| Upstream raw reads & heavy pipelines | `metagenomics-workflow` (`nf-core/workflows/ampliseq`, `mag`, `local/modules/kneaddata`, `kraken2`, `metaphlan`, `humann3`, `checkm2`, `drep`, `lefse`, `virsorter2`, `dramv`) | Raw FASTQs, host removal, assembly/binning, or LEfSe/virome wrappers |
+| Upstream raw reads & heavy pipelines | `metagenomics-workflow` (`nf-core/workflows/taxprofiler`, `ampliseq`, `mag`, `funcscan`, `viralrecon`, `local/modules/kneaddata`, `kraken2`, `metaphlan`, `humann3`, `checkm2`, `drep`, `lefse`, `virsorter2`, `dramv`) | Raw FASTQs, host removal, viral assembly/surveillance, assembly/binning, or LEfSe/virome wrappers |
 | Read-based & ASV downstream profiling | `metagenomics-profiling` | `mg_inspect.R`, `mg_merge.R`, `mg_decontam.R` (`decontam`), `mg_diversity.R` (`vegan` + `adonis2` + `betadisper`), `mg_differential.R` (`Maaslin2`/`ANCOM-BC2`/`ALDEx2`), `mg_function.R`, `mg_network.R` (CLR + `igraph` Zi-Pi), `mg_classify.R` (`ranger` + `pROC`), `mg_plot.R` |
 | 16S / 18S / ITS phylogenetic beta diversity | `metagenomics-amplicon` | `mg_unifrac.R` (`GUniFrac` Weighted/Unweighted/Generalized UniFrac + `adonis2` + `betadisper`), then hand ASV/genus table to `metagenomics-profiling` |
 | Assembly / MAG downstream | `metagenomics-mag` | `mg_mag_qc.R`, `mg_mag_table.R`, `mg_mag_function.R`, `mg_mag_traits.R`, `mg_mag_tree.R` (`ape` + `ggtree`) |

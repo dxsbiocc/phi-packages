@@ -2,7 +2,7 @@
 /**
  * Static builder for the Phi Packages EDAM-typed workflow transition graph.
  *
- * Scans all 24 composite plugins under resources/plugins/ and core Nextflow
+ * Scans all composite plugins under resources/plugins/ and core Nextflow
  * wrappers under resources/wrappers/, infers canonical EDAM data types for
  * inputs and outputs, constructs directed transition edges, and writes
  * docs/catalog-graph.json.
@@ -19,7 +19,13 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 // Canonical EDAM-aligned data type vocabulary used for deterministic handoffs
 const EDAM_TYPES = {
+  ACCESSION_LIST: {
+    edam: 'data:2091',
+    label: 'Public repository accession identifiers (SRA/ENA/GEO/DDBJ/PRIDE)',
+  },
   FASTQ: { edam: 'format:1930', label: 'FASTQ sequencing reads' },
+  MS_RAW: { edam: 'format:3245', label: 'Mass spectrometry raw/peak files & SDRF metadata' },
+  WSI_IMAGE: { edam: 'format:3547', label: 'Whole-slide pathology image (DICOM/OME-TIFF/SVS)' },
   BAM: { edam: 'format:2572', label: 'BAM/CRAM aligned reads' },
   VCF: { edam: 'format:3016', label: 'VCF variant calls' },
   GDC_MAF: { edam: 'format:3016+maf', label: 'Somatic MAF mutation table' },
@@ -31,6 +37,7 @@ const EDAM_TYPES = {
   PROTEIN_FASTA: { edam: 'format:1929', label: 'Protein sequence FASTA / PDB structure' },
   GENBANK_CONSTRUCT: { edam: 'format:1936', label: 'GenBank / cloning construct' },
   CLONALITY_TABLE: { edam: 'data:3498+ccf', label: 'Somatic CCF clonality table' },
+  HLA_CALLS: { edam: 'data:2976+hla', label: 'HLA allele typing calls (Class I/II)' },
   NEOANTIGEN_TABLE: { edam: 'data:2976+neo', label: 'Prioritized neoantigen candidates' },
   KINETICS_TABLE: { edam: 'data:2024+spr', label: 'Wet-lab binding kinetics / assay table' },
   LITERATURE_BIB: { edam: 'format:2848', label: 'BibTeX / RIS / literature corpus' },
@@ -43,11 +50,12 @@ const PLUGIN_SIGNATURES = {
   'single-cell': { inputs: ['COUNTS_MATRIX', 'SINGLE_CELL_OBJ'], outputs: ['SINGLE_CELL_OBJ', 'COUNTS_MATRIX', 'DE_TABLE', 'FIGURE_ARTIFACT'] },
   'single-cell-atac': { inputs: ['SINGLE_CELL_OBJ', 'COUNTS_MATRIX'], outputs: ['SINGLE_CELL_OBJ', 'DE_TABLE', 'FIGURE_ARTIFACT'] },
   'spatial-transcriptomics': { inputs: ['SINGLE_CELL_OBJ', 'COUNTS_MATRIX'], outputs: ['SINGLE_CELL_OBJ', 'DE_TABLE', 'FIGURE_ARTIFACT'] },
+  'computational-pathology': { inputs: ['WSI_IMAGE', 'SINGLE_CELL_OBJ'], outputs: ['SINGLE_CELL_OBJ', 'CLINICAL_TABLE', 'FIGURE_ARTIFACT'] },
   'chromatin-profiling': { inputs: ['BAM', 'COUNTS_MATRIX'], outputs: ['COUNTS_MATRIX', 'DE_TABLE', 'FIGURE_ARTIFACT'] },
   'methylation': { inputs: ['COUNTS_MATRIX'], outputs: ['DE_TABLE', 'FIGURE_ARTIFACT'] },
   'genomics': { inputs: ['VCF', 'GDC_MAF', 'BAM'], outputs: ['GDC_MAF', 'CLONALITY_TABLE', 'FIGURE_ARTIFACT'] },
   'clinical-germline': { inputs: ['VCF'], outputs: ['CLINICAL_TABLE', 'FIGURE_ARTIFACT'] },
-  'immunoinformatics': { inputs: ['CLONALITY_TABLE', 'GDC_MAF', 'VCF'], outputs: ['NEOANTIGEN_TABLE', 'FIGURE_ARTIFACT'] },
+  'immunoinformatics': { inputs: ['CLONALITY_TABLE', 'GDC_MAF', 'VCF', 'HLA_CALLS', 'NEOANTIGEN_TABLE'], outputs: ['NEOANTIGEN_TABLE', 'FIGURE_ARTIFACT'] },
   'statistical-genetics': { inputs: ['GWAS_SUMSTATS', 'VCF'], outputs: ['GWAS_SUMSTATS', 'FIGURE_ARTIFACT'] },
   'mendelian-randomization': { inputs: ['GWAS_SUMSTATS'], outputs: ['CLINICAL_TABLE', 'FIGURE_ARTIFACT'] },
   'clinical': { inputs: ['CLINICAL_TABLE', 'COUNTS_MATRIX', 'DE_TABLE'], outputs: ['CLINICAL_TABLE', 'FIGURE_ARTIFACT'] },
@@ -65,13 +73,37 @@ const PLUGIN_SIGNATURES = {
   'visualization': { inputs: ['DE_TABLE', 'CLINICAL_TABLE', 'COUNTS_MATRIX', 'GWAS_SUMSTATS'], outputs: ['FIGURE_ARTIFACT'] },
 }
 
-// Core upstream Nextflow wrapper bridges
+// Core Stage 0 data-ingestion and Stage 1 upstream Nextflow wrapper bridges
 const CORE_WRAPPERS = [
+  { id: 'wrapper:nf-core/fetchngs', kind: 'wrapper', inputs: ['ACCESSION_LIST'], outputs: ['FASTQ', 'MS_RAW'] },
+  { id: 'wrapper:local/sra-fastq-fetch', kind: 'wrapper', inputs: ['ACCESSION_LIST'], outputs: ['FASTQ'] },
   { id: 'wrapper:nf-core/rnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/smrnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/nanoseq', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['BAM', 'VCF', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/rnafusion', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['VCF', 'COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/sarek', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['BAM', 'VCF'] },
+  { id: 'wrapper:nf-core/oncoanalyser', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['BAM', 'VCF', 'CLONALITY_TABLE', 'NEOANTIGEN_TABLE'] },
+  { id: 'wrapper:nf-core/raredisease', kind: 'wrapper', inputs: ['FASTQ', 'BAM', 'VCF'], outputs: ['BAM', 'VCF'] },
+  { id: 'wrapper:nf-core/airrflow', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['CLONALITY_TABLE'] },
+  { id: 'wrapper:nf-core/hlatyping', kind: 'wrapper', inputs: ['FASTQ', 'BAM'], outputs: ['HLA_CALLS', 'CLONALITY_TABLE', 'NEOANTIGEN_TABLE'] },
+  { id: 'wrapper:nf-core/epitopeprediction', kind: 'wrapper', inputs: ['VCF', 'PROTEIN_FASTA', 'HLA_CALLS'], outputs: ['NEOANTIGEN_TABLE'] },
+  { id: 'wrapper:nf-core/crisprseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX'] },
   { id: 'wrapper:local/differential-expression', kind: 'wrapper', inputs: ['COUNTS_MATRIX'], outputs: ['DE_TABLE'] },
   { id: 'wrapper:nf-core/scrnaseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX', 'SINGLE_CELL_OBJ'] },
   { id: 'wrapper:nf-core/atacseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/chipseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/cutandrun', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/hic', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/methylseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/ampliseq', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/mag', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/funcscan', kind: 'wrapper', inputs: ['COUNTS_MATRIX', 'PROTEIN_FASTA'], outputs: ['COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/taxprofiler', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/viralrecon', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['BAM', 'VCF', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/quantms', kind: 'wrapper', inputs: ['MS_RAW'], outputs: ['COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/metaboigniter', kind: 'wrapper', inputs: ['MS_RAW'], outputs: ['COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/sopa', kind: 'wrapper', inputs: ['WSI_IMAGE', 'FASTQ'], outputs: ['SINGLE_CELL_OBJ', 'COUNTS_MATRIX'] },
+  { id: 'wrapper:local/wsi-tiling', kind: 'wrapper', inputs: ['WSI_IMAGE'], outputs: ['WSI_IMAGE'] },
 ]
 
 function yamlScalar(text, key) {

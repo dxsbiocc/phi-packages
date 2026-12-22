@@ -1,0 +1,12 @@
+flowchart LR
+  S["Samplesheet CSV (sample, fasta, optional protein/gbk/gff)"] --> A["Annotation (Pyrodigal / Prodigal / Prokka / Bakta)"]
+  A --> T["Optional Taxa (MMseqs2)"]
+  A --> ARG["ARG Screening (AMRFinderPlus / ABRicate / RGI / DeepARG / fARGene -> hAMRonization / argNorm)"]
+  A --> AMP["AMP Screening (AMPlify / ampir / Macrel / HMMER -> AMPcombi2)"]
+  A --> BGC["BGC Screening (antiSMASH / DeepBGC / GECCO / HMMsearch -> comBGC / BiG-SLiCE)"]
+  A --> CAZ["CAZyme Screening (dbCAN / CGC / Substrate)"]
+  ARG --> M["MultiQC + Summary Tables"]
+  AMP --> M
+  BGC --> M
+  CAZ --> M
+  M --> D["Downstream: plugin:metagenomics (mg_mag_traits.R)"]

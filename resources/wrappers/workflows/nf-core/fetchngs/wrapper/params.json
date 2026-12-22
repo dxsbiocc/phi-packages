@@ -1,0 +1,17 @@
+{
+  "input": null,
+  "outdir": "results/fetchngs",
+  "nf_core_pipeline": null,
+  "nf_core_rnaseq_strandedness": "auto",
+  "download_method": "ftp",
+  "extra_fastqdl_args": null,
+  "skip_download": false,
+  "sample_names": null,
+  "ena_metadata_fields": null,
+  "sample_mapping_fields": "experiment_accession,run_accession,sample_accession,experiment_alias,run_alias,sample_alias,experiment_title,sample_title,sample_description",
+  "proteomics_file_categories": "RAW",
+  "dbgap_key": null,
+  "publish_dir_mode": "copy",
+  "config_profile_name": null,
+  "config_profile_description": null
+}

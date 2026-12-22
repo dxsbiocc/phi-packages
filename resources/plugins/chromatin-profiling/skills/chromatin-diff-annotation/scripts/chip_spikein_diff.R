@@ -73,8 +73,32 @@ read_delim_safe <- function(path) {
                     check.names = FALSE, stringsAsFactors = FALSE)
 }
 
+read_metadata_safe <- function(path) {
+  if (!file.exists(path)) fail(paste0("File not found: ", path))
+  first <- readLines(path, n = 1L, warn = FALSE)
+  if (length(first) == 0L) fail(paste0("Metadata file is empty: ", path))
+  sep <- if (grepl("\t", first[[1L]], fixed = TRUE)) "\t" else ","
+  fields <- trimws(strsplit(first[[1L]], sep, fixed = TRUE)[[1L]])
+  # Auto-detect headerless 3-column nf-core/cutandrun scale-factors.csv (sample_id,group,scale_factor)
+  if (length(fields) == 3L) {
+    val3 <- suppressWarnings(as.numeric(fields[[3L]]))
+    if (is.finite(val3) && val3 > 0) {
+      df <- utils::read.table(path, header = FALSE, sep = sep, quote = "\"", comment.char = "",
+                              check.names = FALSE, stringsAsFactors = FALSE)
+      colnames(df) <- c("sample", "condition", "scale_factor")
+      info("detected headerless 3-column nf-core/cutandrun scale-factors table: ", path)
+      return(df)
+    }
+  }
+  utils::read.table(path, header = TRUE, sep = sep, quote = "\"", comment.char = "",
+                    check.names = FALSE, stringsAsFactors = FALSE)
+}
+
 cnt_df <- read_delim_safe(counts_path)
-meta_df <- read_delim_safe(metadata_path)
+meta_df <- read_metadata_safe(metadata_path)
+if (identical(spikein_mode, "scale_factor") && !(spikein_col %in% colnames(meta_df)) && ("scale_factor" %in% colnames(meta_df))) {
+  spikein_col <- "scale_factor"
+}
 
 if (ncol(cnt_df) < 3L) fail("--counts table must have peak ID column plus >= 2 sample columns.")
 if (!(sample_col %in% colnames(meta_df))) fail(paste0("sample_col not found in metadata: ", sample_col))

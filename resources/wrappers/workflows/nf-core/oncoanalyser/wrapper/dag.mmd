@@ -1,0 +1,14 @@
+flowchart TD
+    IN[CSV Samplesheet\nDNA/RNA FASTQ or BAM/CRAM] --> MODE{mode}
+    MODE -->|wgts| ALN[BWA-MEM2 / STAR\n+ Redux MarkDups]
+    MODE -->|targeted| TARG[Targeted Panel\nAlignment & Calling]
+    MODE -->|purity_estimate| PE[Wisp / Amber / Cobalt\nPurity Estimate]
+    ALN --> SOM[SAGE SNV/Indel + PAVE\nGRIPSS + ESVEE SV]
+    ALN --> CNV[AMBER + COBALT\n+ PURPLE Purity/Ploidy/CNV]
+    SOM --> LINX[LINX SV/Driver\n& Fusion Interpretation]
+    CNV --> LINX
+    LINX --> BIO[CHORD HRD + CUPPA\n+ LILAC HLA + VIRUSBreakend]
+    ALN --> RNA[Isofox WTS\nExpression & Fusions]
+    BIO --> ORANGE[ORANGE Clinical Report\n+ MultiQC]
+    RNA --> ORANGE
+    CNV --> GENOMICS[Downstream: genomics plugin\ngen_vcf2maf / gen_signatures / gen_cnv / gen_hrd_msi]

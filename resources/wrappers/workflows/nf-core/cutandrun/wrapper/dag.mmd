@@ -1,0 +1,13 @@
+flowchart TD
+  input["Samplesheet CSV (group, replicate, fastq_1, fastq_2, control)"] --> prealign["01_prealign: FastQC + TrimGalore"]
+  prealign --> align_target["02_alignment: Bowtie2 Target Alignment + Filtering/MarkDup"]
+  prealign --> align_spikein["02_alignment: Bowtie2 Spike-in Alignment"]
+  align_target --> norm["03_peak_calling: Spike-in / Library-Size Normalization -> bedGraph + BigWig"]
+  align_spikein --> norm
+  norm --> seacr["03_peak_calling: SEACR Peak Calling (IgG Control or Top-Fraction)"]
+  align_target --> macs2["03_peak_calling: Optional MACS2 Peak Calling"]
+  seacr --> consensus["03_peak_calling: Replicate Consensus Peaks + Peak QC (FRiP, Reproducibility)"]
+  macs2 --> consensus
+  norm --> reporting["04_reporting: deepTools Heatmaps/QC + IGV + MultiQC"]
+  consensus --> reporting
+  consensus --> downstream["plugin:chromatin-profiling (SEACR/MACS2 QC, Consensus, DiffBind/Spike-in Diff, Annotation, Motifs)"]

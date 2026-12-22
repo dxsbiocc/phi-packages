@@ -1,0 +1,15 @@
+flowchart TD
+  IN["Samplesheet CSV + FASTQ / fastq_dir"] --> PLAT{"platform"}
+  PLAT -->|illumina| QC["FastQC + fastp + Kraken2 host filter"]
+  QC --> VAR["Bowtie2 + iVar trim + iVar/BCFtools variants"]
+  QC --> ASM["Cutadapt + SPAdes / Unicycler / Minia de novo assembly"]
+  VAR --> CONS["Consensus FASTA + SnpEff + Mosdepth"]
+  VAR --> FREYJA["Freyja demix (wastewater/mixed)"]
+  CONS --> LIN["Pangolin + Nextclade"]
+  ASM --> ASMQC["QUAST + ABACAS + BLASTN + Bandage"]
+  PLAT -->|nanopore| ONT["ARTIC guppyplex + ARTIC minion (Clair3/Medaka)"]
+  ONT --> ONTPOST["SnpEff + Pangolin + Nextclade + Freyja + Mosdepth"]
+  LIN --> MQC["MultiQC Report"]
+  FREYJA --> MQC
+  ASMQC --> MQC
+  ONTPOST --> MQC

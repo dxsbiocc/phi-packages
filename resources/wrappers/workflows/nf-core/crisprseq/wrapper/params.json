@@ -1,0 +1,14 @@
+{
+  "input": null,
+  "outdir": "results/crisprseq",
+  "analysis": "screening",
+  "aligner": "minimap2",
+  "rra": false,
+  "mle": false,
+  "bagel2": false,
+  "drugz": false,
+  "hitselection": false,
+  "overrepresented": false,
+  "umi_clustering": false,
+  "skip_clonality": false
+}

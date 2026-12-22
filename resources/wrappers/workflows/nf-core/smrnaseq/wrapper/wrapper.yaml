@@ -1,0 +1,229 @@
+# Agent-facing wrapper adapter for the vendored nf-core/smrnaseq v3.0.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/smrnaseq
+name: nf-core/smrnaseq
+summary: Small RNA-seq & miRNA quantification pipeline supporting fastp trimming, UMI deduplication, contaminant filtering, miRBase/MirGeneDB mature/hairpin quantification (mirtop/isomiR & edgeR QC), miRTrace, and miRDeep2 novel miRNA discovery.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: CSV samplesheet of small RNA-seq reads (columns sample, fastq_1, optional fastq_2).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for mirna_quant/, mirtrace/, mirdeep2/, genome_quant/, fastp/, umi_dedup/, multiqc/, and pipeline_info/.
+  genome:
+    kind: option
+    type: string
+    required: false
+    description: Name of iGenomes reference genome (e.g., GRCh38, GRCm38).
+  fasta:
+    kind: input
+    type: file
+    required: false
+    description: Path to reference genome FASTA file when not using iGenomes.
+  bowtie_index:
+    kind: input
+    type: path
+    required: false
+    description: Pre-built Bowtie1 index directory for reference genome alignment.
+  igenomes_ignore:
+    kind: option
+    type: boolean
+    required: false
+    description: Ignore iGenomes reference config (recommended for offline/local FASTA runs).
+  mirtrace_species:
+    kind: option
+    type: string
+    required: false
+    description: Three-letter species code for miRBase & miRTrace (e.g., hsa, mmu, rno).
+  mirgenedb:
+    kind: option
+    type: boolean
+    required: false
+    description: Use MirGeneDB instead of miRBase as the miRNA reference database.
+  mirgenedb_species:
+    kind: option
+    type: string
+    required: false
+    description: Species code when using MirGeneDB (e.g., hsa, mmu).
+  mirna_species:
+    kind: option
+    type: string
+    required: false
+    description: Override species prefix for filtering mature/hairpin miRNA FASTA entries.
+  mature:
+    kind: input
+    type: file
+    required: false
+    description: Path to mature miRNA FASTA file (miRBase format).
+  hairpin:
+    kind: input
+    type: file
+    required: false
+    description: Path to precursor hairpin miRNA FASTA file (miRBase format).
+  mirna_gtf:
+    kind: input
+    type: file
+    required: false
+    description: Path to miRNA GFF/GTF annotation file for mirtop/isomiR quantification.
+  trim_fastq:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable fastp adapter and quality trimming (default true).
+  three_prime_adapter:
+    kind: option
+    type: string
+    required: false
+    description: 3-prime sequencing adapter sequence to trim (default Illumina TruSeq AGATCGGAAGAGCACACGTCTGAACTCCAGTCA).
+  fastp_min_length:
+    kind: option
+    type: integer
+    required: false
+    description: Minimum trimmed read length retained by fastp (default 17).
+  fastp_max_length:
+    kind: option
+    type: integer
+    required: false
+    description: Maximum trimmed read length retained by fastp (default 100).
+  clip_r1:
+    kind: option
+    type: integer
+    required: false
+    description: Number of bases to clip from the 5-prime end of R1.
+  three_prime_clip_r1:
+    kind: option
+    type: integer
+    required: false
+    description: Number of bases to clip from the 3-prime end of R1.
+  with_umi:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable UMI extraction and deduplication (e.g., QIAseq / NEXTFLEX protocols).
+  umi_extract_tool:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - umitools
+      - chelae
+    description: UMI extraction tool (default chelae).
+  umi_dedup_method:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - umicollapse
+      - fgumi
+    description: UMI deduplication engine (default umicollapse).
+  umi_dedup_strategy:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - identity
+      - adjacency
+      - edit
+    description: UMI clustering strategy for deduplication (default identity).
+  umitools_bc_pattern:
+    kind: option
+    type: string
+    required: false
+    description: UMI-tools barcode/UMI pattern when umi_extract_tool is umitools.
+  chelae_read_structure:
+    kind: option
+    type: string
+    required: false
+    description: Read structure specification when umi_extract_tool is chelae.
+  filter_contamination:
+    kind: option
+    type: boolean
+    required: false
+    description: Filter non-miRNA contaminants (rRNA, tRNA, cDNA, ncRNA, piRNA) prior to quantification.
+  rrna:
+    kind: input
+    type: file
+    required: false
+    description: Path to rRNA FASTA for contamination filtering.
+  trna:
+    kind: input
+    type: file
+    required: false
+    description: Path to tRNA FASTA for contamination filtering.
+  skip_fastqc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip FastQC quality control.
+  skip_fastp:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip fastp trimming.
+  skip_mirdeep:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip miRDeep2 novel miRNA discovery.
+  skip_mirtop:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip mirtop isomiR annotation and collapsed count matrix generation.
+  skip_multiqc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip MultiQC report generation.
+  save_intermediates:
+    kind: option
+    type: boolean
+    required: false
+    description: Save intermediate BAMs, FastQC, and reference files to outdir.
+  email:
+    kind: option
+    type: string
+    required: false
+    description: Email address for pipeline completion summary.
+  multiqc_title:
+    kind: option
+    type: string
+    required: false
+    description: Custom title for the MultiQC report.
+outputs:
+  mirna_quant:
+    type: directory
+    glob: "mirna_quant/*"
+    description: Mature/hairpin miRNA count matrices, edgeR QC (mirna_quant/edger_qc/), and mirtop isomiR tables (mirna_quant/mirtop/) consumable by plugin:bulk-rna-seq.
+  mirtop:
+    type: directory
+    glob: "mirna_quant/mirtop/*"
+    description: Standardized mirtop isomiR GFF3 files and collapsed miRNA/isomiR count matrices.
+  edger_qc:
+    type: directory
+    glob: "mirna_quant/edger_qc/*"
+    description: Normalized CPM/TMM matrices, MDS plots, and library-size QC tables generated by edgeR.
+  mirtrace:
+    type: directory
+    glob: "mirtrace/*"
+    description: Per-sample miRTrace small RNA complexity, read-length distribution, and contamination QC reports.
+  mirdeep2:
+    type: directory
+    glob: "mirdeep2/*"
+    description: Novel miRNA predictions, scores, and cross-sample consensus tables from miRDeep2.
+  genome_quant:
+    type: directory
+    glob: "genome_quant/bam/*"
+    description: Genome-aligned small RNA BAM alignment stats (and BAMs when save_intermediates is enabled).
+  multiqc:
+    type: html
+    glob: "multiqc/multiqc_report.html"
+    description: MultiQC aggregated small RNA-seq quality control report.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, provenance, and software versions.

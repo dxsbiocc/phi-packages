@@ -228,7 +228,7 @@ if (isTRUE(opts$run_rarefaction) && is_counts) {
   step_sz <- max(100L, floor(min(colSums(round(pmax(mat, 0)))) / 20L))
   vegan::rarecurve(t(round(pmax(mat, 0))), step = step_sz, label = ncol(mat) <= 25L,
                    col = PHI_PALETTE, main = "Sequencing Depth Rarefaction Curves (Diagnostic Only)")
-  dev.off()
+  invisible(dev.off())
   artifacts$rarefaction_png <- write_artifact(rare_png, tool = "mg_diversity.R",
                                               title = "Rarefaction Curves (Depth Diagnostic)", inputs = opts$input)
 }

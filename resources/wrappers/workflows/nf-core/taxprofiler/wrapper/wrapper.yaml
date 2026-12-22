@@ -1,0 +1,261 @@
+# Agent-facing wrapper adapter for the vendored nf-core/taxprofiler v2.0.1 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/taxprofiler
+name: nf-core/taxprofiler
+summary: Multi-classifier shotgun metagenomic taxonomic profiling (short and long reads) with QC, host removal, run merging, 14 profilers (Kraken2/Bracken, MetaPhlAn, mOTUs, Sylph, Kaiju, Centrifuge, DIAMOND, KMCP, Ganon, Melon, MetaCache), and TaxPasta standardization.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: Samplesheet CSV (sample,run_accession,instrument_platform,fastq_1,fastq_2,fasta) describing shotgun reads or assemblies.
+  databases:
+    kind: input
+    type: csv
+    required: true
+    description: Database sheet CSV (tool,db_name,db_params,db_type,db_path) mapping enabled profilers to local database directories or archives.
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for QC, profiler reports, standardized TaxPasta tables, Krona plots, and MultiQC report.
+  skip_preprocessing_qc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip FastQC/Falco raw read quality control checks.
+  preprocessing_qc_tool:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - fastqc
+      - falco
+    description: Tool used for raw and preprocessed read quality control.
+  perform_shortread_qc:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable short-read adapter trimming and quality filtering.
+  shortread_qc_tool:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - fastp
+      - adapterremoval
+    description: Short-read adapter trimming and quality filtering tool.
+  shortread_qc_mergepairs:
+    kind: option
+    type: boolean
+    required: false
+    description: Merge overlapping paired-end short reads during preprocessing.
+  perform_shortread_complexityfilter:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable low-complexity sequence filtering on short reads.
+  shortread_complexityfilter_tool:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - bbduk
+      - prinseqplusplus
+      - fastp
+    description: Low-complexity filtering tool for short reads.
+  perform_longread_qc:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable long-read adapter trimming and length/quality filtering.
+  longread_adapterremoval_tool:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - porechop
+      - porechop_abi
+    description: Long-read adapter trimming tool.
+  longread_filter_tool:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - filtlong
+      - nanoq
+    description: Long-read quality and length filtering tool.
+  perform_shortread_hostremoval:
+    kind: option
+    type: boolean
+    required: false
+    description: Remove host-derived short reads via Bowtie2 alignment against hostremoval_reference.
+  perform_longread_hostremoval:
+    kind: option
+    type: boolean
+    required: false
+    description: Remove host-derived long reads via Minimap2 alignment against hostremoval_reference.
+  hostremoval_reference:
+    kind: input
+    type: fasta
+    required: false
+    description: Host reference genome FASTA required when short- or long-read host removal is enabled.
+  perform_runmerging:
+    kind: option
+    type: boolean
+    required: false
+    description: Concatenate multiple sequencing runs sharing the same sample identifier before profiling.
+  save_analysis_ready_fastqs:
+    kind: option
+    type: boolean
+    required: false
+    description: Publish final preprocessed, host-depleted, run-merged FASTQ files sent into taxonomic profilers.
+  run_kraken2:
+    kind: option
+    type: boolean
+    required: false
+    description: Run Kraken2 k-mer taxonomic classification (required if run_bracken is enabled).
+  run_bracken:
+    kind: option
+    type: boolean
+    required: false
+    description: Run Bracken Bayesian abundance re-estimation on Kraken2 reports (requires run_kraken2=true).
+  run_krakenuniq:
+    kind: option
+    type: boolean
+    required: false
+    description: Run KrakenUniq unique k-mer count taxonomic classification.
+  run_metaphlan:
+    kind: option
+    type: boolean
+    required: false
+    description: Run MetaPhlAn clade-specific marker gene taxonomic profiling.
+  run_motus:
+    kind: option
+    type: boolean
+    required: false
+    description: Run mOTUs universal single-copy marker gene profiling (supports short and long reads).
+  run_sylph:
+    kind: option
+    type: boolean
+    required: false
+    description: Run Sylph ultrafast ANI/containment metagenomic profiling.
+  sylph_taxonomy:
+    kind: input
+    type: file
+    required: false
+    description: Optional taxonomy metadata mapping file for Sylph-tax integration.
+  run_kaiju:
+    kind: option
+    type: boolean
+    required: false
+    description: Run Kaiju translated protein-level taxonomic classification.
+  run_centrifuge:
+    kind: option
+    type: boolean
+    required: false
+    description: Run Centrifuge FM-index taxonomic classification.
+  run_diamond:
+    kind: option
+    type: boolean
+    required: false
+    description: Run DIAMOND translated protein alignment taxonomic classification.
+  run_kmcp:
+    kind: option
+    type: boolean
+    required: false
+    description: Run KMCP k-mer pseudo-mapping taxonomic profiling.
+  run_ganon:
+    kind: option
+    type: boolean
+    required: false
+    description: Run Ganon interleaved Bloom filter taxonomic profiling.
+  run_malt:
+    kind: option
+    type: boolean
+    required: false
+    description: Run MALT alignment-based taxonomic classification (common in ancient DNA / paleometagenomics).
+  run_melon:
+    kind: option
+    type: boolean
+    required: false
+    description: Run Melon long-read marker-gene taxonomic profiling.
+  melon_k2_db:
+    kind: input
+    type: path
+    required: false
+    description: Optional Kraken2 database directory used for Melon pre-filtering.
+  run_metacache:
+    kind: option
+    type: boolean
+    required: false
+    description: Run MetaCache minhash/locality-sensitive taxonomic classification.
+  run_profile_standardisation:
+    kind: option
+    type: boolean
+    required: false
+    description: Standardize and merge multi-sample profiler outputs into unified tables via TaxPasta.
+  standardisation_taxpasta_format:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - tsv
+      - csv
+      - arrow
+      - parquet
+      - biom
+    description: Output table format emitted by TaxPasta when run_profile_standardisation is enabled.
+  taxpasta_taxonomy_dir:
+    kind: input
+    type: path
+    required: false
+    description: Directory containing NCBI taxonomy dump files (nodes.dmp, names.dmp) required when taxpasta_add_* flags are enabled.
+  taxpasta_add_name:
+    kind: option
+    type: boolean
+    required: false
+    description: Add taxon scientific name column to standardized TaxPasta tables (requires taxpasta_taxonomy_dir).
+  taxpasta_add_rank:
+    kind: option
+    type: boolean
+    required: false
+    description: Add taxonomic rank column to standardized TaxPasta tables (requires taxpasta_taxonomy_dir).
+  taxpasta_add_lineage:
+    kind: option
+    type: boolean
+    required: false
+    description: Add full taxonomic lineage column to standardized TaxPasta tables (requires taxpasta_taxonomy_dir).
+  run_krona:
+    kind: option
+    type: boolean
+    required: false
+    description: Generate interactive Krona HTML taxonomic hierarchy charts for supported profilers.
+  multiqc_config:
+    kind: input
+    type: file
+    required: false
+    description: Optional custom MultiQC configuration YAML (e.g. sample name mappings from nf-core/fetchngs).
+  publish_dir_mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - symlink
+      - rellink
+      - link
+      - copy
+      - copyNoFollow
+      - move
+    description: Nextflow publishDir mode for pipeline results.
+outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
+  taxpasta_dir:
+    type: directory
+    path: ${outdir}/taxpasta
+  multiqc_dir:
+    type: directory
+    path: ${outdir}/multiqc

@@ -2,10 +2,11 @@
 name: proteomics-workflow
 description: >-
   Orchestrate end-to-end downstream quantitative MS proteomics and PTM/
-  phosphoproteomics workflows in Python (phi:base@1): triage raw MS files
-  (.raw/.d/.mzML) vs MaxQuant/DIA-NN/FragPipe/Spectronaut peptide, protein, and
-  PTM tables, enforce contaminant/scale/imputation/background gates, and route
-  to proteomics-preprocess, proteomics-de-ptm, and proteomics-enrichment-network.
+  phosphoproteomics workflows in Python (phi:base@1): triage PRIDE accessions
+  (PXD*) and raw MS files (.raw/.d/.mzML) vs MaxQuant/DIA-NN/FragPipe/
+  Spectronaut peptide, protein, and PTM tables, enforce contaminant/scale/
+  imputation/background gates, and route to proteomics-preprocess,
+  proteomics-de-ptm, and proteomics-enrichment-network.
 phi:
   attachTo:
     - Proteomics
@@ -19,7 +20,8 @@ You orchestrate downstream quantitative MS-based proteomics and PTM/phosphoprote
 
 | Starting Input | Stage / Target | Action |
 | --- | --- | --- |
-| Raw MS spectra (`.raw`, `.d`, `.wiff`, `.mzML`) | Upstream wrapper / search engine | Run `nf-core/quantms`, DIA-NN, MaxQuant, FragPipe, or Spectronaut upstream first (spectrum searching and peptide FDR scoring are out of scope here). |
+| Public PRIDE accession (`PXD*`, e.g. `PXD000001`) | `nf-core/workflows/fetchngs` → `nf-core/workflows/quantms` | Fetch PRIDE project metadata, SDRF experimental design (`.sdrf.tsv`), and `RAW`/`PEAK` files via `nf-core/workflows/fetchngs` (`proteomics_file_categories: "RAW"`), then pass the SDRF + FASTA database to `nf-core/workflows/quantms` (or local DIA-NN/FragPipe/MaxQuant). |
+| Raw MS spectra (`.raw`, `.d`, `.wiff`, `.mzML`) | Upstream wrapper / search engine | Run `nf-core/workflows/quantms`, DIA-NN, MaxQuant, FragPipe, or Spectronaut upstream first (spectrum searching and peptide FDR scoring are out of scope here). |
 | Peptide / precursor table (DIA-NN `pr_matrix`, MaxQuant `peptides.txt`, FragPipe `combined_peptide`, generic) | `proteomics-preprocess` (`prot_rollup.R` → `prot_qc_impute.R`) | Roll up peptides to log2 protein abundances (`rrollup`/`top3`/`median`/`sum` with `unique_only` or `razor` assignment), then normalize, impute, and QC. |
 | Protein-group table (MaxQuant `proteinGroups.txt`, DIA-NN `pg_matrix`, FragPipe `combined_protein`, Spectronaut, generic) | `proteomics-preprocess` (`prot_inspect.R` → `prot_qc_impute.R`) | Audit export format, contaminants/decoys, raw vs log2 scale, missingness, and batch-condition collinearity → filter contaminants, log2-transform, normalize (`median`/`quantile`), impute (`minprob`/`knn`/`none`), optional ComBat batch correction, and PCA/QC. |
 | Normalized log2 protein matrix + metadata | `proteomics-de-ptm` (`prot_de.R`) | Run Smyth empirical-Bayes moderated t-test / linear model (supporting `--covariates` and `--paired_col`), Welch t-test, or Mann-Whitney U with BH FDR, volcano, and MA plots. |
@@ -29,7 +31,7 @@ You orchestrate downstream quantitative MS-based proteomics and PTM/phosphoprote
 # Honest Scope Boundaries (Out-of-Scope Gaps)
 
 Report these boundaries honestly rather than improvising workarounds:
-- **Raw MS spectrum search & FDR**: `.raw`, `.d`, `.wiff`, `.mzML` identification, decoy scoring, PTM site localization probability (e.g., PhosphoRS/PTMProphet), and LFQ/TMT/DIA quantification belong upstream (`nf-core/quantms`, DIA-NN, MaxQuant, FragPipe, Spectronaut).
+- **Raw MS spectrum search & FDR**: `.raw`, `.d`, `.wiff`, `.mzML` identification, decoy scoring, PTM site localization probability (e.g., PhosphoRS/PTMProphet), and LFQ/TMT/DIA quantification belong upstream (`nf-core/workflows/quantms`, DIA-NN, MaxQuant, FragPipe, Spectronaut). When starting from a PRIDE `PXD*` accession, `nf-core/workflows/fetchngs` v2.0.0 downloads `proteomics/files/<PXD>/` + `.sdrf.tsv` (`skip_download: true` previews `<PXD>.files.json` first), which feeds `nf-core/workflows/quantms` (`input: "<PXD>.sdrf.tsv"`).
 - **TMT reporter-ion interference / IRS bridge normalization**: Standard log2 TMT protein tables work cleanly through `prot_qc_impute.R` (`--imputation knn` and optional `--batch_col` ComBat), but MS3 notch-isolation / bridge-channel internal reference scaling (IRS) is not built in.
 - **No bundled commercial databases**: MSigDB GMT files and OmniPath enzyme-substrate tables are not bundled offline; use user-supplied files or fetch on demand via `prot_fetch_db.R` after user consent.
 - **Structural / PPI databases**: `prot_network.R` builds data-driven co-abundance correlation networks, not physical STRING/BioGRID protein-protein interaction lookups.

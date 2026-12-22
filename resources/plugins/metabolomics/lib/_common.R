@@ -250,11 +250,21 @@ parse_cli_args <- function(option_specs, description = "", raw_args = commandArg
 
 read_table_auto <- function(path) {
   if (!file.exists(path)) fail(paste("Input file not found:", path))
+  hdr <- tryCatch(
+    colnames(data.table::fread(path, nrows = 0L, data.table = FALSE, check.names = FALSE)),
+    error = function(e) character(0)
+  )
+  id_force <- hdr[tolower(trimws(hdr)) %in% c(
+    "id", "feature_id", "feature_ids", "consensus_uid",
+    "row id", "alignment id", "peak_id", "feature"
+  )]
+  col_classes <- if (length(id_force) > 0L) list(character = id_force) else NULL
   df <- tryCatch(
     data.table::fread(
       path,
       data.table = FALSE,
       check.names = FALSE,
+      colClasses = col_classes,
       na.strings = c("", "NA", "NaN", "null", "NULL", "N/A")
     ),
     error = function(e) fail(paste("Failed to read table", path, ":", conditionMessage(e)))
@@ -269,13 +279,13 @@ write_tsv_utf8 <- function(df, path) {
 }
 
 .META_COL_PATTERNS <- c(
-  "^feature(_?id)?$", "^id$", "^row\\s*id$", "^alignment\\s*id$", "^peak(_?id)?$",
+  "^feature(_?ids?)?$", "^id$", "^row\\s*id$", "^alignment\\s*id$", "^peak(_?id)?$",
   "^name$", "^metabolite(_?name)?$", "^compound(_?name)?$", "^lipid(_?name)?$",
   "^mz$", "^m/z$", "^mzmed$", "^mzmin$", "^mzmax$", "^row\\s*m/z$", "^average\\s*mz$",
   "^precursor\\s*mz$", "^neutral_mass$", "^exact_mass$",
   "^rt$", "^rtmed$", "^rtmin$", "^rtmax$", "^row\\s*retention\\s*time$",
   "^average\\s*rt.*", "^retention_?time.*", "^ri$", "^ccs$",
-  "^adduct.*", "^ion_?mode$", "^polarity$", "^charge$", "^formula$",
+  "^adduct.*", "^ion_?mode$", "^polarity$", "^charge$", "^quality$", "^formula$",
   "^inchikey$", "^inchi$", "^smiles$", "^ontology$", "^class$", "^subclass$",
   "^lipid_?class$", "^superclass$", "^hmdb.*$", "^kegg.*$", "^chebi.*$", "^pubchem.*$",
   "^isotopes?$", "^pcgroup$", "^pseudospectrum.*$", "^cluster.*$", "^group_?id$",
@@ -297,6 +307,7 @@ write_tsv_utf8 <- function(df, path) {
 
 infer_feature_format <- function(cols) {
   lc <- tolower(trimws(cols))
+  if (all(c("rt", "mz", "charge", "quality", "feature_ids") %in% lc)) return("metaboigniter")
   if (any(grepl("^row\\s*m/z$", lc)) || any(grepl("peak\\s*area$", lc))) return("mzmine")
   if (any(grepl("^alignment\\s*id$", lc)) || any(grepl("^average\\s*mz$", lc))) return("msdial")
   if (all(c("mzmed", "rtmed") %in% lc)) return("xcms")
@@ -355,9 +366,13 @@ read_feature_table <- function(path, allow_no_samples = FALSE) {
     }
   }
 
-  # Clean MZmine " Peak area" / " Peak height" suffixes from sample names if present
+  # Clean MZmine " Peak area" / " Peak height" and OpenMS/mzML path prefixes & suffixes from sample names
   clean_sample_names <- sub("\\s+Peak\\s+(area|height)$", "", sample_cols, ignore.case = TRUE)
-  clean_sample_names <- sub("\\.(mzML|mzXML|cdf|raw)$", "", clean_sample_names, ignore.case = TRUE)
+  is_ms_file <- grepl("\\.(mzML|mzXML|cdf|raw|featureXML|consensusXML)$", clean_sample_names, ignore.case = TRUE)
+  if (any(is_ms_file)) {
+    clean_sample_names[is_ms_file] <- basename(clean_sample_names[is_ms_file])
+  }
+  clean_sample_names <- sub("\\.(mzML|mzXML|cdf|raw|featureXML|consensusXML)$", "", clean_sample_names, ignore.case = TRUE)
 
   if (length(sample_cols) == 0L) {
     if (!isTRUE(allow_no_samples)) {

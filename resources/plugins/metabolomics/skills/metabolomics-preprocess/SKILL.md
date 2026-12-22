@@ -55,7 +55,8 @@ Verify `feature_table.tsv`, `feature_definitions.tsv`, `xcms_object.rds`, and (w
 ## `mb_inspect.R`
 
 ### When to Use
-- Always run first on unfamiliar feature tables or project directories to detect vendor format (`xcms`, `mzmine`, `msdial`, `metaboanalyst`, `generic`), sample alignment, QC/blank counts, RT unit (`seconds` vs `minutes`), missingness (`NA` + `0`), and whether intensities are already log-transformed.
+- Always run first on unfamiliar feature tables or project directories to detect vendor format (`metaboigniter`, `xcms`, `mzmine`, `msdial`, `metaboanalyst`, `generic`), sample alignment, QC/blank counts, RT unit (`seconds` vs `minutes`), missingness (`NA` + `0`), and whether intensities are already log-transformed.
+- **Upstream OpenMS Nextflow pipeline (`nf-core/workflows/metaboigniter` v2.1.0)**: When scaling raw `mzML` processing across large cohorts, requiring OpenMS targeted gap-filling (`requantification: true`, enabled by default), or running MS2Query/SIRIUS identification (`identification: true`), run `nf-core/workflows/metaboigniter` (`samplesheet.csv`: `sample,type,level,msfile` with `level` in `MS1|MS2|MS12`; run positive and negative ionization polarities separately, set `skip_centroiding: false` for profile-mode `.mzML`, and note `run_sirius: true` requires a valid SIRIUS account/license) first and pass `TABLE_OUTPUT/output_quantification_*.tsv` (or `*_gapfilled.tsv`) directly to `mb_inspect.R`. `read_feature_table` natively recognizes `metaboigniter` columns (`id`, `RT`, `mz`, `charge`, `quality`, `adduct`, `feature_ids`) and strips `.mzML`/`.featureXML` suffixes from sample columns.
 
 ### How to Use
 ```bash

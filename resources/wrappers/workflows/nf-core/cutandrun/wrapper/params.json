@@ -1,0 +1,12 @@
+{
+  "input": "./samplesheet.csv",
+  "outdir": "./results",
+  "genome": "GRCh38",
+  "normalisation_mode": "CPM",
+  "peakcaller": "seacr",
+  "use_control": true,
+  "seacr_norm": "norm",
+  "seacr_stringent": "stringent",
+  "consensus_peak_mode": "group",
+  "replicate_threshold": 1.0
+}

@@ -3,6 +3,7 @@ dist/
 !resources/wrappers/modules/**/dist/
 !resources/wrappers/modules/**/dist/**
 .codegraph/
+.omx/
 /.mag-testdata/
 /.scrnaseq-testdata/
 .DS_Store

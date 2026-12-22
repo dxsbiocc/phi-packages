@@ -1,0 +1,249 @@
+# Agent-facing wrapper adapter for the vendored nf-core/viralrecon v3.0.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/viralrecon
+name: nf-core/viralrecon
+summary: Viral genome assembly, reference-based variant calling (iVar/BCFtools/ARTIC), consensus reconstruction, de novo assembly (SPAdes/Unicycler/Minia), SnpEff annotation, and lineage/wastewater surveillance (Pangolin, Nextclade, Freyja) for Illumina (amplicon/metagenomic) and Oxford Nanopore sequencing.
+params:
+  input:
+    kind: input
+    type: csv
+    required: false
+    description: CSV samplesheet. Required for Illumina (columns sample,fastq_1,fastq_2); optional for Nanopore (columns sample,barcode where barcode MUST be an integer such as 1 -> barcode01, paired with --fastq_dir).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for variants/, assembly/, artic_minion/, kraken2/, multiqc/, and pipeline_info/.
+  platform:
+    kind: option
+    type: string
+    required: true
+    description: Sequencing platform ('illumina' or 'nanopore'; required by nf-core/viralrecon).
+    enum:
+      - illumina
+      - nanopore
+  protocol:
+    kind: option
+    type: string
+    required: false
+    description: Library preparation protocol ('amplicon' or 'metagenomic' for Illumina; 'amplicon' for Nanopore).
+    enum:
+      - amplicon
+      - metagenomic
+  genome:
+    kind: input
+    type: string
+    required: false
+    description: Pre-configured viral reference genome key (e.g. 'MN908947.3' for SARS-CoV-2).
+  fasta:
+    kind: input
+    type: fasta
+    required: false
+    description: Path to custom viral reference genome FASTA file (alternative to --genome).
+  gff:
+    kind: input
+    type: gff
+    required: false
+    description: Path to viral reference genome GFF annotation file for SnpEff / iVar annotation.
+  primer_set:
+    kind: option
+    type: string
+    required: false
+    description: Named amplicon primer scheme (e.g. 'artic', 'midnight', 'varSkip') when protocol=amplicon.
+  primer_set_version:
+    kind: option
+    type: number
+    required: false
+    description: Version of the named amplicon primer scheme (e.g. 3, 4, 4.1, 5.3.2).
+  primer_bed:
+    kind: input
+    type: bed
+    required: false
+    description: Custom amplicon primer BED file (alternative to --primer_set / --primer_set_version).
+  primer_fasta:
+    kind: input
+    type: fasta
+    required: false
+    description: Custom amplicon primer FASTA file for Cutadapt trimming before de novo assembly.
+  variant_caller:
+    kind: option
+    type: string
+    required: false
+    description: Illumina variant caller ('ivar' or 'bcftools'; default 'ivar' for amplicon, 'bcftools' for metagenomic).
+    enum:
+      - ivar
+      - bcftools
+  consensus_caller:
+    kind: option
+    type: string
+    required: false
+    description: Illumina consensus sequence caller ('bcftools' or 'ivar'; default 'bcftools').
+    enum:
+      - bcftools
+      - ivar
+  assemblers:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated Illumina de novo assemblers to run (e.g. 'spades', 'unicycler', 'minia'; default 'spades').
+  spades_mode:
+    kind: option
+    type: string
+    required: false
+    description: SPAdes assembly mode ('rnaviral', 'corona', 'metaviral', 'meta', 'metaplasmid', 'plasmid', 'isolate', 'rna', or 'bio'; default 'rnaviral').
+    enum:
+      - rnaviral
+      - corona
+      - metaviral
+      - meta
+      - metaplasmid
+      - plasmid
+      - isolate
+      - rna
+      - bio
+  kraken2_variants_host_filter:
+    kind: option
+    type: boolean
+    required: false
+    description: Remove host reads via Kraken2 before Illumina variant calling (default false).
+  kraken2_assembly_host_filter:
+    kind: option
+    type: boolean
+    required: false
+    description: Remove host reads via Kraken2 before Illumina de novo assembly (default true).
+  kraken2_db:
+    kind: input
+    type: path
+    required: false
+    description: Local directory or .tar.gz archive for Kraken2 host-depletion database (overrides default remote S3 kraken2_human.tar.gz for offline runs).
+  fastq_dir:
+    kind: input
+    type: path
+    required: false
+    description: Path to Nanopore demultiplexed FASTQ pass directory (required when platform=nanopore).
+  sequencing_summary:
+    kind: input
+    type: tsv
+    required: false
+    description: Path to Nanopore Guppy/Dorado sequencing_summary.txt for pycoQC.
+  artic_minion_model:
+    kind: option
+    type: string
+    required: false
+    description: Clair3 / Medaka model name for Nanopore ARTIC minion variant calling.
+  artic_minion_model_dir:
+    kind: input
+    type: path
+    required: false
+    description: Local directory containing custom/offline Clair3 or Medaka models for Nanopore ARTIC minion.
+  nextclade_dataset:
+    kind: input
+    type: path
+    required: false
+    description: Local Nextclade dataset directory or .tar.gz archive for offline runs or non-SARS-CoV-2 pathogens.
+  nextclade_dataset_name:
+    kind: option
+    type: string
+    required: false
+    description: Nextclade dataset name (e.g. 'sars-cov-2', 'MPXV', 'rsv_a') when fetching online.
+  nextclade_dataset_tag:
+    kind: option
+    type: string
+    required: false
+    description: Specific Nextclade dataset version tag for reproducible clade calling.
+  freyja_barcodes:
+    kind: input
+    type: csv
+    required: false
+    description: Local Freyja usher_barcodes.csv for offline wastewater lineage demixing.
+  freyja_lineages:
+    kind: input
+    type: yaml
+    required: false
+    description: Local Freyja curated_lineages.json/yaml metadata for offline demixing.
+  skip_freyja_boot:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip Freyja bootstrap resampling to speed up surveillance runs (default false).
+  skip_variants:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip Illumina reference-based variant calling branch (default false).
+  skip_consensus:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip consensus sequence generation and lineage assignment (default false).
+  skip_assembly:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip Illumina de novo assembly branch (default false).
+  skip_snpeff:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip SnpEff variant functional annotation (default false).
+  skip_pangolin:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip Pangolin SARS-CoV-2 lineage assignment (default false).
+  skip_nextclade:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip Nextclade clade and mutation calling (default false).
+  skip_freyja:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip Freyja wastewater/mixed-sample lineage demixing (default false).
+  skip_multiqc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip MultiQC summary report generation (default false).
+outputs:
+  alignments:
+    type: directory
+    glob: "{variants/bowtie2,artic_minion}/*.bam"
+    description: Reference-aligned viral BAM files (Illumina Bowtie2 under variants/bowtie2/ or Nanopore ARTIC under artic_minion/).
+  variants_vcf:
+    type: directory
+    glob: "{variants/ivar,variants/bcftools,artic_minion}/*.vcf.gz"
+    description: Called and filtered viral variant VCF files (iVar, BCFtools, or ARTIC minion).
+  snpeff_annotations:
+    type: directory
+    glob: "{variants/*/snpeff,artic_minion/snpeff}/*"
+    description: SnpEff annotated VCFs, summary HTML/CSV reports, and variant long tables.
+  consensus_fasta:
+    type: directory
+    glob: "{variants/*/consensus/*,artic_minion}/*.{fa,fasta}"
+    description: Reconstructed viral consensus genome FASTA sequences.
+  lineage_reports:
+    type: directory
+    glob: "{variants/*/consensus/*/{pangolin,nextclade},artic_minion/{pangolin,nextclade}}/*"
+    description: Pangolin and Nextclade lineage/clade assignment tables.
+  freyja_demix:
+    type: directory
+    glob: "{variants/freyja,artic_minion/freyja}/**/*"
+    description: Freyja variant frequencies, lineage demixing proportions, and bootstrap summaries for mixed/wastewater samples.
+  de_novo_assemblies:
+    type: directory
+    glob: "assembly/{spades/*,unicycler,minia}/*"
+    description: Illumina de novo viral contigs, QUAST metrics, ABACAS scaffolding, BLASTN hits, and Bandage/PlasmidID plots.
+  kraken2_reports:
+    type: directory
+    glob: "kraken2/*"
+    description: Kraken2 host-depletion and taxonomic classification reports (Illumina).
+  multiqc:
+    type: html
+    glob: "multiqc/multiqc_report.html"
+    description: MultiQC summary report aggregating read QC, alignment depth, coverage, variants, consensus, and lineage metrics.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.

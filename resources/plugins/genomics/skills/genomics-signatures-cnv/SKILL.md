@@ -87,8 +87,8 @@ Verify `median_fga`, `top_altered_chromosomes`, `group_comparison`, and `cnv-fga
 ## `gen_hrd_msi.R`
 
 ### When to Use
-- Run on allele-specific autosomal CNV segments (`nMajor`/`nMinor` or `total_cn`/`minor_cn` from ASCAT, Sequenza, FACETS, or PURPLE) to compute scarHRD/Marquard `HRD-LOH`, `TAI`, `LST`, and `hrd_sum` (default clinical cutoff `42`) on `hg38` or `hg19`.
-- Combine with `--msi_table` (MSIsensor-pro or Mantis `%` unstable sites, default cutoff `3.5`) or `--maf` (indel/frameshift surrogate proxy) to stratify `HRD_pos_MSS`, `MSI_H`, and `HR_proficient_MSS`.
+- Run on allele-specific autosomal CNV segments (`nMajor`/`nMinor` or `total_cn`/`minor_cn` from ASCAT, Sequenza, FACETS, or `nf-core/workflows/oncoanalyser` PURPLE `<group_id>/purple/<tumor_id>.purple.cnv.somatic.tsv` after mapping `copyNumber`/`minorAlleleCopyNumber` to `total_cn`/`minor_cn`) to compute scarHRD/Marquard `HRD-LOH`, `TAI`, `LST`, and `hrd_sum` (default clinical cutoff `42`) on `hg38` or `hg19`.
+- Combine with `--msi_table` (MSIsensor-pro, Mantis, or PURPLE `<tumor_id>.purple.purity.tsv` `msIndelsPerMb` / `msStatus`) or `--maf` (indel/frameshift surrogate proxy) to stratify `HRD_pos_MSS`, `MSI_H`, and `HR_proficient_MSS`. Note: `nf-core/workflows/oncoanalyser` also runs Hartwig `CHORD` (HRD probability), `SIGS` (COSMIC signature fitting), and `ORANGE` directly on WGS/WTS data.
 
 ### How to Use
 ```bash

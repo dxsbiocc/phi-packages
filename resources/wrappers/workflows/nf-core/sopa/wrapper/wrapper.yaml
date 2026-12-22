@@ -1,0 +1,408 @@
+# Agent-facing wrapper adapter for the vendored nf-core/sopa v1.0.2 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/sopa
+name: nf-core/sopa
+summary: SpatialData-native cross-platform spatial omics segmentation and aggregation pipeline (Xenium, MERSCOPE, CosMx, Visium HD, MACSima, PhenoCycler, Hyperion, OME-TIFF) supporting Cellpose, StarDist, Proseg, Baysor, ComSeg, Explorer (adata.h5ad), and HTML QC.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: CSV samplesheet describing spatial samples (columns sample, data_path, or Visium HD fields id, fastq_dir, image, cytaimage, colorizedimage, darkimage, slide, area, manual_alignment, slidefile).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for per-sample <sample>.zarr SpatialData stores, <sample>.explorer/ (adata.h5ad, experiment.xenium, analysis_summary.html), optional <sample>_spaceranger/ outputs, and pipeline_info/.
+  technology:
+    kind: option
+    type: string
+    required: true
+    enum:
+      - xenium
+      - merscope
+      - cosmx
+      - visium_hd
+      - molecular_cartography
+      - macsima
+      - phenocycler
+      - hyperion
+      - ome_tif
+      - toy_dataset
+    description: Spatial omics technology / SpatialData reader (default xenium).
+  visium_hd_imread_page:
+    kind: option
+    type: number
+    required: false
+    description: Optional image page index for Visium HD imageio reader.
+  reader_kwargs:
+    kind: option
+    type: string
+    required: false
+    description: Additional keyword arguments for the Sopa SpatialData reader as an inline Python dict string (not supported for visium_hd).
+  spaceranger_reference:
+    kind: option
+    type: string
+    required: false
+    description: Space Ranger reference directory or tar.gz archive path/URL for Visium HD (defaults to GRCh38-2020-A).
+  spaceranger_probeset:
+    kind: input
+    type: csv
+    required: false
+    description: Space Ranger probeset CSV file for Visium HD.
+  patch_width_pixel:
+    kind: option
+    type: number
+    required: false
+    description: Width and height of image patches in pixels.
+  patch_overlap_pixel:
+    kind: option
+    type: number
+    required: false
+    description: Overlap between adjacent image patches in pixels.
+  image_scale:
+    kind: option
+    type: string
+    required: false
+    description: Image pyramid scale for patching (e.g., scale1; defaults to highest resolution).
+  patch_width_microns:
+    kind: option
+    type: number
+    required: false
+    description: Width and height of transcript patches in microns (set -1 for single-patch Proseg).
+  patch_overlap_microns:
+    kind: option
+    type: number
+    required: false
+    description: Overlap between adjacent transcript patches in microns.
+  prior_shapes_key:
+    kind: option
+    type: string
+    required: false
+    description: Existing boundary key or transcript column used as a segmentation prior (non-Visium HD; defaults to cellpose_boundaries when chaining Cellpose with Baysor/ComSeg/Proseg).
+  unassigned_value:
+    kind: option
+    type: string
+    required: false
+    description: Value denoting unassigned transcripts when prior_shapes_key is provided (omit if already 0).
+  gaussian_sigma:
+    kind: option
+    type: number
+    required: false
+    description: Sigma for scipy gaussian_filter image preprocessing before Cellpose/StarDist.
+  clip_limit:
+    kind: option
+    type: number
+    required: false
+    description: Clip limit for skimage equalize_adapthist CLAHE preprocessing.
+  clahe_kernel_size:
+    kind: option
+    type: number
+    required: false
+    description: Kernel size for skimage equalize_adapthist CLAHE preprocessing.
+  use_tissue_segmentation:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable tissue segmentation prior to cell patching (default false).
+  level:
+    kind: option
+    type: number
+    required: false
+    description: Image pyramid level for tissue segmentation.
+  mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - staining
+      - saturation
+    description: Tissue segmentation mode (staining or saturation for H&E images).
+  tissue_segmentation_kwargs:
+    kind: option
+    type: string
+    required: false
+    description: Additional tissue segmentation keyword arguments as a Python dict string.
+  use_cellpose:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable Cellpose staining-based cell segmentation (at least one segmentation method must be enabled).
+  cellpose_diameter:
+    kind: option
+    type: number
+    required: false
+    description: Expected cell diameter in pixels for Cellpose.
+  cellpose_channels:
+    kind: option
+    type: string
+    required: false
+    description: Channel name(s) for Cellpose segmentation (required whenever use_cellpose is true, otherwise utils.nf exits with error; separate multiple channels with space, comma, or pipe).
+  flow_threshold:
+    kind: option
+    type: number
+    required: false
+    description: Cellpose flow error threshold.
+  cellprob_threshold:
+    kind: option
+    type: number
+    required: false
+    description: Cellpose cell probability threshold.
+  cellpose_model_type:
+    kind: option
+    type: string
+    required: false
+    description: Cellpose v3 model type (ignored in Cellpose v4; use pretrained_model for v4).
+  pretrained_model:
+    kind: option
+    type: string
+    required: false
+    description: Pretrained Cellpose model name or path.
+  cellpose_version:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - "3"
+      - "4"
+    description: Cellpose major version (3 or 4; defaults to 3 unless overridden).
+  cellpose_kwargs:
+    kind: option
+    type: string
+    required: false
+    description: Additional Cellpose keyword arguments as a Python dict string.
+  use_stardist:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable StarDist nuclei segmentation (can be paired with Proseg on visium_hd only).
+  stardist_model_type:
+    kind: option
+    type: string
+    required: false
+    description: StarDist pretrained model name.
+  prob_thresh:
+    kind: option
+    type: number
+    required: false
+    description: StarDist probability threshold.
+  nms_thresh:
+    kind: option
+    type: number
+    required: false
+    description: StarDist non-maximum suppression threshold.
+  stardist_channels:
+    kind: option
+    type: string
+    required: false
+    description: Channel name(s) for StarDist segmentation.
+  stardist_kwargs:
+    kind: option
+    type: string
+    required: false
+    description: Additional StarDist keyword arguments as a Python dict string.
+  use_proseg:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable Proseg transcript-based segmentation (not supported on imaging-only technologies).
+  command_line_suffix:
+    kind: option
+    type: string
+    required: false
+    description: Extra CLI flags appended to the Proseg command.
+  infer_presets:
+    kind: option
+    type: boolean
+    required: false
+    description: Infer Proseg presets automatically from transcript dataframe columns.
+  visium_hd_prior_shapes_key:
+    kind: option
+    type: string
+    required: false
+    description: Prior cell boundaries key in SpatialData for Visium HD Proseg (e.g., auto or stardist_boundaries).
+  use_baysor:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable Baysor transcript-based segmentation (not supported on visium_hd or imaging-only technologies).
+  baysor_scale:
+    kind: option
+    type: number
+    required: false
+    description: Baysor cell radius scale parameter (default -1).
+  baysor_scale_std:
+    kind: option
+    type: string
+    required: false
+    description: Baysor scale standard deviation (default 25%).
+  prior_segmentation_confidence:
+    kind: option
+    type: number
+    required: false
+    description: Baysor prior segmentation confidence weight (default 0.2).
+  min_molecules_per_cell:
+    kind: option
+    type: number
+    required: false
+    description: Minimum transcripts per cell for Baysor (default 20).
+  min_molecules_per_gene:
+    kind: option
+    type: number
+    required: false
+    description: Minimum transcripts per gene for Baysor (default 10).
+  min_molecules_per_segment:
+    kind: option
+    type: number
+    required: false
+    description: Minimum transcripts per segment for Baysor (default 0).
+  confidence_nn_id:
+    kind: option
+    type: number
+    required: false
+    description: Baysor confidence_nn_id parameter (default 0).
+  force_2d:
+    kind: option
+    type: boolean
+    required: false
+    description: Force 2D segmentation in Baysor (default true).
+  use_comseg:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable ComSeg transcript-based segmentation (not supported on visium_hd or imaging-only technologies).
+  mean_cell_diameter:
+    kind: option
+    type: number
+    required: false
+    description: ComSeg mean_cell_diameter parameter (default 10).
+  max_cell_radius:
+    kind: option
+    type: number
+    required: false
+    description: ComSeg max_cell_radius parameter (default 15).
+  alpha:
+    kind: option
+    type: number
+    required: false
+    description: ComSeg alpha parameter (default 0.5).
+  min_rna_per_cell:
+    kind: option
+    type: number
+    required: false
+    description: ComSeg minimum RNA molecules per cell (default 1).
+  allow_disconnected_polygon:
+    kind: option
+    type: boolean
+    required: false
+    description: Allow disconnected polygons in ComSeg (default false).
+  norm_vector:
+    kind: option
+    type: boolean
+    required: false
+    description: Normalize ComSeg gene vectors (default false).
+  use_fluorescence_annotation:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable fluorescence marker-based cell-type annotation (default false).
+  fluorescence_cell_type_key:
+    kind: option
+    type: string
+    required: false
+    description: Column key in SpatialData obs storing fluorescence-annotated cell types.
+  marker_cell_dict:
+    kind: option
+    type: string
+    required: false
+    description: Marker-to-cell-type mapping as a Python dict string.
+  min_area_pixels2:
+    kind: option
+    type: number
+    required: false
+    description: Minimum cell area in pixels^2 for Cellpose/StarDist filtering (default 0).
+  min_area_microns2:
+    kind: option
+    type: number
+    required: false
+    description: Minimum cell area in microns^2 for Baysor/ComSeg filtering (default 0).
+  min_transcripts:
+    kind: option
+    type: number
+    required: false
+    description: Minimum transcripts per cell filter.
+  min_intensity_ratio:
+    kind: option
+    type: number
+    required: false
+    description: Minimum mean channel intensity ratio relative to 90th percentile.
+  aggregate_genes:
+    kind: option
+    type: boolean
+    required: false
+    description: Aggregate transcript gene counts inside segmented cells.
+  aggregate_channels:
+    kind: option
+    type: boolean
+    required: false
+    description: Aggregate image channel intensities inside segmented cells.
+  expand_radius_ratio:
+    kind: option
+    type: string
+    required: false
+    description: Polygon expansion ratio (expand_radius_ratio * mean_radius) for channel averaging only.
+  use_scanpy_preprocessing:
+    kind: option
+    type: boolean
+    required: false
+    description: Run Scanpy log1p, UMAP, and Leiden clustering after aggregation (default false).
+  resolution:
+    kind: option
+    type: number
+    required: false
+    description: Leiden clustering resolution when use_scanpy_preprocessing is true.
+  check_counts:
+    kind: option
+    type: boolean
+    required: false
+    description: Check that adata.X contains raw counts during Scanpy preprocessing (default false).
+  hvg:
+    kind: option
+    type: boolean
+    required: false
+    description: Compute highly variable genes prior to UMAP/Leiden in Scanpy preprocessing.
+  pixel_size:
+    kind: option
+    type: number
+    required: false
+    description: Microns per pixel for Xenium Explorer export (default 0.2125).
+  lazy:
+    kind: option
+    type: boolean
+    required: false
+    description: Avoid loading full images into memory during Explorer export unless below ram_threshold_gb (default true).
+  ram_threshold_gb:
+    kind: option
+    type: number
+    required: false
+    description: RAM threshold in GB below which Explorer loads images in memory (default 4).
+  publish_dir_mode:
+    kind: option
+    type: string
+    required: false
+    enum:
+      - symlink
+      - rellink
+      - link
+      - copy
+      - copyNoFollow
+      - move
+    description: Nextflow publishDir mode (default copy).
+outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
+  pipeline_info_dir:
+    type: directory
+    path: ${outdir}/pipeline_info
