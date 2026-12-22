@@ -1,1 +1,0 @@
-../../assets/hgnc_complete_set.txt

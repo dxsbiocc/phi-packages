@@ -130,39 +130,34 @@ params:
     required: false
     description: Custom title for the MultiQC report.
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   alignments:
     type: directory
-    glob: "minimap2/*"
-    description: Sorted and indexed minimap2 BAM alignments, samtools stats/flagstat/idxstats, and optional bigWig/bigBed tracks (or graphmap2/*).
+    path: "${outdir}/minimap2/*"
   variants:
     type: directory
-    glob: "variant_calling/*"
-    description: DNA short-variant VCFs (medaka_variant/, deepvariant/, margin_pepper_deepvariant/) and structural-variant VCFs (sniffles/, cutesv/).
+    path: "${outdir}/variant_calling/*"
   bambu:
     type: directory
-    glob: "bambu/*"
-    description: Bambu gene/transcript count matrices (counts_gene.txt, counts_transcript.txt), extended_annotations.gtf, and DESeq2/DEXSeq outputs.
+    path: "${outdir}/bambu/*"
   stringtie2:
     type: directory
-    glob: "stringtie2/*"
-    description: StringTie2 assembled transcripts and featureCounts gene/transcript count tables (when quantification_method='stringtie2').
+    path: "${outdir}/stringtie2/*"
   jaffal:
     type: directory
-    glob: "jaffal/*"
-    description: JAFFAL long-read RNA fusion calls (when skip_fusion_analysis=false).
+    path: "${outdir}/jaffal/*"
   rna_modifications:
     type: directory
-    glob: "rna_modifications/*"
-    description: DirectRNA modification results from nanopolish/, xpore/, and m6anet/.
+    path: "${outdir}/rna_modifications/*"
   qc:
     type: directory
-    glob: "nanoplot/*"
-    description: NanoPlot long-read quality reports and FastQC summaries (fastqc/*).
+    path: "${outdir}/nanoplot/*"
   multiqc:
     type: html
-    glob: "multiqc/*/multiqc_report.html"
-    description: MultiQC aggregated quality control report.
+    path: "${outdir}/multiqc/*/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"

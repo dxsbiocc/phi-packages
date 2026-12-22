@@ -19,6 +19,10 @@ include { AMPLISEQ                } from '../workflows/ampliseq'
 include { PIPELINE_INITIALISATION } from '../subworkflows/local/utils_nfcore_ampliseq_pipeline'
 include { PIPELINE_COMPLETION     } from '../subworkflows/local/utils_nfcore_ampliseq_pipeline'
 
+// Map lowercase wrapper.yaml contract aliases to upstream nf-core/ampliseq primer params
+if (params.fw_primer && !params.FW_primer) params.FW_primer = params.fw_primer
+if (params.rv_primer && !params.RV_primer) params.RV_primer = params.rv_primer
+
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     NAMED WORKFLOWS FOR PIPELINE

@@ -70,23 +70,22 @@ params:
     required: false
     description: Custom title for the MultiQC report.
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   optitype:
     type: directory
-    glob: "optitype/*"
-    description: OptiType 4-digit HLA Class I (HLA-A/B/C) TSV call tables and coverage plots consumable by immunoinformatics imm_hla_summary.
+    path: "${outdir}/optitype/*"
   hlahd:
     type: directory
-    glob: "hlahd/*"
-    description: HLA-HD Class I & Class II allele calls (when tools includes hlahd).
+    path: "${outdir}/hlahd/*"
   yara:
     type: directory
-    glob: "yara/*"
-    description: YARA HLA-reference filtered alignments per sample.
+    path: "${outdir}/yara/*"
   multiqc:
     type: html
-    glob: "multiqc/multiqc_report.html"
-    description: MultiQC aggregated HLA typing quality control report.
+    path: "${outdir}/multiqc/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"

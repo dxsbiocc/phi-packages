@@ -375,7 +375,7 @@ class TestWorkflowIntegrity(unittest.TestCase):
             ("chipseq", ("macs_gsize", "read_length", "aligner", "narrow_peak")),
             ("methylseq", ("aligner", "em_seq", "cytosine_report")),
             ("rna-seq", ("aligner", "remove_ribo_rna")),
-            ("ampliseq", ("FW_primer", "RV_primer")),
+            ("ampliseq", ("fw_primer", "rv_primer")),
         ):
             wy_text = (WORKFLOWS_ROOT / "nf-core" / wf_name / "wrapper" / "wrapper.yaml").read_text(encoding="utf-8")
             for k in req_keys:

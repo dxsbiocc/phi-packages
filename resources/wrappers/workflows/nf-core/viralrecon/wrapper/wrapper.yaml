@@ -207,43 +207,37 @@ params:
     required: false
     description: Skip MultiQC summary report generation (default false).
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   alignments:
     type: directory
-    glob: "{variants/bowtie2,artic_minion}/*.bam"
-    description: Reference-aligned viral BAM files (Illumina Bowtie2 under variants/bowtie2/ or Nanopore ARTIC under artic_minion/).
+    path: "${outdir}/{variants/bowtie2,artic_minion}/*.bam"
   variants_vcf:
     type: directory
-    glob: "{variants/ivar,variants/bcftools,artic_minion}/*.vcf.gz"
-    description: Called and filtered viral variant VCF files (iVar, BCFtools, or ARTIC minion).
+    path: "${outdir}/{variants/ivar,variants/bcftools,artic_minion}/*.vcf.gz"
   snpeff_annotations:
     type: directory
-    glob: "{variants/*/snpeff,artic_minion/snpeff}/*"
-    description: SnpEff annotated VCFs, summary HTML/CSV reports, and variant long tables.
+    path: "${outdir}/{variants/*/snpeff,artic_minion/snpeff}/*"
   consensus_fasta:
     type: directory
-    glob: "{variants/*/consensus/*,artic_minion}/*.{fa,fasta}"
-    description: Reconstructed viral consensus genome FASTA sequences.
+    path: "${outdir}/{variants/*/consensus/*,artic_minion}/*.{fa,fasta}"
   lineage_reports:
     type: directory
-    glob: "{variants/*/consensus/*/{pangolin,nextclade},artic_minion/{pangolin,nextclade}}/*"
-    description: Pangolin and Nextclade lineage/clade assignment tables.
+    path: "${outdir}/{variants/*/consensus/*/{pangolin,nextclade},artic_minion/{pangolin,nextclade}}/*"
   freyja_demix:
     type: directory
-    glob: "{variants/freyja,artic_minion/freyja}/**/*"
-    description: Freyja variant frequencies, lineage demixing proportions, and bootstrap summaries for mixed/wastewater samples.
+    path: "${outdir}/{variants/freyja,artic_minion/freyja}/**/*"
   de_novo_assemblies:
     type: directory
-    glob: "assembly/{spades/*,unicycler,minia}/*"
-    description: Illumina de novo viral contigs, QUAST metrics, ABACAS scaffolding, BLASTN hits, and Bandage/PlasmidID plots.
+    path: "${outdir}/assembly/{spades/*,unicycler,minia}/*"
   kraken2_reports:
     type: directory
-    glob: "kraken2/*"
-    description: Kraken2 host-depletion and taxonomic classification reports (Illumina).
+    path: "${outdir}/kraken2/*"
   multiqc:
     type: html
-    glob: "multiqc/multiqc_report.html"
-    description: MultiQC summary report aggregating read QC, alignment depth, coverage, variants, consensus, and lineage metrics.
+    path: "${outdir}/multiqc/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"

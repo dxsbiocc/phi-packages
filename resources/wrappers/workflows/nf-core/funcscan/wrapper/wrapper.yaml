@@ -186,35 +186,31 @@ params:
     required: false
     description: Custom title for the MultiQC report.
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   arg_hamronization:
     type: directory
-    glob: "reports/hamronization_summarize/*"
-    description: Harmonized cross-tool ARG summary tables (hAMRonization TSV/JSON/HTML) consumable by metagenomics mg_mag_traits.R.
+    path: "${outdir}/reports/hamronization_summarize/*"
   arg_calls:
     type: directory
-    glob: "arg/*"
-    description: Per-tool ARG calls from AMRFinderPlus, ABRicate, RGI, DeepARG, and fARGene.
+    path: "${outdir}/arg/*"
   amp_summary:
     type: directory
-    glob: "reports/ampcombi2/*"
-    description: AMPcombi2 consolidated antimicrobial peptide screening tables and cluster summaries.
+    path: "${outdir}/reports/ampcombi2/*"
   bgc_summary:
     type: directory
-    glob: "reports/combgc/*"
-    description: comBGC consolidated biosynthetic gene cluster summary across antiSMASH, DeepBGC, and GECCO.
+    path: "${outdir}/reports/combgc/*"
   cazyme:
     type: directory
-    glob: "cazyme/*"
-    description: dbCAN CAZyme annotation, CGC, and substrate prediction outputs when run_cazyme_screening is enabled.
+    path: "${outdir}/cazyme/*"
   annotations:
     type: directory
-    glob: "annotation/*"
-    description: Gene predictions and annotations (FASTA/FAA/GFF/GBK) when save_annotations is enabled.
+    path: "${outdir}/annotation/*"
   multiqc:
     type: html
-    glob: "multiqc/multiqc_report.html"
-    description: MultiQC aggregated quality control report.
+    path: "${outdir}/multiqc/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"

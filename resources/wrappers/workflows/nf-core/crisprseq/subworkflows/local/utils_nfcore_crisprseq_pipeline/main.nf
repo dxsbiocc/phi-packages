@@ -154,8 +154,14 @@ workflow INITIALISATION_CHANNEL_CREATION_SCREENING {
     }
 
 
-    ch_biogrid = Channel.fromPath("$projectDir/assets/biogrid_hgncid_noduplicate_dropna.csv", checkIfExists: true).first()
-    ch_hgnc = Channel.fromPath("$projectDir/assets/hgnc_complete_set.txt", checkIfExists: true).first()
+    def biogrid_path = file("$projectDir/assets/biogrid_hgncid_noduplicate_dropna.csv").exists()
+        ? "$projectDir/assets/biogrid_hgncid_noduplicate_dropna.csv"
+        : "$projectDir/../assets/biogrid_hgncid_noduplicate_dropna.csv"
+    def hgnc_path = file("$projectDir/assets/hgnc_complete_set.txt").exists()
+        ? "$projectDir/assets/hgnc_complete_set.txt"
+        : "$projectDir/../assets/hgnc_complete_set.txt"
+    ch_biogrid = Channel.fromPath(biogrid_path, checkIfExists: true).first()
+    ch_hgnc = Channel.fromPath(hgnc_path, checkIfExists: true).first()
 
     if(params.mle_control_sgrna) {
         ch_mle_control_sgrna = Channel.fromPath(params.mle_control_sgrna)

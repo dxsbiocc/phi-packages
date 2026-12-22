@@ -97,16 +97,16 @@ params:
     type: string
     required: false
     description: Reference level for `--ancombc2_formula`
-  FW_primer:
+  fw_primer:
     kind: option
     type: string
     required: false
-    description: Forward primer sequence for Cutadapt trimming (e.g. 16S V3-V4 forward primer).
-  RV_primer:
+    description: Forward primer sequence for Cutadapt trimming (mapped to Nextflow param FW_primer, e.g. 16S V3-V4 forward primer).
+  rv_primer:
     kind: option
     type: string
     required: false
-    description: Reverse primer sequence for Cutadapt trimming (e.g. 16S V3-V4 reverse primer).
+    description: Reverse primer sequence for Cutadapt trimming (mapped to Nextflow param RV_primer, e.g. 16S V3-V4 reverse primer).
 outputs:
   results:
     type: directory

@@ -24,26 +24,26 @@ params:
     type: string
     required: false
     description: Peptide sequence column name for TSV input and output tables (default 'sequence').
-  min_peptide_length_classI:
+  min_peptide_length_class1:
     kind: option
     type: integer
     required: false
-    description: Minimum MHC class I peptide length (default 8).
-  max_peptide_length_classI:
+    description: Minimum MHC class I peptide length (mapped to min_peptide_length_classI, default 8).
+  max_peptide_length_class1:
     kind: option
     type: integer
     required: false
-    description: Maximum MHC class I peptide length (default 12).
-  min_peptide_length_classII:
+    description: Maximum MHC class I peptide length (mapped to max_peptide_length_classI, default 12).
+  min_peptide_length_class2:
     kind: option
     type: integer
     required: false
-    description: Minimum MHC class II peptide length (default 8).
-  max_peptide_length_classII:
+    description: Minimum MHC class II peptide length (mapped to min_peptide_length_classII, default 8).
+  max_peptide_length_class2:
     kind: option
     type: integer
     required: false
-    description: Maximum MHC class II peptide length (default 25).
+    description: Maximum MHC class II peptide length (mapped to max_peptide_length_classII, default 25).
   wild_type:
     kind: option
     type: boolean
@@ -120,47 +120,40 @@ params:
     required: false
     description: Confirm academic non-commercial license for MixMHCpred/MixMHC2pred (default false).
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   predictions:
     type: directory
-    glob: "predictions/*.tsv"
-    description: Per-sample summarized epitope binding prediction tables (0..1 scaled BA & rank) consumable by immunoinformatics imm_neoantigen_prioritize.
+    path: "${outdir}/predictions/*.tsv"
   variant_fasta:
     type: directory
-    glob: "variant_fasta/*.annotated.fasta"
-    description: Annotated mutant/wildtype flanking protein FASTAs generated from somatic VCFs.
+    path: "${outdir}/variant_fasta/*.annotated.fasta"
   variant_peptides:
     type: directory
-    glob: "variant_peptides/*_length_*.tsv"
-    description: Enumerated somatic variant peptides by length generated from somatic VCFs.
+    path: "${outdir}/variant_peptides/*_length_*.tsv"
   mhcflurry:
     type: directory
-    glob: "mhcflurry/*.csv"
-    description: Raw MHCflurry prediction outputs.
+    path: "${outdir}/mhcflurry/*.csv"
   mhcnuggets:
     type: directory
-    glob: "mhcnuggets/*predicted_mhcnuggets.csv"
-    description: Raw MHCnuggets prediction outputs.
+    path: "${outdir}/mhcnuggets/*predicted_mhcnuggets.csv"
   netmhcpan:
     type: directory
-    glob: "netmhcpan/*.xls"
-    description: Raw NetMHCpan prediction outputs.
+    path: "${outdir}/netmhcpan/*.xls"
   netmhciipan:
     type: directory
-    glob: "netmhciipan/*.xls"
-    description: Raw NetMHCIIpan prediction outputs.
+    path: "${outdir}/netmhciipan/*.xls"
   mixmhcpred:
     type: directory
-    glob: "mixmhcpred/*.txt"
-    description: Raw MixMHCpred prediction outputs.
+    path: "${outdir}/mixmhcpred/*.txt"
   mixmhciipred:
     type: directory
-    glob: "mixmhciipred/*.txt"
-    description: Raw MixMHC2pred prediction outputs.
+    path: "${outdir}/mixmhciipred/*.txt"
   multiqc:
     type: html
-    glob: "multiqc/multiqc_report.html"
-    description: MultiQC aggregated epitope prediction summary report.
+    path: "${outdir}/multiqc/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"

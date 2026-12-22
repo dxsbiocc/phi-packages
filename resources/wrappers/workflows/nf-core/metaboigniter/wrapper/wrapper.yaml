@@ -85,43 +85,37 @@ params:
     required: false
     description: Custom title for the MultiQC summary report.
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   table_output:
     type: directory
-    glob: "TABLE_OUTPUT/output_*.tsv"
-    description: Consensus feature quantification (output_quantification_*.tsv, *_gapfilled.tsv), requantification summary (output_requantification_*.tsv), and MS2Query/SIRIUS/CSI:FingerID identification TSV tables consumable by plugin:metabolomics mb_inspect.R / mb_qc.R / mb_preprocess.R.
+    path: "${outdir}/TABLE_OUTPUT/output_*.tsv"
   quantification:
     type: directory
-    glob: "quantification/*/*.featureXML"
-    description: Per-sample OpenMS FeatureFinderMetabo featureXML files.
+    path: "${outdir}/quantification/*/*.featureXML"
   alignment:
     type: directory
-    glob: "alignment/*"
-    description: OpenMS MapAlignerPoseClustering aligned featureXML and trafoXML files (when skip_alignment=false).
+    path: "${outdir}/alignment/*"
   annotation:
     type: directory
-    glob: "annotation/*/*.featureXML"
-    description: OpenMS MetaboliteAdductDecharger adduct-annotated featureXML files (when skip_adduct_detection=false).
+    path: "${outdir}/annotation/*/*.featureXML"
   linker:
     type: directory
-    glob: "linker/output/*.consensusXML"
-    description: Cross-sample linked OpenMS ConsensusXML feature map.
+    path: "${outdir}/linker/output/*.consensusXML"
   requantification:
     type: directory
-    glob: "requantification/*.consensusXML"
-    description: Gap-filled ConsensusXML from targeted requantification (when requantification=true; targets/, candidates/, and qc/ subdirectories also publish when save_intermeds=true).
+    path: "${outdir}/requantification/*.consensusXML"
   ms2query:
     type: directory
-    glob: "MS2QUERY_SEARCH/output/*"
-    description: Raw intermediate MS2Query outputs (published only when identification=true, run_ms2query=true, and save_intermeds=true; final tables are in TABLE_OUTPUT/).
+    path: "${outdir}/MS2QUERY_SEARCH/output/*"
   sirius:
     type: directory
-    glob: "SIRIUS_SEARCH/output/*"
-    description: Raw intermediate SIRIUS/CSI:FingerID outputs (published only when identification=true, run_sirius=true, and save_intermeds=true; final tables are in TABLE_OUTPUT/).
+    path: "${outdir}/SIRIUS_SEARCH/output/*"
   multiqc:
     type: html
-    glob: "multiqc/multiqc_report.html"
-    description: MultiQC summary report.
+    path: "${outdir}/multiqc/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"

@@ -194,39 +194,34 @@ params:
     required: false
     description: Custom title for the MultiQC report.
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   contact_maps:
     type: directory
-    glob: "contact_maps/cool/*"
-    description: Single- and multi-resolution Hi-C contact matrices (.cool and .mcool) with balancing weights.
+    path: "${outdir}/contact_maps/cool/*"
   hicpro_valid_pairs:
     type: directory
-    glob: "hicpro/valid_pairs/*"
-    description: Deduplicated valid Hi-C interaction pairs and pairix indices produced by HiC-Pro.
+    path: "${outdir}/hicpro/valid_pairs/*"
   pairtools_pairs:
     type: directory
-    glob: "pairtools/*"
-    description: Parsed, sorted, and deduplicated .pairs files and QC stats produced by Pairtools.
+    path: "${outdir}/pairtools/*"
   compartments:
     type: directory
-    glob: "compartments/*"
-    description: A/B compartment eigenvector tracks and sub-compartments (cooltools/CALDER2) for 3D chromatin state integration.
+    path: "${outdir}/compartments/*"
   tads:
     type: directory
-    glob: "tads/*"
-    description: Topologically associating domain (TAD) boundaries and insulation score tracks.
+    path: "${outdir}/tads/*"
   loops:
     type: directory
-    glob: "loops/*"
-    description: Significant chromatin loops and enhancer-promoter interactions (FitHiChIP/hicDetectLoops).
+    path: "${outdir}/loops/*"
   distance_decay:
     type: directory
-    glob: "distance_decay/*"
-    description: Genomic distance vs. contact frequency decay curves and plots.
+    path: "${outdir}/distance_decay/*"
   multiqc:
     type: html
-    glob: "multiqc/multiqc_report.html"
-    description: MultiQC aggregated Hi-C quality control report.
+    path: "${outdir}/multiqc/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"

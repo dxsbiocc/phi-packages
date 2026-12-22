@@ -176,43 +176,37 @@ params:
     required: false
     description: Custom title for the MultiQC report.
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   purple:
     type: directory
-    glob: "*/purple/*"
-    description: PURPLE purity, ploidy, somatic/germline VCFs, allele-specific CNV segments (*.purple.cnv.somatic.tsv), and QC plots.
+    path: "${outdir}/*/purple/*"
   sage:
     type: directory
-    glob: "*/sage/*"
-    description: SAGE somatic and germline small variant VCFs and PAVE annotations.
+    path: "${outdir}/*/sage/*"
   linx:
     type: directory
-    glob: "*/linx/*"
-    description: LINX somatic and germline structural variant chaining, gene fusions, and visualiser plots.
+    path: "${outdir}/*/linx/*"
   chord:
     type: directory
-    glob: "*/chord/*"
-    description: CHORD homologous recombination deficiency (HRD) prediction and mutation contexts.
+    path: "${outdir}/*/chord/*"
   sigs:
     type: directory
-    glob: "*/sigs/*"
-    description: SIGS COSMIC mutational signature exposure fitting.
+    path: "${outdir}/*/sigs/*"
   lilac:
     type: directory
-    glob: "*/lilac/*"
-    description: LILAC HLA Class I typing and somatic HLA mutation/LOH calls.
+    path: "${outdir}/*/lilac/*"
   cuppa:
     type: directory
-    glob: "*/cuppa/*"
-    description: CUPPA tumor-of-origin molecular classification.
+    path: "${outdir}/*/cuppa/*"
   orange:
     type: directory
-    glob: "*/orange/*"
-    description: ORANGE integrated clinical cancer summary PDF and JSON report.
+    path: "${outdir}/*/orange/*"
   multiqc:
     type: html
-    glob: "multiqc_report.html"
-    description: MultiQC aggregated quality control report published at outdir root.
+    path: "${outdir}/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"

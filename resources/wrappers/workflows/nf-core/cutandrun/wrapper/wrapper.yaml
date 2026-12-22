@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md.
 id: nf-core/workflows/cutandrun
 name: nf-core/cutandrun
-summary: Full-featured CUT&RUN and CUT&Tag sequencing pipeline with FastQC/TrimGalore QC, Bowtie2 target + spike-in alignment, spike-in or library-size normalization, IgG control normalization, SEACR and/or MACS2 peak calling, replicate consensus peaks, deepTools heatmaps/QC, IGV session, and MultiQC, feeding plugin:chromatin-profiling.
+summary: CUT&RUN and CUT&Tag sequencing pipeline with FastQC/TrimGalore QC, Bowtie2 target + spike-in alignment, spike-in or library-size normalization, SEACR/MACS2 peak calling, replicate consensus peaks, deepTools QC/heatmaps, IGV, and MultiQC.
 params:
   input:
     kind: input
@@ -135,43 +135,37 @@ params:
     required: false
     description: Custom title for the MultiQC summary report.
 outputs:
+  results:
+    type: directory
+    path: ${outdir}
+    primary: true
   target_bams:
     type: directory
-    glob: "02_alignment/bowtie2/target/**/*.bam"
-    description: Sorted and filtered/markdup/dedup target genome BAM alignments and BAI indexes (under target/, target/markdup/, target/dedup/, or target/linear_dedup/).
+    path: "${outdir}/02_alignment/bowtie2/target/**/*.bam"
   seacr_peaks:
     type: directory
-    glob: "03_peak_calling/04_called_peaks/seacr/*.bed"
-    description: SEACR 6-column called peaks (*.stringent.bed / *.relaxed.bed), directly consumable by plugin:chromatin-profiling.
+    path: "${outdir}/03_peak_calling/04_called_peaks/seacr/*.bed"
   macs2_peaks:
     type: directory
-    glob: "03_peak_calling/04_called_peaks/macs2/*.{narrowPeak,broadPeak,bed}"
-    description: MACS2 called peaks (narrowPeak, broadPeak, and 6-column BED) when 'macs2' is included in peakcaller.
+    path: "${outdir}/03_peak_calling/04_called_peaks/macs2/*.{narrowPeak,broadPeak,bed}"
   consensus_peaks:
     type: directory
-    glob: "03_peak_calling/05_consensus_peaks/*.consensus.peaks.bed"
-    description: Replicate-filtered consensus peak BED files per group or across all samples, plus *.consensus.peak_counts.bed.
+    path: "${outdir}/03_peak_calling/05_consensus_peaks/*.consensus.peaks.bed"
   bigwigs:
     type: directory
-    glob: "03_peak_calling/03_bed_to_bigwig/*.bigWig"
-    description: Normalized BigWig coverage tracks for genome browser visualization and deepTools profiles.
+    path: "${outdir}/03_peak_calling/03_bed_to_bigwig/*.bigWig"
   deeptools_qc:
     type: directory
-    glob: "04_reporting/deeptools_qc/*"
-    description: deepTools multiBamSummary, correlation, PCA, and fingerprint QC plots.
+    path: "${outdir}/04_reporting/deeptools_qc/*"
   deeptools_heatmaps:
     type: directory
-    glob: "04_reporting/deeptools_heatmaps/**/*"
-    description: deepTools signal heatmaps over genes and called peaks.
+    path: "${outdir}/04_reporting/deeptools_heatmaps/**/*"
   igv_session:
     type: directory
-    glob: "04_reporting/igv/*"
-    description: Pre-configured IGV session XML and track paths.
+    path: "${outdir}/04_reporting/igv/*"
   multiqc:
     type: html
-    glob: "04_reporting/multiqc/multiqc_report.html"
-    description: MultiQC summary report aggregating FastQC, TrimGalore, Bowtie2, Picard, spike-in, FRiP, and peak reproducibility metrics.
+    path: "${outdir}/04_reporting/multiqc/multiqc_report.html"
   pipeline_info:
     type: directory
-    glob: "pipeline_info/*"
-    description: Nextflow execution reports, timeline, trace, and software versions.
+    path: "${outdir}/pipeline_info/*"
