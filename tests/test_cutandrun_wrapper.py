@@ -109,6 +109,18 @@ class TestCutandrunWrapper(unittest.TestCase):
         skill_md = CHROMATIN_SKILL.read_text(encoding="utf-8")
         self.assertIn("nf-core/workflows/cutandrun", skill_md)
 
+    def test_adversarial_bed_track_empty_and_headerless_scale_factors(self) -> None:
+        common_r = CHROMATIN_COMMON.read_text(encoding="utf-8")
+        self.assertIn("text = data_lines", common_r)
+        self.assertIn("empty BED file (0 peaks)", common_r)
+
+        spikein_r = (
+            ROOT / "resources/plugins/chromatin-profiling/skills/chromatin-diff-annotation/scripts/chip_spikein_diff.R"
+        ).read_text(encoding="utf-8")
+        self.assertIn("read_metadata_safe", spikein_r)
+        self.assertIn("headerless 3-column nf-core/cutandrun scale-factors", spikein_r)
+        self.assertIn('spikein_col <- "scale_factor"', spikein_r)
+
 
 if __name__ == "__main__":
     unittest.main()

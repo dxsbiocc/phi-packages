@@ -128,7 +128,7 @@ params:
     kind: option
     type: boolean
     required: false
-    description: Write per-sample spike-in scale factors to scale-factors.csv in the Nextflow launch directory for downstream spike-in differential analysis (default false).
+    description: Write per-sample headerless CSV (sample_id,group,scale_factor) to scale-factors.csv in the Nextflow launch directory; produces ChIP-Rx spike-in scale factors when normalisation_mode=Spikein, directly readable by chip_spikein_diff.R --spikein_mode scale_factor (default false).
   multiqc_title:
     kind: option
     type: string

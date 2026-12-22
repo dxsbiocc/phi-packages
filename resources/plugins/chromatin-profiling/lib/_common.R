@@ -319,17 +319,20 @@ ensure_dir <- function(path, fallback) {
 }
 
 .parse_seacr_or_consensus_bed <- function(path) {
-  raw_lines <- readLines(path, n = 50L, warn = FALSE)
-  data_lines <- raw_lines[nzchar(trimws(raw_lines)) & !grepl("^(#|track\\b|browser\\b)", raw_lines)]
-  if (length(data_lines) == 0L) return(NULL)
+  all_lines <- readLines(path, warn = FALSE)
+  data_lines <- all_lines[nzchar(trimws(all_lines)) & !grepl("^(#|track\\b|browser\\b)", all_lines)]
+  if (length(data_lines) == 0L) {
+    info("empty BED file (0 peaks): ", path)
+    return(GenomicRanges::GRanges())
+  }
   fields <- strsplit(data_lines[[1L]], "\t", fixed = TRUE)[[1L]]
   n_cols <- length(fields)
   is_seacr <- (n_cols == 6L) && grepl("^[^:]+:[0-9]+-[0-9]+$", fields[[6L]])
   is_cutandrun_consensus <- (n_cols == 10L) && !(fields[[6L]] %in% c("+", "-", "*", ".")) && !is.na(suppressWarnings(as.numeric(fields[[10L]])))
   if (!is_seacr && !is_cutandrun_consensus) return(NULL)
 
-  df <- utils::read.table(path, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
-                          comment.char = "#", quote = "", fill = TRUE)
+  df <- utils::read.table(text = data_lines, sep = "\t", header = FALSE, stringsAsFactors = FALSE,
+                          comment.char = "", quote = "", fill = TRUE)
   if (nrow(df) == 0L) return(GenomicRanges::GRanges())
   starts <- suppressWarnings(as.integer(df[[2L]])) + 1L
   ends <- suppressWarnings(as.integer(df[[3L]]))
