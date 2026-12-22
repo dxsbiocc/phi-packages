@@ -22,8 +22,9 @@ dependencies:
   - r-hmisc
   - r-proc
   - r-prroc
-  - r-resourceselection
-  - r-dcurves
+  - r-broom
+  - r-purrr
+  - r-pbapply
   - r-tableone
   - r-smd
   - r-matchit
@@ -41,3 +42,16 @@ dependencies:
   - r-rcolorbrewer
   - r-scales
   - r-ragg
+sourcePackages:
+  # CRAN packages without an R 4.5 Linux conda-forge build (installed via R CMD INSTALL
+  # inside the conda prefix after micromamba create).
+  - language: r
+    name: ResourceSelection
+    source: cran
+    ref: 0.3-6
+    sha256: 0e83ea4aaa57304b99cd5cbf5c5fe306e291129bf86476c024835a0999a5710f
+  - language: r
+    name: dcurves
+    source: cran
+    ref: 0.5.1
+    sha256: 797bd6394f5de3ae53a0717cf2aaa0f5b357e962df9750f8c3e1c43d45653c28
