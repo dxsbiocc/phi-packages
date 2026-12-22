@@ -532,12 +532,23 @@ class TestWorkflowIntegrity(unittest.TestCase):
                         r"(?m)^[ \t]*diagram[ \t]*=",
                         f"{p.relative_to(REPO_ROOT)} contains unrecognized manifest.diagram option",
                     )
+                    self.assertNotRegex(
+                        clean,
+                        r"\bdocker\.userEmulation\b",
+                        f"{p.relative_to(REPO_ROOT)} contains removed Nextflow 26 docker.userEmulation option",
+                    )
+            if p.suffix == ".nf" and p.is_relative_to(WORKFLOWS_ROOT):
+                self.assertNotRegex(
+                    clean,
+                    r"container\s+['\"][^'\"]+:dev['\"]",
+                    f"{p.relative_to(REPO_ROOT)} uses mutable :dev container tag",
+                )
 
         self.assertEqual(removed_op_hits, [], f"Removed Nextflow 26 channel operators found: {removed_op_hits}")
         self.assertEqual(dot_size_hits, [], f"Groovy .size property access on collections found: {dot_size_hits}")
         self.assertEqual(all_latest_hits, [], f"Mutable :latest container tag found in wrappers tree: {all_latest_hits}")
 
-        # Python 3.12-3.14 SyntaxWarning / SyntaxError zero-tolerance across all workflow bin/ scripts
+        # Python 3.12-3.14 SyntaxWarning / SyntaxError & deprecated API zero-tolerance across all workflow bin/ scripts
         py_warns: list[str] = []
         for py in sorted(WORKFLOWS_ROOT.rglob("*.py")):
             src = py.read_text(encoding="utf-8", errors="ignore")
@@ -547,6 +558,17 @@ class TestWorkflowIntegrity(unittest.TestCase):
                 for w in wlist:
                     if issubclass(w.category, SyntaxWarning):
                         py_warns.append(f"{py.relative_to(REPO_ROOT)}:{w.lineno}: {w.message}")
+            if py.parent.name == "bin":
+                self.assertNotRegex(
+                    src,
+                    r"\.append\s*\(.*ignore_index\s*=\s*True",
+                    f"{py.relative_to(REPO_ROOT)} uses removed pandas DataFrame.append()",
+                )
+                self.assertNotRegex(
+                    src,
+                    r"(?m)^[ \t]*(?:from|import)[ \t]+pkg_resources\b",
+                    f"{py.relative_to(REPO_ROOT)} imports removed pkg_resources",
+                )
         self.assertEqual(py_warns, [], f"Python SyntaxWarning in workflow scripts: {py_warns}")
 
         # mag wrapper must not auto-download 110 GB GTDB-Tk database by default
@@ -560,11 +582,22 @@ class TestWorkflowIntegrity(unittest.TestCase):
         )
         self.assertIn("params.genome_version == null", onco_wm)
 
-        # local workflows must all support both laptop and apptainer profiles
+        # hic prepare_genome must bind restriction_site when custom --restriction_site/--ligation_site are supplied
+        hic_pg = (WORKFLOWS_ROOT / "nf-core" / "hic" / "subworkflows" / "local" / "prepare_genome" / "main.nf").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("restriction_site = params.restriction_site", hic_pg)
+
+        # All 30 workflows (local + nf-core) must support apptainer profile; local workflows also require laptop profile
         for name in LOCAL_WORKFLOWS:
             cfg = (WORKFLOWS_ROOT / "local" / name / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
             self.assertIn("laptop {", cfg, f"local/{name} missing laptop profile")
             self.assertIn("apptainer {", cfg, f"local/{name} missing apptainer profile")
+        for wf_dir in sorted((WORKFLOWS_ROOT / "nf-core").iterdir()):
+            if not wf_dir.is_dir():
+                continue
+            cfg = (wf_dir / "nextflow.config").read_text(encoding="utf-8")
+            self.assertRegex(cfg, r"(?m)^\s*apptainer\s*\{", f"nf-core/{wf_dir.name} missing apptainer profile")
 
 
 if __name__ == "__main__":

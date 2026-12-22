@@ -74,12 +74,17 @@ workflow PREPARE_GENOME {
     //
     // Digestion parameters
     //
+    def restriction_site = false
     if (params.digestion){
-        restriction_site = params.digestion ? params.digest[ params.digestion ].restriction_site ?: false : false
+        if (!params.digest || !params.digest.containsKey(params.digestion)) {
+            exit 1, "Unknown digestion enzyme '${params.digestion}'. Available keys: ${params.digest ? params.digest.keySet().join(', ') : 'none'}"
+        }
+        restriction_site = params.digest[ params.digestion ].restriction_site ?: false
         ch_restriction_site = channel.value(restriction_site)
-        ligation_site = params.digestion ? params.digest[ params.digestion ].ligation_site ?: false : false
+        def ligation_site = params.digest[ params.digestion ].ligation_site ?: false
         ch_ligation_site = channel.value(ligation_site)
     }else if (params.restriction_site && params.ligation_site){
+        restriction_site = params.restriction_site
         ch_restriction_site = channel.value(params.restriction_site)
         ch_ligation_site = channel.value(params.ligation_site)
     }else if (params.no_digestion){

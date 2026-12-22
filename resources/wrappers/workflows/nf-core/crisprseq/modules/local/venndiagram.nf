@@ -4,7 +4,7 @@ process VENNDIAGRAM {
 
 
     conda "conda-forge::r-ggvenn=0.1.10"
-    container "ghcr.io/qbic-pipelines/rnadeseq:dev"
+    container "ghcr.io/qbic-pipelines/rnadeseq:2.6"
 
     input:
     tuple val(meta), path(bagel_drugz_genes), path(gene_summary)
@@ -46,8 +46,10 @@ process VENNDIAGRAM {
     filtered_mageck_mle <- mle[mle[, name] < 0.1, ]
     common_genes <- intersect(filtered_mageck_mle\$Gene,
                         filtered_precision_recall[[1]])
-    data <- list(Bagel2 = filtered_precision_recall[[1]],
-                        MAGeCK_MLE = filtered_mageck_mle\$Gene)
+    data <- setNames(
+        list(filtered_precision_recall[[1]], filtered_mageck_mle\$Gene),
+        c(name_module, "MAGeCK_MLE")
+    )
 
     plot_test <- ggvenn(data)
     ggsave(paste0("venn_",name_module,"_mageckmle_",name,".png"),plot_test)

@@ -16,20 +16,21 @@ tax = pd.read_csv(taxfile, sep="\t", header=0)
 tax.drop(columns="sequence", inplace=True)
 
 # Read fasta file and store as data frame
-seqs = pd.DataFrame(columns=["id", "sequence"])
+records = []
 seq = ""
 name = ""
 with open(sys.argv[2], "r") as reader:
     for line in reader:
         if line.startswith(">"):
             if seq != "" and name != "":
-                seqs = seqs.append({"id": name, "sequence": seq}, ignore_index=True)
+                records.append({"id": name, "sequence": seq})
                 seq = ""
             name = line.lstrip(">").rstrip()
         else:
             seq = seq + line.rstrip("\n")
 if seq != "" and name != "":
-    seqs = seqs.append({"id": name, "sequence": seq}, ignore_index=True)
+    records.append({"id": name, "sequence": seq})
+seqs = pd.DataFrame(records, columns=["id", "sequence"])
 
 # Join taxonomy and full sequence, write to file
 tax = tax.set_index("ASV_ID").join(seqs.set_index("id"), how="outer")

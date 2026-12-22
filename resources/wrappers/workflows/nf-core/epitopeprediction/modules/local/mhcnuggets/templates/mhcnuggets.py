@@ -6,7 +6,12 @@ Author: Jonas Scheid
 License: MIT
 """
 import argparse
-import pkg_resources
+try:
+    from importlib.metadata import version as _pkg_version
+except ImportError:
+    import pkg_resources
+    def _pkg_version(name: str) -> str:
+        return pkg_resources.get_distribution(name).version
 import shlex
 import logging
 from pathlib import Path
@@ -79,7 +84,7 @@ def main():
     filename_out = f'{args.prefix}_predicted_mhcnuggets.csv' if args.mhc_class == 'I' else f'{args.prefix}_predicted_mhcnuggetsii.csv'
     predicted_df.to_csv(filename_out, index=False)
     with open("versions.yml", "w") as f:
-        f.write(f'"${task.process}":\\n    mhcnuggets: {pkg_resources.get_distribution("mhcnuggets").version}\\n    pandas: {pd.__version__}\\n')
+        f.write(f'"${task.process}":\\n    mhcnuggets: {_pkg_version("mhcnuggets")}\\n    pandas: {pd.__version__}\\n')
 
 if __name__ == "__main__":
     main()

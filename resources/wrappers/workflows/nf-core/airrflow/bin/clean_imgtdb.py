@@ -5,12 +5,15 @@
 """
 Clean IMGT germline fasta files for IgBLAST database build
 """
+import re
 import Bio
-from pkg_resources import parse_version
 from sys import argv
 from Bio import SeqIO
 from Bio.SeqRecord import SeqRecord
 from Bio.Seq import Seq
+
+def _version_tuple(v):
+    return tuple(int(p) for p in re.findall(r"\d+", str(v))[:2])
 
 # Get input and output file names
 in_file = argv[1]
@@ -28,7 +31,7 @@ for rec in SeqIO.parse(in_file, "fasta"):
 
 # Overwrite file
 with open(out_file, "w") as out_handle:
-    if parse_version(Bio.__version__) >= parse_version("1.71"):
+    if _version_tuple(Bio.__version__) >= (1, 71):
         # Biopython >= v1.71
         SeqIO.write(seq_list, out_handle, format="fasta-2line")
     else:
