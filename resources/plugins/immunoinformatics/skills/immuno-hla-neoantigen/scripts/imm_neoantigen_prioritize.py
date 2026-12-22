@@ -257,6 +257,16 @@ def _analyze_mutation_position(mt_ep: str, wt_ep: str) -> tuple[bool, str, str, 
     return bool(hit_anchor), role, pos_str, round(foreignness, 4)
 
 
+def _ba_to_ic50_nm(val: Any) -> float | None:
+    """Convert nf-core/epitopeprediction 0..1 scaled BA score to nM IC50 (50000^(1-BA))."""
+    num = pd.to_numeric(val, errors="coerce")
+    if pd.notna(num):
+        v = float(num)
+        if 0.0 <= v <= 1.0:
+            return float(50000.0 ** (1.0 - v))
+    return None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--candidates", required=True)
@@ -267,8 +277,17 @@ def main() -> None:
     args = ap.parse_args()
 
     df = read_table(args.candidates)
-    mt_col = resolve_column(df, ["mt_epitope", "mt_peptide", "mutant_peptide", "epitope", "peptide"], "mutant peptide/epitope")
-    wt_col = resolve_column(df, ["wt_epitope", "wt_peptide", "wildtype_peptide"], "wildtype peptide/epitope", required=False)
+    mt_col = resolve_column(
+        df,
+        ["mt_epitope", "mt_peptide", "mutant_peptide", "epitope", "peptide", "sequence"],
+        "mutant peptide/epitope",
+    )
+    wt_col = resolve_column(
+        df,
+        ["wt_epitope", "wt_peptide", "wildtype_peptide", "wildtype"],
+        "wildtype peptide/epitope",
+        required=False,
+    )
     gene_col = resolve_column(df, ["gene", "hugo_symbol", "gene_symbol", "symbol"], "gene", required=False)
     hla_col = resolve_column(df, ["hla_allele", "allele", "mhc_allele", "hla"], "HLA allele", required=False)
     ic50_mt_col = resolve_column(
@@ -283,6 +302,8 @@ def main() -> None:
         "wildtype IC50",
         required=False,
     )
+    ba_col = resolve_column(df, ["ba", "ba_score", "binding_affinity"], "scaled BA (0..1)", required=False)
+    origin_col = resolve_column(df, ["peptide_origin", "origin"], "peptide origin", required=False)
     tpm_col = resolve_column(df, ["tpm", "rna_tpm", "expression_tpm", "gene_expression", "expression"], "TPM", required=False)
     vaf_col = resolve_column(df, ["vaf", "dna_vaf", "tumor_vaf"], "VAF", required=False)
     ccf_col = resolve_column(df, ["ccf", "cancer_cell_fraction"], "CCF", required=False)
@@ -291,11 +312,37 @@ def main() -> None:
     cli_alleles = [_normalize_allele_name(a) for a in parse_str_list(args.hla_alleles)]
     warnings: list[str] = []
 
-    if ic50_mt_col is None and not cli_alleles and hla_col is None:
+    if ic50_mt_col is None and ba_col is None and not cli_alleles and hla_col is None:
         cli_alleles = ["HLA-A*02:01"]
         warnings.append(
             "Neither pre-computed ic50_mt nor hla_alleles/hla_allele was supplied; defaulted to HLA-A*02:01 for built-in PSSM estimation."
         )
+
+    # Index separate WT rows emitted by nf-core/epitopeprediction (--wild_type true)
+    # so they provide empirical ic50_wt for DAI without being double-counted as mutant candidates.
+    wt_ic50_lookup: dict[tuple[str, str], float] = {}
+    if origin_col is not None:
+        origins = df[origin_col].astype(str).str.strip().str.upper()
+        wt_mask = origins == "WT"
+        if wt_mask.any():
+            for _, wrow in df[wt_mask].iterrows():
+                w_seq = str(wrow[mt_col]).strip().upper() if pd.notna(wrow[mt_col]) else ""
+                if not w_seq or w_seq in {"NAN", "NONE", "NA"}:
+                    continue
+                w_alleles: list[str] = []
+                if hla_col and pd.notna(wrow[hla_col]) and str(wrow[hla_col]).strip():
+                    w_alleles = [_normalize_allele_name(x) for x in re.split(r"[,;/\s]+", str(wrow[hla_col]).strip()) if x]
+                w_al = w_alleles[0] if w_alleles else (cli_alleles[0] if cli_alleles else "HLA-A*02:01")
+                w_ic = pd.to_numeric(wrow[ic50_mt_col], errors="coerce") if ic50_mt_col else np.nan
+                if pd.isna(w_ic) or float(w_ic) <= 0:
+                    w_ic_conv = _ba_to_ic50_nm(wrow[ba_col]) if ba_col else None
+                    w_ic = w_ic_conv if w_ic_conv is not None else np.nan
+                if pd.notna(w_ic) and float(w_ic) > 0:
+                    key = (w_seq, w_al)
+                    prev = wt_ic50_lookup.get(key)
+                    if prev is None or float(w_ic) < prev:
+                        wt_ic50_lookup[key] = float(w_ic)
+            df = df[~wt_mask].reset_index(drop=True)
 
     used_provided = 0
     used_pssm = 0
@@ -306,9 +353,11 @@ def main() -> None:
         raw_mt = str(row[mt_col]).strip().upper() if pd.notna(row[mt_col]) else ""
         if not raw_mt or raw_mt in {"NAN", "NONE", "NA"}:
             continue
-        raw_wt = str(row[wt_col]).strip().upper() if wt_col and pd.notna(row[wt_col]) else ""
-        if raw_wt in {"NAN", "NONE", "NA"}:
-            raw_wt = ""
+        raw_wt_field = str(row[wt_col]).strip().upper() if wt_col and pd.notna(row[wt_col]) else ""
+        if raw_wt_field in {"NAN", "NONE", "NA"}:
+            raw_wt_field = ""
+        wt_candidates = [w.strip() for w in re.split(r"[;,]+", raw_wt_field) if w.strip() and w.strip() not in {"NAN", "NONE", "NA"}]
+        raw_wt = wt_candidates[0] if wt_candidates else ""
 
         gene = str(row[gene_col]).strip() if gene_col and pd.notna(row[gene_col]) else f"CAND_{idx + 1}"
         mut_type = str(row[mut_col]).strip() if mut_col and pd.notna(row[mut_col]) else "missense"
@@ -320,6 +369,10 @@ def main() -> None:
             row_alleles = cli_alleles if cli_alleles else ["HLA-A*02:01"]
 
         ic_mt_val = pd.to_numeric(row[ic50_mt_col], errors="coerce") if ic50_mt_col else np.nan
+        if (pd.isna(ic_mt_val) or float(ic_mt_val) <= 0) and ba_col is not None:
+            ba_ic = _ba_to_ic50_nm(row[ba_col])
+            if ba_ic is not None:
+                ic_mt_val = ba_ic
         ic_wt_val = pd.to_numeric(row[ic50_wt_col], errors="coerce") if ic50_wt_col else np.nan
 
         if pd.notna(ic_mt_val) and float(ic_mt_val) > 0:
@@ -327,8 +380,16 @@ def main() -> None:
             chosen_allele = row_alleles[0]
             mt_ep = raw_mt
             wt_ep = raw_wt
+            matched_wt_ic: float | None = None
+            for w_cand in wt_candidates:
+                if (w_cand, chosen_allele) in wt_ic50_lookup:
+                    wt_ep = w_cand
+                    matched_wt_ic = wt_ic50_lookup[(w_cand, chosen_allele)]
+                    break
             if pd.notna(ic_wt_val) and float(ic_wt_val) > 0:
                 ic_wt = float(ic_wt_val)
+            elif matched_wt_ic is not None:
+                ic_wt = matched_wt_ic
             elif wt_ep and len(wt_ep) >= 8:
                 ic_wt = estimate_pssm_ic50(wt_ep, chosen_allele)
             else:

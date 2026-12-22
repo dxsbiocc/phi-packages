@@ -1,0 +1,23 @@
+lint:
+  files_unchanged:
+    - assets/nf-core-epitopeprediction_logo_light.png
+    - docs/images/nf-core-epitopeprediction_logo_light.png
+    - docs/images/nf-core-epitopeprediction_logo_dark.png
+    - .vscode/settings.json
+    - .gitignore
+    # the template links to a main branch; this repository's default branch is master
+    - .github/PULL_REQUEST_TEMPLATE.md
+nf_core_version: 4.1.0
+repository_type: pipeline
+template:
+  author: Christopher Mohr, Jonas Scheid
+  description: A fully reproducible and state of the art epitope prediction pipeline.
+  force: false
+  is_nfcore: true
+  name: epitopeprediction
+  org: nf-core
+  outdir: .
+  skip_features:
+    - fastqc
+    - igenomes
+  version: 3.2.0

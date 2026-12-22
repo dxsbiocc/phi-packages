@@ -1,0 +1,166 @@
+# Agent-facing wrapper adapter for the vendored nf-core/epitopeprediction v3.2.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/workflows/epitopeprediction
+name: nf-core/epitopeprediction
+summary: MHC class I/II epitope binding prediction from somatic VCFs (via Ensembl VEP + pVACseq), protein FASTAs, or peptide TSVs using MHCnuggets, MHCflurry, NetMHCpan/NetMHCIIpan, and MixMHCpred/MixMHC2pred, feeding immunoinformatics neoantigen prioritization.
+params:
+  input:
+    kind: input
+    type: csv
+    required: true
+    description: CSV samplesheet with columns sample, alleles, mhc_class, filename (optional germline_vcf, tumor_sample; filename must end in .vcf, .vcf.gz, .fasta, .fa, or .tsv).
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for predictions/, variant_fasta/, variant_peptides/, predictor raw tables, multiqc/, and pipeline_info/.
+  tools:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated predictors ('mhcnuggets', 'mhcnuggetsii', 'mhcflurry', 'netmhcpan', 'netmhciipan', 'mixmhcpred', 'mixmhciipred'; default 'mhcnuggets').
+  peptide_col_name:
+    kind: option
+    type: string
+    required: false
+    description: Peptide sequence column name for TSV input and output tables (default 'sequence').
+  min_peptide_length_classI:
+    kind: option
+    type: integer
+    required: false
+    description: Minimum MHC class I peptide length (default 8).
+  max_peptide_length_classI:
+    kind: option
+    type: integer
+    required: false
+    description: Maximum MHC class I peptide length (default 12).
+  min_peptide_length_classII:
+    kind: option
+    type: integer
+    required: false
+    description: Minimum MHC class II peptide length (default 8).
+  max_peptide_length_classII:
+    kind: option
+    type: integer
+    required: false
+    description: Maximum MHC class II peptide length (default 25).
+  wild_type:
+    kind: option
+    type: boolean
+    required: false
+    description: Also predict wild-type counterparts of somatic variant peptides for Differential Agretopicity Index (DAI) calculation (default false).
+  wide_format_output:
+    kind: option
+    type: boolean
+    required: false
+    description: Emit wide-format summary table instead of long format (default false).
+  binder_only:
+    kind: option
+    type: boolean
+    required: false
+    description: Filter out non-binders while retaining WT partners of MT binders when wild_type=true (default false).
+  use_ba_rank:
+    kind: option
+    type: boolean
+    required: false
+    description: Use BA percentile rank instead of EL percentile rank for NetMHCpan/NetMHCIIpan (default false).
+  ref_fasta:
+    kind: input
+    type: path
+    required: false
+    description: Ensembl primary-assembly reference FASTA (with .fai) for somatic VCF input.
+  vep_cache:
+    kind: input
+    type: path
+    required: false
+    description: Local Ensembl VEP cache directory or .tar.gz archive for somatic VCF input.
+  vep_cache_version:
+    kind: option
+    type: integer
+    required: false
+    description: Ensembl VEP cache version (e.g. 116) for somatic VCF input.
+  vep_species:
+    kind: option
+    type: string
+    required: false
+    description: Ensembl VEP species (e.g. 'homo_sapiens') for somatic VCF input.
+  vep_genome:
+    kind: option
+    type: string
+    required: false
+    description: Ensembl VEP genome assembly (e.g. 'GRCh38') for somatic VCF input.
+  vep_download_cache:
+    kind: option
+    type: boolean
+    required: false
+    description: Download VEP cache and reference FASTA in-pipeline (default false).
+  proteome_reference:
+    kind: input
+    type: path
+    required: false
+    description: Optional reference proteome FASTA for self-peptide filtering.
+  mutation_flanking_aas:
+    kind: option
+    type: integer
+    required: false
+    description: Flanking amino acids on each side of a mutation in variant_fasta/ (default 25).
+  netmhcpan_path:
+    kind: input
+    type: path
+    required: false
+    description: Path to licensed NetMHCpan 4.2 Linux tarball when tools includes netmhcpan.
+  netmhciipan_path:
+    kind: input
+    type: path
+    required: false
+    description: Path to licensed NetMHCIIpan 4.3 Linux tarball when tools includes netmhciipan.
+  accept_mixmhcpred_license:
+    kind: option
+    type: boolean
+    required: false
+    description: Confirm academic non-commercial license for MixMHCpred/MixMHC2pred (default false).
+outputs:
+  predictions:
+    type: directory
+    glob: "predictions/*.tsv"
+    description: Per-sample summarized epitope binding prediction tables (0..1 scaled BA & rank) consumable by immunoinformatics imm_neoantigen_prioritize.
+  variant_fasta:
+    type: directory
+    glob: "variant_fasta/*.annotated.fasta"
+    description: Annotated mutant/wildtype flanking protein FASTAs generated from somatic VCFs.
+  variant_peptides:
+    type: directory
+    glob: "variant_peptides/*_length_*.tsv"
+    description: Enumerated somatic variant peptides by length generated from somatic VCFs.
+  mhcflurry:
+    type: directory
+    glob: "mhcflurry/*.csv"
+    description: Raw MHCflurry prediction outputs.
+  mhcnuggets:
+    type: directory
+    glob: "mhcnuggets/*predicted_mhcnuggets.csv"
+    description: Raw MHCnuggets prediction outputs.
+  netmhcpan:
+    type: directory
+    glob: "netmhcpan/*.xls"
+    description: Raw NetMHCpan prediction outputs.
+  netmhciipan:
+    type: directory
+    glob: "netmhciipan/*.xls"
+    description: Raw NetMHCIIpan prediction outputs.
+  mixmhcpred:
+    type: directory
+    glob: "mixmhcpred/*.txt"
+    description: Raw MixMHCpred prediction outputs.
+  mixmhciipred:
+    type: directory
+    glob: "mixmhciipred/*.txt"
+    description: Raw MixMHC2pred prediction outputs.
+  multiqc:
+    type: html
+    glob: "multiqc/multiqc_report.html"
+    description: MultiQC aggregated epitope prediction summary report.
+  pipeline_info:
+    type: directory
+    glob: "pipeline_info/*"
+    description: Nextflow execution reports, timeline, trace, and software versions.

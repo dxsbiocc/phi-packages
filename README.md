@@ -19,7 +19,7 @@ Learn more, download the desktop application, or browse the live catalog at **[p
 | Standalone skills | 20 |
 | MCP connector definitions | 32 |
 | Self-hosted omics & biomedical MCP servers | 15 |
-| Nextflow wrapper adapters | 2,225 |
+| Nextflow wrapper adapters | 2,226 |
 
 Each installable package is versioned independently; repository commits and releases do not require lockstep version bumps across packages.
 
@@ -98,7 +98,7 @@ resources/
   plugins/               25 composite domain plugins (skills, scripts, icons, and per-plugin tests/)
   skills/                20 standalone skills, references, and scripts
   connectors/            32 MCP connector manifests and icons
-  wrappers/              2,225 Nextflow module, subworkflow, and workflow adapters
+  wrappers/              2,226 Nextflow module, subworkflow, and workflow adapters
 mcp-servers/             15 self-hosted read-only biomedical & omics MCP servers + HTTPS gateway
 data-pipelines/          Offline Parquet snapshot builders for Omics Sniffer and Pharmacogenomics
 docs/

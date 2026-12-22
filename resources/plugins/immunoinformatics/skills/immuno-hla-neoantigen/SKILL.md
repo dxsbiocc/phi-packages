@@ -47,6 +47,7 @@ Verify the structured JSON output on stdout and inspect generated tables, figure
 
 ### When to Use
 - Prioritize candidate neoantigens from upstream MHC binding predictions or somatic peptide tables (with built-in anchor-motif PSSM IC50 estimation), computing Differential Agretopicity Index (DAI), anchor vs TCR-contact mutation status, foreignness/hydropathy, TPM/VAF/CCF gates, and composite immunogenicity score (0..100).
+- **Upstream MHC binding prediction (`nf-core/workflows/epitopeprediction` v3.2.0)**: When starting from somatic VCFs (from `sarek`/`oncoanalyser`), protein FASTAs, or raw peptide TSVs + patient HLA alleles (from `hlatyping`), run `nf-core/workflows/epitopeprediction` (`samplesheet.csv`: `sample,alleles,mhc_class,filename`; set `wild_type: true` for somatic VCFs so WT counterparts are predicted alongside MT peptides for accurate DAI). Pass its long-format `predictions/<sample>.tsv` directly into `imm_neoantigen_prioritize.py`, which automatically converts `epitopeprediction`'s normalized `0..1` `BA` score back to nM IC50 (`50000 ** (1 - BA)`) and matches `peptide_origin == WT` rows to compute DAI. Note: `mixmhcpred`/`mixmhciipred` emit rank-only predictions (`BA = NaN`), so include `mhcflurry`, `mhcnuggets`, or `netmhcpan` when quantitative IC50/DAI is required.
 
 ### How to Use
 ```bash

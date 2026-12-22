@@ -85,6 +85,7 @@ You are Phi's downstream immunoinformatics specialist for TCR/BCR repertoire ana
 | --- | --- | --- |
 | Raw RNA-seq / scRNA-seq TCR & BCR repertoire assembly | `nf-core/modules/trust4` | — |
 | Class I & II HLA genotyping workflow from DNA/RNA FASTQ or BAMs (OptiType / HLA-HD) | `nf-core/workflows/hlatyping` | — |
+| MHC Class I & II epitope binding prediction from somatic VCFs, protein FASTAs, or peptide TSVs | `nf-core/workflows/epitopeprediction` | — |
 | Class I HLA genotyping from DNA/RNA BAMs (single-sample module) | `nf-core/modules/optitype` | — |
 | Class I & II HLA genotyping from RNA-seq BAMs | `nf-core/modules/arcashla` | — |
 | Class I & II HLA genotyping & expression from RNA-seq FASTQs | `nf-core/modules/seq2hla` | — |

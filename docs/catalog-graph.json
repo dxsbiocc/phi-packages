@@ -62,6 +62,10 @@
       "edam": "data:3498+ccf",
       "label": "Somatic CCF clonality table"
     },
+    "HLA_CALLS": {
+      "edam": "data:2976+hla",
+      "label": "HLA allele typing calls (Class I/II)"
+    },
     "NEOANTIGEN_TABLE": {
       "edam": "data:2976+neo",
       "label": "Prioritized neoantigen candidates"
@@ -80,10 +84,10 @@
     }
   },
   "stats": {
-    "totalNodes": 50,
+    "totalNodes": 51,
     "pluginNodes": 25,
-    "wrapperNodes": 25,
-    "totalEdges": 540
+    "wrapperNodes": 26,
+    "totalEdges": 548
   },
   "nodes": [
     {
@@ -220,7 +224,9 @@
       "inputs": [
         "CLONALITY_TABLE",
         "GDC_MAF",
-        "VCF"
+        "VCF",
+        "HLA_CALLS",
+        "NEOANTIGEN_TABLE"
       ],
       "outputs": [
         "NEOANTIGEN_TABLE",
@@ -593,7 +599,20 @@
         "BAM"
       ],
       "outputs": [
+        "HLA_CALLS",
         "CLONALITY_TABLE",
+        "NEOANTIGEN_TABLE"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/epitopeprediction",
+      "kind": "wrapper",
+      "inputs": [
+        "VCF",
+        "PROTEIN_FASTA",
+        "HLA_CALLS"
+      ],
+      "outputs": [
         "NEOANTIGEN_TABLE"
       ]
     },
@@ -1654,6 +1673,16 @@
     {
       "from": "plugin:protein-design",
       "to": "plugin:molecular-cloning",
+      "types": [
+        "PROTEIN_FASTA"
+      ],
+      "edam": [
+        "format:1929"
+      ]
+    },
+    {
+      "from": "plugin:protein-design",
+      "to": "wrapper:nf-core/epitopeprediction",
       "types": [
         "PROTEIN_FASTA"
       ],
@@ -3217,6 +3246,16 @@
     },
     {
       "from": "wrapper:nf-core/nanoseq",
+      "to": "wrapper:nf-core/epitopeprediction",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/nanoseq",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -3439,6 +3478,16 @@
     },
     {
       "from": "wrapper:nf-core/rnafusion",
+      "to": "wrapper:nf-core/epitopeprediction",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/rnafusion",
       "to": "wrapper:local/differential-expression",
       "types": [
         "COUNTS_MATRIX"
@@ -3572,6 +3621,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/sarek",
+      "to": "wrapper:nf-core/epitopeprediction",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/oncoanalyser",
       "to": "plugin:chromatin-profiling",
       "types": [
@@ -3608,11 +3667,13 @@
       "to": "plugin:immunoinformatics",
       "types": [
         "VCF",
-        "CLONALITY_TABLE"
+        "CLONALITY_TABLE",
+        "NEOANTIGEN_TABLE"
       ],
       "edam": [
         "format:3016",
-        "data:3498+ccf"
+        "data:3498+ccf",
+        "data:2976+neo"
       ]
     },
     {
@@ -3685,6 +3746,16 @@
       ],
       "edam": [
         "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/oncoanalyser",
+      "to": "wrapper:nf-core/epitopeprediction",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
       ]
     },
     {
@@ -3800,6 +3871,16 @@
       ]
     },
     {
+      "from": "wrapper:nf-core/raredisease",
+      "to": "wrapper:nf-core/epitopeprediction",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
       "from": "wrapper:nf-core/airrflow",
       "to": "plugin:immunoinformatics",
       "types": [
@@ -3813,10 +3894,34 @@
       "from": "wrapper:nf-core/hlatyping",
       "to": "plugin:immunoinformatics",
       "types": [
-        "CLONALITY_TABLE"
+        "HLA_CALLS",
+        "CLONALITY_TABLE",
+        "NEOANTIGEN_TABLE"
       ],
       "edam": [
-        "data:3498+ccf"
+        "data:2976+hla",
+        "data:3498+ccf",
+        "data:2976+neo"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/hlatyping",
+      "to": "wrapper:nf-core/epitopeprediction",
+      "types": [
+        "HLA_CALLS"
+      ],
+      "edam": [
+        "data:2976+hla"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/epitopeprediction",
+      "to": "plugin:immunoinformatics",
+      "types": [
+        "NEOANTIGEN_TABLE"
+      ],
+      "edam": [
+        "data:2976+neo"
       ]
     },
     {
