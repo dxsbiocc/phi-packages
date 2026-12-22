@@ -1,0 +1,17 @@
+{
+  "input": "./samplesheet.csv",
+  "outdir": "./results",
+  "platform": "illumina",
+  "protocol": "amplicon",
+  "genome": "MN908947.3",
+  "primer_set": "artic",
+  "primer_set_version": 3,
+  "variant_caller": "ivar",
+  "consensus_caller": "bcftools",
+  "assemblers": "spades",
+  "spades_mode": "rnaviral",
+  "kraken2_assembly_host_filter": true,
+  "skip_freyja": false,
+  "skip_pangolin": false,
+  "skip_nextclade": false
+}

@@ -84,10 +84,10 @@
     }
   },
   "stats": {
-    "totalNodes": 53,
+    "totalNodes": 54,
     "pluginNodes": 25,
-    "wrapperNodes": 28,
-    "totalEdges": 592
+    "wrapperNodes": 29,
+    "totalEdges": 622
   },
   "nodes": [
     {
@@ -740,6 +740,18 @@
         "FASTQ"
       ],
       "outputs": [
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/viralrecon",
+      "kind": "wrapper",
+      "inputs": [
+        "FASTQ"
+      ],
+      "outputs": [
+        "BAM",
+        "VCF",
         "COUNTS_MATRIX"
       ]
     },
@@ -2315,6 +2327,16 @@
     },
     {
       "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/viralrecon",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
       "to": "wrapper:nf-core/quantms",
       "types": [
         "MS_RAW"
@@ -2546,6 +2568,16 @@
     {
       "from": "wrapper:local/sra-fastq-fetch",
       "to": "wrapper:nf-core/taxprofiler",
+      "types": [
+        "FASTQ"
+      ],
+      "edam": [
+        "format:1930"
+      ]
+    },
+    {
+      "from": "wrapper:local/sra-fastq-fetch",
+      "to": "wrapper:nf-core/viralrecon",
       "types": [
         "FASTQ"
       ],
@@ -6243,6 +6275,294 @@
     },
     {
       "from": "wrapper:nf-core/taxprofiler",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "BAM",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "format:2572",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:clinical-germline",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:genomics",
+      "types": [
+        "BAM",
+        "VCF"
+      ],
+      "edam": [
+        "format:2572",
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:immunoinformatics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "VCF",
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "format:3016",
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:statistical-genetics",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "wrapper:nf-core/nanoseq",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "wrapper:nf-core/rnafusion",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "wrapper:nf-core/sarek",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "wrapper:nf-core/oncoanalyser",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "wrapper:nf-core/raredisease",
+      "types": [
+        "BAM",
+        "VCF"
+      ],
+      "edam": [
+        "format:2572",
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "wrapper:nf-core/hlatyping",
+      "types": [
+        "BAM"
+      ],
+      "edam": [
+        "format:2572"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "wrapper:nf-core/epitopeprediction",
+      "types": [
+        "VCF"
+      ],
+      "edam": [
+        "format:3016"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/viralrecon",
       "to": "wrapper:nf-core/funcscan",
       "types": [
         "COUNTS_MATRIX"
