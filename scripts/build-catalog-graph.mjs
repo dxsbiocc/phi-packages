@@ -99,6 +99,7 @@ const CORE_WRAPPERS = [
   { id: 'wrapper:nf-core/funcscan', kind: 'wrapper', inputs: ['COUNTS_MATRIX', 'PROTEIN_FASTA'], outputs: ['COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/taxprofiler', kind: 'wrapper', inputs: ['FASTQ'], outputs: ['COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/quantms', kind: 'wrapper', inputs: ['MS_RAW'], outputs: ['COUNTS_MATRIX'] },
+  { id: 'wrapper:nf-core/metaboigniter', kind: 'wrapper', inputs: ['MS_RAW'], outputs: ['COUNTS_MATRIX'] },
   { id: 'wrapper:nf-core/sopa', kind: 'wrapper', inputs: ['WSI_IMAGE', 'FASTQ'], outputs: ['SINGLE_CELL_OBJ', 'COUNTS_MATRIX'] },
   { id: 'wrapper:local/wsi-tiling', kind: 'wrapper', inputs: ['WSI_IMAGE'], outputs: ['WSI_IMAGE'] },
 ]

@@ -84,10 +84,10 @@
     }
   },
   "stats": {
-    "totalNodes": 51,
+    "totalNodes": 52,
     "pluginNodes": 25,
-    "wrapperNodes": 26,
-    "totalEdges": 548
+    "wrapperNodes": 27,
+    "totalEdges": 566
   },
   "nodes": [
     {
@@ -734,6 +734,16 @@
     },
     {
       "id": "wrapper:nf-core/quantms",
+      "kind": "wrapper",
+      "inputs": [
+        "MS_RAW"
+      ],
+      "outputs": [
+        "COUNTS_MATRIX"
+      ]
+    },
+    {
+      "id": "wrapper:nf-core/metaboigniter",
       "kind": "wrapper",
       "inputs": [
         "MS_RAW"
@@ -2285,6 +2295,16 @@
     {
       "from": "wrapper:nf-core/fetchngs",
       "to": "wrapper:nf-core/quantms",
+      "types": [
+        "MS_RAW"
+      ],
+      "edam": [
+        "format:3245"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/fetchngs",
+      "to": "wrapper:nf-core/metaboigniter",
       "types": [
         "MS_RAW"
       ],
@@ -6120,6 +6140,176 @@
     },
     {
       "from": "wrapper:nf-core/quantms",
+      "to": "wrapper:nf-core/funcscan",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:bulk-rna-seq",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:chromatin-profiling",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:clinical",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:crispr",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:drug-discovery",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:metabolomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:metagenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:methylation",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:multi-omics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:pharmacogenomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:proteomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:single-cell",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:single-cell-atac",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:spatial-transcriptomics",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "plugin:visualization",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
+      "to": "wrapper:local/differential-expression",
+      "types": [
+        "COUNTS_MATRIX"
+      ],
+      "edam": [
+        "data:2603"
+      ]
+    },
+    {
+      "from": "wrapper:nf-core/metaboigniter",
       "to": "wrapper:nf-core/funcscan",
       "types": [
         "COUNTS_MATRIX"

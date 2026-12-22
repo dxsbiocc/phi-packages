@@ -19,7 +19,7 @@
 | 独立 Skills | 20 |
 | MCP Connector 定义 | 32 |
 | 自建只读组学 / 生物医学 MCP 服务 | 15 |
-| Nextflow Wrapper 适配器 | 2,226 |
+| Nextflow Wrapper 适配器 | 2,227 |
 
 每个可安装包独立维护版本号；仓库的提交或发布不要求全部内容包同步升级。
 
@@ -98,7 +98,7 @@ resources/
   plugins/               25 个复合领域插件（技能、脚本、图标与各插件独立 tests/）
   skills/                20 个独立技能、参考资料与脚本
   connectors/            32 个 MCP 连接器清单与图标
-  wrappers/              2,226 个 Nextflow module、subworkflow 与 workflow 适配器
+  wrappers/              2,227 个 Nextflow module、subworkflow 与 workflow 适配器
 mcp-servers/             15 个自建只读生物医学与组学 MCP 服务及 HTTPS 网关
 data-pipelines/          Omics Sniffer 与 Pharmacogenomics 的离线 Parquet 快照构建流水线
 docs/

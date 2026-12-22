@@ -1,0 +1,14 @@
+flowchart TD
+    A["samplesheet.csv (mzML MS1/MS2/MS12)"] --> B["QUANTIFICATION (OpenMS PeakPicker / FeatureFinderMetabo / MapAligner)"]
+    B --> C["ANNOTATION (MetaboliteAdductDecharger + optional C13)"]
+    C --> D["LINKER (FeatureLinkerUnlabeledKD -> ConsensusXML)"]
+    D --> E{"requantification?"}
+    E -- Yes --> F["REQUANTIFICATION (FeatureFinderMetaboIdent + Gapfill)"]
+    F --> G["TABLE_OUTPUT/*_gapfilled.tsv"]
+    D --> H{"identification?"}
+    H -- No --> I["TABLE_OUTPUT/output_quantification_*.tsv"]
+    H -- Yes --> J["IDENTIFICATION (PyOpenMS MSmapping + MS2Query / SIRIUS)"]
+    J --> K["TABLE_OUTPUT/output_*.tsv"]
+    I --> L["plugin:metabolomics (mb_inspect / mb_qc / mb_preprocess)"]
+    G --> L
+    K --> L

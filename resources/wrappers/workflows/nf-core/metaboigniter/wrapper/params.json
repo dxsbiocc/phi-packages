@@ -1,0 +1,12 @@
+{
+  "polarity": "positive",
+  "skip_centroiding": true,
+  "skip_alignment": false,
+  "skip_adduct_detection": false,
+  "parallel_linking": false,
+  "requantification": false,
+  "identification": false,
+  "ms2_collection_model": "paired",
+  "run_ms2query": false,
+  "run_sirius": false
+}

@@ -1,0 +1,39 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/nf-core/metaboigniter/master/assets/schema_input.json",
+    "title": "nf-core/metaboigniter pipeline - params.input schema",
+    "description": "Schema for the file provided with params.input",
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            "sample": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "sample name must be provided and cannot contain spaces",
+                "meta": ["sample_name"]
+            },
+            "type": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "type must be provided and cannot contain spaces",
+                "meta": ["type"]
+            },
+            "level": {
+                "type": "string",
+                "enum": ["MS1", "MS2", "MS12"],
+                "errorMessage": "level must be one of MS1,MS2 or MS12",
+                "meta": ["level"]
+            },
+            "msfile": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.mzML$",
+                "errorMessage": "mzML file must be provided (msfile), cannot contain spaces and must have extension '.mzML'"
+            }
+        },
+        "required": ["sample", "type", "level", "msfile"]
+    },
+    "allOf": [{ "uniqueEntries": ["sample"] }, { "uniqueEntries": ["msfile"] }]
+}

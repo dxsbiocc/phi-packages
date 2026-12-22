@@ -172,7 +172,7 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertTrue(CATALOG_GRAPH.is_file(), "docs/catalog-graph.json must be generated")
         graph = json.loads(CATALOG_GRAPH.read_text(encoding="utf-8"))
         self.assertEqual(graph["stats"]["pluginNodes"], 25)
-        self.assertEqual(graph["stats"]["wrapperNodes"], 26)
+        self.assertEqual(graph["stats"]["wrapperNodes"], 27)
         self.assertGreater(graph["stats"]["totalEdges"], 100)
 
         vocab = set(graph["edamVocabulary"].keys())
@@ -193,6 +193,9 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertIn("plugin:metagenomics", adj["wrapper:nf-core/funcscan"])
         self.assertIn("wrapper:nf-core/quantms", adj["wrapper:nf-core/fetchngs"])
         self.assertIn("plugin:proteomics", adj["wrapper:nf-core/quantms"])
+        self.assertIn("wrapper:nf-core/metaboigniter", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("plugin:metabolomics", adj["wrapper:nf-core/metaboigniter"])
+        self.assertIn("plugin:multi-omics", adj["wrapper:nf-core/metaboigniter"])
         self.assertIn("plugin:spatial-transcriptomics", adj["wrapper:nf-core/sopa"])
         self.assertIn("wrapper:nf-core/scrnaseq", adj["wrapper:local/sra-fastq-fetch"])
         self.assertIn("wrapper:nf-core/sarek", adj["wrapper:local/sra-fastq-fetch"])

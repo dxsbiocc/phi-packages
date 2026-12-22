@@ -79,8 +79,9 @@ Load only the skill(s) matching the active stage of the study:
 
 # Research Scenario Playbooks
 
-1. **End-to-End Untargeted LC-MS from Centroided `mzML` Files**:
-   - `mb_inspect.R --mzml_dir` → `mb_xcms.R` (`CentWaveParam` + `ObiwarpParam` + `PeakDensityParam` + `ChromPeakAreaParam` + MS2 MGF extraction) → `mb_drift_correct.R` (if pooled QC + injection order exist) → `mb_qc.R` (RSD ≤ 30%, det ≥ 80%, blank fold ≥ 3) → `mb_preprocess.R` (`half_min` → `pqn` → `log2`) → `mb_multivariate.R` + `mb_univariate.R` → `mb_annotate.R` + `mb_ms2_match.R` + `mb_pathway.R`.
+1. **End-to-End Untargeted LC-MS from Raw `mzML` Files**:
+   - **HPC / OpenMS + MS2Query/SIRIUS route (`nf-core/workflows/metaboigniter` v2.1.0)**: For large LC-MS cohorts, targeted gap-filling requantification (`requantification: true`), or automated MS2Query/SIRIUS identification (`identification: true`), run `nf-core/workflows/metaboigniter` (`samplesheet.csv`: `sample,type,level,msfile` with `level` in `MS1|MS2|MS12`), then pass `TABLE_OUTPUT/output_quantification_*.tsv` (or `*_gapfilled.tsv`) directly into `mb_inspect.R` → `mb_drift_correct.R` → `mb_qc.R` → `mb_preprocess.R` → `metabolomics-stats`.
+   - **Local R/Bioconductor `xcms` route**: `mb_inspect.R --mzml_dir` → `mb_xcms.R` (`CentWaveParam` + `ObiwarpParam` + `PeakDensityParam` + `ChromPeakAreaParam` + MS2 MGF extraction) → `mb_drift_correct.R` (if pooled QC + injection order exist) → `mb_qc.R` (RSD ≤ 30%, det ≥ 80%, blank fold ≥ 3) → `mb_preprocess.R` (`half_min` → `pqn` → `log2`) → `mb_multivariate.R` + `mb_univariate.R` → `mb_annotate.R` + `mb_ms2_match.R` + `mb_pathway.R`.
 2. **Pre-Quantified Feature Table (MZmine / MS-DIAL / xcms / MetaboAnalyst)**:
    - Start with `mb_inspect.R` to verify format, sample alignment, QC/blank labels, `rt_unit`, missingness, and `likely_logged`.
    - If intensities are linear, run `mb_drift_correct.R` (when injection order + ≥3 QCs exist) → `mb_qc.R` → `mb_preprocess.R`. If already log-transformed, skip drift correction and pass `--transform none` to `mb_preprocess.R` (or go directly to `metabolomics-stats` with `--logged true`).

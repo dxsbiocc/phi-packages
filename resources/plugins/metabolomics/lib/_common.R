@@ -269,13 +269,13 @@ write_tsv_utf8 <- function(df, path) {
 }
 
 .META_COL_PATTERNS <- c(
-  "^feature(_?id)?$", "^id$", "^row\\s*id$", "^alignment\\s*id$", "^peak(_?id)?$",
+  "^feature(_?ids?)?$", "^id$", "^row\\s*id$", "^alignment\\s*id$", "^peak(_?id)?$",
   "^name$", "^metabolite(_?name)?$", "^compound(_?name)?$", "^lipid(_?name)?$",
   "^mz$", "^m/z$", "^mzmed$", "^mzmin$", "^mzmax$", "^row\\s*m/z$", "^average\\s*mz$",
   "^precursor\\s*mz$", "^neutral_mass$", "^exact_mass$",
   "^rt$", "^rtmed$", "^rtmin$", "^rtmax$", "^row\\s*retention\\s*time$",
   "^average\\s*rt.*", "^retention_?time.*", "^ri$", "^ccs$",
-  "^adduct.*", "^ion_?mode$", "^polarity$", "^charge$", "^formula$",
+  "^adduct.*", "^ion_?mode$", "^polarity$", "^charge$", "^quality$", "^formula$",
   "^inchikey$", "^inchi$", "^smiles$", "^ontology$", "^class$", "^subclass$",
   "^lipid_?class$", "^superclass$", "^hmdb.*$", "^kegg.*$", "^chebi.*$", "^pubchem.*$",
   "^isotopes?$", "^pcgroup$", "^pseudospectrum.*$", "^cluster.*$", "^group_?id$",
@@ -297,6 +297,7 @@ write_tsv_utf8 <- function(df, path) {
 
 infer_feature_format <- function(cols) {
   lc <- tolower(trimws(cols))
+  if (all(c("rt", "mz", "charge", "quality", "feature_ids") %in% lc)) return("metaboigniter")
   if (any(grepl("^row\\s*m/z$", lc)) || any(grepl("peak\\s*area$", lc))) return("mzmine")
   if (any(grepl("^alignment\\s*id$", lc)) || any(grepl("^average\\s*mz$", lc))) return("msdial")
   if (all(c("mzmed", "rtmed") %in% lc)) return("xcms")
@@ -355,9 +356,9 @@ read_feature_table <- function(path, allow_no_samples = FALSE) {
     }
   }
 
-  # Clean MZmine " Peak area" / " Peak height" suffixes from sample names if present
+  # Clean MZmine " Peak area" / " Peak height" and OpenMS/mzML suffixes from sample names if present
   clean_sample_names <- sub("\\s+Peak\\s+(area|height)$", "", sample_cols, ignore.case = TRUE)
-  clean_sample_names <- sub("\\.(mzML|mzXML|cdf|raw)$", "", clean_sample_names, ignore.case = TRUE)
+  clean_sample_names <- sub("\\.(mzML|mzXML|cdf|raw|featureXML|consensusXML)$", "", clean_sample_names, ignore.case = TRUE)
 
   if (length(sample_cols) == 0L) {
     if (!isTRUE(allow_no_samples)) {
