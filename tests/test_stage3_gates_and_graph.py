@@ -172,7 +172,7 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertTrue(CATALOG_GRAPH.is_file(), "docs/catalog-graph.json must be generated")
         graph = json.loads(CATALOG_GRAPH.read_text(encoding="utf-8"))
         self.assertEqual(graph["stats"]["pluginNodes"], 25)
-        self.assertEqual(graph["stats"]["wrapperNodes"], 27)
+        self.assertEqual(graph["stats"]["wrapperNodes"], 28)
         self.assertGreater(graph["stats"]["totalEdges"], 100)
 
         vocab = set(graph["edamVocabulary"].keys())
@@ -199,6 +199,9 @@ class TestEdamCatalogGraph(unittest.TestCase):
         self.assertIn("plugin:spatial-transcriptomics", adj["wrapper:nf-core/sopa"])
         self.assertIn("wrapper:nf-core/scrnaseq", adj["wrapper:local/sra-fastq-fetch"])
         self.assertIn("wrapper:nf-core/sarek", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("wrapper:nf-core/cutandrun", adj["wrapper:nf-core/fetchngs"])
+        self.assertIn("wrapper:nf-core/cutandrun", adj["wrapper:local/sra-fastq-fetch"])
+        self.assertIn("plugin:chromatin-profiling", adj["wrapper:nf-core/cutandrun"])
         self.assertIn("wrapper:nf-core/hic", adj["wrapper:nf-core/fetchngs"])
         self.assertIn("wrapper:nf-core/hic", adj["wrapper:local/sra-fastq-fetch"])
         self.assertIn("plugin:chromatin-profiling", adj["wrapper:nf-core/hic"])

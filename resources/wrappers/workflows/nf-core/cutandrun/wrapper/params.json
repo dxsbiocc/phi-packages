@@ -1,0 +1,13 @@
+{
+  "input": "./samplesheet.csv",
+  "outdir": "./results",
+  "genome": "GRCh38",
+  "spikein_genome": "K12-MG1655",
+  "normalisation_mode": "Spikein",
+  "peakcaller": "seacr",
+  "use_control": true,
+  "seacr_norm": "non",
+  "seacr_stringent": "stringent",
+  "consensus_peak_mode": "group",
+  "replicate_threshold": 1.0
+}
