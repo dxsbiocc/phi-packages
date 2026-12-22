@@ -180,33 +180,9 @@ outputs:
     type: directory
     path: ${outdir}
     primary: true
-  purple:
-    type: directory
-    path: "${outdir}/*/purple/*"
-  sage:
-    type: directory
-    path: "${outdir}/*/sage/*"
-  linx:
-    type: directory
-    path: "${outdir}/*/linx/*"
-  chord:
-    type: directory
-    path: "${outdir}/*/chord/*"
-  sigs:
-    type: directory
-    path: "${outdir}/*/sigs/*"
-  lilac:
-    type: directory
-    path: "${outdir}/*/lilac/*"
-  cuppa:
-    type: directory
-    path: "${outdir}/*/cuppa/*"
-  orange:
-    type: directory
-    path: "${outdir}/*/orange/*"
   multiqc:
     type: html
-    path: "${outdir}/multiqc_report.html"
+    path: ${outdir}/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

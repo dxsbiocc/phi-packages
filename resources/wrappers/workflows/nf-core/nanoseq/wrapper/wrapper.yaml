@@ -136,28 +136,28 @@ outputs:
     primary: true
   alignments:
     type: directory
-    path: "${outdir}/minimap2/*"
+    path: ${outdir}/minimap2
   variants:
     type: directory
-    path: "${outdir}/variant_calling/*"
+    path: ${outdir}/variant_calling
   bambu:
     type: directory
-    path: "${outdir}/bambu/*"
+    path: ${outdir}/bambu
   stringtie2:
     type: directory
-    path: "${outdir}/stringtie2/*"
+    path: ${outdir}/stringtie2
   jaffal:
     type: directory
-    path: "${outdir}/jaffal/*"
+    path: ${outdir}/jaffal
   rna_modifications:
     type: directory
-    path: "${outdir}/rna_modifications/*"
+    path: ${outdir}/rna_modifications
   qc:
     type: directory
-    path: "${outdir}/nanoplot/*"
+    path: ${outdir}/nanoplot
   multiqc:
-    type: html
-    path: "${outdir}/multiqc/*/multiqc_report.html"
+    type: directory
+    path: ${outdir}/multiqc
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

@@ -141,31 +141,31 @@ outputs:
     primary: true
   target_bams:
     type: directory
-    path: "${outdir}/02_alignment/bowtie2/target/**/*.bam"
+    path: ${outdir}/02_alignment/bowtie2/target
   seacr_peaks:
     type: directory
-    path: "${outdir}/03_peak_calling/04_called_peaks/seacr/*.bed"
+    path: ${outdir}/03_peak_calling/04_called_peaks/seacr
   macs2_peaks:
     type: directory
-    path: "${outdir}/03_peak_calling/04_called_peaks/macs2/*.{narrowPeak,broadPeak,bed}"
+    path: ${outdir}/03_peak_calling/04_called_peaks/macs2
   consensus_peaks:
     type: directory
-    path: "${outdir}/03_peak_calling/05_consensus_peaks/*.consensus.peaks.bed"
+    path: ${outdir}/03_peak_calling/05_consensus_peaks
   bigwigs:
     type: directory
-    path: "${outdir}/03_peak_calling/03_bed_to_bigwig/*.bigWig"
+    path: ${outdir}/03_peak_calling/03_bed_to_bigwig
   deeptools_qc:
     type: directory
-    path: "${outdir}/04_reporting/deeptools_qc/*"
+    path: ${outdir}/04_reporting/deeptools_qc
   deeptools_heatmaps:
     type: directory
-    path: "${outdir}/04_reporting/deeptools_heatmaps/**/*"
+    path: ${outdir}/04_reporting/deeptools_heatmaps
   igv_session:
     type: directory
-    path: "${outdir}/04_reporting/igv/*"
+    path: ${outdir}/04_reporting/igv
   multiqc:
     type: html
-    path: "${outdir}/04_reporting/multiqc/multiqc_report.html"
+    path: ${outdir}/04_reporting/multiqc/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

@@ -144,9 +144,13 @@ workflow GENERATE_VARIANT_PEPTIDES {
 */
 
 def minLength(meta) {
-    return meta.mhc_class == "I" ? params.min_peptide_length_classI : params.min_peptide_length_classII
+    def minClass1 = params.min_peptide_length_class1 != null ? params.min_peptide_length_class1 : params.min_peptide_length_classI
+    def minClass2 = params.min_peptide_length_class2 != null ? params.min_peptide_length_class2 : params.min_peptide_length_classII
+    return meta.mhc_class == "I" ? minClass1 : minClass2
 }
 
 def maxLength(meta) {
-    return meta.mhc_class == "I" ? params.max_peptide_length_classI : params.max_peptide_length_classII
+    def maxClass1 = params.max_peptide_length_class1 != null ? params.max_peptide_length_class1 : params.max_peptide_length_classI
+    def maxClass2 = params.max_peptide_length_class2 != null ? params.max_peptide_length_class2 : params.max_peptide_length_classII
+    return meta.mhc_class == "I" ? maxClass1 : maxClass2
 }

@@ -192,25 +192,25 @@ outputs:
     primary: true
   arg_hamronization:
     type: directory
-    path: "${outdir}/reports/hamronization_summarize/*"
+    path: ${outdir}/reports/hamronization_summarize
   arg_calls:
     type: directory
-    path: "${outdir}/arg/*"
+    path: ${outdir}/arg
   amp_summary:
     type: directory
-    path: "${outdir}/reports/ampcombi2/*"
+    path: ${outdir}/reports/ampcombi2
   bgc_summary:
     type: directory
-    path: "${outdir}/reports/combgc/*"
+    path: ${outdir}/reports/combgc
   cazyme:
     type: directory
-    path: "${outdir}/cazyme/*"
+    path: ${outdir}/cazyme
   annotations:
     type: directory
-    path: "${outdir}/annotation/*"
+    path: ${outdir}/annotation
   multiqc:
     type: html
-    path: "${outdir}/multiqc/multiqc_report.html"
+    path: ${outdir}/multiqc/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

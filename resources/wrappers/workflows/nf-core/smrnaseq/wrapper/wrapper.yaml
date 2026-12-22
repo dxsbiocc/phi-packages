@@ -201,25 +201,25 @@ outputs:
     primary: true
   mirna_quant:
     type: directory
-    path: "${outdir}/mirna_quant/*"
+    path: ${outdir}/mirna_quant
   mirtop:
     type: directory
-    path: "${outdir}/mirna_quant/mirtop/*"
+    path: ${outdir}/mirna_quant/mirtop
   edger_qc:
     type: directory
-    path: "${outdir}/mirna_quant/edger_qc/*"
+    path: ${outdir}/mirna_quant/edger_qc
   mirtrace:
     type: directory
-    path: "${outdir}/mirtrace/*"
+    path: ${outdir}/mirtrace
   mirdeep2:
     type: directory
-    path: "${outdir}/mirdeep2/*"
+    path: ${outdir}/mirdeep2
   genome_quant:
     type: directory
-    path: "${outdir}/genome_quant/bam/*"
+    path: ${outdir}/genome_quant/bam
   multiqc:
     type: html
-    path: "${outdir}/multiqc/multiqc_report.html"
+    path: ${outdir}/multiqc/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

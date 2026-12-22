@@ -23,8 +23,12 @@ process FASTA2PEPTIDES {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def min_length = meta.mhc_class == "I" ? params.min_peptide_length_classI : params.min_peptide_length_classII
-    def max_length = meta.mhc_class == "I" ? params.max_peptide_length_classI : params.max_peptide_length_classII
+    def minClass1 = params.min_peptide_length_class1 != null ? params.min_peptide_length_class1 : params.min_peptide_length_classI
+    def maxClass1 = params.max_peptide_length_class1 != null ? params.max_peptide_length_class1 : params.max_peptide_length_classI
+    def minClass2 = params.min_peptide_length_class2 != null ? params.min_peptide_length_class2 : params.min_peptide_length_classII
+    def maxClass2 = params.max_peptide_length_class2 != null ? params.max_peptide_length_class2 : params.max_peptide_length_classII
+    def min_length = meta.mhc_class == "I" ? minClass1 : minClass2
+    def max_length = meta.mhc_class == "I" ? maxClass1 : maxClass2
     def variant = variants_tsv ? "--variants-tsv ${variants_tsv} --annotated-fasta ${prefix}.annotated.fasta" : ''
     def proteome = variants_tsv && proteome_reference ? "--proteome-reference ${proteome_reference}" : ''
     """
@@ -41,8 +45,12 @@ process FASTA2PEPTIDES {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def min_length = meta.mhc_class == "I" ? params.min_peptide_length_classI : params.min_peptide_length_classII
-    def max_length = meta.mhc_class == "I" ? params.max_peptide_length_classI : params.max_peptide_length_classII
+    def minClass1 = params.min_peptide_length_class1 != null ? params.min_peptide_length_class1 : params.min_peptide_length_classI
+    def maxClass1 = params.max_peptide_length_class1 != null ? params.max_peptide_length_class1 : params.max_peptide_length_classI
+    def minClass2 = params.min_peptide_length_class2 != null ? params.min_peptide_length_class2 : params.min_peptide_length_classII
+    def maxClass2 = params.max_peptide_length_class2 != null ? params.max_peptide_length_class2 : params.max_peptide_length_classII
+    def min_length = meta.mhc_class == "I" ? minClass1 : minClass2
+    def max_length = meta.mhc_class == "I" ? maxClass1 : maxClass2
     """
     touch ${prefix}_length_${min_length}.tsv
     touch ${prefix}_length_${max_length}.tsv

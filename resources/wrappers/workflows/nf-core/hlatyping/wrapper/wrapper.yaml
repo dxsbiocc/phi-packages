@@ -76,16 +76,16 @@ outputs:
     primary: true
   optitype:
     type: directory
-    path: "${outdir}/optitype/*"
+    path: ${outdir}/optitype
   hlahd:
     type: directory
-    path: "${outdir}/hlahd/*"
+    path: ${outdir}/hlahd
   yara:
     type: directory
-    path: "${outdir}/yara/*"
+    path: ${outdir}/yara
   multiqc:
     type: html
-    path: "${outdir}/multiqc/multiqc_report.html"
+    path: ${outdir}/multiqc/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

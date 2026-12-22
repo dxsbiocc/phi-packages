@@ -200,28 +200,28 @@ outputs:
     primary: true
   contact_maps:
     type: directory
-    path: "${outdir}/contact_maps/cool/*"
+    path: ${outdir}/contact_maps/cool
   hicpro_valid_pairs:
     type: directory
-    path: "${outdir}/hicpro/valid_pairs/*"
+    path: ${outdir}/hicpro/valid_pairs
   pairtools_pairs:
     type: directory
-    path: "${outdir}/pairtools/*"
+    path: ${outdir}/pairtools
   compartments:
     type: directory
-    path: "${outdir}/compartments/*"
+    path: ${outdir}/compartments
   tads:
     type: directory
-    path: "${outdir}/tads/*"
+    path: ${outdir}/tads
   loops:
     type: directory
-    path: "${outdir}/loops/*"
+    path: ${outdir}/loops
   distance_decay:
     type: directory
-    path: "${outdir}/distance_decay/*"
+    path: ${outdir}/distance_decay
   multiqc:
     type: html
-    path: "${outdir}/multiqc/multiqc_report.html"
+    path: ${outdir}/multiqc/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

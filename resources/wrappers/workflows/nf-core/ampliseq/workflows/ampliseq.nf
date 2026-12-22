@@ -243,14 +243,16 @@ workflow AMPLISEQ {
             .set { ch_input_reads }
     } else {
         // is single region
+        def fw_primer = params.FW_primer ?: params.fw_primer
+        def rv_primer = params.RV_primer ?: params.rv_primer
         ch_input_reads
             .map{ info, reads ->
                 def meta = info +
                     [region: null, region_length: null] +
-                    [fw_primer: params.FW_primer, rv_primer: params.RV_primer] +
+                    [fw_primer: fw_primer, rv_primer: rv_primer] +
                     [id: info.sample] +
-                    [fw_primer_revcomp: params.FW_primer ? makeComplement(params.FW_primer.reverse()) : null] +
-                    [rv_primer_revcomp: params.RV_primer ? makeComplement(params.RV_primer.reverse()) : null]
+                    [fw_primer_revcomp: fw_primer ? makeComplement(fw_primer.reverse()) : null] +
+                    [rv_primer_revcomp: rv_primer ? makeComplement(rv_primer.reverse()) : null]
                 return [ meta, reads ] }
             .set { ch_input_reads }
     }
@@ -889,8 +891,8 @@ workflow AMPLISEQ {
             QIIME2_PREPTAX (
                 ch_qiime_ref_taxonomy.collect(),
                 val_qiime_ref_taxonomy,
-                params.FW_primer,
-                params.RV_primer
+                params.FW_primer ?: params.fw_primer,
+                params.RV_primer ?: params.rv_primer
             )
             ch_qiime_classifier = QIIME2_PREPTAX.out.classifier
         }

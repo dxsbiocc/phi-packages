@@ -184,8 +184,11 @@ def validateInputParameters() {
         error("Missing input declaration: One of `--input`, `--input_fasta`, `--input_folder` is required.")
     }
 
-    if ( !params.multiregion && !params.input_fasta && (!params.FW_primer || !params.RV_primer) && !params.skip_cutadapt ) {
-        error("Incompatible parameters: `--FW_primer` and `--RV_primer` are required for primer trimming. If primer trimming is not needed, use `--skip_cutadapt`.")
+    def fw_primer = params.FW_primer ?: params.fw_primer
+    def rv_primer = params.RV_primer ?: params.rv_primer
+
+    if ( !params.multiregion && !params.input_fasta && (!fw_primer || !rv_primer) && !params.skip_cutadapt ) {
+        error("Incompatible parameters: `--FW_primer` (or `--fw_primer`) and `--RV_primer` (or `--rv_primer`) are required for primer trimming. If primer trimming is not needed, use `--skip_cutadapt`.")
     }
 
     if ( params.binned_quality && params.pacbio ) {
@@ -247,12 +250,12 @@ def validateInputParameters() {
         }
     }
 
-    if ( (!params.FW_primer || !params.RV_primer) && (params.qiime_ref_taxonomy || params.qiime_ref_tax_custom) && !params.skip_qiime && !params.skip_taxonomy ) {
-        error("Incompatible parameters: `--FW_primer` and `--RV_primer` are required for cutting the QIIME2 reference database to the amplicon sequences. Please specify primers or do not use `--qiime_ref_taxonomy`.")
+    if ( (!fw_primer || !rv_primer) && (params.qiime_ref_taxonomy || params.qiime_ref_tax_custom) && !params.skip_qiime && !params.skip_taxonomy ) {
+        error("Incompatible parameters: `--FW_primer` (or `--fw_primer`) and `--RV_primer` (or `--rv_primer`) are required for cutting the QIIME2 reference database to the amplicon sequences. Please specify primers or do not use `--qiime_ref_taxonomy`.")
     }
 
-    if ( (!params.FW_primer || !params.RV_primer) && params.cut_dada_ref_taxonomy && !params.skip_taxonomy ) {
-        error("Incompatible parameters: `--FW_primer` and `--RV_primer` are required for cutting the DADA2 reference database to the amplicon sequences. Please specify primers or do not use `--cut_dada_ref_taxonomy`.")
+    if ( (!fw_primer || !rv_primer) && params.cut_dada_ref_taxonomy && !params.skip_taxonomy ) {
+        error("Incompatible parameters: `--FW_primer` (or `--fw_primer`) and `--RV_primer` (or `--rv_primer`) are required for cutting the DADA2 reference database to the amplicon sequences. Please specify primers or do not use `--cut_dada_ref_taxonomy`.")
     }
 
     if ((params.qiime_ref_taxonomy || params.qiime_ref_tax_custom) && params.classifier) {

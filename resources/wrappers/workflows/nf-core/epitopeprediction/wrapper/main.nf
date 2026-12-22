@@ -19,12 +19,6 @@ include { EPITOPEPREDICTION  } from '../workflows/epitopeprediction'
 include { PIPELINE_INITIALISATION } from '../subworkflows/local/utils_nfcore_epitopeprediction_pipeline'
 include { PIPELINE_COMPLETION     } from '../subworkflows/local/utils_nfcore_epitopeprediction_pipeline'
 
-// Map lowercase wrapper.yaml contract aliases to upstream nf-core/epitopeprediction params
-if (params.min_peptide_length_class1 != null && params.min_peptide_length_classI == null) params.min_peptide_length_classI = params.min_peptide_length_class1
-if (params.max_peptide_length_class1 != null && params.max_peptide_length_classI == null) params.max_peptide_length_classI = params.max_peptide_length_class1
-if (params.min_peptide_length_class2 != null && params.min_peptide_length_classII == null) params.min_peptide_length_classII = params.min_peptide_length_class2
-if (params.max_peptide_length_class2 != null && params.max_peptide_length_classII == null) params.max_peptide_length_classII = params.max_peptide_length_class2
-
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     GENOME PARAMETER VALUES

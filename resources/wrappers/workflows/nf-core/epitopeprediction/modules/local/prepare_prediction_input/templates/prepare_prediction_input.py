@@ -39,10 +39,10 @@ class Arguments:
         self.mhc_class = "$meta.mhc_class"
         self.alleles = "$meta.alleles"
         self.tools = "$params.tools".split(',')
-        self.min_peptide_length_classI = int("$params.min_peptide_length_classI")
-        self.max_peptide_length_classI = int("$params.max_peptide_length_classI")
-        self.min_peptide_length_classII = int("$params.min_peptide_length_classII")
-        self.max_peptide_length_classII = int("$params.max_peptide_length_classII")
+        self.min_peptide_length_classI = int("$min_peptide_length_classI")
+        self.max_peptide_length_classI = int("$max_peptide_length_classI")
+        self.min_peptide_length_classII = int("$min_peptide_length_classII")
+        self.max_peptide_length_classII = int("$max_peptide_length_classII")
         self.parse_ext_args("$task.ext.args")
 
     def parse_ext_args(self, args_string: str) -> None:

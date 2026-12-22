@@ -126,34 +126,34 @@ outputs:
     primary: true
   predictions:
     type: directory
-    path: "${outdir}/predictions/*.tsv"
+    path: ${outdir}/predictions
   variant_fasta:
     type: directory
-    path: "${outdir}/variant_fasta/*.annotated.fasta"
+    path: ${outdir}/variant_fasta
   variant_peptides:
     type: directory
-    path: "${outdir}/variant_peptides/*_length_*.tsv"
+    path: ${outdir}/variant_peptides
   mhcflurry:
     type: directory
-    path: "${outdir}/mhcflurry/*.csv"
+    path: ${outdir}/mhcflurry
   mhcnuggets:
     type: directory
-    path: "${outdir}/mhcnuggets/*predicted_mhcnuggets.csv"
+    path: ${outdir}/mhcnuggets
   netmhcpan:
     type: directory
-    path: "${outdir}/netmhcpan/*.xls"
+    path: ${outdir}/netmhcpan
   netmhciipan:
     type: directory
-    path: "${outdir}/netmhciipan/*.xls"
+    path: ${outdir}/netmhciipan
   mixmhcpred:
     type: directory
-    path: "${outdir}/mixmhcpred/*.txt"
+    path: ${outdir}/mixmhcpred
   mixmhciipred:
     type: directory
-    path: "${outdir}/mixmhciipred/*.txt"
+    path: ${outdir}/mixmhciipred
   multiqc:
     type: html
-    path: "${outdir}/multiqc/multiqc_report.html"
+    path: ${outdir}/multiqc/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

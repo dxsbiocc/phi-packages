@@ -211,33 +211,21 @@ outputs:
     type: directory
     path: ${outdir}
     primary: true
-  alignments:
+  variants:
     type: directory
-    path: "${outdir}/{variants/bowtie2,artic_minion}/*.bam"
-  variants_vcf:
+    path: ${outdir}/variants
+  artic_minion:
     type: directory
-    path: "${outdir}/{variants/ivar,variants/bcftools,artic_minion}/*.vcf.gz"
-  snpeff_annotations:
-    type: directory
-    path: "${outdir}/{variants/*/snpeff,artic_minion/snpeff}/*"
-  consensus_fasta:
-    type: directory
-    path: "${outdir}/{variants/*/consensus/*,artic_minion}/*.{fa,fasta}"
-  lineage_reports:
-    type: directory
-    path: "${outdir}/{variants/*/consensus/*/{pangolin,nextclade},artic_minion/{pangolin,nextclade}}/*"
-  freyja_demix:
-    type: directory
-    path: "${outdir}/{variants/freyja,artic_minion/freyja}/**/*"
+    path: ${outdir}/artic_minion
   de_novo_assemblies:
     type: directory
-    path: "${outdir}/assembly/{spades/*,unicycler,minia}/*"
+    path: ${outdir}/assembly
   kraken2_reports:
     type: directory
-    path: "${outdir}/kraken2/*"
+    path: ${outdir}/kraken2
   multiqc:
     type: html
-    path: "${outdir}/multiqc/multiqc_report.html"
+    path: ${outdir}/multiqc/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

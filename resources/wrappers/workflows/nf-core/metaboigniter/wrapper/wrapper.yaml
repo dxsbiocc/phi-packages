@@ -91,31 +91,31 @@ outputs:
     primary: true
   table_output:
     type: directory
-    path: "${outdir}/TABLE_OUTPUT/output_*.tsv"
+    path: ${outdir}/TABLE_OUTPUT
   quantification:
     type: directory
-    path: "${outdir}/quantification/*/*.featureXML"
+    path: ${outdir}/quantification
   alignment:
     type: directory
-    path: "${outdir}/alignment/*"
+    path: ${outdir}/alignment
   annotation:
     type: directory
-    path: "${outdir}/annotation/*/*.featureXML"
+    path: ${outdir}/annotation
   linker:
     type: directory
-    path: "${outdir}/linker/output/*.consensusXML"
+    path: ${outdir}/linker/output
   requantification:
     type: directory
-    path: "${outdir}/requantification/*.consensusXML"
+    path: ${outdir}/requantification
   ms2query:
     type: directory
-    path: "${outdir}/MS2QUERY_SEARCH/output/*"
+    path: ${outdir}/MS2QUERY_SEARCH/output
   sirius:
     type: directory
-    path: "${outdir}/SIRIUS_SEARCH/output/*"
+    path: ${outdir}/SIRIUS_SEARCH/output
   multiqc:
     type: html
-    path: "${outdir}/multiqc/multiqc_report.html"
+    path: ${outdir}/multiqc/multiqc_report.html
   pipeline_info:
     type: directory
-    path: "${outdir}/pipeline_info/*"
+    path: ${outdir}/pipeline_info

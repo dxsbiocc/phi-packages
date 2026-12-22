@@ -16,6 +16,10 @@ process PREPARE_PREDICTION_INPUT {
     path "versions.yml", emit: versions, topic: versions
 
     script:
+    min_peptide_length_classI = params.min_peptide_length_class1 != null ? params.min_peptide_length_class1 : params.min_peptide_length_classI
+    max_peptide_length_classI = params.max_peptide_length_class1 != null ? params.max_peptide_length_class1 : params.max_peptide_length_classI
+    min_peptide_length_classII = params.min_peptide_length_class2 != null ? params.min_peptide_length_class2 : params.min_peptide_length_classII
+    max_peptide_length_classII = params.max_peptide_length_class2 != null ? params.max_peptide_length_class2 : params.max_peptide_length_classII
     template "prepare_prediction_input.py"
 
     stub:

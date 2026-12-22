@@ -38,8 +38,10 @@ workflow DADA2_TAXONOMY_WF {
                     def meta = [:]
                     meta.single_end = true
                     meta.id = "assignTaxonomy"
-                    meta.fw_primer = params.FW_primer
-                    meta.rv_primer_revcomp = makeComplement ( "${params.RV_primer}".reverse() )
+                    def fw_primer = params.FW_primer ?: params.fw_primer
+                    def rv_primer = params.RV_primer ?: params.rv_primer
+                    meta.fw_primer = fw_primer
+                    meta.rv_primer_revcomp = makeComplement ( "${rv_primer}".reverse() )
                     [ meta, db ] }
             .set { ch_assigntax }
         CUTADAPT_TAXONOMY ( ch_assigntax ).reads
