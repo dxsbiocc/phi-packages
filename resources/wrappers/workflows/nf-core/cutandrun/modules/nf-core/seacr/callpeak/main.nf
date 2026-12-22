@@ -29,6 +29,13 @@ process SEACR_CALLPEAK {
     if [ ! -s "$bedgraph" ]; then
         echo "WARNING: Empty bedGraph '$bedgraph' for ${prefix}; emitting empty SEACR BED without invoking SEACR_1.3.sh" >&2
         : > "${prefix}.${stringency}.bed"
+    elif [ -n "${ctrlbedgraph}" ] && [ ! -s "${ctrlbedgraph}" ]; then
+        echo "WARNING: Empty control bedGraph '${ctrlbedgraph}' for ${prefix}; falling back to threshold ${threshold}" >&2
+        SEACR_1.3.sh \\
+            $bedgraph \\
+            $threshold \\
+            $args \\
+            $prefix
     else
         SEACR_1.3.sh \\
             $bedgraph \\

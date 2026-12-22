@@ -892,6 +892,7 @@ workflow CUTANDRUN {
     //ch_frag_len_hist_mqc | view
 
 
+    def multiqc_report = []
     if (params.run_multiqc) {
         workflow_summary    = WorkflowCutandrun.paramsSummaryMultiqc(workflow, summary_params)
         ch_workflow_summary = Channel.value(workflow_summary)
@@ -935,16 +936,20 @@ workflow CUTANDRUN {
         multiqc_report = MULTIQC.out.report.toList()
     }
 
+    def wf_meta    = workflow
+    def wf_params  = params
+    def wf_projdir = projectDir
+    def wf_log     = log
     workflow.onComplete {
-        NfcoreTemplate.email(workflow, params, summary_params, projectDir, log, multiqc_report)
-        NfcoreTemplate.summary(workflow, params, log)
-        if (params.hook_url) {
-            NfcoreTemplate.IM_notification(workflow, params, summary_params, projectDir, log)
+        NfcoreTemplate.email(wf_meta, wf_params, summary_params, wf_projdir, wf_log, multiqc_report)
+        NfcoreTemplate.summary(wf_meta, wf_params, wf_log)
+        if (wf_params.hook_url) {
+            NfcoreTemplate.IM_notification(wf_meta, wf_params, summary_params, wf_projdir, wf_log)
         }
     }
 
     workflow.onError {
-        if (workflow.errorReport.contains("Process requirement exceeds available memory")) {
+        if (wf_meta.errorReport?.contains("Process requirement exceeds available memory")) {
             println("🛑 Default resources exceed availability 🛑 ")
             println("💡 See here on how to configure pipeline: https://nf-co.re/docs/usage/configuration#tuning-workflow-resources 💡")
         }

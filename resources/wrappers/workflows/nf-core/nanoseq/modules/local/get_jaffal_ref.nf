@@ -4,7 +4,7 @@ process GET_JAFFAL_REF {
     conda "conda-forge::sed=4.7"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/ubuntu:20.04' :
-        'ubuntu:20.04' }"
+        'nf-core/ubuntu:20.04' }"
 
     output:
     tuple val(null), path("for_jaffal.tar.gz"), emit: ch_jaffal_ref

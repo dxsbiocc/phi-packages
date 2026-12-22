@@ -72,9 +72,9 @@ params:
     description: Purity estimation sub-mode when mode is purity_estimate.
   processes_manual:
     kind: option
-    type: boolean
+    type: string
     required: false
-    description: Manually select exact processes via processes_include rather than running the default process set.
+    description: Comma-separated list of processes to run manually instead of the default process set.
   processes_include:
     kind: option
     type: string

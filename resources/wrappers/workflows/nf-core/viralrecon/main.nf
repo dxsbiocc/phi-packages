@@ -51,13 +51,13 @@ workflow NFCORE_VIRALRECON {
 
     def artic_scheme = params.platform == 'nanopore' ? params.artic_scheme : null
 
-    def genome_fasta          = params.fasta ?: getGenomeAttribute('fasta')
-    def genome_gff            = params.gff ?: getGenomeAttribute('gff')
-    def genome_bowtie2_index  = params.bowtie2_index ?: getGenomeAttribute('bowtie2')
-    def genome_primer_bed     = params.primer_bed ?: getGenomeAttribute('primer_bed', primer_set, primer_set_version)
-    def nextclade_dataset     = params.nextclade_dataset ?: getGenomeAttribute('nextclade_dataset_v3pl')
-    def nextclade_dataset_nm  = params.nextclade_dataset_name ?: getGenomeAttribute('nextclade_dataset_name')
-    def nextclade_dataset_tag = params.nextclade_dataset_tag ?: getGenomeAttribute('nextclade_dataset_tag_v3pl')
+    params.fasta                  = params.fasta ?: getGenomeAttribute('fasta')
+    params.gff                    = params.gff ?: getGenomeAttribute('gff')
+    params.bowtie2_index          = params.bowtie2_index ?: getGenomeAttribute('bowtie2')
+    params.primer_bed             = params.primer_bed ?: getGenomeAttribute('primer_bed', primer_set, primer_set_version)
+    params.nextclade_dataset      = params.nextclade_dataset ?: getGenomeAttribute('nextclade_dataset_v3pl')
+    params.nextclade_dataset_name = params.nextclade_dataset_name ?: getGenomeAttribute('nextclade_dataset_name')
+    params.nextclade_dataset_tag  = params.nextclade_dataset_tag ?: getGenomeAttribute('nextclade_dataset_tag_v3pl')
 
     //
     // WORKFLOW: Run pipeline
@@ -66,13 +66,13 @@ workflow NFCORE_VIRALRECON {
 
     VIRALRECON (
         samplesheet,
-        genome_fasta,
-        genome_gff,
-        genome_primer_bed,
-        genome_bowtie2_index,
-        nextclade_dataset,
-        nextclade_dataset_nm,
-        nextclade_dataset_tag,
+        params.fasta,
+        params.gff,
+        params.primer_bed,
+        params.bowtie2_index,
+        params.nextclade_dataset,
+        params.nextclade_dataset_name,
+        params.nextclade_dataset_tag,
         artic_scheme
     )
 
