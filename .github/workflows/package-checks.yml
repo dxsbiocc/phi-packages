@@ -20,6 +20,32 @@ jobs:
       - name: Run repository contract tests
         run: node --test tests/*.test.mjs
 
+  nextflow-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install Nextflow
+        run: |
+          curl -fsSL https://get.nextflow.io | bash
+          sudo mv nextflow /usr/local/bin/nextflow
+          nextflow -version
+      - name: Lint local workflows and wrapper entrypoints
+        run: |
+          for wf in resources/wrappers/workflows/local/*; do
+            echo "::group::nextflow lint ${wf}"
+            nextflow lint "${wf}/main.nf" "${wf}/wrapper/main.nf" "${wf}/wrapper/nextflow.config"
+            echo "::endgroup::"
+          done
+          for wf in resources/wrappers/workflows/nf-core/*; do
+            echo "::group::nextflow lint ${wf}/wrapper"
+            nextflow lint "${wf}/wrapper/nextflow.config"
+            echo "::endgroup::"
+          done
+
   python-plugin-tests:
     runs-on: ubuntu-latest
     steps:
@@ -60,6 +86,7 @@ jobs:
           python tests/test_stage4_fair_and_bench.py -v
           python tests/test_artifact_schema.py -v
           python tests/test_phikit.py -v
+          python tests/test_workflow_integrity.py -v
           python tests/benchmarks/phi_bench/run_phi_bench.py
           pytest resources/plugins/literature-library/tests/ -q
       - name: Run per-plugin Python script test suites
