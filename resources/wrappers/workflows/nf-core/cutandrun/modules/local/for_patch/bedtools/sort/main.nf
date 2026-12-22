@@ -22,12 +22,12 @@ process BEDTOOLS_SORT {
     script:
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def sizes  = sizes ? "-g $sizes" : ""
+    def sizes_arg = sizes ? "-g $sizes" : ""
     """
     bedtools \\
         sort \\
         -i $intervals \\
-        $sizes \\
+        $sizes_arg \\
         $args \\
         > ${prefix}.${extension}
 

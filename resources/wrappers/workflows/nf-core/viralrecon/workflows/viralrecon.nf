@@ -13,66 +13,6 @@ include { getFlagstatMappedReads       } from '../subworkflows/local/utils_nfcor
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    VALIDATE INPUTS
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-def valid_params = [
-    protocols            : ['metagenomic', 'amplicon'],
-    variant_callers      : ['ivar', 'bcftools'],
-    consensus_callers    : ['ivar', 'bcftools'],
-    assemblers           : ['spades', 'unicycler', 'minia'],
-    spades_modes         : ['rnaviral', 'corona', 'metaviral', 'meta', 'metaplasmid', 'plasmid', 'isolate', 'rna', 'bio'],
-]
-
-def checkPathParamList = []
-
-// Check input path parameters to see if they exist
-if (params.platform == 'illumina') {
-    checkPathParamList = [
-        params.input, params.fasta, params.gff, params.bowtie2_index,
-        params.kraken2_db, params.primer_bed, params.primer_fasta,
-        params.blast_db, params.spades_hmm, params.multiqc_config,
-        params.freyja_barcodes, params.freyja_lineages, params.additional_annotation
-    ]
-} else if (params.platform == 'nanopore') {
-    checkPathParamList = [
-        params.input, params.fastq_dir,
-        params.sequencing_summary, params.gff,
-        params.freyja_barcodes, params.freyja_lineages, params.additional_annotation,
-        params.kraken2_db
-    ]
-}
-
-for (param in checkPathParamList) { if (param) { file(param, checkIfExists: true) } }
-
-if (params.input)                 { ch_input          = file(params.input)                 } else { exit 1, 'Input samplesheet file not specified!' }
-if (params.spades_hmm)            { ch_spades_hmm     = file(params.spades_hmm)            } else { ch_spades_hmm = []                              }
-if (params.additional_annotation) { ch_additional_gtf = file(params.additional_annotation) } else { ch_additional_gtf = Channel.empty()             }
-
-def assemblers = params.assemblers ? params.assemblers.split(',').collect{ it.trim().toLowerCase() } : []
-
-def variant_caller = params.variant_caller
-if (!variant_caller) { variant_caller = params.protocol == 'amplicon' ? 'ivar' : 'bcftools' }
-
-if (params.sequencing_summary)      { ch_sequencing_summary = file(params.sequencing_summary)      } else { ch_sequencing_summary = [] }
-
-// Need to stage artic model properly depending on whether it is a string or a file
-ch_artic_model_dir = params.artic_minion_model_dir ? Channel.value(file(params.artic_minion_model_dir, type: 'dir')) :  []
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    CONFIG FILES
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-// Header files
-ch_blast_outfmt6_header          = file("$projectDir/assets/headers/blast_outfmt6_header.txt", checkIfExists: true)
-ch_blast_filtered_outfmt6_header = file("$projectDir/assets/headers/blast_filtered_outfmt6_header.txt", checkIfExists: true)
-ch_ivar_variants_header_mqc      = file("$projectDir/assets/headers/ivar_variants_header_mqc.txt", checkIfExists: true)
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     IMPORT LOCAL MODULES/SUBWORKFLOWS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
@@ -87,10 +27,97 @@ include { PREPARE_PRIMER_FASTA                                    } from '../mod
 //
 // SUBWORKFLOW: Consisting of a mix of local and nf-core/modules
 //
-if (params.platform == 'illumina') {
-    include { PREPARE_GENOME_ILLUMINA as PREPARE_GENOME } from '../subworkflows/local/prepare_genome_illumina'
-} else if (params.platform == 'nanopore') {
-    include { PREPARE_GENOME_NANOPORE as PREPARE_GENOME } from '../subworkflows/local/prepare_genome_nanopore'
+include { PREPARE_GENOME_ILLUMINA } from '../subworkflows/local/prepare_genome_illumina'
+include { PREPARE_GENOME_NANOPORE } from '../subworkflows/local/prepare_genome_nanopore'
+
+workflow PREPARE_GENOME {
+    take:
+    fasta
+    gff
+    primer_bed
+    bowtie2_index
+    nextclade_dataset
+    nextclade_dataset_name
+    nextclade_dataset_tag
+
+    main:
+    ch_fasta                = Channel.empty()
+    ch_gff                  = Channel.empty()
+    ch_fai                  = Channel.empty()
+    ch_chrom_sizes          = Channel.empty()
+    ch_bowtie2_index        = Channel.empty()
+    ch_primer_bed           = Channel.empty()
+    ch_primer_collapsed_bed = Channel.empty()
+    ch_primer_fasta         = Channel.empty()
+    ch_nextclade_db         = Channel.empty()
+    ch_blast_db             = Channel.empty()
+    ch_kraken2_db           = Channel.empty()
+    ch_snpeff_db            = Channel.empty()
+    ch_snpeff_config        = Channel.empty()
+    ch_versions             = Channel.empty()
+
+    if (params.platform == 'illumina') {
+        PREPARE_GENOME_ILLUMINA (
+            fasta,
+            gff,
+            primer_bed,
+            bowtie2_index,
+            nextclade_dataset,
+            nextclade_dataset_name,
+            nextclade_dataset_tag
+        )
+        ch_fasta                = PREPARE_GENOME_ILLUMINA.out.fasta
+        ch_gff                  = PREPARE_GENOME_ILLUMINA.out.gff
+        ch_fai                  = PREPARE_GENOME_ILLUMINA.out.fai
+        ch_chrom_sizes          = PREPARE_GENOME_ILLUMINA.out.chrom_sizes
+        ch_bowtie2_index        = PREPARE_GENOME_ILLUMINA.out.bowtie2_index
+        ch_primer_bed           = PREPARE_GENOME_ILLUMINA.out.primer_bed
+        ch_primer_collapsed_bed = PREPARE_GENOME_ILLUMINA.out.primer_collapsed_bed
+        ch_primer_fasta         = PREPARE_GENOME_ILLUMINA.out.primer_fasta
+        ch_nextclade_db         = PREPARE_GENOME_ILLUMINA.out.nextclade_db
+        ch_blast_db             = PREPARE_GENOME_ILLUMINA.out.blast_db
+        ch_kraken2_db           = PREPARE_GENOME_ILLUMINA.out.kraken2_db
+        ch_snpeff_db            = PREPARE_GENOME_ILLUMINA.out.snpeff_db
+        ch_snpeff_config        = PREPARE_GENOME_ILLUMINA.out.snpeff_config
+        ch_versions             = PREPARE_GENOME_ILLUMINA.out.versions
+    } else if (params.platform == 'nanopore') {
+        PREPARE_GENOME_NANOPORE (
+            fasta,
+            gff,
+            primer_bed,
+            bowtie2_index,
+            nextclade_dataset,
+            nextclade_dataset_name,
+            nextclade_dataset_tag
+        )
+        ch_fasta                = PREPARE_GENOME_NANOPORE.out.fasta
+        ch_gff                  = PREPARE_GENOME_NANOPORE.out.gff
+        ch_fai                  = PREPARE_GENOME_NANOPORE.out.fai
+        ch_chrom_sizes          = PREPARE_GENOME_NANOPORE.out.chrom_sizes
+        ch_primer_bed           = PREPARE_GENOME_NANOPORE.out.primer_bed
+        ch_primer_collapsed_bed = PREPARE_GENOME_NANOPORE.out.primer_collapsed_bed
+        ch_nextclade_db         = PREPARE_GENOME_NANOPORE.out.nextclade_db
+        ch_kraken2_db           = PREPARE_GENOME_NANOPORE.out.kraken2_db
+        ch_snpeff_db            = PREPARE_GENOME_NANOPORE.out.snpeff_db
+        ch_snpeff_config        = PREPARE_GENOME_NANOPORE.out.snpeff_config
+        ch_versions             = PREPARE_GENOME_NANOPORE.out.versions
+    }
+
+    emit:
+    fasta                = ch_fasta
+    gff                  = ch_gff
+    fai                  = ch_fai
+    chrom_sizes          = ch_chrom_sizes
+    bowtie2_index        = ch_bowtie2_index
+    primer_bed           = ch_primer_bed
+    primer_collapsed_bed = ch_primer_collapsed_bed
+    primer_fasta         = ch_primer_fasta
+    nextclade_db         = ch_nextclade_db
+    blast_db             = ch_blast_db
+    kraken2_db           = ch_kraken2_db
+    snpeff_db            = ch_snpeff_db
+    snpeff_config        = ch_snpeff_config
+    versions             = ch_versions
 }
 
 include { VARIANTS_IVAR           } from '../subworkflows/local/variants_ivar'
@@ -150,12 +177,6 @@ include { BAM_VARIANT_DEMIX_BOOT_FREYJA } from '../subworkflows/nf-core/bam_vari
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// Info required for completion email and summary
-def pass_mapped_reads  = [:]
-def fail_mapped_reads  = [:]
-def pass_barcode_reads = [:]
-def fail_barcode_reads = [:]
-
 workflow VIRALRECON {
 
     take:
@@ -170,6 +191,54 @@ workflow VIRALRECON {
     ch_artic_scheme
 
     main:
+    def valid_params = [
+        protocols            : ['metagenomic', 'amplicon'],
+        variant_callers      : ['ivar', 'bcftools'],
+        consensus_callers    : ['ivar', 'bcftools'],
+        assemblers           : ['spades', 'unicycler', 'minia'],
+        spades_modes         : ['rnaviral', 'corona', 'metaviral', 'meta', 'metaplasmid', 'plasmid', 'isolate', 'rna', 'bio'],
+    ]
+
+    def checkPathParamList = []
+    if (params.platform == 'illumina') {
+        checkPathParamList = [
+            params.input, params.fasta, params.gff, params.bowtie2_index,
+            params.kraken2_db, params.primer_bed, params.primer_fasta,
+            params.blast_db, params.spades_hmm, params.multiqc_config,
+            params.freyja_barcodes, params.freyja_lineages, params.additional_annotation
+        ]
+    } else if (params.platform == 'nanopore') {
+        checkPathParamList = [
+            params.input, params.fastq_dir,
+            params.sequencing_summary, params.gff,
+            params.freyja_barcodes, params.freyja_lineages, params.additional_annotation,
+            params.kraken2_db
+        ]
+    }
+    checkPathParamList.each { param -> if (param) { file(param, checkIfExists: true) } }
+
+    def ch_input
+    if (params.input) { ch_input = file(params.input) } else { error 'Input samplesheet file not specified!' }
+    def ch_spades_hmm = params.spades_hmm ? file(params.spades_hmm) : []
+    def ch_additional_gtf = params.additional_annotation ? file(params.additional_annotation) : Channel.empty()
+
+    def assemblers = params.assemblers ? params.assemblers.split(',').collect{ it.trim().toLowerCase() } : []
+
+    def variant_caller = params.variant_caller
+    if (!variant_caller) { variant_caller = params.protocol == 'amplicon' ? 'ivar' : 'bcftools' }
+
+    def ch_sequencing_summary = params.sequencing_summary ? file(params.sequencing_summary) : []
+    def ch_artic_model_dir = params.artic_minion_model_dir ? Channel.value(file(params.artic_minion_model_dir, type: 'dir')) : []
+
+    def ch_blast_outfmt6_header          = file("$projectDir/assets/headers/blast_outfmt6_header.txt", checkIfExists: true)
+    def ch_blast_filtered_outfmt6_header = file("$projectDir/assets/headers/blast_filtered_outfmt6_header.txt", checkIfExists: true)
+    def ch_ivar_variants_header_mqc      = file("$projectDir/assets/headers/ivar_variants_header_mqc.txt", checkIfExists: true)
+
+    def pass_mapped_reads  = [:]
+    def fail_mapped_reads  = [:]
+    def pass_barcode_reads = [:]
+    def fail_barcode_reads = [:]
+
     ch_versions      = Channel.empty()
     ch_multiqc_files = Channel.empty()
     multiqc_report   = Channel.empty()
@@ -210,13 +279,13 @@ workflow VIRALRECON {
             PREPARE_GENOME
                 .out
                 .primer_bed
-                .map { [ WorkflowCommons.getColFromFile(it, col=0, uniqify=true, sep='\t') ] }
+                .map { [ WorkflowCommons.getColFromFile(it, 0, true, '\t') ] }
                 .set { ch_bed_contigs }
 
             PREPARE_GENOME
                 .out
                 .fai
-                .map { [ WorkflowCommons.getColFromFile(it, col=0, uniqify=true, sep='\t') ] }
+                .map { [ WorkflowCommons.getColFromFile(it, 0, true, '\t') ] }
                 .concat(ch_bed_contigs)
                 .collect()
                 .map { fai, bed -> WorkflowCommons.checkContigsInBED(fai, bed, log) }
@@ -716,13 +785,13 @@ workflow VIRALRECON {
         PREPARE_GENOME
             .out
             .primer_bed
-            .map { [ WorkflowCommons.getColFromFile(it, col=0, uniqify=true, sep='\t') ] }
+            .map { [ WorkflowCommons.getColFromFile(it, 0, true, '\t') ] }
             .set { ch_bed_contigs }
 
         PREPARE_GENOME
             .out
             .fai
-            .map { [ WorkflowCommons.getColFromFile(it, col=0, uniqify=true, sep='\t') ] }
+            .map { [ WorkflowCommons.getColFromFile(it, 0, true, '\t') ] }
             .concat(ch_bed_contigs)
             .collect()
             .map { fai, bed -> WorkflowCommons.checkContigsInBED(fai, bed, log) }
@@ -735,7 +804,7 @@ workflow VIRALRECON {
                 .filter( ~/.*barcode[0-9]{1,4}$/ )
                 .map { dir ->
                     def count = 0
-                    for (x in dir.listFiles()) {
+                    dir.listFiles().each { x ->
                         if (x.isFile() && x.toString().contains('.fastq')) {
                             count += x.countFastq()
                         }

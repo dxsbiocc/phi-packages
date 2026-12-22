@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 ## nf-core-hic
 ## Copyright (c) 2020 Institut Curie

@@ -94,7 +94,7 @@ workflow PREPARE_GENOME {
     if (params.gene_bed && params.gene_bed.endsWith(".gz")) {
         ch_tabix = ch_tabix.map {
             row ->
-                new_id = row[0].id.split("\\.")[0]
+                def new_id = row[0].id.split("\\.")[0]
                 [ [ id: new_id ] , row[1] ]
         }
     }

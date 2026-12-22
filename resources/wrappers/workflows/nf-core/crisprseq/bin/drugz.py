@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # VERSION = "1.1.0.2"
 # BUILD   = 116
 

@@ -4,96 +4,7 @@
 ========================================================================================
 */
 
-include { paramsSummaryLog; paramsSummaryMap } from 'plugin/nf-validation'
-
-// Validate input parameters in specialised library
-WorkflowCutandrun.initialise(params, log)
-def logo = NfcoreTemplate.logo(workflow, params.monochrome_logs)
-def citation = '\n' + WorkflowMain.citation(workflow) + '\n'
-def summary_params = paramsSummaryMap(workflow)
-
-// Print parameter summary log to screen
-log.info logo + paramsSummaryLog(workflow) + citation
-
-// Check input path parameters to see if the files exist if they have been specified
-checkPathParamList = [
-    params.blacklist,
-    params.bowtie2,
-    params.fasta,
-    params.gtf,
-    params.input
-]
-for (param in checkPathParamList) { if (param) { file(param, checkIfExists: true) } }
-
-if(params.normalisation_mode == "Spikein") {
-    // Check spike-in only if it is enabled
-    checkPathParamList = [
-        params.spikein_bowtie2,
-        params.spikein_fasta
-    ]
-    for (param in checkPathParamList) { if (param) { file(param, checkIfExists: true) } }
-}
-
-// Check mandatory parameters that cannot be checked in the groovy lib as we want a channel for them
-if (params.input) { ch_input = file(params.input) } else { exit 1, "Input samplesheet not specified!" }
-
-ch_blacklist = Channel.empty()
-if (params.blacklist) {
-    ch_blacklist = Channel.from( file(params.blacklist) )
-}
-else {
-    ch_blacklist = Channel.empty()
-    WorkflowCutandrun.blacklistWarn(log)
-}
-
-// Save AWS IGenomes file containing annotation version
-def anno_readme = params.genomes[ params.genome ]?.readme
-if (anno_readme && file(anno_readme).exists()) {
-    file("${params.outdir}/genome/").mkdirs()
-    file(anno_readme).copyTo("${params.outdir}/genome/")
-}
-
-// Stage dummy file to be used as an optional input where required
-ch_dummy_file = file("$projectDir/assets/dummy_file.txt", checkIfExists: true)
-
-// Stage awk files for parsing log files
-ch_bt2_to_csv_awk     = file("$projectDir/bin/bt2_report_to_csv.awk"    , checkIfExists: true)
-ch_dt_frag_to_csv_awk = file("$projectDir/bin/dt_frag_report_to_csv.awk", checkIfExists: true)
-
-/*
-========================================================================================
-    CONFIG FILES
-========================================================================================
-*/
-
-// Load up and check multiqc base config and custom configs
-ch_multiqc_config        = file("$projectDir/assets/multiqc_config.yml", checkIfExists: true)
-ch_multiqc_custom_config = params.multiqc_config ? Channel.fromPath(params.multiqc_config) : Channel.empty()
-
-// Header files for MultiQC
-ch_frag_len_header_multiqc              = file("$projectDir/assets/multiqc/frag_len_header.txt", checkIfExists: true)
-ch_frip_score_header_multiqc            = file("$projectDir/assets/multiqc/frip_score_header.txt", checkIfExists: true)
-ch_peak_counts_header_multiqc           = file("$projectDir/assets/multiqc/peak_counts_header.txt", checkIfExists: true)
-ch_peak_counts_consensus_header_multiqc = file("$projectDir/assets/multiqc/peak_counts_consensus_header.txt", checkIfExists: true)
-ch_peak_reprod_header_multiqc           = file("$projectDir/assets/multiqc/peak_reprod_header.txt", checkIfExists: true)
-ch_linear_duplication_header_multiqc    = file("$projectDir/assets/multiqc/linear_duplication_header.txt", checkIfExists: true)
-
-
-/*
-========================================================================================
-    INIALISE PARAMETERS AND OPTIONS
-========================================================================================
-*/
-
-// Init aligners
-def prepare_tool_indices = ["bowtie2"]
-
-// Check peak caller params
-def caller_list = ['seacr', 'macs2']
-callers = params.peakcaller ? params.peakcaller.split(',').collect{ it.trim().toLowerCase() } : ['seacr']
-if ((caller_list + callers).unique().size() != caller_list.size()) {
-    exit 1, "Invalid variant calller option: ${params.peakcaller}. Valid options: ${caller_list.join(', ')}"
-}
+include { paramsSummaryLog; paramsSummaryMap } from 'plugin/nf-schema'
 
 /*
 ========================================================================================
@@ -170,6 +81,83 @@ include { CUSTOM_DUMPSOFTWAREVERSIONS                                  } from ".
 */
 
 workflow CUTANDRUN {
+
+    // Validate input parameters in specialised library
+    WorkflowCutandrun.initialise(params, log)
+    def logo = NfcoreTemplate.logo(workflow, params.monochrome_logs)
+    def citation = '\n' + WorkflowMain.citation(workflow) + '\n'
+    def summary_params = paramsSummaryMap(workflow)
+
+    // Print parameter summary log to screen
+    log.info logo + paramsSummaryLog(workflow) + citation
+
+    // Check input path parameters to see if the files exist if they have been specified
+    def checkPathParamList = [
+        params.blacklist,
+        params.bowtie2,
+        params.fasta,
+        params.gtf,
+        params.input
+    ]
+    checkPathParamList.each { param -> if (param) { file(param, checkIfExists: true) } }
+
+    if (params.normalisation_mode == "Spikein") {
+        // Check spike-in only if it is enabled
+        def spikeinPathParamList = [
+            params.spikein_bowtie2,
+            params.spikein_fasta
+        ]
+        spikeinPathParamList.each { param -> if (param) { file(param, checkIfExists: true) } }
+    }
+
+    // Check mandatory parameters that cannot be checked in the groovy lib as we want a channel for them
+    def ch_input
+    if (params.input) { ch_input = file(params.input) } else { error "Input samplesheet not specified!" }
+
+    def ch_blacklist = Channel.empty()
+    if (params.blacklist) {
+        ch_blacklist = Channel.from( file(params.blacklist) )
+    }
+    else {
+        ch_blacklist = Channel.empty()
+        WorkflowCutandrun.blacklistWarn(log)
+    }
+
+    // Save AWS IGenomes file containing annotation version
+    def anno_readme = params.genomes[ params.genome ]?.readme
+    if (anno_readme && file(anno_readme).exists()) {
+        file("${params.outdir}/genome/").mkdirs()
+        file(anno_readme).copyTo("${params.outdir}/genome/")
+    }
+
+    // Stage dummy file to be used as an optional input where required
+    def ch_dummy_file = file("$projectDir/assets/dummy_file.txt", checkIfExists: true)
+
+    // Stage awk files for parsing log files
+    def ch_bt2_to_csv_awk     = file("$projectDir/bin/bt2_report_to_csv.awk"    , checkIfExists: true)
+    def ch_dt_frag_to_csv_awk = file("$projectDir/bin/dt_frag_report_to_csv.awk", checkIfExists: true)
+
+    // Load up and check multiqc base config and custom configs
+    def ch_multiqc_config        = file("$projectDir/assets/multiqc_config.yml", checkIfExists: true)
+    def ch_multiqc_custom_config = params.multiqc_config ? Channel.fromPath(params.multiqc_config) : Channel.empty()
+
+    // Header files for MultiQC
+    def ch_frag_len_header_multiqc              = file("$projectDir/assets/multiqc/frag_len_header.txt", checkIfExists: true)
+    def ch_frip_score_header_multiqc            = file("$projectDir/assets/multiqc/frip_score_header.txt", checkIfExists: true)
+    def ch_peak_counts_header_multiqc           = file("$projectDir/assets/multiqc/peak_counts_header.txt", checkIfExists: true)
+    def ch_peak_counts_consensus_header_multiqc = file("$projectDir/assets/multiqc/peak_counts_consensus_header.txt", checkIfExists: true)
+    def ch_peak_reprod_header_multiqc           = file("$projectDir/assets/multiqc/peak_reprod_header.txt", checkIfExists: true)
+    def ch_linear_duplication_header_multiqc    = file("$projectDir/assets/multiqc/linear_duplication_header.txt", checkIfExists: true)
+
+    // Init aligners
+    def prepare_tool_indices = ["bowtie2"]
+
+    // Check peak caller params
+    def caller_list = ['seacr', 'macs2']
+    def callers = params.peakcaller ? params.peakcaller.split(',').collect{ it.trim().toLowerCase() } : ['seacr']
+    if ((caller_list + callers).unique().size() != caller_list.size()) {
+        error "Invalid variant caller option: ${params.peakcaller}. Valid options: ${caller_list.join(', ')}"
+    }
 
     // Init
     ch_software_versions = Channel.empty()
@@ -743,7 +731,7 @@ workflow CUTANDRUN {
             ch_bigwig_no_igg
             .map { row -> [row[0].id, row ].flatten()}
             .join ( ch_peaks_summits_id )
-            .filter ( it -> it[-1].size() > 1)
+            .filter { it -> it[-1].size() > 1 }
             .set { ch_dt_bigwig_summits }
             //ch_dt_peaks | view
 
@@ -946,24 +934,20 @@ workflow CUTANDRUN {
         )
         multiqc_report = MULTIQC.out.report.toList()
     }
-}
 
-////////////////////////////////////////////////////
-/* --              COMPLETION EMAIL            -- */
-////////////////////////////////////////////////////
-
-workflow.onComplete {
-    NfcoreTemplate.email(workflow, params, summary_params, projectDir, log, multiqc_report)
-    NfcoreTemplate.summary(workflow, params, log)
-    if (params.hook_url) {
-        NfcoreTemplate.IM_notification(workflow, params, summary_params, projectDir, log)
+    workflow.onComplete {
+        NfcoreTemplate.email(workflow, params, summary_params, projectDir, log, multiqc_report)
+        NfcoreTemplate.summary(workflow, params, log)
+        if (params.hook_url) {
+            NfcoreTemplate.IM_notification(workflow, params, summary_params, projectDir, log)
+        }
     }
-}
 
-workflow.onError {
-    if (workflow.errorReport.contains("Process requirement exceeds available memory")) {
-        println("🛑 Default resources exceed availability 🛑 ")
-        println("💡 See here on how to configure pipeline: https://nf-co.re/docs/usage/configuration#tuning-workflow-resources 💡")
+    workflow.onError {
+        if (workflow.errorReport.contains("Process requirement exceeds available memory")) {
+            println("🛑 Default resources exceed availability 🛑 ")
+            println("💡 See here on how to configure pipeline: https://nf-co.re/docs/usage/configuration#tuning-workflow-resources 💡")
+        }
     }
 }
 

@@ -23,19 +23,41 @@ process SEACR_CALLPEAK {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def function_switch = ctrlbedgraph ? "$ctrlbedgraph" : "$threshold"
+    def stringency = args.contains('relaxed') ? 'relaxed' : 'stringent'
     def VERSION = '1.3' // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     """
-    SEACR_1.3.sh \\
-        $bedgraph \\
-        $function_switch \\
-        $args \\
-        $prefix
+    if [ ! -s "$bedgraph" ]; then
+        echo "WARNING: Empty bedGraph '$bedgraph' for ${prefix}; emitting empty SEACR BED without invoking SEACR_1.3.sh" >&2
+        : > "${prefix}.${stringency}.bed"
+    else
+        SEACR_1.3.sh \\
+            $bedgraph \\
+            $function_switch \\
+            $args \\
+            $prefix
+    fi
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         seacr: $VERSION
         bedtools: \$(bedtools --version | sed -e "s/bedtools v//g")
         r-base: \$(echo \$(R --version 2>&1) | sed 's/^.*R version //; s/ .*\$//')
+    END_VERSIONS
+    """
+
+    stub:
+    def args = task.ext.args ?: ''
+    def prefix = task.ext.prefix ?: "${meta.id}"
+    def stringency = args.contains('relaxed') ? 'relaxed' : 'stringent'
+    def VERSION = '1.3'
+    """
+    touch ${prefix}.${stringency}.bed
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        seacr: $VERSION
+        bedtools: 2.30.0
+        r-base: 4.0.2
     END_VERSIONS
     """
 }

@@ -79,7 +79,7 @@ workflow PREPARE_PEAKCALLING {
             .map { list ->
                 new File('scale-factors.csv').withWriter('UTF-8') { writer ->
                     list.each { item ->
-                        str = item[0] + "," + item[1] + "," + item[2]
+                        def str = item[0] + "," + item[1] + "," + item[2]
                         writer.write(str + "\n")
                     }
                 }
@@ -158,7 +158,7 @@ workflow PREPARE_PEAKCALLING {
             .map { list ->
                 new File('scale-factors.csv').withWriter('UTF-8') { writer ->
                     list.each { item ->
-                        str = item[0] + "," + item[1] + "," + item[2]
+                        def str = item[0] + "," + item[1] + "," + item[2]
                         writer.write(str + "\n")
                     }
                 }

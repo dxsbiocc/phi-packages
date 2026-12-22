@@ -87,18 +87,19 @@ with open(bed_path) as csvfile:
         if unique_id not in alignments:
             alignments[unique_id] = [row[3], row[4]]
 
-        # If ID already exists, check whether mapping quality is better
-        elif alignments[unique_id][1] > row[4]:
+        # If ID already exists, check whether mapping quality is better (higher MAPQ)
+        elif int(row[4]) > int(alignments[unique_id][1]):
             alignments[unique_id] = [row[3], row[4]]
 
         # Increase counter
         i += 1
 
 # Extract alignment names only (QNAME from BAM)
-alignments = [i[1][0][:-2] for i in alignments.items()]
+alignments = [entry[1][0][:-2] for entry in alignments.items()]
 
-# Line to be saved in MultiQC file
-mqc_line = f"LA duplicates removed (%)\t{round((i-len(alignments))/i*100, 2)}"
+# Line to be saved in MultiQC file (guard against empty BED / zero alignments)
+dup_pct = round((i - len(alignments)) / i * 100, 2) if i > 0 else 0.0
+mqc_line = f"LA duplicates removed (%)\t{dup_pct}"
 
 # Collect metrics into a string
 report = "LINEAR AMPLIFICATION DUPLICATION METRICS"

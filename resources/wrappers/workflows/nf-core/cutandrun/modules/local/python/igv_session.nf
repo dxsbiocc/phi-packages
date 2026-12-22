@@ -1,5 +1,3 @@
-colour_pallete = ['38,70,83', '231,111,81', '42,157,143', '244,162,97', '233,196,106']
-
 process IGV_SESSION {
     tag "igv"
     label 'process_min'
@@ -25,10 +23,11 @@ process IGV_SESSION {
     task.ext.when == null || task.ext.when
 
     script:
-    output = ''
-    colours = [:]
-    colour_pos = 0
-    file_list = []
+    def colour_pallete = ['38,70,83', '231,111,81', '42,157,143', '244,162,97', '233,196,106']
+    def output = ''
+    def colours = [:]
+    def colour_pos = 0
+    def file_list = []
 
     if(sort_by_groups) {
         file_list = beds.collect{it.toString()}.sort()
@@ -39,19 +38,19 @@ process IGV_SESSION {
         file_list = (bigwig + secondary_beds + beds).collect{ it.toString() }.sort()
     }
 
-    for(file in file_list){
-        file_split = file.split('_R')
-        group = file_split[0]
+    file_list.each { file ->
+        def file_split = file.split('_R')
+        def group = file_split[0]
         if(!colours.containsKey(group)) {
             colours.put(group, colour_pallete[colour_pos])
 
-            colour_pos++
+            colour_pos = colour_pos + 1
             if(colour_pos == colour_pallete.size) {
                 colour_pos = 0
             }
         }
 
-        line = file + "\t" + colours[group] + "\n"
+        def line = file + "\t" + colours[group] + "\n"
         output += line
     }
     output = output.trim()

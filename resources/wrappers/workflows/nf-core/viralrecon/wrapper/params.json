@@ -1,9 +1,8 @@
 {
-  "input": "./samplesheet.csv",
-  "outdir": "./results",
+  "input": null,
+  "outdir": "results/viralrecon",
   "platform": "illumina",
   "protocol": "amplicon",
-  "genome": "MN908947.3",
   "primer_set": null,
   "primer_set_version": null,
   "variant_caller": "ivar",

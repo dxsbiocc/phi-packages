@@ -9,52 +9,6 @@
 ----------------------------------------------------------------------------------------
 */
 
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    GENOME PARAMETER VALUES
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-def primer_set         = ''
-def primer_set_version = 0
-
-// Make sure platform is defined
-if( !params.platform ) {
-    error "Parameter --platform is required (illumina / nanopore). Please specify."
-}
-
-// Check that platform value is valid
-def valid_platforms = ["illumina","nanopore"]
-if( !(params.platform in valid_platforms) ) {
-    error "Invalid value for --platform: '${params.platform}'. Allowed values: ${valid_platforms.join(', ')}"
-}
-
-if (params.platform == 'illumina' && params.protocol == 'amplicon') {
-    primer_set         = params.primer_set
-    primer_set_version = params.primer_set_version
-} else if (params.platform == 'nanopore') {
-    primer_set          = params.primer_set
-    primer_set_version  = params.primer_set_version
-    params.artic_scheme = getGenomeAttribute('scheme', primer_set, primer_set_version)
-}
-
-def artic_scheme = params.platform == 'nanopore' ? params.artic_scheme : null
-
-params.fasta         = getGenomeAttribute('fasta')
-params.gff           = getGenomeAttribute('gff')
-params.bowtie2_index = getGenomeAttribute('bowtie2')
-params.primer_bed    = getGenomeAttribute('primer_bed', primer_set, primer_set_version)
-
-params.nextclade_dataset           = getGenomeAttribute('nextclade_dataset_v3pl')
-params.nextclade_dataset_name      = getGenomeAttribute('nextclade_dataset_name')
-params.nextclade_dataset_tag       = getGenomeAttribute('nextclade_dataset_tag_v3pl')
-
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    IMPORT FUNCTIONS / MODULES / SUBWORKFLOWS / WORKFLOWS
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
 include { VIRALRECON              } from './workflows/viralrecon'
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_viralrecon_pipeline'
 include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_viralrecon_pipeline'
@@ -74,25 +28,55 @@ workflow NFCORE_VIRALRECON {
     samplesheet // channel: samplesheet read in from --input
 
     main:
+    def primer_set         = ''
+    def primer_set_version = 0
+
+    if (!params.platform) {
+        error "Parameter --platform is required (illumina / nanopore). Please specify."
+    }
+
+    def valid_platforms = ["illumina", "nanopore"]
+    if (!(params.platform in valid_platforms)) {
+        error "Invalid value for --platform: '${params.platform}'. Allowed values: ${valid_platforms.join(', ')}"
+    }
+
+    if (params.platform == 'illumina' && params.protocol == 'amplicon') {
+        primer_set         = params.primer_set
+        primer_set_version = params.primer_set_version
+    } else if (params.platform == 'nanopore') {
+        primer_set          = params.primer_set
+        primer_set_version  = params.primer_set_version
+        params.artic_scheme = params.artic_scheme ?: getGenomeAttribute('scheme', primer_set, primer_set_version)
+    }
+
+    def artic_scheme = params.platform == 'nanopore' ? params.artic_scheme : null
+
+    def genome_fasta          = params.fasta ?: getGenomeAttribute('fasta')
+    def genome_gff            = params.gff ?: getGenomeAttribute('gff')
+    def genome_bowtie2_index  = params.bowtie2_index ?: getGenomeAttribute('bowtie2')
+    def genome_primer_bed     = params.primer_bed ?: getGenomeAttribute('primer_bed', primer_set, primer_set_version)
+    def nextclade_dataset     = params.nextclade_dataset ?: getGenomeAttribute('nextclade_dataset_v3pl')
+    def nextclade_dataset_nm  = params.nextclade_dataset_name ?: getGenomeAttribute('nextclade_dataset_name')
+    def nextclade_dataset_tag = params.nextclade_dataset_tag ?: getGenomeAttribute('nextclade_dataset_tag_v3pl')
 
     //
     // WORKFLOW: Run pipeline
     //
-    multiqc_report   = Channel.empty()
+    multiqc_report = Channel.empty()
 
-        VIRALRECON (
-            samplesheet,
-            params.fasta,
-            params.gff,
-            params.primer_bed,
-            params.bowtie2_index,
-            params.nextclade_dataset,
-            params.nextclade_dataset_name,
-            params.nextclade_dataset_tag,
-            artic_scheme
-        )
+    VIRALRECON (
+        samplesheet,
+        genome_fasta,
+        genome_gff,
+        genome_primer_bed,
+        genome_bowtie2_index,
+        nextclade_dataset,
+        nextclade_dataset_nm,
+        nextclade_dataset_tag,
+        artic_scheme
+    )
 
-        multiqc_report = VIRALRECON.out.multiqc_report
+    multiqc_report = VIRALRECON.out.multiqc_report
 
     emit:
     multiqc_report // channel: /path/to/multiqc_report.html
@@ -173,7 +157,7 @@ def getGenomeAttribute(attribute, primer_set='', primer_set_version=0) {
                         if (genome_map.containsKey(primer_set_version)) {
                             genome_map = genome_map[ primer_set_version ]
                         } else {
-                            Nextflow.error("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
+                            error("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
                                 " --primer_set_version '${primer_set_version}' not found!\n\n" +
                                 " Currently, the available primer set version keys are: ${genome_map.keySet().join(", ")}\n\n" +
                                 " Please check:\n" +
@@ -183,7 +167,7 @@ def getGenomeAttribute(attribute, primer_set='', primer_set_version=0) {
                                 "   - Any custom config files provided to the pipeline.\n\n" + support_link)
                         }
                     } else {
-                        Nextflow.error("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
+                        error("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
                             " --primer_set '${primer_set}' not found!\n\n" +
                             " Currently, the available primer set keys are: ${genome_map.keySet().join(", ")}\n\n" +
                             " Please check:\n" +
@@ -192,7 +176,7 @@ def getGenomeAttribute(attribute, primer_set='', primer_set_version=0) {
                             "   - Any custom config files provided to the pipeline.\n\n" + support_link)
                     }
                 } else {
-                    Nextflow.error("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
+                    error("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
                         " Genome '${params.genome}' does not contain any primer sets!\n\n" +
                         " Please check:\n" +
                         "   - The value provided to --genome (currently '${params.genome}')\n" +

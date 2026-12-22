@@ -59,6 +59,16 @@ params:
     type: string
     required: false
     description: Path to local dbCAN database directory for CAZyme screening.
+  dbcan_skip_cgc:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip dbCAN 5.2.9 CAZyme Gene Cluster (CGC) prediction (default false).
+  dbcan_skip_substrate:
+    kind: option
+    type: boolean
+    required: false
+    description: Skip dbCAN 5.2.9 CGC substrate prediction (default false).
   run_taxa_classification:
     kind: option
     type: boolean
@@ -113,6 +123,11 @@ params:
     type: boolean
     required: false
     description: Skip Macrel during AMP screening.
+  amp_ampcombi_cluster_keepsingletons:
+    kind: option
+    type: boolean
+    required: false
+    description: Retain singleton AMP clusters in AMPcombi 3.0.0 clustering (inverted replacement for legacy --amp_ampcombi_cluster_removesingletons; default false).
   bgc_skip_antismash:
     kind: option
     type: boolean
@@ -145,6 +160,16 @@ params:
       - bacteria
       - fungi
     description: Target taxon for antiSMASH BGC screening (default bacteria).
+  bgc_run_bigslice:
+    kind: option
+    type: boolean
+    required: false
+    description: Run BiG-SLiCE 2.0.2 biosynthetic gene cluster clustering (requires --bgc_bigslice_db; default false).
+  bgc_bigslice_db:
+    kind: input
+    type: path
+    required: false
+    description: Path to pre-downloaded BiG-SLiCE database directory when --bgc_run_bigslice is enabled.
   save_db:
     kind: option
     type: boolean

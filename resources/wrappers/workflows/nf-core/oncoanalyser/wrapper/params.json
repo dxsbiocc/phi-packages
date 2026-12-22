@@ -5,7 +5,7 @@
   "genome_version": "38",
   "genome_type": "no_alt",
   "sequencing_platform": "illumina",
-  "processes_manual": false,
+  "processes_manual": null,
   "force_genome": false,
   "force_panel": false
 }

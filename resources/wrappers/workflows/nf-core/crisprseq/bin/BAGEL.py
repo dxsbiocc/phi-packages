@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 # ---------------------------------
 # BAGEL:  Bayesian Analysis of Gene EssentaLity

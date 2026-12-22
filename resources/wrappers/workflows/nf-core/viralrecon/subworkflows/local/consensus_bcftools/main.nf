@@ -71,7 +71,7 @@ workflow CONSENSUS_BCFTOOLS {
         BCFTOOLS_FILTER.out.vcf
             .join(TABIX_TABIX.out.tbi, by: [0])
             .join(BEDTOOLS_MASKFASTA.out.fasta, by: [0])
-            .map { meta, vcf, tbi, fasta -> tuple(meta, vcf, tbi, fasta, []) }
+            .map { m, v, t, f -> tuple(m, v, t, f, []) }
     )
     ch_versions = ch_versions.mix(BCFTOOLS_CONSENSUS.out.versions.first())
 

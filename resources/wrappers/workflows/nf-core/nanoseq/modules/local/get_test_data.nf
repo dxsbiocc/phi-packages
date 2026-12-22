@@ -1,7 +1,7 @@
 process GET_TEST_DATA {
     label "process_single"
 
-    container "docker.io/yuukiiwa/git:latest"
+    container "docker.io/alpine/git:v2.45.2"
 
     output:
     path "test-datasets/fast5/$barcoded/*"        , emit: ch_input_fast5s_path
@@ -18,6 +18,7 @@ process GET_TEST_DATA {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        git: \$(echo \$(git --version | sed 's/git version //; s/ .*\$//')
+        git: \$(git --version | sed 's/git version //; s/ .*\$//')
+    END_VERSIONS
     """
 }

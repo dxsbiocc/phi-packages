@@ -4,7 +4,6 @@
  * From the raw sequencing reads to the list of valid interactions
  */
 
-//include { BWAMEM2_MEM } from '../../../modules/nf-core/bwamem2/mem/main'
 include { BWA_MEM } from '../../../modules/nf-core/bwa/mem/main'
 include { PAIRTOOLS_DEDUP } from '../../../modules/nf-core/pairtools/dedup/main'
 //include { PAIRTOOLS_PARSE } from '../../../modules/nf-core/pairtools/parse/main'
@@ -110,7 +109,7 @@ workflow PAIRTOOLS {
 
     emit:
     pairs = PAIRIX.out.index
-    bam = PAIRTOOLS_SPLIT.out.bam.join(SAMTOOLS_INDEX.out.index)
+    bam = SAMTOOLS_SORT.out.bam.join(SAMTOOLS_INDEX.out.index)
     stats = PAIRTOOLS_STATS.out.stats.map{it->it[1]}
     flagstat = SAMTOOLS_FLAGSTAT.out.flagstat
 }

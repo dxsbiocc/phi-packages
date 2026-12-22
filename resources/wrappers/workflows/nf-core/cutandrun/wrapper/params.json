@@ -1,7 +1,6 @@
 {
-  "input": "./samplesheet.csv",
-  "outdir": "./results",
-  "genome": "GRCh38",
+  "input": null,
+  "outdir": "results/cutandrun",
   "normalisation_mode": "CPM",
   "peakcaller": "seacr",
   "use_control": true,

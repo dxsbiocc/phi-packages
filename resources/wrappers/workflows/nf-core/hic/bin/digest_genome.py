@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 # HiC-Pro
 # Copyleft 2015 Institut Curie
