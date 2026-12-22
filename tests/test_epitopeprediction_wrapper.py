@@ -80,7 +80,8 @@ class TestEpitopepredictionWrapper(unittest.TestCase):
             self.assertIn(token, wy)
 
         params = json.loads((WRAPPER_DIR / "params.json").read_text(encoding="utf-8"))
-        self.assertEqual(params["tools"], "mhcnuggets")
+        self.assertEqual(params["tools"], "mhcflurry")
+        self.assertTrue(params["wild_type"])
         self.assertEqual(params["peptide_col_name"], "sequence")
 
     def test_imm_neoantigen_prioritize_native_epitopeprediction_handoff(self) -> None:

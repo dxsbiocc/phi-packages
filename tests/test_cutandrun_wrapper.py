@@ -87,7 +87,9 @@ class TestCutandrunWrapper(unittest.TestCase):
             self.assertIn(expected, yaml_txt)
 
         params = json.loads((WRAPPER / "params.json").read_text(encoding="utf-8"))
-        self.assertEqual(params["normalisation_mode"], "Spikein")
+        self.assertEqual(params["normalisation_mode"], "CPM")
+        self.assertNotIn("spikein_genome", params)
+        self.assertEqual(params["seacr_norm"], "norm")
         self.assertEqual(params["peakcaller"], "seacr")
         self.assertTrue(params["use_control"])
 

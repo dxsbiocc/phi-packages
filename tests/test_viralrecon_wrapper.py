@@ -87,6 +87,8 @@ class TestViralreconWrapper(unittest.TestCase):
         params = json.loads((WRAPPER / "params.json").read_text(encoding="utf-8"))
         self.assertEqual(params["platform"], "illumina")
         self.assertEqual(params["protocol"], "amplicon")
+        self.assertIsNone(params["primer_set"])
+        self.assertIsNone(params["primer_set_version"])
         self.assertEqual(params["variant_caller"], "ivar")
         self.assertEqual(params["consensus_caller"], "bcftools")
 

@@ -89,6 +89,7 @@ class TestMetaboigniterWrapper(unittest.TestCase):
         params = json.loads((WRAPPER_DIR / "params.json").read_text(encoding="utf-8"))
         self.assertEqual(params["polarity"], "positive")
         self.assertTrue(params["skip_centroiding"])
+        self.assertTrue(params["requantification"])
         self.assertFalse(params["save_intermeds"])
 
     @unittest.skipUnless(HAS_R_MB, "Rscript with jsonlite and data.table required for mb_inspect.R E2E test")

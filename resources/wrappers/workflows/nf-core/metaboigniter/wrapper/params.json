@@ -4,7 +4,7 @@
   "skip_alignment": false,
   "skip_adduct_detection": false,
   "parallel_linking": false,
-  "requantification": false,
+  "requantification": true,
   "identification": false,
   "ms2_collection_model": "paired",
   "run_ms2query": false,
