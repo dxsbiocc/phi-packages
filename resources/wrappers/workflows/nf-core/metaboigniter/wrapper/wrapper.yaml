@@ -74,6 +74,11 @@ params:
     type: string
     required: false
     description: Negative-mode adduct specification for MetaboliteAdductDecharger.
+  save_intermeds:
+    kind: option
+    type: boolean
+    required: false
+    description: Publish intermediate outputs including requantification targets/candidates/QC and raw MS2QUERY_SEARCH/SIRIUS_SEARCH directories (default false).
   multiqc_title:
     kind: option
     type: string
@@ -83,27 +88,35 @@ outputs:
   table_output:
     type: directory
     glob: "TABLE_OUTPUT/output_*.tsv"
-    description: Consensus feature quantification (and optional MS2Query/SIRIUS identification) TSV tables consumable by plugin:metabolomics mb_inspect.R / mb_qc.R / mb_preprocess.R.
+    description: Consensus feature quantification (output_quantification_*.tsv, *_gapfilled.tsv), requantification summary (output_requantification_*.tsv), and MS2Query/SIRIUS/CSI:FingerID identification TSV tables consumable by plugin:metabolomics mb_inspect.R / mb_qc.R / mb_preprocess.R.
   quantification:
     type: directory
     glob: "quantification/*/*.featureXML"
     description: Per-sample OpenMS FeatureFinderMetabo featureXML files.
+  alignment:
+    type: directory
+    glob: "alignment/*"
+    description: OpenMS MapAlignerPoseClustering aligned featureXML and trafoXML files (when skip_alignment=false).
+  annotation:
+    type: directory
+    glob: "annotation/*/*.featureXML"
+    description: OpenMS MetaboliteAdductDecharger adduct-annotated featureXML files (when skip_adduct_detection=false).
   linker:
     type: directory
     glob: "linker/output/*.consensusXML"
     description: Cross-sample linked OpenMS ConsensusXML feature map.
   requantification:
     type: directory
-    glob: "requantification/*"
-    description: Targeted gap-filling requantification targets, candidates, and QC diagnostics (when requantification=true).
+    glob: "requantification/*.consensusXML"
+    description: Gap-filled ConsensusXML from targeted requantification (when requantification=true; targets/, candidates/, and qc/ subdirectories also publish when save_intermeds=true).
   ms2query:
     type: directory
     glob: "MS2QUERY_SEARCH/output/*"
-    description: Raw MS2Query MS2 identification results (when identification=true and run_ms2query=true).
+    description: Raw intermediate MS2Query outputs (published only when identification=true, run_ms2query=true, and save_intermeds=true; final tables are in TABLE_OUTPUT/).
   sirius:
     type: directory
     glob: "SIRIUS_SEARCH/output/*"
-    description: Raw SIRIUS/CSI:FingerID identification results (when identification=true and run_sirius=true).
+    description: Raw intermediate SIRIUS/CSI:FingerID outputs (published only when identification=true, run_sirius=true, and save_intermeds=true; final tables are in TABLE_OUTPUT/).
   multiqc:
     type: html
     glob: "multiqc/multiqc_report.html"

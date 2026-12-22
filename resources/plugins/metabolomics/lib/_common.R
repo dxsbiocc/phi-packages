@@ -250,11 +250,21 @@ parse_cli_args <- function(option_specs, description = "", raw_args = commandArg
 
 read_table_auto <- function(path) {
   if (!file.exists(path)) fail(paste("Input file not found:", path))
+  hdr <- tryCatch(
+    colnames(data.table::fread(path, nrows = 0L, data.table = FALSE, check.names = FALSE)),
+    error = function(e) character(0)
+  )
+  id_force <- hdr[tolower(trimws(hdr)) %in% c(
+    "id", "feature_id", "feature_ids", "consensus_uid",
+    "row id", "alignment id", "peak_id", "feature"
+  )]
+  col_classes <- if (length(id_force) > 0L) list(character = id_force) else NULL
   df <- tryCatch(
     data.table::fread(
       path,
       data.table = FALSE,
       check.names = FALSE,
+      colClasses = col_classes,
       na.strings = c("", "NA", "NaN", "null", "NULL", "N/A")
     ),
     error = function(e) fail(paste("Failed to read table", path, ":", conditionMessage(e)))
@@ -356,8 +366,12 @@ read_feature_table <- function(path, allow_no_samples = FALSE) {
     }
   }
 
-  # Clean MZmine " Peak area" / " Peak height" and OpenMS/mzML suffixes from sample names if present
+  # Clean MZmine " Peak area" / " Peak height" and OpenMS/mzML path prefixes & suffixes from sample names
   clean_sample_names <- sub("\\s+Peak\\s+(area|height)$", "", sample_cols, ignore.case = TRUE)
+  is_ms_file <- grepl("\\.(mzML|mzXML|cdf|raw|featureXML|consensusXML)$", clean_sample_names, ignore.case = TRUE)
+  if (any(is_ms_file)) {
+    clean_sample_names[is_ms_file] <- basename(clean_sample_names[is_ms_file])
+  }
   clean_sample_names <- sub("\\.(mzML|mzXML|cdf|raw|featureXML|consensusXML)$", "", clean_sample_names, ignore.case = TRUE)
 
   if (length(sample_cols) == 0L) {

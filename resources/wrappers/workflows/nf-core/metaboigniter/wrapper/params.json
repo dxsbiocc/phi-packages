@@ -8,5 +8,6 @@
   "identification": false,
   "ms2_collection_model": "paired",
   "run_ms2query": false,
-  "run_sirius": false
+  "run_sirius": false,
+  "save_intermeds": false
 }
