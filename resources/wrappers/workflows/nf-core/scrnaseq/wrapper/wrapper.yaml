@@ -45,6 +45,13 @@ params:
     type: string
     required: false
     description: Name of the tool to use for scRNA (pseudo-) alignment.
+    enum:
+      - kallisto
+      - star
+      - simpleaf
+      - cellranger
+      - cellrangerarc
+      - cellrangermulti
   protocol:
     kind: option
     type: string

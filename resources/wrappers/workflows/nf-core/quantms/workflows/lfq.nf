@@ -8,12 +8,12 @@
 // MODULES: Local to the pipeline
 //
 include { PROTEOMICSLFQ } from '../modules/local/openms/proteomicslfq/main'
-include { MSSTATS       } from '../modules/local/msstats/main'
+include { QPX_OPENMSCONSENSUS } from '../modules/bigbio/qpx/openmsconsensus/main'
 
 //
 // SUBWORKFLOWS: Consisting of a mix of local and nf-core/modules
 //
-include { ID } from '../subworkflows/local/id'
+include { ID } from '../subworkflows/local/id/main'
 
 /*
 ========================================================================================
@@ -21,8 +21,6 @@ include { ID } from '../subworkflows/local/id'
 ========================================================================================
 */
 
-// Info required for completion email and summary
-def multiqc_report = []
 
 workflow LFQ {
     take:
@@ -32,13 +30,13 @@ workflow LFQ {
 
     main:
 
-    ch_software_versions = Channel.empty()
+    ch_software_versions = channel.empty()
 
     //
     // SUBWORKFLOWS: ID
     //
-    ID(ch_file_preparation_results, ch_database_wdecoy)
-    ch_software_versions = ch_software_versions.mix(ID.out.version.ifEmpty(null))
+    ID(ch_file_preparation_results, ch_database_wdecoy, ch_expdesign)
+    ch_software_versions = ch_software_versions.mix(ID.out.versions)
 
     //
     // SUBWORKFLOW: PROTEOMICSLFQ
@@ -54,18 +52,18 @@ workflow LFQ {
                 ch_expdesign,
                 ch_database_wdecoy
             )
-    ch_software_versions = ch_software_versions.mix(PROTEOMICSLFQ.out.version.ifEmpty(null))
+    ch_software_versions = ch_software_versions.mix(PROTEOMICSLFQ.out.versions)
 
     //
-    // MODULE: MSSTATS
+    // MODULE: QPX_OPENMSCONSENSUS  -- convert the OpenMS consensusXML + SDRF into the
+    // final clean QPX dataset + MuData (the published quantification artifact).
     //
-    ch_msstats_out = Channel.empty()
-    if(!params.skip_post_msstats && params.quantification_method == "feature_intensity"){
-        MSSTATS(PROTEOMICSLFQ.out.out_msstats)
-        ch_msstats_out = MSSTATS.out.msstats_csv
-        ch_software_versions = ch_software_versions.mix(MSSTATS.out.version.ifEmpty(null))
-    }
-
+    QPX_OPENMSCONSENSUS(
+        PROTEOMICSLFQ.out.out_consensusXML,
+        file(params.input),
+        params.accession ?: '',
+    )
+    ch_software_versions = ch_software_versions.mix(QPX_OPENMSCONSENSUS.out.versions)
 
     ID.out.psmrescoring_results
         .map { it -> it[1] }
@@ -78,10 +76,9 @@ workflow LFQ {
     emit:
     ch_pmultiqc_ids         = ch_pmultiqc_ids
     ch_pmultiqc_consensus   = ch_pmultiqc_consensus
-    final_result            = PROTEOMICSLFQ.out.out_mztab
+    final_result            = QPX_OPENMSCONSENSUS.out.qpx_dataset
     versions                = ch_software_versions
     msstats_in              = PROTEOMICSLFQ.out.out_msstats
-    msstats_out             = ch_msstats_out
 }
 
 /*

@@ -86,8 +86,25 @@ params:
     kind: option
     type: string
     required: false
-    description: Specifies the pseudo aligner to use - available options are 'salmon'. Runs in addition
+    description: Specifies the pseudo aligner to use - available options are 'salmon' or 'kallisto'. Runs in addition
       to '--aligner'.
+    enum:
+      - salmon
+      - kallisto
+  aligner:
+    kind: option
+    type: string
+    required: false
+    description: Specifies the alignment algorithm to use.
+    enum:
+      - star_salmon
+      - star_rsem
+      - hisat2
+  remove_ribo_rna:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable the removal of reads derived from ribosomal RNA using SortMeRNA or RiboDetector.
   umitools_bc_pattern:
     kind: option
     type: string

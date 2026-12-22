@@ -31,6 +31,13 @@ params:
     type: string
     required: true
     description: Starting step
+    enum:
+      - mapping
+      - markduplicates
+      - prepare_recalibration
+      - recalibrate
+      - variant_calling
+      - annotate
   config_profile_name:
     kind: option
     type: string
@@ -41,11 +48,6 @@ params:
     type: string
     required: false
     description: Institutional config description.
-  modules_testdata_base_path:
-    kind: option
-    type: string
-    required: false
-    description: Base path / URL for data used in the modules
   igenomes_base:
     kind: option
     type: string
@@ -78,6 +80,32 @@ params:
     required: false
     description: Tools to use for contamination removal, duplicate marking, variant calling and/or for
       annotation.
+  aligner:
+    kind: option
+    type: string
+    required: false
+    description: Read aligner used to map FASTQ reads to the reference genome.
+    enum:
+      - bwa-mem
+      - bwa-mem2
+      - dragmap
+      - sentieon-bwamem
+      - parabricks
+  wes:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable when analyzing whole-exome (WES) or targeted gene panel sequencing data.
+  intervals:
+    kind: input
+    type: file
+    required: false
+    description: Target capture BED or intervals file for WES or targeted sequencing panels.
+  joint_germline:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable joint germline genotyping across cohort samples with GATK HaplotypeCaller.
 outputs:
   results:
     type: directory

@@ -7,10 +7,10 @@ process GTF_GENE_FILTER {
     tag "$fasta"
     label 'process_low'
 
-    conda "conda-forge::python=3.9.5"
+    conda "conda-forge::python=3.12.5"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/python:3.9--1' :
-        'biocontainers/python:3.9--1' }"
+        'https://depot.galaxyproject.org/singularity/python:3.12' :
+        'biocontainers/python:3.12' }"
 
     input:
     path fasta

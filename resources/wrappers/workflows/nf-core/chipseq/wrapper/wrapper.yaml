@@ -13,8 +13,8 @@ params:
   fasta:
     kind: input
     type: fasta
-    required: true
-    description: Path to FASTA genome file.
+    required: false
+    description: Path to FASTA genome file (required if --genome is not provided).
   gtf:
     kind: input
     type: gtf
@@ -55,6 +55,31 @@ params:
     type: string
     required: false
     description: Maximum amount of time that can be requested for any single job.
+  aligner:
+    kind: option
+    type: string
+    required: false
+    description: Specifies the alignment algorithm to use.
+    enum:
+      - bwa
+      - bowtie2
+      - chromap
+      - star
+  macs_gsize:
+    kind: option
+    type: number
+    required: false
+    description: Effective genome size parameter required by MACS2 (required when using a custom --fasta without --genome).
+  read_length:
+    kind: option
+    type: integer
+    required: false
+    description: Read length used to calculate MACS2 / alignment metrics (e.g. 50, 75, 100, 150).
+  narrow_peak:
+    kind: option
+    type: boolean
+    required: false
+    description: Run MACS2 in narrowPeak mode (enable for transcription factors; default false runs broadPeak for histone marks).
 outputs:
   results:
     type: directory

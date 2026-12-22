@@ -1,19 +1,60 @@
 {
-    "name": "nf-core/quantms",
-    "homePage": "https://github.com/nf-core/quantms",
+    "name": "bigbio/quantms",
+    "homePage": "https://github.com/bigbio/quantms",
     "repos": {
+        "https://github.com/bigbio/nf-modules.git": {
+            "modules": {
+                "bigbio": {
+                    "onsite": {
+                        "branch": "main",
+                        "git_sha": "1c93e068aeca6704d042b92c26249cdd801da278",
+                        "installed_by": ["modules"]
+                    },
+                    "qpx/openmsconsensus": {
+                        "branch": "main",
+                        "git_sha": "21b7fa083b9400c6a276629fbf3ae8500493d518",
+                        "installed_by": ["modules"]
+                    },
+                    "thermorawfileparser": {
+                        "branch": "main",
+                        "git_sha": "53f2d78652a7040e3d44610286471642b1e1b55b",
+                        "installed_by": ["modules"],
+                        "patch": "modules/bigbio/thermorawfileparser/thermorawfileparser.diff"
+                    },
+                    "pmultiqc": {
+                        "branch": "main",
+                        "git_sha": "108392261b83e7e45681c3462a92549ffa1f5db3",
+                        "installed_by": ["modules"]
+                    }
+                }
+            }
+        },
         "https://github.com/nf-core/modules.git": {
             "modules": {
                 "nf-core": {
-                    "custom/dumpsoftwareversions": {
-                        "branch": "master",
-                        "git_sha": "911696ea0b62df80e900ef244d7867d177971f73",
-                        "installed_by": ["modules"]
-                    },
                     "multiqc": {
                         "branch": "master",
-                        "git_sha": "911696ea0b62df80e900ef244d7867d177971f73",
+                        "git_sha": "008f9d3e61209bf995edac3ba531f54e269e1215",
                         "installed_by": ["modules"]
+                    }
+                }
+            },
+            "subworkflows": {
+                "nf-core": {
+                    "utils_nextflow_pipeline": {
+                        "branch": "master",
+                        "git_sha": "05954dab2ff481bcb999f24455da29a5828af08d",
+                        "installed_by": ["subworkflows"]
+                    },
+                    "utils_nfcore_pipeline": {
+                        "branch": "master",
+                        "git_sha": "a3fb7351b1fdb2b1de282b765816bbea190e86a8",
+                        "installed_by": ["subworkflows"]
+                    },
+                    "utils_nfschema_plugin": {
+                        "branch": "master",
+                        "git_sha": "fdc08b8b1ae74f56686ce21f7ea11ad11990ce57",
+                        "installed_by": ["subworkflows"]
                     }
                 }
             }

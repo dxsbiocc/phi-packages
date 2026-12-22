@@ -1,8 +1,8 @@
 {
   "outdir": "results",
-  "config_profile_name": "Test profile",
-  "config_profile_description": "Minimal test dataset to check pipeline function",
-  "input": "assets/samplesheet.csv",
+  "config_profile_name": null,
+  "config_profile_description": null,
+  "input": null,
   "fasta": null,
   "genome": null,
   "aligner": "bismark"

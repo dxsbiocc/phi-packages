@@ -60,6 +60,26 @@ params:
     type: string
     required: false
     description: Name of Mitochondrial chomosome in reference assembly e.g. chrM.
+  aligner:
+    kind: option
+    type: string
+    required: false
+    description: Specifies the alignment algorithm to use.
+    enum:
+      - bwa
+      - bowtie2
+      - chromap
+      - star
+  macs_gsize:
+    kind: option
+    type: number
+    required: false
+    description: Effective genome size parameter required by MACS2 (required when using a custom --fasta without --genome).
+  read_length:
+    kind: option
+    type: integer
+    required: false
+    description: Read length used to calculate MACS2 / alignment metrics (e.g. 50, 75, 100, 150).
 outputs:
   results:
     type: directory

@@ -1,5 +1,9 @@
 {
   "outdir": "results",
   "input": null,
-  "database": null
+  "database": null,
+  "search_engines": "comet",
+  "protein_level_fdr_cutoff": 0.01,
+  "psm_level_fdr_cutoff": 0.01,
+  "variable_mods": "Oxidation (M)"
 }

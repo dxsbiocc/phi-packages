@@ -1,21 +1,43 @@
-# Agent-facing wrapper adapter for the vendored nf-core/quantms pipeline at ../.
-# Follows docs/contracts/wrapper.md. Params are a starter subset of
-# nextflow_schema.json; REVIEW and curate before publishing.
+# Agent-facing wrapper adapter for the vendored bigbio/quantms 1.10.0 pipeline at ../.
+# Follows docs/contracts/wrapper.md.
 id: nf-core/workflows/quantms
 name: nf-core/quantms
-summary: Quantitative Mass Spectrometry nf-core workflow
+summary: Quantitative Mass Spectrometry proteomics workflow (bigbio/quantms v1.10.0; DDA-LFQ, TMT/Isobaric, and DIA-LFQ)
 params:
   input:
     kind: input
-    type: csv
+    type: tsv
     required: true
-    description: Path to an SDRF (.sdrf.tsv) or OpenMS experimental design file describing the proteomics samples.
+    description: URI/path to an SDRF file (.sdrf, .tsv, or .csv) describing the proteomics samples and experimental design.
   database:
+    kind: input
+    type: fasta
+    required: true
+    description: The FASTA protein database used during database search. For DIA data, it must not contain decoys.
+  search_engines:
     kind: option
     type: string
-    required: true
-    description: The `fasta` protein database used during database search. *Note:* For DIA data, it must
-      not contain decoys.
+    required: false
+    description: Comma-separated database search engines for DDA (valid values include comet, msgf, sage).
+  protein_level_fdr_cutoff:
+    kind: option
+    type: number
+    required: false
+    minimum: 0
+    maximum: 1
+    description: Experiment-wide protein-group FDR cutoff (default 0.01).
+  psm_level_fdr_cutoff:
+    kind: option
+    type: number
+    required: false
+    minimum: 0
+    maximum: 1
+    description: Experiment-wide PSM-level FDR cutoff (default 0.01).
+  variable_mods:
+    kind: option
+    type: string
+    required: false
+    description: Comma-separated Unimod variable modifications (e.g. 'Oxidation (M)' or 'Oxidation (M),Phospho (S),Phospho (T),Phospho (Y)').
   outdir:
     kind: output
     type: path

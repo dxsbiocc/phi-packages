@@ -7,16 +7,14 @@
 //
 // MODULES: Local to the pipeline
 //
-include { FILEMERGE  } from '../modules/local/openms/filemerge/main'
-include { MSSTATSTMT } from '../modules/local/msstatstmt/main'
+include { ISOBARIC_WORKFLOW } from '../modules/local/openms/isobaric_workflow/main'
+include { MSSTATS_CONVERTER } from '../modules/local/openms/msstats_converter/main'
+include { QPX_OPENMSCONSENSUS } from '../modules/bigbio/qpx/openmsconsensus/main'
 
 //
 // SUBWORKFLOWS: Consisting of a mix of local and nf-core/modules
 //
-include { FEATUREMAPPER    } from '../subworkflows/local/featuremapper'
-include { PROTEININFERENCE } from '../subworkflows/local/proteininference'
-include { PROTEINQUANT     } from '../subworkflows/local/proteinquant'
-include { ID               } from '../subworkflows/local/id'
+include { ID                } from '../subworkflows/local/id/main'
 
 /*
 ========================================================================================
@@ -32,47 +30,48 @@ workflow TMT {
 
     main:
 
-    ch_software_versions = Channel.empty()
+    ch_software_versions = channel.empty()
 
     //
     // SUBWORKFLOWS: ID
     //
-    ID(ch_file_preparation_results, ch_database_wdecoy)
-    ch_software_versions = ch_software_versions.mix(ID.out.version.ifEmpty(null))
+    ID(ch_file_preparation_results, ch_database_wdecoy, ch_expdesign)
+    ch_software_versions = ch_software_versions.mix(ID.out.versions)
 
     //
-    // SUBWORKFLOW: FEATUREMAPPER
+    // SUBWORKFLOW: ISOBARIC_WORKFLOW
     //
-    FEATUREMAPPER(ch_file_preparation_results, ID.out.id_results)
-    ch_software_versions = ch_software_versions.mix(FEATUREMAPPER.out.version.ifEmpty(null))
+    // Extract labelling_type from meta (auto-detected from SDRF)
+    ch_file_preparation_results.join(ID.out.id_results)
+        .multiMap { it ->
+            labelling_type: it[0].labelling_type
+            mzmls: it[1]
+            ids: it[2]
+        }
+        .set{ ch_iso_workflow }
+    ISOBARIC_WORKFLOW(ch_iso_workflow.labelling_type.first(),
+                ch_iso_workflow.mzmls.collect(),
+                ch_iso_workflow.ids.collect(),
+                ch_expdesign
+            )
+    ch_software_versions = ch_software_versions.mix(ISOBARIC_WORKFLOW.out.versions)
 
     //
-    // MODULE: FILEMERGE
+    // SUBWORKFLOW: MSSTATS_CONVERTER
     //
-    FILEMERGE(FEATUREMAPPER.out.id_map.collect())
-    ch_software_versions = ch_software_versions.mix(FILEMERGE.out.version.ifEmpty(null))
+    MSSTATS_CONVERTER(ISOBARIC_WORKFLOW.out.out_consensusXML, ch_expdesign, "ISO")
+    ch_software_versions = ch_software_versions.mix(MSSTATS_CONVERTER.out.versions)
 
     //
-    // SUBWORKFLOW: PROTEININFERENCE
+    // MODULE: QPX_OPENMSCONSENSUS  -- convert the OpenMS consensusXML + SDRF into the
+    // final clean QPX dataset + MuData (the published quantification artifact).
     //
-    PROTEININFERENCE(FILEMERGE.out.id_merge)
-    ch_software_versions = ch_software_versions.mix(PROTEININFERENCE.out.version.ifEmpty(null))
-
-    //
-    // SUBWORKFLOW: PROTEINQUANT
-    //
-    PROTEINQUANT(PROTEININFERENCE.out.epi_idfilter, ch_expdesign)
-    ch_software_versions = ch_software_versions.mix(PROTEINQUANT.out.version.ifEmpty(null))
-
-    //
-    // MODULE: MSSTATSTMT
-    //
-    ch_msstats_out = Channel.empty()
-    if(!params.skip_post_msstats){
-        MSSTATSTMT(PROTEINQUANT.out.msstats_csv)
-        ch_msstats_out = MSSTATSTMT.out.msstats_csv
-        ch_software_versions = ch_software_versions.mix(MSSTATSTMT.out.version.ifEmpty(null))
-    }
+    QPX_OPENMSCONSENSUS(
+        ISOBARIC_WORKFLOW.out.out_consensusXML,
+        file(params.input),
+        params.accession ?: '',
+    )
+    ch_software_versions = ch_software_versions.mix(QPX_OPENMSCONSENSUS.out.versions)
 
     ID.out.psmrescoring_results
         .map { it -> it[1] }
@@ -85,8 +84,7 @@ workflow TMT {
     emit:
     ch_pmultiqc_ids         = ch_pmultiqc_ids
     ch_pmultiqc_consensus   = ch_pmultiqc_consensus
-    final_result            = PROTEINQUANT.out.out_mztab
-    msstats_in              = PROTEINQUANT.out.msstats_csv
-    msstats_out             = ch_msstats_out
+    final_result            = QPX_OPENMSCONSENSUS.out.qpx_dataset
+    msstats_in              = MSSTATS_CONVERTER.out.out_msstats
     versions                = ch_software_versions
 }

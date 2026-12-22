@@ -25,6 +25,11 @@ params:
     type: string
     required: true
     description: Alignment tool to use.
+    enum:
+      - bismark
+      - bismark_hisat
+      - bwameth
+      - bwamem
   outdir:
     kind: output
     type: path
@@ -40,6 +45,16 @@ params:
     type: string
     required: false
     description: Institutional config description.
+  em_seq:
+    kind: option
+    type: boolean
+    required: false
+    description: Enable NEB Enzymatic Methyl-seq (EM-seq) trimming presets instead of standard bisulfite trimming.
+  cytosine_report:
+    kind: option
+    type: boolean
+    required: false
+    description: Output genome-wide cytosine methylation report (Bismark) for downstream DMR analysis.
 outputs:
   results:
     type: directory

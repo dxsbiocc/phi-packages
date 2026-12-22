@@ -7,7 +7,7 @@ summary: Amplicon sequencing analysis workflow using DADA2 and QIIME2
 params:
   input:
     kind: input
-    type: csv
+    type: tsv
     required: true
     description: Path to tab-separated sample sheet
   outdir:
@@ -55,6 +55,10 @@ params:
     type: string
     required: false
     description: Choose whether decontamination with `decontam` is applied to features.
+    enum:
+      - none
+      - decontaminate
+      - notcontaminant
   filter_ssu:
     kind: option
     type: string
@@ -93,6 +97,16 @@ params:
     type: string
     required: false
     description: Reference level for `--ancombc2_formula`
+  FW_primer:
+    kind: option
+    type: string
+    required: false
+    description: Forward primer sequence for Cutadapt trimming (e.g. 16S V3-V4 forward primer).
+  RV_primer:
+    kind: option
+    type: string
+    required: false
+    description: Reverse primer sequence for Cutadapt trimming (e.g. 16S V3-V4 reverse primer).
 outputs:
   results:
     type: directory
