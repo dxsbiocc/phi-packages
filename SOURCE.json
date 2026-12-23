@@ -12,7 +12,7 @@
     "connectors": 32,
     "plugins": 25,
     "pluginSkills": 83,
-    "wrapperAdapters": 2227,
+    "wrapperAdapters": 2226,
     "importedFiles": 7885,
     "importedBytes": 85272892
   },
@@ -459,7 +459,7 @@
     {
       "path": "resources/plugins/chromatin-profiling/",
       "kind": "plugin",
-      "origin": "Authored in phi-packages. Chromatin profiling plugin (toolPrefix chip, agent ChromatinProfiling) with one R-route skill (chromatin-workflow, eleven chip_* tools: inspect/qc/consensus/count/diff/annotate/super_enhancer/motif/visualize/notebook/env_probe) and one private locked environment plugin:chromatin-profiling (R 4.5 + DiffBind 3.20 + DESeq2 + edgeR + csaw 1.44 + ChIPseeker 1.46 + Biostrings + ComplexHeatmap; csaw gated off darwin-arm64). Bulk ChIP-seq / CUT&Tag / CUT&RUN downstream: assets/fragments (22 steps, 7 presets) drives scripts and notebooks (RENDERER_VERSION=3). Upstream ChIP uses nf-core/chipseq and CUT&RUN/CUT&Tag SEACR uses local/workflows/cutandrun. ENCODE v2 hg38/mm10 blacklist inlined base64-gzip in assets/fragments/blacklist-filter.R; 0.3.0 adds chip_motif + window_edger cross-platform broad-mark fallback + target-peak super-enhancer signal support.",
+      "origin": "Authored in phi-packages. Chromatin profiling plugin (toolPrefix chip, agent ChromatinProfiling) with one R-route skill (chromatin-workflow, eleven chip_* tools: inspect/qc/consensus/count/diff/annotate/super_enhancer/motif/visualize/notebook/env_probe) and one private locked environment plugin:chromatin-profiling (R 4.5 + DiffBind 3.20 + DESeq2 + edgeR + csaw 1.44 + ChIPseeker 1.46 + Biostrings + ComplexHeatmap; csaw gated off darwin-arm64). Bulk ChIP-seq / CUT&Tag / CUT&RUN downstream: assets/fragments (22 steps, 7 presets) drives scripts and notebooks (RENDERER_VERSION=3). Upstream ChIP uses nf-core/chipseq and CUT&RUN/CUT&Tag SEACR uses nf-core/workflows/cutandrun. ENCODE v2 hg38/mm10 blacklist inlined base64-gzip in assets/fragments/blacklist-filter.R; 0.3.0 adds chip_motif + window_edger cross-platform broad-mark fallback + target-peak super-enhancer signal support.",
       "packageVersion": "1.0.0"
     },
     {
@@ -708,12 +708,6 @@
       "kind": "wrapper",
       "license": "MIT",
       "origin": "Authored in phi-packages. Local alternative-splicing workflow composing vendored nf-core RMATS_PREP and SUPPA_GENERATEEVENTS/PSIPEREVENT/DIFFSPLICE modules feeding bulk-rna-seq's rna_splicing."
-    },
-    {
-      "path": "resources/wrappers/workflows/local/cutandrun/",
-      "kind": "wrapper",
-      "license": "MIT",
-      "origin": "Authored in phi-packages. Local CUT&RUN / CUT&Tag workflow composing vendored nf-core BOWTIE2_ALIGN, SEACR_CALLPEAK, and MACS2_CALLPEAK modules feeding chromatin-profiling."
     },
     {
       "path": "resources/wrappers/workflows/nf-core/sarek/",

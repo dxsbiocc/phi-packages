@@ -174,7 +174,6 @@ class TestP3BWrappers(unittest.TestCase):
             "resources/wrappers/modules/local/fpocket",
             "resources/wrappers/modules/local/reference_genome_fetch",
             "resources/wrappers/workflows/local/rnasplice",
-            "resources/wrappers/workflows/local/cutandrun",
         ]
         include_re = re.compile(r"include\s*\{([^}]+)\}\s*from\s*['\"]([^'\"]+)['\"]")
         for rel_dir in rel_dirs:

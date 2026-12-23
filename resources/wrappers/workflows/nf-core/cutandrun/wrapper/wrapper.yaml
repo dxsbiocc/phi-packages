@@ -63,7 +63,7 @@ params:
     kind: option
     type: string
     required: false
-    description: Signal normalization mode before peak calling ('Spikein', 'RPKM', 'CPM', 'BPM', or 'None'; default 'Spikein').
+    description: Signal normalization mode before peak calling ('CPM', 'Spikein', 'RPKM', 'BPM', or 'None'; default 'CPM'; switch to 'Spikein' with spikein_genome and seacr_norm='non' only when exogenous spike-in DNA is confirmed).
     enum:
       - Spikein
       - RPKM
@@ -84,7 +84,7 @@ params:
     kind: option
     type: string
     required: false
-    description: SEACR internal normalization mode ('non' when already spike-in normalized, or 'norm'; default 'non').
+    description: SEACR internal normalization mode ('norm' for library-size/CPM tracks or 'non' when tracks are already spike-in normalized via normalisation_mode='Spikein'; default 'norm').
     enum:
       - non
       - norm

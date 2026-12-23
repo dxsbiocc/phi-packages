@@ -120,8 +120,18 @@ valid_g <- !is.na(meta_df[[group_col]]) & nzchar(meta_df[[group_col]]) &
   !(tolower(meta_df[[group_col]]) %in% c("na", "nan", "null"))
 meta_df <- meta_df[valid_g, , drop = FALSE]
 
+non_sample_cols <- c(peak_col)
+if (!is.null(gc_col) && nzchar(gc_col) && gc_col %in% colnames(cnt_df)) {
+  non_sample_cols <- c(non_sample_cols, gc_col)
+}
+# Filter metadata to samples present in the counts table BEFORE inferring control/case levels
+# (prevents IgG control rows in nf-core/cutandrun scale-factors.csv from hijacking auto-level selection)
+shared_all <- intersect(meta_df[[sample_col]], setdiff(colnames(cnt_df), non_sample_cols))
+if (length(shared_all) < 4L) fail("Need >= 4 shared samples (>= 2 per condition) between counts and metadata.")
+meta_df <- meta_df[match(shared_all, meta_df[[sample_col]]), , drop = FALSE]
+
 levels_avail <- sort(unique(meta_df[[group_col]]))
-if (length(levels_avail) < 2L) fail("group_col must contain at least 2 distinct levels.")
+if (length(levels_avail) < 2L) fail("group_col must contain at least 2 distinct levels among samples present in counts.")
 if (is.null(ctrl_lvl) || !nzchar(ctrl_lvl)) ctrl_lvl <- levels_avail[[1L]]
 if (is.null(case_lvl) || !nzchar(case_lvl)) {
   rem <- setdiff(levels_avail, ctrl_lvl)
@@ -129,19 +139,12 @@ if (is.null(case_lvl) || !nzchar(case_lvl)) {
   case_lvl <- rem[[1L]]
 }
 if (identical(ctrl_lvl, case_lvl)) fail("--case and --control must be distinct.")
-if (!(ctrl_lvl %in% levels_avail)) fail(paste0("--control not found in group_col: ", ctrl_lvl))
-if (!(case_lvl %in% levels_avail)) fail(paste0("--case not found in group_col: ", case_lvl))
+if (!(ctrl_lvl %in% levels_avail)) fail(paste0("--control not found in group_col among counted samples: ", ctrl_lvl))
+if (!(case_lvl %in% levels_avail)) fail(paste0("--case not found in group_col among counted samples: ", case_lvl))
 
 meta_df <- meta_df[meta_df[[group_col]] %in% c(ctrl_lvl, case_lvl), , drop = FALSE]
-
-non_sample_cols <- c(peak_col)
-if (!is.null(gc_col) && nzchar(gc_col) && gc_col %in% colnames(cnt_df)) {
-  non_sample_cols <- c(non_sample_cols, gc_col)
-}
-shared <- intersect(meta_df[[sample_col]], setdiff(colnames(cnt_df), non_sample_cols))
+shared <- meta_df[[sample_col]]
 if (length(shared) < 4L) fail("Need >= 4 shared samples (>= 2 per condition) between counts and metadata.")
-
-meta_df <- meta_df[match(shared, meta_df[[sample_col]]), , drop = FALSE]
 grp_vec <- meta_df[[group_col]]
 n_case <- sum(grp_vec == case_lvl)
 n_ctrl <- sum(grp_vec == ctrl_lvl)

@@ -86,10 +86,10 @@ class TestCutandrunWrapper(unittest.TestCase):
             "peakcaller:",
             "seacr_stringent:",
             "dump_scale_factors:",
-            "03_peak_calling/04_called_peaks/seacr/*.bed",
-            "03_peak_calling/04_called_peaks/macs2/*.{narrowPeak,broadPeak,bed}",
-            "03_peak_calling/05_consensus_peaks/*.consensus.peaks.bed",
-            "03_peak_calling/03_bed_to_bigwig/*.bigWig",
+            "03_peak_calling/04_called_peaks/seacr",
+            "03_peak_calling/04_called_peaks/macs2",
+            "03_peak_calling/05_consensus_peaks",
+            "03_peak_calling/03_bed_to_bigwig",
             "04_reporting/multiqc/multiqc_report.html",
         ):
             self.assertIn(expected, yaml_txt)
@@ -100,6 +100,11 @@ class TestCutandrunWrapper(unittest.TestCase):
         self.assertEqual(params["seacr_norm"], "norm")
         self.assertEqual(params["peakcaller"], "seacr")
         self.assertTrue(params["use_control"])
+        # wrapper.yaml descriptions must agree with params.json defaults (no stale Spikein/non defaults)
+        self.assertIn("default 'CPM'", yaml_txt)
+        self.assertIn("default 'norm'", yaml_txt)
+        self.assertNotIn("default 'Spikein'", yaml_txt)
+        self.assertNotIn("default 'non'", yaml_txt)
 
     def test_chromatin_profiling_handoff_and_seacr_bed_parser(self) -> None:
         common_r = CHROMATIN_COMMON.read_text(encoding="utf-8")
@@ -115,9 +120,12 @@ class TestCutandrunWrapper(unittest.TestCase):
         agent_md = CHROMATIN_AGENT.read_text(encoding="utf-8")
         self.assertIn("nf-core/workflows/cutandrun", agent_md)
         self.assertIn("dump_scale_factors", agent_md)
+        self.assertNotIn("local/workflows/cutandrun", agent_md)
 
         skill_md = CHROMATIN_SKILL.read_text(encoding="utf-8")
         self.assertIn("nf-core/workflows/cutandrun", skill_md)
+        self.assertNotIn("local/workflows/cutandrun", skill_md)
+        self.assertNotIn("nf-validation", skill_md)
 
     def test_adversarial_bed_track_empty_and_headerless_scale_factors(self) -> None:
         common_r = CHROMATIN_COMMON.read_text(encoding="utf-8")
@@ -130,6 +138,12 @@ class TestCutandrunWrapper(unittest.TestCase):
         self.assertIn("read_metadata_safe", spikein_r)
         self.assertIn("headerless 3-column nf-core/cutandrun scale-factors", spikein_r)
         self.assertIn('spikein_col <- "scale_factor"', spikein_r)
+        # Metadata must be intersected with counted samples before inferring control/case levels
+        # so IgG rows in nf-core/cutandrun scale-factors.csv cannot hijack auto-level selection.
+        self.assertLess(
+            spikein_r.index("shared_all <- intersect("),
+            spikein_r.index("levels_avail <- sort(unique("),
+        )
 
     def test_runtime_stage_switches_and_seacr_threshold_non_norm(self) -> None:
         wf_txt = (PKG / "workflows" / "cutandrun.nf").read_text(encoding="utf-8")

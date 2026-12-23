@@ -149,7 +149,7 @@ emit(list(
   shape = shape,
   candidate_steps = chr(candidate),
   notes = chr(c(
-    "pure downstream: alignment and peak calling belong to nf-core/chipseq, nf-core/workflows/cutandrun (or lightweight local/workflows/cutandrun), or nf-core/seacr/callpeak",
+    "pure downstream: alignment and peak calling belong to nf-core/workflows/chipseq, nf-core/workflows/cutandrun, or nf-core/modules/seacr-callpeak",
     if (kind == "sample-sheet" && !isTRUE(shape$has_bam))
       "no bamReads column: counting and FRiP need BAM paths",
     if (kind %in% c("bam-dir", "bam-file") && any(!unlist(shape$indexed)))

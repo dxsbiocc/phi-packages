@@ -12,7 +12,6 @@ WRAPPERS_ROOT = REPO_ROOT / "resources" / "wrappers"
 WORKFLOWS_ROOT = WRAPPERS_ROOT / "workflows"
 
 LOCAL_WORKFLOWS = (
-    "cutandrun",
     "protein_binder_design",
     "rnasplice",
     "wsi_pathology_cohort",
@@ -167,19 +166,7 @@ class TestWorkflowIntegrity(unittest.TestCase):
         self.assertIn("RMATS_POST(", main_text)
         self.assertIn("${meta.id}_${meta.cond}", cfg_text)
 
-    def test_07_cutandrun_connects_alignment_to_peak_callers(self) -> None:
-        """cutandrun pipes BOWTIE2_ALIGN BAMs through SAMTOOLS_VIEW into MACS2 and BEDTOOLS_GENOMECOV -> SEACR."""
-        main_text = (WORKFLOWS_ROOT / "local" / "cutandrun" / "main.nf").read_text(encoding="utf-8")
-        cfg_text = (WORKFLOWS_ROOT / "local" / "cutandrun" / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
-
-        self.assertIn("SAMTOOLS_VIEW(", main_text)
-        self.assertIn("BEDTOOLS_GENOMECOV(", main_text)
-        self.assertIn("ch_aligned_macs2", main_text)
-        self.assertIn("ch_aligned_seacr", main_text)
-        self.assertIn("meta.single_end", cfg_text)
-        self.assertIn("meta.has_ctrl", cfg_text)
-
-    def test_08_quantms_contract_and_pinned_plugin(self) -> None:
+    def test_07_quantms_contract_and_pinned_plugin(self) -> None:
         """quantms is upgraded to bigbio/quantms 1.10.0 on nf-schema@2.7.2 with accurate input types."""
         wrapper_text = (WORKFLOWS_ROOT / "nf-core" / "quantms" / "wrapper" / "wrapper.yaml").read_text(
             encoding="utf-8"
@@ -211,14 +198,11 @@ class TestWorkflowIntegrity(unittest.TestCase):
                 self.assertTrue(w_assets.is_dir() and not w_assets.is_symlink(), f"{wf.name} missing wrapper/assets/")
         self.assertGreaterEqual(checked, 10)
 
-    def test_10_rmats_post_and_cutandrun_adversarial_guards(self) -> None:
-        """Adversarial regression guards for RMATS_POST staging, cutandrun missing controls, and rnasplice TPM names."""
+    def test_10_rmats_post_adversarial_guards(self) -> None:
+        """Adversarial regression guards for RMATS_POST staging and rnasplice TPM names."""
         rmats_post = (WRAPPERS_ROOT / "modules" / "nf-core" / "rmats" / "post" / "main.nf").read_text(encoding="utf-8")
         self.assertNotIn("stageAs: 'bams_cond1/*'", rmats_post)
         self.assertNotIn("stageAs: 'bams_cond2/*'", rmats_post)
-
-        cutandrun_main = (WORKFLOWS_ROOT / "local" / "cutandrun" / "main.nf").read_text(encoding="utf-8")
-        self.assertIn("not found among aligned samples", cutandrun_main)
 
         rnasplice_wrapper = (WORKFLOWS_ROOT / "local" / "rnasplice" / "wrapper" / "main.nf").read_text(encoding="utf-8")
         self.assertIn("requires distinct filenames", rnasplice_wrapper)
@@ -234,14 +218,6 @@ class TestWorkflowIntegrity(unittest.TestCase):
         rnasplice_cfg = (WORKFLOWS_ROOT / "local" / "rnasplice" / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
         self.assertIn("--variable-read-length", rnasplice_cfg)
         self.assertIn("--libType", rnasplice_cfg)
-
-        cutandrun_params = json.loads(
-            (WORKFLOWS_ROOT / "local" / "cutandrun" / "wrapper" / "params.json").read_text(encoding="utf-8")
-        )
-        self.assertIn("macs2_broad", cutandrun_params)
-        self.assertIn("min_mapq", cutandrun_params)
-        cutandrun_cfg = (WORKFLOWS_ROOT / "local" / "cutandrun" / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
-        self.assertIn("--broad", cutandrun_cfg)
 
         sarek_params = json.loads(
             (WORKFLOWS_ROOT / "nf-core" / "sarek" / "wrapper" / "params.json").read_text(encoding="utf-8")
@@ -276,10 +252,6 @@ class TestWorkflowIntegrity(unittest.TestCase):
             [],
             f"Deprecated nf-validation plugin declared in: {nf_validation_hits}",
         )
-
-        cutandrun_main = (WORKFLOWS_ROOT / "local" / "cutandrun" / "main.nf").read_text(encoding="utf-8")
-        self.assertIn("bg.size() == 0", cutandrun_main)
-        self.assertIn("ctrl.size() == 0", cutandrun_main)
 
     def test_13_repo_wide_no_latest_dsl2_relative_params_or_laptop_cap(self) -> None:
         """Repo-wide guards: no :latest containers, no dsl=2, no launchDir-broken asset paths, no top-level 15GB cap."""
@@ -317,12 +289,8 @@ class TestWorkflowIntegrity(unittest.TestCase):
             text = cfg.read_text(encoding="utf-8")
             self.assertIn("laptop {", text, f"{cfg.relative_to(REPO_ROOT)} missing laptop profile")
 
-    def test_14_p2_macs3_upgrade_and_no_eol_python_containers(self) -> None:
-        """cutandrun uses maintained MACS3_CALLPEAK; workflow local modules avoid EOL python:3.8/3.9 containers."""
-        cutandrun_main = (WORKFLOWS_ROOT / "local" / "cutandrun" / "main.nf").read_text(encoding="utf-8")
-        self.assertIn("MACS3_CALLPEAK(", cutandrun_main)
-        self.assertNotIn("MACS2_CALLPEAK(", cutandrun_main)
-
+    def test_14_no_eol_python_containers(self) -> None:
+        """Workflow local modules avoid EOL python:3.8/3.9 containers."""
         eol_py_hits: list[str] = []
         for nf in sorted(WORKFLOWS_ROOT.rglob("*.nf")):
             text = nf.read_text(encoding="utf-8", errors="ignore")
@@ -438,29 +406,17 @@ class TestWorkflowIntegrity(unittest.TestCase):
                     upper_channel_hits.append(str(nf.relative_to(REPO_ROOT)))
         self.assertEqual(upper_channel_hits, [], f"Deprecated uppercase Channel found in local workflows/subworkflows: {upper_channel_hits}")
 
-        # 4. CUT&RUN bioinformatics guards: --dovetail for short TF fragments, strict SAM flag filtering, fail-fast missing index
-        cr_cfg = (WORKFLOWS_ROOT / "local" / "cutandrun" / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
-        self.assertIn("--dovetail", cr_cfg, "CUT&RUN PE Bowtie2 must enable --dovetail for short TF fragments")
-        self.assertIn("-F 2828", cr_cfg, "CUT&RUN PE SAMTOOLS_VIEW must filter secondary/QC-fail/supplementary reads")
-        self.assertIn("-F 2820", cr_cfg, "CUT&RUN SE SAMTOOLS_VIEW must filter secondary/QC-fail/supplementary reads")
-        cr_wrap = (WORKFLOWS_ROOT / "local" / "cutandrun" / "wrapper" / "main.nf").read_text(encoding="utf-8")
-        self.assertIn("run_align=true requires --bowtie2_index", cr_wrap)
-        self.assertIn("Invalid --caller", cr_wrap)
-
-        # 5. rnasplice fail-fast guards: distinct condition names, paired TPM inputs, non-empty execution mode
+        # 4. rnasplice fail-fast guards: distinct condition names, paired TPM inputs, non-empty execution mode
         rs_main = (WORKFLOWS_ROOT / "local" / "rnasplice" / "main.nf").read_text(encoding="utf-8")
         self.assertIn("condition1_name and condition2_name must be distinct", rs_main)
         rs_wrap = (WORKFLOWS_ROOT / "local" / "rnasplice" / "wrapper" / "main.nf").read_text(encoding="utf-8")
         self.assertIn("SUPPA2 requires both --tx_tpm_cond1 and --tx_tpm_cond2", rs_wrap)
         self.assertIn("Neither rMATS nor SUPPA2 has inputs enabled", rs_wrap)
 
-        # 6. protein_binder_design & cutandrun duplicate/self-control/predictor guards
+        # 5. protein_binder_design predictor guards
         pbd_wrap = (WORKFLOWS_ROOT / "local" / "protein_binder_design" / "wrapper" / "main.nf").read_text(encoding="utf-8")
         self.assertIn("Invalid --predictor", pbd_wrap)
         self.assertIn("Parameter --n_chunks must be >= 1", pbd_wrap)
-        cr_main = (WORKFLOWS_ROOT / "local" / "cutandrun" / "main.nf").read_text(encoding="utf-8")
-        self.assertIn("Duplicate sample IDs detected", cr_main)
-        self.assertIn("cannot reference itself as its own IgG control", cr_main)
 
         # 7. No transitive module included by local/* workflows may use a bare container image without an explicit registry
         #    (docker.registry = 'quay.io' would otherwise rewrite 'python:3.12-slim' to 'quay.io/python:3.12-slim' -> 404).
@@ -588,7 +544,7 @@ class TestWorkflowIntegrity(unittest.TestCase):
         )
         self.assertIn("restriction_site = params.restriction_site", hic_pg)
 
-        # All 30 workflows (local + nf-core) must support apptainer profile; local workflows also require laptop profile
+        # All 29 workflows (local + nf-core) must support apptainer profile; local workflows also require laptop profile
         for name in LOCAL_WORKFLOWS:
             cfg = (WORKFLOWS_ROOT / "local" / name / "wrapper" / "nextflow.config").read_text(encoding="utf-8")
             self.assertIn("laptop {", cfg, f"local/{name} missing laptop profile")

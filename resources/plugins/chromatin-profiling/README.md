@@ -17,7 +17,7 @@ Bulk chromatin profiling (**ChIP-seq**, **CUT&Tag**, **CUT&RUN**) downstream ana
 
 ## Scope Boundaries
 
-- **Upstream alignment & peak calling** belong to `nf-core/chipseq`, `local/workflows/cutandrun`, or `nf-core/seacr/callpeak`.
+- **Upstream alignment & peak calling** belong to `nf-core/workflows/chipseq`, `nf-core/workflows/cutandrun`, or `nf-core/modules/seacr-callpeak`.
 - **Broad marks on Apple Silicon (`darwin-arm64`)**: `csaw` has no `osx-arm64` bioconda build; use `chip_diff.R --method window_edger` for cross-platform sliding-window differential binding.
 - **Lean genome annotation**: Target-genome `TxDb` and `org.db` are not bundled; pass `--gtf` or `--txdb` (or provision via `local/modules/reference-genome-fetch`).
 - **IDR & de novo motifs**: Pairwise overlap fraction is a transparent proxy (not formal IDR); `chip_motif.R` performs known-motif PWM scanning rather than de novo discovery.
