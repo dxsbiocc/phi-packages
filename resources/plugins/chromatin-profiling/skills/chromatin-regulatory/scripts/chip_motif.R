@@ -61,7 +61,7 @@ if (grepl("[.]tsv$|[.]csv$", low_dp)) {
   else if (is.list(obj) && !is.null(obj$full_table) && is.data.frame(obj$full_table)) fg_gr <- df_to_granges(obj$full_table, "saved result table")
   else fail("RDS input must be a GRanges, GRangesList, DBA, or region data.frame")
 } else {
-  fg_gr <- rtracklayer::import(data_path)
+  fg_gr <- import_peaks(data_path)
 }
 if (is.null(fg_gr) || length(fg_gr) == 0L) fail("no peak intervals available for motif scanning")
 
@@ -96,7 +96,7 @@ if (!is.null(background_peaks_path) && nzchar(background_peaks_path)) {
   if (!file.exists(background_peaks_path)) {
     fail("background_peaks file not found: ", background_peaks_path)
   }
-  bg_gr <- harmonize_seqlevels(rtracklayer::import(background_peaks_path), names(genome_seqs))
+  bg_gr <- harmonize_seqlevels(import_peaks(background_peaks_path), names(genome_seqs))
   bg_gr <- bg_gr[as.character(GenomeInfoDb::seqnames(bg_gr)) %in% names(genome_seqs)]
   bg_win <- GenomicRanges::resize(bg_gr, width = m_win, fix = "center")
   ok_bg <- GenomicRanges::start(bg_win) >= 1L &

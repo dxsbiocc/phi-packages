@@ -37,7 +37,7 @@ workflow PREPARE_PEAKCALLING {
         ch_bam.map { row -> [ row[0].id, row[0], row[1] ]}
             .join ( ch_metadata )
             .map { row ->
-                def denominator = row[3].find{ it.key == "bt2_total_aligned" }?.value.toInteger()
+                def denominator = (row[3].find{ it.key == "bt2_total_aligned" }?.value ?: 0).toInteger()
                 [ row[1], row[2], params.normalisation_c / (denominator != 0 ? denominator : params.normalisation_c) ]
             }
             .set { ch_bam_scale_factor }

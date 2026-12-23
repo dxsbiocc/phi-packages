@@ -127,6 +127,13 @@ class TestCutandrunWrapper(unittest.TestCase):
         self.assertNotIn("local/workflows/cutandrun", skill_md)
         self.assertNotIn("nf-validation", skill_md)
 
+        motif_r = (
+            ROOT / "resources/plugins/chromatin-profiling/skills/chromatin-regulatory/scripts/chip_motif.R"
+        ).read_text(encoding="utf-8")
+        self.assertIn("import_peaks(data_path)", motif_r)
+        self.assertIn("import_peaks(background_peaks_path)", motif_r)
+        self.assertNotIn("rtracklayer::import(", motif_r)
+
     def test_adversarial_bed_track_empty_and_headerless_scale_factors(self) -> None:
         common_r = CHROMATIN_COMMON.read_text(encoding="utf-8")
         self.assertIn("text = data_lines", common_r)
