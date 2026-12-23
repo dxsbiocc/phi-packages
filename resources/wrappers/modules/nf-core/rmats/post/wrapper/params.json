@@ -1,0 +1,9 @@
+{
+  "bams_cond1": null,
+  "bams_cond2": null,
+  "rmats_prep_files": null,
+  "reference_gtf": null,
+  "read_length": null,
+  "args": "",
+  "outdir": "results"
+}

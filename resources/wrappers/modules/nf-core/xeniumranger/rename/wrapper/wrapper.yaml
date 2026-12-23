@@ -3,8 +3,7 @@
 # Curated: glob input is collected into one staged file list, matching the module's declared path(...) input (stageAs directory or glob pattern).
 id: nf-core/modules/xeniumranger-rename
 name: xeniumranger rename
-summary: The xeniumranger rename module allows you to change the sample region_name and cassette_name (Requires Docker/Singularity).
-  throughout all the Xenium Onboard Analysis output files that contain this information.
+summary: The xeniumranger rename module allows you to change the sample region_name and cassette_name throughout all the Xenium Onboard Analysis output files that contain this information (Requires Docker/Singularity).
 params:
   xenium_bundle:
     kind: input

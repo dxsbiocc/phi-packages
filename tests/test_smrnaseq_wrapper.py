@@ -70,12 +70,12 @@ class TestSmrnaseqWrapper(unittest.TestCase):
             "- identity",
             "- adjacency",
             "- edit",
-            'glob: "mirna_quant/*"',
-            'glob: "mirna_quant/mirtop/*"',
-            'glob: "mirna_quant/edger_qc/*"',
-            'glob: "mirtrace/*"',
-            'glob: "mirdeep2/*"',
-            'glob: "multiqc/multiqc_report.html"',
+            "path: ${outdir}/mirna_quant",
+            "path: ${outdir}/mirna_quant/mirtop",
+            "path: ${outdir}/mirna_quant/edger_qc",
+            "path: ${outdir}/mirtrace",
+            "path: ${outdir}/mirdeep2",
+            "path: ${outdir}/multiqc/multiqc_report.html",
         ):
             self.assertIn(token, wy)
 

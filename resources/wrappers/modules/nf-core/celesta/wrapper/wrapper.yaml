@@ -2,8 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/celesta
 name: celesta
-summary: Unsupervised machine learning for cell type identification in multiplexed imaging using protein (Requires Docker/Singularity).
-  expression and cell neighborhood information without ground truth
+summary: Unsupervised machine learning for cell type identification in multiplexed imaging using protein expression and cell neighborhood information without ground truth (Requires Docker/Singularity).
 params:
   img_data:
     kind: input

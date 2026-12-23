@@ -76,13 +76,13 @@ class TestMetaboigniterWrapper(unittest.TestCase):
         self.assertIn("name: nf-core/metaboigniter", wy)
         for token in (
             "save_intermeds:",
-            'glob: "TABLE_OUTPUT/output_*.tsv"',
-            'glob: "quantification/*/*.featureXML"',
-            'glob: "alignment/*"',
-            'glob: "annotation/*/*.featureXML"',
-            'glob: "linker/output/*.consensusXML"',
-            'glob: "requantification/*.consensusXML"',
-            'glob: "multiqc/multiqc_report.html"',
+            "path: ${outdir}/TABLE_OUTPUT",
+            "path: ${outdir}/quantification",
+            "path: ${outdir}/alignment",
+            "path: ${outdir}/annotation",
+            "path: ${outdir}/linker/output",
+            "path: ${outdir}/requantification",
+            "path: ${outdir}/multiqc/multiqc_report.html",
         ):
             self.assertIn(token, wy)
 

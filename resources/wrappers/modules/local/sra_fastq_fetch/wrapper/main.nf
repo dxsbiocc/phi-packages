@@ -23,7 +23,8 @@ params.publish_mode      = 'symlink'
 params.outdir            = 'results/sra_fastq'
 
 workflow {
-    def runId = params.id ?: (params.accessions ? params.accessions.toString().split(/[\s,;]+/)[0] : 'sra_fastq')
+    def firstAccession = params.accessions ? (params.accessions.toString().tokenize(' \t\r\n,;')[0] ?: '') : ''
+    def runId = params.id ?: (firstAccession ?: 'sra_fastq')
     def accFile = params.accessions_file ? file(params.accessions_file, checkIfExists: true) : []
     def existDir = params.existing_dir ? file(params.existing_dir, checkIfExists: true) : []
     def publishedDir = file(params.outdir).toAbsolutePath().toString()

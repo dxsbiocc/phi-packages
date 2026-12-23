@@ -159,7 +159,8 @@ workflow NFCORE_SAREK {
         [num_intervals < 1 ? [] : file[0], num_intervals < 1 ? [] : file[1], num_intervals]
     }
 
-    if (params.tools && params.tools.split(',').contains('cnvkit')) {
+    def selected_tools = params.tools ? params.tools.toString().tokenize(',')*.trim().findAll { it } : []
+    if (selected_tools.contains('cnvkit')) {
         if (params.cnvkit_reference) {
             cnvkit_reference = channel.fromPath(params.cnvkit_reference).collect()
         }
@@ -195,10 +196,10 @@ workflow NFCORE_SAREK {
             params.vep_custom_args,
             params.vep_genome,
             params.vep_species,
-            (params.vep_cache && params.tools && (params.tools.split(',').contains("vep") || params.tools.split(',').contains('merge'))),
+            (params.vep_cache && (selected_tools.contains("vep") || selected_tools.contains('merge'))),
             params.snpeff_cache,
             params.snpeff_db,
-            (params.snpeff_cache && params.tools && (params.tools.split(',').contains("snpeff") || params.tools.split(',').contains('merge'))),
+            (params.snpeff_cache && (selected_tools.contains("snpeff") || selected_tools.contains('merge'))),
             "Please refer to https://nf-co.re/sarek/docs/usage/#how-to-customise-snpeff-and-vep-annotation for more information.",
         )
 
@@ -270,7 +271,7 @@ workflow NFCORE_SAREK {
 
     // Prepare SnpSift databases (build if vardb not provided, returns tuple for SNPSIFT_ANNMEM)
     ch_snpsift_db = channel.value([[], [], [], [], []])
-    if (params.tools && params.tools.split(',').contains('snpsift') && snpsift_db_configs) {
+    if (selected_tools.contains('snpsift') && snpsift_db_configs) {
         PREPARE_SNPSIFT_DATABASES(snpsift_db_configs)
         ch_snpsift_db = PREPARE_SNPSIFT_DATABASES.out.db_tuple
     }

@@ -111,7 +111,10 @@ class TestAirrflowWrapper(unittest.TestCase):
 
         wrapper_params = _parse_wrapper_params(wy_text)
         self.assertEqual(wrapper_params["input"]["type"], "tsv")
-        self.assertIn("samplesheet.tsv", dag_path.read_text(encoding="utf-8"))
+        dag_text = dag_path.read_text(encoding="utf-8")
+        self.assertIn("VDJ_ANNOTATION", dag_text)
+        self.assertIn("CLONAL_ANALYSIS", dag_text)
+        self.assertIn("MULTIQC", dag_text)
 
         # Enforce exact enum parity against upstream nextflow_schema.json
         nf_schema = json.loads((AIRRFLOW_DIR / "nextflow_schema.json").read_text(encoding="utf-8"))

@@ -2,6 +2,7 @@
 """Contract, packaging & downstream handoff tests for vendored nf-core/epitopeprediction v3.2.0."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -9,6 +10,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+HAS_IMM_DEPS = all(importlib.util.find_spec(m) is not None for m in ("click", "numpy", "pandas"))
 
 ROOT = Path(__file__).resolve().parents[1]
 EPI_DIR = ROOT / "resources/wrappers/workflows/nf-core/epitopeprediction"
@@ -70,12 +73,12 @@ class TestEpitopepredictionWrapper(unittest.TestCase):
         self.assertIn("name: nf-core/epitopeprediction", wy)
 
         for token in (
-            'glob: "predictions/*.tsv"',
-            'glob: "variant_fasta/*.annotated.fasta"',
-            'glob: "variant_peptides/*_length_*.tsv"',
-            'glob: "mhcflurry/*.csv"',
-            'glob: "mhcnuggets/*predicted_mhcnuggets.csv"',
-            'glob: "multiqc/multiqc_report.html"',
+            "path: ${outdir}/predictions",
+            "path: ${outdir}/variant_fasta",
+            "path: ${outdir}/variant_peptides",
+            "path: ${outdir}/mhcflurry",
+            "path: ${outdir}/mhcnuggets",
+            "path: ${outdir}/multiqc/multiqc_report.html",
         ):
             self.assertIn(token, wy)
 
@@ -84,6 +87,7 @@ class TestEpitopepredictionWrapper(unittest.TestCase):
         self.assertTrue(params["wild_type"])
         self.assertEqual(params["peptide_col_name"], "sequence")
 
+    @unittest.skipUnless(HAS_IMM_DEPS, "click, numpy, and pandas required for imm_neoantigen_prioritize E2E test")
     def test_imm_neoantigen_prioritize_native_epitopeprediction_handoff(self) -> None:
         """Verify BA (0..1) -> nM IC50 conversion and WT partner DAI matching."""
         # BA = 0.8 -> IC50 = 50000**(0.2) ~= 8.7055 nM (strong binder)
@@ -115,6 +119,7 @@ class TestEpitopepredictionWrapper(unittest.TestCase):
             self.assertTrue(top["passes_all_gates"])
             self.assertEqual(top["predictor"], "mhcflurry")
 
+    @unittest.skipUnless(HAS_IMM_DEPS, "click, numpy, and pandas required for imm_neoantigen_prioritize E2E test")
     def test_imm_neoantigen_prioritize_adversarial_edge_cases(self) -> None:
         """Verify same-predictor WT DAI isolation, rank-only mixmhcpred, and MHC-II heterodimers."""
         with tempfile.TemporaryDirectory() as tmp:

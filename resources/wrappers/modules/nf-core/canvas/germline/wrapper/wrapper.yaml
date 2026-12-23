@@ -3,8 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/canvas-germline
 name: canvas germline
-summary: Calls germline copy number variants (CNVs) from whole genome sequencing data using Illumina Canvas (Requires Docker/Singularity).
-  in SmallPedigree-WGS mode.
+summary: Calls germline copy number variants (CNVs) from whole genome sequencing data using Illumina Canvas in SmallPedigree-WGS mode (Requires Docker/Singularity).
 params:
   bam:
     kind: input

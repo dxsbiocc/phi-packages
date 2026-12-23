@@ -74,13 +74,13 @@ class TestHicWrapper(unittest.TestCase):
             "- dpnii",
             "- arima",
             "- arimaV2",
-            'glob: "contact_maps/cool/*"',
-            'glob: "hicpro/valid_pairs/*"',
-            'glob: "pairtools/*"',
-            'glob: "compartments/*"',
-            'glob: "tads/*"',
-            'glob: "loops/*"',
-            'glob: "multiqc/multiqc_report.html"',
+            "path: ${outdir}/contact_maps/cool",
+            "path: ${outdir}/hicpro/valid_pairs",
+            "path: ${outdir}/pairtools",
+            "path: ${outdir}/compartments",
+            "path: ${outdir}/tads",
+            "path: ${outdir}/loops",
+            "path: ${outdir}/multiqc/multiqc_report.html",
         ):
             self.assertIn(token, wy)
 

@@ -3,8 +3,7 @@
 # Curated: val input(s) genuinely required (no safe default); caller must supply.
 id: nf-core/modules/parabricks-minimap2
 name: parabricks minimap2
-summary: NVIDIA Clara Parabricks GPU-accelerated minimap2 for aligning long read sequences against a large (Requires Docker/Singularity).
-  reference database using an accelerated KSW2 to convert FASTQ to BAM/CRAM.
+summary: NVIDIA Clara Parabricks GPU-accelerated minimap2 for aligning long read sequences against a large reference database using an accelerated KSW2 to convert FASTQ to BAM/CRAM (Requires Docker/Singularity).
 params:
   reads:
     kind: input

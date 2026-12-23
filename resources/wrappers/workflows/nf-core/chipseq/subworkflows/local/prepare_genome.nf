@@ -12,9 +12,9 @@ include {
 include {
     UNTAR as UNTAR_BWA_INDEX
     UNTAR as UNTAR_BOWTIE2_INDEX
+    UNTAR as UNTAR_CHROMAP_INDEX
     UNTAR as UNTAR_STAR_INDEX    } from '../../../../../modules/nf-core/untar/main'
 
-include { UNTARFILES           } from '../../../../../modules/nf-core/untarfiles/main'
 include { GFFREAD              } from '../../../../../modules/nf-core/gffread/main'
 include { SAMTOOLS_FAIDX         } from '../../../../../modules/nf-core/samtools/faidx/main'
 include { BWA_INDEX            } from '../../../../../modules/nf-core/bwa/index/main'
@@ -168,7 +168,9 @@ workflow PREPARE_GENOME {
     if (prepare_tool_index == 'chromap') {
         if (chromap_index) {
             if (chromap_index.endsWith('.tar.gz')) {
-                ch_chromap_index = UNTARFILES ( [ [:], chromap_index ] ).files
+                ch_chromap_index = UNTAR_CHROMAP_INDEX ( [ [:], chromap_index ] ).untar.map { meta, dir ->
+                    [ meta, (dir.listFiles() ?: []).find { it.isFile() } ?: dir ]
+                }
             } else {
                 ch_chromap_index = [ [:], file(chromap_index) ]
             }

@@ -1,6 +1,6 @@
 include { AGAT_CONVERTSPGFF2TSV     }                     from '../../../../../../modules/nf-core/agat/convertspgff2tsv/main'
 include { ARRIBA_VISUALISATION     }                      from '../../../../../../modules/nf-core/arriba/visualisation/main'
-include { CAT_CAT }                                       from '../../../../../../modules/nf-core/cat/cat/main'
+include { FIND_CONCATENATE }                              from '../../../../../../modules/nf-core/find/concatenate/main'
 include { VCF_COLLECT }                                   from '../../../modules/local/vcf_collect/main'
 include { FUSIONINSPECTOR     }                           from '../../../../../../modules/nf-core/fusioninspector/main'
 
@@ -33,8 +33,8 @@ workflow FUSIONINSPECTOR_WORKFLOW {
             ch_whitelist = ch_fusion_list.combine(Channel.value(file(whitelist, checkIfExists:true)))
                             .map { meta, fusions, whitelist_file -> [ meta, [fusions, whitelist_file] ] }
 
-            CAT_CAT(ch_whitelist) // fusioninspector takes care of possible duplicates
-            ch_reads_fusion = reads.join(CAT_CAT.out.file_out )
+            FIND_CONCATENATE(ch_whitelist) // fusioninspector takes care of possible duplicates
+            ch_reads_fusion = reads.join(FIND_CONCATENATE.out.file_out)
         }
         else {
             ch_reads_fusion = reads.join(ch_fusion_list)

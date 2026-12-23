@@ -6,7 +6,7 @@
 # full genomes.
 id: nf-core/subworkflows/fasta-clean-fcs
 name: "Clean assembly (FCS-adaptor)"
-summary: "Screen and clean a genome assembly of adaptor contamination with NCBI FCS."
+summary: "Screen and clean a genome assembly of adaptor contamination with NCBI FCS (Requires Docker/Singularity)."
 
 params:
   fasta:

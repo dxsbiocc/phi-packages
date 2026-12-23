@@ -3,8 +3,7 @@
 # Curated: verified single-invocation wiring (single-valued reference params; call arity matches module inputs).
 id: nf-core/modules/cellrangeratac-count
 name: cellrangeratac count
-summary: Module to use Cell Ranger's ATAC pipelines analyze sequencing data produced from Chromium Single (Requires Docker/Singularity).
-  Cell ATAC.
+summary: Module to use Cell Ranger's ATAC pipelines analyze sequencing data produced from Chromium Single Cell ATAC (Requires Docker/Singularity).
 params:
   reads:
     kind: input

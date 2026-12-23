@@ -3,9 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/deepsomatic
 name: deepsomatic
-summary: DeepSomatic is an extension of deep learning-based variant caller DeepVariant that takes aligned (Requires Docker/Singularity).
-  reads (in BAM or CRAM format) from tumor and normal data, produces pileup image tensors from them, classifies
-  each tensor using a convolutional neural network, and finally reports somatic variants in a s
+summary: DeepSomatic extends DeepVariant to call somatic variants from aligned tumor and normal BAM/CRAM reads using a convolutional neural network (Requires Docker/Singularity).
 params:
   input_normal:
     kind: input

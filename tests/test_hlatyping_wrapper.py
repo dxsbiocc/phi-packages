@@ -51,10 +51,10 @@ class TestHlatypingWrapper(unittest.TestCase):
             self.fail("wrapper.yaml missing summary line")
 
         for token in (
-            'glob: "optitype/*"',
-            'glob: "hlahd/*"',
-            'glob: "yara/*"',
-            'glob: "multiqc/multiqc_report.html"',
+            "path: ${outdir}/optitype",
+            "path: ${outdir}/hlahd",
+            "path: ${outdir}/yara",
+            "path: ${outdir}/multiqc/multiqc_report.html",
         ):
             self.assertIn(token, wy)
 

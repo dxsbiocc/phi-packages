@@ -1,0 +1,46 @@
+# Agent-facing wrapper adapter for the vendored module at ../main.nf.
+# Follows docs/contracts/wrapper.md.
+id: nf-core/modules/rmats-post
+name: rmats post
+summary: Run the rMATS statistical post-processing step (`--task post`) on pre-computed `rmats_prep` outputs to call differential alternative splicing events (SE, A5SS, A3SS, MXE, RI).
+params:
+  bams_cond1:
+    kind: input
+    type: path
+    required: true
+    description: BAM file (or directory of BAM files) for condition 1, matching basenames used during rmats prep.
+  bams_cond2:
+    kind: input
+    type: path
+    required: true
+    description: BAM file (or directory of BAM files) for condition 2, matching basenames used during rmats prep.
+  rmats_prep_files:
+    kind: input
+    type: path
+    required: true
+    description: Directory containing `.rmats` intermediate files produced by `nf-core/modules/rmats-prep`.
+  reference_gtf:
+    kind: input
+    type: path
+    required: true
+    description: Reference annotation GTF file.
+  read_length:
+    kind: option
+    type: integer
+    required: true
+    description: Read length in bases.
+  args:
+    kind: option
+    type: string
+    required: false
+    description: Extra command-line arguments passed to `rmats.py --task post`.
+  outdir:
+    kind: output
+    type: path
+    required: true
+    description: Output directory for the module's results.
+outputs:
+  results:
+    type: directory
+    path: ${outdir}/rmats_post
+    primary: true

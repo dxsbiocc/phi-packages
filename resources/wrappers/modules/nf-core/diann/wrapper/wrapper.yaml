@@ -10,7 +10,7 @@ params:
     kind: input
     type: path
     required: false
-    description: Directory of raw MS files (.raw/.mzML/.dia). Omit for library prediction or quant reuse.
+    description: Directory of raw MS files (.raw/.mzML/.wiff/.dia/.d; non-MS sibling files are ignored) or a single MS file / Bruker .d folder. Omit for library prediction or quant reuse.
   ms_file_names:
     kind: option
     type: string

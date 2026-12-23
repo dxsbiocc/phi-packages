@@ -3,8 +3,7 @@
 # Curated: glob input is collected into one staged file list, matching the module's declared path(...) input (stageAs directory or glob pattern).
 id: nf-core/modules/xeniumranger-resegment
 name: xeniumranger resegment
-summary: The xeniumranger resegment module allows you to generate a new segmentation of the morphology (Requires Docker/Singularity).
-  image space by rerunning the Xenium Onboard Analysis (XOA) segmentation algorithms with modified parameters.
+summary: The xeniumranger resegment module allows you to generate a new segmentation of the morphology image space by rerunning the Xenium Onboard Analysis (XOA) segmentation algorithms with modified parameters (Requires Docker/Singularity).
 params:
   xenium_bundle:
     kind: input

@@ -77,10 +77,10 @@ class TestViralreconWrapper(unittest.TestCase):
             "skip_pangolin:",
             "skip_nextclade:",
             "artic_minion_model:",
-            "{variants/bowtie2,artic_minion}/*.bam",
-            "{variants/ivar,variants/bcftools,artic_minion}/*.vcf.gz",
-            "{variants/*/consensus/*,artic_minion}/*.{fa,fasta}",
-            "multiqc/multiqc_report.html",
+            "path: ${outdir}/variants",
+            "path: ${outdir}/artic_minion",
+            "path: ${outdir}/assembly",
+            "path: ${outdir}/multiqc/multiqc_report.html",
         ):
             self.assertIn(expected, yaml_txt)
 

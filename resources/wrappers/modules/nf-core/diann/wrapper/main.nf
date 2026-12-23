@@ -42,6 +42,13 @@ workflow {
             ? (qTarget.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
             : [qTarget]
     }
+    def rawArgs = (params.args ?: '').trim()
+    if (!params.fasta && !params.library && !(rawArgs =~ /(?:^|\s)--(?:lib|fasta)(?:=|\s+)\S+/).find()) {
+        error "DIANN requires either `fasta` (library-free mode) or `library` (spectral-library mode)."
+    }
+    if (ms.isEmpty() && names.isEmpty() && !params.fasta && !(rawArgs =~ /(?:^|\s)--(?:f|fasta)(?:=|\s+)\S+/).find()) {
+        error "DIANN requires `ms_files` (or `ms_file_names` + `quant`), or `fasta` for in-silico spectral library prediction."
+    }
 
     DIANN(Channel.value([
         [id: 'diann'], ms, names,

@@ -3,8 +3,7 @@
 # Curated: val input(s) genuinely required (no safe default); caller must supply.
 id: nf-core/modules/dragen-germline
 name: dragen germline
-summary: The DRAGEN DNA Germline Pipeline accelerates the secondary analysis of NGS data by harnessing (Requires host DRAGEN hardware).
-  the tremendous power available on the DRAGEN Platform.
+summary: The DRAGEN DNA Germline Pipeline accelerates the secondary analysis of NGS data by harnessing the tremendous power available on the DRAGEN Platform (Requires host DRAGEN hardware).
 params:
   input:
     kind: input

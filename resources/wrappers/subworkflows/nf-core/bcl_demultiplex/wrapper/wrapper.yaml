@@ -6,7 +6,7 @@
 # entitled to use; the workflow just wires the chosen demultiplexer.
 id: nf-core/subworkflows/bcl-demultiplex
 name: "Demultiplex BCL"
-summary: "Demultiplex Illumina BCL runs to FASTQ with bclconvert or bcl2fastq."
+summary: "Demultiplex Illumina BCL runs to FASTQ with bclconvert or bcl2fastq (Requires Docker/Singularity)."
 
 params:
   samplesheet:

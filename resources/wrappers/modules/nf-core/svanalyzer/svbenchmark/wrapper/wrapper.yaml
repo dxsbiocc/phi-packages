@@ -4,7 +4,7 @@
 id: nf-core/modules/svanalyzer-svbenchmark
 name: svanalyzer svbenchmark
 summary: SVbenchmark compares a set of “test” structural variants in VCF format to a known truth set (also
-  in VCF format) and outputs estimates of sensitivity and specificity.
+  in VCF format) and outputs estimates of sensitivity and specificity (Requires Docker/Singularity).
 params:
   test:
     kind: input

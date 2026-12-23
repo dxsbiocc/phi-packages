@@ -56,13 +56,13 @@ class TestNanoseqWrapper(unittest.TestCase):
             self.fail("wrapper.yaml missing summary line")
 
         for token in (
-            'glob: "minimap2/*"',
-            'glob: "variant_calling/*"',
-            'glob: "bambu/*"',
-            'glob: "stringtie2/*"',
-            'glob: "jaffal/*"',
-            'glob: "rna_modifications/*"',
-            'glob: "multiqc/*/multiqc_report.html"',
+            "path: ${outdir}/minimap2",
+            "path: ${outdir}/variant_calling",
+            "path: ${outdir}/bambu",
+            "path: ${outdir}/stringtie2",
+            "path: ${outdir}/jaffal",
+            "path: ${outdir}/rna_modifications",
+            "path: ${outdir}/multiqc",
         ):
             self.assertIn(token, wy)
 

@@ -157,19 +157,16 @@ class TestCrisprseqWrapper(unittest.TestCase):
             "assets/schema_input.json",
             "assets/multiqc_config.yml",
             "assets/methods_description_template.yml",
-            "assets/biogrid_hgncid_noduplicate_dropna.csv",
-            "assets/hgnc_complete_set.txt",
         ):
             src = CRISPRSEQ_DIR / rel
             dst = CRISPRSEQ_DIR / "wrapper" / rel
             self.assertTrue(src.is_file(), f"Missing upstream {rel}")
             self.assertTrue(dst.is_file(), f"Missing wrapper {rel}")
             self.assertEqual(src.stat().st_size, dst.stat().st_size, f"Size drift in {rel}")
-        # Large reference tables should be relative symlinks rather than duplicated copies
+        # Large reference tables live in upstream assets/ without symlinks (symlinks are forbidden in packages)
         for large_name in ("biogrid_hgncid_noduplicate_dropna.csv", "hgnc_complete_set.txt"):
-            link_path = CRISPRSEQ_DIR / "wrapper/assets" / large_name
-            self.assertTrue(link_path.is_symlink(), f"Expected symlink for {large_name}")
-            self.assertEqual(link_path.resolve(), (CRISPRSEQ_DIR / "assets" / large_name).resolve())
+            self.assertTrue((CRISPRSEQ_DIR / "assets" / large_name).is_file(), f"Missing {large_name}")
+            self.assertFalse((CRISPRSEQ_DIR / "wrapper/assets" / large_name).exists())
 
         for script in (CRISPRSEQ_DIR / "bin").iterdir():
             if script.is_file():

@@ -32,8 +32,8 @@ def _extract_scalar(text: str, key: str) -> str:
     if not m:
         return ""
     raw = m.group(1).strip()
+    after = text[m.end() + 1 :]
     if raw in (">", ">-", "|", "|-"):
-        after = text[m.end() + 1 :]
         lines = []
         for ln in after.splitlines():
             if ln.startswith("  ") or ln.strip() == "":
@@ -43,7 +43,13 @@ def _extract_scalar(text: str, key: str) -> str:
         return " ".join(x for x in lines if x)
     if (raw.startswith('"') and raw.endswith('"')) or (raw.startswith("'") and raw.endswith("'")):
         return raw[1:-1]
-    return raw
+    cont = [raw]
+    for ln in after.splitlines():
+        if ln.startswith("  ") and not re.match(r"^\s+[A-Za-z0-9_-]+:", ln):
+            cont.append(ln.strip())
+        else:
+            break
+    return " ".join(x for x in cont if x)
 
 
 class TestWrapperFormat(unittest.TestCase):
@@ -96,6 +102,10 @@ class TestWrapperFormat(unittest.TestCase):
             summary = _extract_scalar(txt, "summary")
             if not (1 <= len(summary) <= 300):
                 errors.append(f"{rel}: invalid summary length {len(summary)}")
+            if "(Requires " in summary and not re.search(
+                r"\(Requires (?:Docker/Singularity|host [^)]+)\)\.?$", summary
+            ):
+                errors.append(f"{rel}: runtime requirement tag must be at the end of summary: {summary!r}")
 
             # Validate params block
             m_p = re.search(r"^params:\s*\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:|\Z)", txt, re.M | re.S)
@@ -165,10 +175,15 @@ class TestWrapperFormat(unittest.TestCase):
                 if os.path.isfile(mnf):
                     with open(mnf, encoding="utf-8", errors="ignore") as fh:
                         mtxt = fh.read()
-                    if not re.search(r"^\s*conda\s+", mtxt, re.M):
+                    has_conda_directive = bool(re.search(r"^\s*conda\s+", mtxt, re.M))
+                    unconditionally_rejects_conda = (
+                        ("does not support Conda" in mtxt or "Conda environments cannot be used" in mtxt)
+                        and 'type == "cram"' not in mtxt
+                    )
+                    if not has_conda_directive or unconditionally_rejects_conda:
                         if "Requires Docker/Singularity" not in summary and "Requires host " not in summary:
                             errors.append(
-                                f"{rel}: module lacks conda directive but summary omits runtime requirement"
+                                f"{rel}: module lacks working conda support but summary omits runtime requirement"
                             )
 
         self.assertEqual(errors, [], "\n".join(errors[:25]))
