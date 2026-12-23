@@ -10,7 +10,7 @@ params.cell_hashing_columns = '0,1,2,3,4,5,6,7,8,9'
 params.outdir                = null
 
 workflow {
-    columns = params.cell_hashing_columns.split(',') as List
+    columns = params.cell_hashing_columns.tokenize(',')*.trim().findAll { it }
 
     data_ch = Channel
         .fromPath(params.anndata, checkIfExists: true)

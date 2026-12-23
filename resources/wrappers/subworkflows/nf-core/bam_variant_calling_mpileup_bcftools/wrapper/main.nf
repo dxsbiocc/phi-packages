@@ -26,5 +26,5 @@ workflow {
     posfile_ch = Channel.value([[panel_id: params.panel_id, chr: params.chr], file(params.posfile, checkIfExists: true)])
     fasta_ch = Channel.value([[id: 'reference'], file(params.fasta, checkIfExists: true), file(params.fai, checkIfExists: true)])
 
-    BAM_VARIANT_CALLING_MPILEUP_BCFTOOLS(bam_ch, posfile_ch, fasta_ch, [params.sample_merge_key], [params.sample_merge_value], params.region_gather_keys.tokenize(','), params.sort_region_gather, params.annotate)
+    BAM_VARIANT_CALLING_MPILEUP_BCFTOOLS(bam_ch, posfile_ch, fasta_ch, [params.sample_merge_key], [params.sample_merge_value], params.region_gather_keys.tokenize(',')*.trim().findAll { it }, params.sort_region_gather, params.annotate)
 }

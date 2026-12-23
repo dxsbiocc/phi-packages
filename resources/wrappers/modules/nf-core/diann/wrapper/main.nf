@@ -34,7 +34,7 @@ workflow {
             error "No MS input files found under params.ms_files: ${params.ms_files}"
         }
     }
-    def names = params.ms_file_names ? params.ms_file_names.tokenize(',')*.trim() : []
+    def names = params.ms_file_names ? params.ms_file_names.tokenize(',')*.trim().findAll { it } : []
     def quant = []
     if (params.quant) {
         def qTarget = file(params.quant, checkIfExists: true)

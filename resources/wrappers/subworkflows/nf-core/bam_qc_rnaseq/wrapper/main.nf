@@ -36,7 +36,7 @@ workflow {
 
     biotypes_header_ch = Channel.value([[:], file(params.biotypes_header, checkIfExists: true)])
 
-    tools_list = params.tools.split(',') as List
+    tools_list = params.tools.tokenize(',')*.trim().findAll { it }
 
     BAM_QC_RNASEQ(bam_bai_ch, gtf_ch, bed_ch, fasta_fai_ch, biotypes_header_ch, tools_list, params.biotype)
 }

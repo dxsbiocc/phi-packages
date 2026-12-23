@@ -15,7 +15,7 @@ params.outdir     = null
 
 workflow {
     vcf_ch = Channel.value([[id: 'sample'], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true)])
-    SNPSIFT_ANNMEMCREATE(Channel.value([[id: 'db'], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true), params.fields.tokenize(',')]))
+    SNPSIFT_ANNMEMCREATE(Channel.value([[id: 'db'], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true), params.fields.tokenize(',')*.trim().findAll { it }]))
     db_ch = SNPSIFT_ANNMEMCREATE.out.database.map { meta, vardb -> [file(params.db_vcf, checkIfExists: true), file(params.db_tbi, checkIfExists: true), vardb, [], []] }
 
     SNPSIFT_ANNMEM(vcf_ch, db_ch)

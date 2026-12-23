@@ -20,5 +20,5 @@ workflow {
     fasta_ch = Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: 'busco'], f] }
     gxf_ch = params.gxf ? Channel.value([[id: 'busco'], file(params.gxf, checkIfExists: true)]) : Channel.empty()
 
-    FASTA_GXF_BUSCO_PLOT(fasta_ch, gxf_ch, params.mode, params.lineages.tokenize(','), params.busco_lineages_path ?: [], params.busco_config ?: [], params.busco_cleanup)
+    FASTA_GXF_BUSCO_PLOT(fasta_ch, gxf_ch, params.mode, params.lineages.tokenize(',')*.trim().findAll { it }, params.busco_lineages_path ?: [], params.busco_config ?: [], params.busco_cleanup)
 }

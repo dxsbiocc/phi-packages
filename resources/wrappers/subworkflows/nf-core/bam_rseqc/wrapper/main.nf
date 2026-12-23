@@ -24,7 +24,7 @@ workflow {
 
     bed_ch = Channel.value(file(params.bed, checkIfExists: true))
 
-    modules_list = params.rseqc_modules.split(',') as List
+    modules_list = params.rseqc_modules.tokenize(',')*.trim().findAll { it }
 
     BAM_RSEQC(bam_bai_ch, bed_ch, modules_list)
 }

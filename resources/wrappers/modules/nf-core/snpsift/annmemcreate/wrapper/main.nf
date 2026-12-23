@@ -12,7 +12,7 @@ params.fields     = 'DP,VDB'
 params.outdir     = null
 
 workflow {
-    in_ch = Channel.value([[id: 'sample'], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true), params.fields.tokenize(',')])
+    in_ch = Channel.value([[id: 'sample'], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true), params.fields.tokenize(',')*.trim().findAll { it }])
 
     SNPSIFT_ANNMEMCREATE(in_ch)
 }

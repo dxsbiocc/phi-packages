@@ -22,7 +22,7 @@ workflow {
 
     primary_ref_ch = Channel.fromPath(params.primary_ref, checkIfExists: true)
 
-    other_names = params.other_names.split(',') as List
+    other_names = params.other_names.tokenize(',')*.trim().findAll { it }
     other_ref_ch = Channel
         .fromPath(params.other_refs, checkIfExists: true)
         .collect()

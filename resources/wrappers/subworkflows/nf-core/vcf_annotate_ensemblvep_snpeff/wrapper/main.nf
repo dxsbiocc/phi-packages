@@ -28,7 +28,8 @@ workflow {
     if (params.vep_gtf && !params.vep_gtf_tbi) {
         error "vcf-annotate-ensemblvep-snpeff: 'vep_gtf_tbi' is required with 'vep_gtf'."
     }
-    if (params.tools_to_use.tokenize(',')*.trim().contains('ensemblvep') && !params.vep_cache && !params.vep_gtf) {
+    def tools = params.tools_to_use.tokenize(',')*.trim().findAll { it }
+    if (tools.contains('ensemblvep') && !params.vep_cache && !params.vep_gtf) {
         error "vcf-annotate-ensemblvep-snpeff: VEP needs 'vep_cache' or 'vep_gtf' (+ 'vep_gtf_tbi'); set 'tools_to_use' to 'snpeff' only if VEP is not wanted."
     }
 
@@ -41,5 +42,5 @@ workflow {
     snpeff_cache_ch = Channel.value(params.snpeff_cache ? file(params.snpeff_cache, checkIfExists: true) : [])
     vep_gtf_ch = Channel.value(params.vep_gtf ? [file(params.vep_gtf, checkIfExists: true), file(params.vep_gtf_tbi, checkIfExists: true)] : [[], []])
 
-    VCF_ANNOTATE_ENSEMBLVEP_SNPEFF(vcf_ch, fasta_ch, params.vep_genome, params.vep_species, params.vep_cache_version, vep_cache_ch, vep_extra_ch, params.snpeff_db, snpeff_cache_ch, params.tools_to_use.tokenize(','), params.sites_per_chunk, vep_gtf_ch)
+    VCF_ANNOTATE_ENSEMBLVEP_SNPEFF(vcf_ch, fasta_ch, params.vep_genome, params.vep_species, params.vep_cache_version, vep_cache_ch, vep_extra_ch, params.snpeff_db, snpeff_cache_ch, tools, params.sites_per_chunk, vep_gtf_ch)
 }

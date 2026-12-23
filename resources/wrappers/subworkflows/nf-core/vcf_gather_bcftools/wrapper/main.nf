@@ -18,5 +18,5 @@ workflow {
         .fromPath(params.vcfs, checkIfExists: true)
         .map { f -> [[id: params.group_id], f, [], 1] }
 
-    VCF_GATHER_BCFTOOLS(vcfs_ch, params.common_meta.tokenize(','), params.sort)
+    VCF_GATHER_BCFTOOLS(vcfs_ch, params.common_meta.tokenize(',')*.trim().findAll { it }, params.sort)
 }
