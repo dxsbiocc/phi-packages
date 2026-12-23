@@ -169,7 +169,8 @@ workflow PREPARE_GENOME {
         if (chromap_index) {
             if (chromap_index.endsWith('.tar.gz')) {
                 ch_chromap_index = UNTAR_CHROMAP_INDEX ( [ [:], chromap_index ] ).untar.map { meta, dir ->
-                    [ meta, (dir.listFiles() ?: []).find { it.isFile() } ?: dir ]
+                    def files = (dir.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }
+                    [ meta, files ? files[0] : dir ]
                 }
             } else {
                 ch_chromap_index = [ [:], file(chromap_index) ]
