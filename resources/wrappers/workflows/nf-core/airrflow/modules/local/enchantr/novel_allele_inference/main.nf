@@ -12,6 +12,7 @@ process NOVEL_ALLELE_INFERENCE {
     label 'process_long_parallelized'
     label 'immcantation'
 
+    conda "bioconda::r-enchantr=0.1.3 bioconda::r-dowser=1.2.0"
     container "docker.io/immcantation/airrflow:5.1.0"
 
     input:
@@ -25,11 +26,7 @@ process NOVEL_ALLELE_INFERENCE {
     tuple val("${task.process}"), val('tigger'), eval("Rscript -e \"library(tigger); cat(as.character(packageVersion('tigger')))\""), emit: versions_tigger, topic: versions
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "nf-core/airrflow currently does not support Conda. Please use a container profile instead."
-    }
-    def args = task.ext.args ? asString(task.ext.args) : ''
+def args = task.ext.args ? asString(task.ext.args) : ''
     def input = tabs.collect { it.toString() }.sort().join(',')
     """
     Rscript -e "enchantr::enchantr_report('novel_allele_inference', \\

@@ -3,7 +3,7 @@
 # Curated: verified single-invocation wiring (single-valued reference params; call arity matches module inputs).
 id: nf-core/modules/deepcell-mesmer
 name: deepcell mesmer
-summary: Deepcell/mesmer segmentation for whole-cell
+summary: Deepcell/mesmer segmentation for whole-cell (Requires Docker/Singularity).
 params:
   img:
     kind: input

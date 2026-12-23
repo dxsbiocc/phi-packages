@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/numorph-resample
 name: numorph resample
-summary: performs resampling of light-sheet microscopy images
+summary: performs resampling of light-sheet microscopy images (Requires Docker/Singularity).
 params:
   stitch_directory:
     kind: input

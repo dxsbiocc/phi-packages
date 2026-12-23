@@ -3,7 +3,7 @@
 # Curated: verified single-invocation wiring (single-valued reference params; call arity matches module inputs).
 id: nf-core/modules/parabricks-genotypegvcf
 name: parabricks genotypegvcf
-summary: NVIDIA Clara Parabricks GPU-accelerated joint genotyping, replicating GATK GenotypeGVCFs
+summary: NVIDIA Clara Parabricks GPU-accelerated joint genotyping, replicating GATK GenotypeGVCFs (Requires Docker/Singularity).
 params:
   input:
     kind: input

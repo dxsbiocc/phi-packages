@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/numorph-intensity
 name: numorph intensity
-summary: performs shading correction and intensity normalization between tile stacks
+summary: performs shading correction and intensity normalization between tile stacks (Requires Docker/Singularity).
 params:
   img_directory:
     kind: input

@@ -5,7 +5,7 @@
 # and reference/probeset are shared.
 id: nf-core/modules/spaceranger-count
 name: spaceranger count
-summary: Module to use the 10x Space Ranger pipeline to process 10x spatial transcriptomics data
+summary: Module to use the 10x Space Ranger pipeline to process 10x spatial transcriptomics data (Requires Docker/Singularity).
 params:
   reads:
     kind: input

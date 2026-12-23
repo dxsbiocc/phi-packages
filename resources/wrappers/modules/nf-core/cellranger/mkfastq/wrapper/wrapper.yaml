@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/cellranger-mkfastq
 name: cellranger mkfastq
-summary: Module to create FASTQs needed by the 10x Genomics Cell Ranger tool.
+summary: Module to create FASTQs needed by the 10x Genomics Cell Ranger tool (Requires Docker/Singularity).
 params:
   csv:
     kind: input

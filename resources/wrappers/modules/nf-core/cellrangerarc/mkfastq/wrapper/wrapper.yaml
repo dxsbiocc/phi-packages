@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/cellrangerarc-mkfastq
 name: cellrangerarc mkfastq
-summary: Module to create fastqs needed by the 10x Genomics Cell Ranger Arc tool.
+summary: Module to create fastqs needed by the 10x Genomics Cell Ranger Arc tool (Requires Docker/Singularity).
 params:
   bcl:
     kind: input

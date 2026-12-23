@@ -1,6 +1,7 @@
 process GET_TEST_DATA {
     label "process_single"
 
+    conda "conda-forge::git=2.45.2"
     container "docker.io/bitnamilegacy/git:2.49.0-debian-12-r9"
 
     output:

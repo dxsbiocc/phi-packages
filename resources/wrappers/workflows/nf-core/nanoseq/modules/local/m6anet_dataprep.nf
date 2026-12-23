@@ -3,6 +3,7 @@ process M6ANET_DATAPREP {
     label 'process_medium'
 
 //  conda     (params.enable_conda ? "bioconda::nanopolish==0.13.2" : null) // need to get xpore onto conda
+    conda "${moduleDir}/environment.yml"
     container "docker.io/yuukiiwa/m6anet:1.0"
 
     input:

@@ -3,7 +3,7 @@
 # Curated: glob input is collected into one staged file list, matching the module's declared path(...) input (stageAs directory or glob pattern).
 id: nf-core/modules/xeniumranger-importsegmentation
 name: xeniumranger importsegmentation
-summary: The xeniumranger importsegmentation module runs `xeniumranger import-segmentation` to recompute
+summary: The xeniumranger importsegmentation module runs `xeniumranger import-segmentation` to recompute (Requires Docker/Singularity).
   Xenium Onboard Analysis outputs using external segmentation results.
 params:
   xenium_bundle:

@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/diann-insilicolibrarygeneration
 name: diann insilicolibrarygeneration
-summary: Generate in silico predicted spectral library using DIA-NN deep learning predictor.
+summary: Generate in silico predicted spectral library using DIA-NN deep learning predictor (Requires Docker/Singularity).
 params:
   fasta:
     kind: input

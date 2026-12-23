@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/parabricks-haplotypecaller
 name: parabricks haplotypecaller
-summary: NVIDIA Clara Parabricks GPU-accelerated germline variant calling, replicating GATK haplotypecaller.
+summary: NVIDIA Clara Parabricks GPU-accelerated germline variant calling, replicating GATK haplotypecaller (Requires Docker/Singularity).
 params:
   input:
     kind: input

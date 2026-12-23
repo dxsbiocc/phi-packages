@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/braker3
 name: braker3
-summary: Gene prediction in novel genomes using RNA-seq and protein homology information
+summary: Gene prediction in novel genomes using RNA-seq and protein homology information (Requires Docker/Singularity).
 params:
   fasta:
     kind: input

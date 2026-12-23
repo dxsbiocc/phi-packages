@@ -4,7 +4,7 @@
 # Manually wired: exotic staging pattern.
 id: nf-core/modules/cellranger-multi
 name: cellranger multi
-summary: Run 10x Genomics Cell Ranger multi (GEX plus optional VDJ/antibody/BEAM/CMO/CRISPR libraries).
+summary: Run 10x Genomics Cell Ranger multi (GEX plus optional VDJ/antibody/BEAM/CMO/CRISPR libraries) (Requires Docker/Singularity).
 params:
   gex_fastqs:
     kind: input

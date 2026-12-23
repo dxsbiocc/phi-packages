@@ -2,6 +2,7 @@ process SDRF_PARSING {
     tag "$sdrf.Name"
     label 'process_tiny'
 
+    conda "bioconda::sdrf-pipelines=0.0.33"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/sdrf-pipelines:0.0.33--pyhdfd78af_0' :
         'biocontainers/sdrf-pipelines:0.0.33--pyhdfd78af_0' }"

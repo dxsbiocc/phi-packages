@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/cellrangerarc-mkref
 name: cellrangerarc mkref
-summary: Module to build the reference needed by the 10x Genomics Cell Ranger Arc tool.
+summary: Module to build the reference needed by the 10x Genomics Cell Ranger Arc tool (Requires Docker/Singularity).
 params:
   fasta:
     kind: input

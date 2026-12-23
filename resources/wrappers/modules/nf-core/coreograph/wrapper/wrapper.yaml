@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/coreograph
 name: coreograph
-summary: Great....yet another TMA dearray program.
+summary: Great....yet another TMA dearray program (Requires Docker/Singularity).
 params:
   image:
     kind: input

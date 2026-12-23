@@ -5,7 +5,7 @@
 # Composition: builds the STAR-Fusion CTAT library and the CTAT-Splicing cancer-introns library, then aligns reads with STAR, using the vendored starfusion build, ctatsplicing prepgenomelib, star align and samtools index modules first.
 id: nf-core/modules/ctatsplicing-startocancerintrons
 name: "CTAT-Splicing STAR-to-cancer-introns"
-summary: "Identify cancer-associated splice junctions from a chimeric STAR alignment (builds the CTAT-Splicing library first)."
+summary: "Identify cancer-associated splice junctions from a chimeric STAR alignment (builds the CTAT-Splicing library first) (Requires Docker/Singularity)."
 
 params:
   fasta:

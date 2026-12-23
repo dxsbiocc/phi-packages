@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/parabricks-applybqsr
 name: parabricks applybqsr
-summary: NVIDIA Clara Parabricks GPU-accelerated apply Base Quality Score Recalibration (BQSR).
+summary: NVIDIA Clara Parabricks GPU-accelerated apply Base Quality Score Recalibration (BQSR) (Requires Docker/Singularity).
 params:
   bam:
     kind: input

@@ -3,7 +3,7 @@
 # Curated: verified single-invocation wiring (single-valued reference params; call arity matches module inputs).
 id: nf-core/modules/parabricks-starfusion
 name: parabricks starfusion
-summary: This tool uses the GPU to perform fusion calling for RNA-Seq samples, utilizing the STAR-Fusion
+summary: This tool uses the GPU to perform fusion calling for RNA-Seq samples, utilizing the STAR-Fusion (Requires Docker/Singularity).
   algorithm.
 params:
   chimeric_junction:

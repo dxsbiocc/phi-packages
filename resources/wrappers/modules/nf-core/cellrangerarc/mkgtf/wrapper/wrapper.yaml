@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/cellrangerarc-mkgtf
 name: cellrangerarc mkgtf
-summary: Module to build a filtered gtf needed by the 10x Genomics Cell Ranger Arc tool.
+summary: Module to build a filtered gtf needed by the 10x Genomics Cell Ranger Arc tool (Requires Docker/Singularity).
 params:
   gtf:
     kind: input

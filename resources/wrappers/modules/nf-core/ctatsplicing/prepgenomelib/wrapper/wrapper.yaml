@@ -5,7 +5,7 @@
 # Composition: builds the STAR-Fusion CTAT genome library (with the minigenome test fixture) using the vendored starfusion build module first.
 id: nf-core/modules/ctatsplicing-prepgenomelib
 name: "CTAT-Splicing prep_genome_lib"
-summary: "Prepare the CTAT-Splicing cancer-introns library (builds the CTAT genome library first)."
+summary: "Prepare the CTAT-Splicing cancer-introns library (builds the CTAT genome library first) (Requires Docker/Singularity)."
 
 params:
   fasta:

@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/ilastik-multicut
 name: ilastik multicut
-summary: Ilastik is a tool that utilizes machine learning algorithms to classify pixels, segment, track
+summary: Ilastik is a tool that utilizes machine learning algorithms to classify pixels, segment, track (Requires Docker/Singularity).
   and count cells in images.
 params:
   h5:

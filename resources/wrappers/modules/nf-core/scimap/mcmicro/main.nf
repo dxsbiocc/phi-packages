@@ -2,6 +2,7 @@ process SCIMAP_MCMICRO {
     tag "$meta.id"
     label 'process_single'
 
+    conda "${moduleDir}/environment.yml"
     // WARN: Version information not provided by tool on CLI. Please update version string below when bumping container versions.
     container "docker.io/labsyspharm/scimap:2.1.3"
 
@@ -18,10 +19,6 @@ process SCIMAP_MCMICRO {
     task.ext.when == null || task.ext.when
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Scimap module does not support Conda. Please use Docker / Singularity / Podman instead."
-    }
     """
     mkdir numba_cache_dir
     export NUMBA_CACHE_DIR='./numba_cache_dir'
@@ -30,10 +27,6 @@ process SCIMAP_MCMICRO {
     """
 
     stub:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "Scimap module does not support Conda. Please use Docker / Singularity / Podman instead."
-    }
     """
     touch ${cellbyfeature.baseName}.h5ad.csv
     touch ${cellbyfeature.baseName}.h5ad

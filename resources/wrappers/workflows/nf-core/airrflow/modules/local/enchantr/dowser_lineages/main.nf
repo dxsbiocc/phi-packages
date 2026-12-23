@@ -13,6 +13,7 @@ process DOWSER_LINEAGES {
     label 'immcantation'
     label 'immcantation_container'
 
+    conda "bioconda::r-enchantr=0.1.3 bioconda::r-dowser=1.2.0"
     container "docker.io/immcantation/airrflow:5.1.0"
 
     input:
@@ -27,11 +28,7 @@ process DOWSER_LINEAGES {
     tuple val("${task.process}"), val('dowser'), eval("Rscript -e \"library(dowser); cat(as.character(packageVersion('dowser')))\""), emit: versions_dowser, topic: versions
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "nf-core/airrflow currently does not support Conda. Please use a container profile instead."
-    }
-    def args = task.ext.args ? asString(task.ext.args) : ''
+def args = task.ext.args ? asString(task.ext.args) : ''
     def id_name = "$tabs".replaceFirst('__.*','')
     // TODO use nice outname, not tabs
     """

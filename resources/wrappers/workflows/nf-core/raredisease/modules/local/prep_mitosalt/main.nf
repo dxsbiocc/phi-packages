@@ -2,6 +2,8 @@ process PREP_MITOSALT {
     tag "$meta.id"
     label "process_low"
 
+    conda "conda-forge::coreutils=9.5 conda-forge::sed=4.9"
+
     input:
     path chrsizes
     tuple val(meta), path(genomefai)

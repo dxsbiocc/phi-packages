@@ -3,7 +3,7 @@
 # Curated: val input(s) genuinely required (no safe default); caller must supply.
 id: nf-core/modules/mcstaging-macsima2mc
 name: mcstaging macsima2mc
-summary: Staging module for MCMICRO transforming MACSima data sets for being registered with ASHLAR in
+summary: Staging module for MCMICRO transforming MACSima data sets for being registered with ASHLAR in (Requires Docker/Singularity).
   MCMICRO.
 params:
   input_dir:

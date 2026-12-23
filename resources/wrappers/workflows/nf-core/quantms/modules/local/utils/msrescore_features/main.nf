@@ -2,6 +2,7 @@ process MSRESCORE_FEATURES {
     tag "$meta.mzml_id"
     label 'process_medium'
 
+    conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'oras://ghcr.io/bigbio/quantms-rescoring-sif:0.0.24' :
         'ghcr.io/bigbio/quantms-rescoring:0.0.24' }"

@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/parabricks-dbsnp
 name: parabricks dbsnp
-summary: NVIDIA Clara Parabricks GPU-accelerated variant calls annotation based on dbSNP database
+summary: NVIDIA Clara Parabricks GPU-accelerated variant calls annotation based on dbSNP database (Requires Docker/Singularity).
 params:
   vcf_file:
     kind: input

@@ -2,6 +2,7 @@ process WRITE_REFERENCE_DATA {
     tag "${fp.name}"
     label 'process_single'
 
+    conda "conda-forge::coreutils=9.5"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/ubuntu:24.04' :
         'nf-core/ubuntu:24.04' }"

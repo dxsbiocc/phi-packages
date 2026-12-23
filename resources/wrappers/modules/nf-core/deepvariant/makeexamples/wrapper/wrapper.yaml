@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/deepvariant-makeexamples
 name: deepvariant makeexamples
-summary: Transforms the input alignments to a format suitable for the deep neural network variant caller
+summary: Transforms the input alignments to a format suitable for the deep neural network variant caller (Requires Docker/Singularity).
 params:
   input:
     kind: input

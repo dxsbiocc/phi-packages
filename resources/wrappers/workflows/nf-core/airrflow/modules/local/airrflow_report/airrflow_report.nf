@@ -3,6 +3,7 @@ process AIRRFLOW_REPORT {
     label 'process_high'
     label 'immcantation_container'
 
+    conda "bioconda::r-enchantr=0.1.3 bioconda::r-dowser=1.2.0"
     container "docker.io/immcantation/airrflow:5.1.0"
 
     input:
@@ -24,11 +25,7 @@ process AIRRFLOW_REPORT {
     path("*.html"), emit: report_html
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "nf-core/airrflow currently does not support Conda. Please use a container profile instead."
-    }
-    """
+"""
     execute_report.R --report_file ${repertoire_report}
 
     """

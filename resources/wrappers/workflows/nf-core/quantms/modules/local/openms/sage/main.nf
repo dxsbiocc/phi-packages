@@ -3,6 +3,7 @@ process SAGE {
     label 'process_medium' // we could make it dependent on the number of files
     label 'openms'
 
+    conda "bioconda::openms=3.6.0 bioconda::openms-thirdparty=3.6.0"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'oras://ghcr.io/bigbio/openms-tools-thirdparty-sif:2026.07.02' :
         'ghcr.io/bigbio/openms-tools-thirdparty:2026.07.02' }"

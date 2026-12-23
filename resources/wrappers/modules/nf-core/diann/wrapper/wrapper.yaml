@@ -4,7 +4,7 @@
 # Manually wired: exotic staging pattern.
 id: nf-core/modules/diann
 name: DIA-NN
-summary: Quantify DIA proteomics runs with DIA-NN (raw files, spectral-library prediction, or --use-quant).
+summary: Quantify DIA proteomics runs with DIA-NN (raw files, spectral-library prediction, or --use-quant) (Requires Docker/Singularity).
 params:
   ms_files:
     kind: input
@@ -35,7 +35,7 @@ params:
     kind: option
     type: string
     required: false
-    description: Extra command-line arguments passed to dia-nn.
+    description: Extra CLI flags passed to `diann` (binary is `diann`, not `dia-nn`). Library-free mode (fasta without library) requires `--fasta-search --predictor` (auto-added if omitted) and optionally `--gen-spec-lib`.
   outdir:
     kind: output
     type: path

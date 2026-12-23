@@ -3,7 +3,7 @@
 # docs/design/phi-wrapper-agent-composition-design.md section 3.
 id: nf-core/modules/gatk4-cnnscorevariants
 name: "GATK4 CNNScoreVariants"
-summary: "Score variants with a convolutional neural network using GATK4 CNNScoreVariants."
+summary: "Score variants with a convolutional neural network using GATK4 CNNScoreVariants (Requires Docker/Singularity)."
 
 params:
   vcf:

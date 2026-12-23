@@ -23,6 +23,7 @@ packages are assembled into (§ 3–5). It builds on the [package contract](pack
     params.json                     # required: default parameter values (the only place for defaults)
     nextflow.config                 # optional: profiles (conda, docker, singularity)
     dag.mmd                         # optional: diagram for the UI
+    USAGE.md                        # optional: strict 4-section agent usage guide (§ 2.1)
 ```
 
 `<kind>` is `modules`, `subworkflows`, or `workflows`; `<provider>` is `nf-core` or
@@ -48,7 +49,31 @@ strings.
 
 Defaults live **only** in `wrapper/params.json`. `wrapper.yaml` has no `default`,
 `entrypoint`, `paramsFile`, environment, or agent hints. Unknown keys are errors.
+Top-level keys must appear in canonical order (`id`, `name`, `summary`, `params`,
+`outputs`) with UTF-8 LF line endings, 2-space indentation, no tabs, and no trailing
+whitespace. Modules whose underlying `main.nf` has no `conda` directive must state
+`(Requires Docker/Singularity)` (or `(Requires host <hardware>)`) in `summary`.
 `primary: true` outputs must exist after a successful run.
+
+## 2.1 Optional `wrapper/USAGE.md`
+
+Complex or multi-mode wrappers (especially modules relying on free-form `args` flag
+combinations) may include an optional `wrapper/USAGE.md` that `wrapper_inspect`
+surfaces alongside the manifest. To prevent format drift and context bloat, every
+`wrapper/USAGE.md` MUST obey this strict template:
+
+- **Encoding & limits**: UTF-8, LF line endings, no tabs, no trailing whitespace,
+  **≤ 60 lines**, **≤ 3,500 bytes**, no hardcoded host paths or secrets.
+- **Title**: First non-empty line must be `# <name>` matching `wrapper.yaml`'s `name`.
+- **Fixed sections**: Exactly four `## ` sections in this exact order (no extra,
+  missing, renamed, or empty `## ` sections; every section must contain `- ` bullets):
+  1. `## Modes` — 1–4 canonical invocation patterns (`- **<Mode>**: ...`) with exact
+     required params and `args` combinations.
+  2. `## Built-in Flags` — CLI flags already injected by `../main.nf` that must not be
+     duplicated in `args`.
+  3. `## Common Pitfalls` — High-frequency failure or no-op causes and how to avoid them.
+  4. `## Runtime` — Supported profiles (`docker`, `singularity`, `conda`, or
+     container-only) and key compute/memory caveats.
 
 ## 3. Wrapper packages
 

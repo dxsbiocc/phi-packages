@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/fcs-fcsadaptor
 name: fcs fcsadaptor
-summary: Run NCBI's FCS adaptor on assembled genomes
+summary: Run NCBI's FCS adaptor on assembled genomes (Requires Docker/Singularity).
 params:
   assembly:
     kind: input

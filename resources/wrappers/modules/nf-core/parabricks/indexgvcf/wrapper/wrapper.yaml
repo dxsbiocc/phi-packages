@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/parabricks-indexgvcf
 name: parabricks indexgvcf
-summary: NVIDIA Clara Parabricks GPU-accelerated gvcf indexing tool.
+summary: NVIDIA Clara Parabricks GPU-accelerated gvcf indexing tool (Requires Docker/Singularity).
 params:
   gvcf:
     kind: input

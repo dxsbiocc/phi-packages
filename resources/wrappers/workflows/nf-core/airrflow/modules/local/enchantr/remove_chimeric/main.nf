@@ -5,6 +5,7 @@ process REMOVE_CHIMERIC {
     label 'immcantation'
     label 'immcantation_container'
 
+    conda "bioconda::r-enchantr=0.1.3 bioconda::r-dowser=1.2.0"
     container "docker.io/immcantation/airrflow:5.1.0"
 
 
@@ -19,11 +20,7 @@ process REMOVE_CHIMERIC {
     tuple val("${task.process}"), val('enchantr'), eval('Rscript -e "library(enchantr); cat(as.character(packageVersion(\'enchantr\')))"'), emit: versions_enchantr, topic: versions
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "nf-core/airrflow currently does not support Conda. Please use a container profile instead."
-    }
-    """
+"""
     Rscript -e "enchantr:::enchantr_report('chimera_analysis', \\
         report_params=list('input'='${tab}',\\
         'outdir'=getwd(), \\

@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/cellranger-mkgtf
 name: cellranger mkgtf
-summary: Module to build a filtered GTF needed by the 10x Genomics Cell Ranger tool.
+summary: Module to build a filtered GTF needed by the 10x Genomics Cell Ranger tool (Requires Docker/Singularity).
 params:
   gtf:
     kind: input

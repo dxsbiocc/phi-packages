@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/scimap-spatiallda
 name: scimap spatiallda
-summary: SpatialLDA uses an LDA based approach for the identification of cellular neighborhoods, using
+summary: SpatialLDA uses an LDA based approach for the identification of cellular neighborhoods, using (Requires Docker/Singularity).
   cell type identities.
 params:
   phenotyped:

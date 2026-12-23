@@ -4,7 +4,7 @@
 # Manually wired: exotic staging pattern.
 id: nf-core/modules/bases2fastq
 name: bases2fastq
-summary: Demultiplex Element AVITI/Polony Bases runs into FASTQ with bases2fastq.
+summary: Demultiplex Element AVITI/Polony Bases runs into FASTQ with bases2fastq (Requires Docker/Singularity).
 params:
   run_manifest:
     kind: input

@@ -3,7 +3,7 @@
 # Curated: verified single-invocation wiring (single-valued reference params; call arity matches module inputs).
 id: nf-core/modules/cellranger-vdj
 name: cellranger vdj
-summary: Module to use Cell Ranger's pipelines analyze sequencing data produced from Chromium Single Cell
+summary: Module to use Cell Ranger's pipelines analyze sequencing data produced from Chromium Single Cell (Requires Docker/Singularity).
   Immune Profiling.
 params:
   reads:

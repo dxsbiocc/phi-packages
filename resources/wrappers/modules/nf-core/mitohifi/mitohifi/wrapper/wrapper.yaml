@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/mitohifi-mitohifi
 name: mitohifi mitohifi
-summary: A python workflow that assembles mitogenomes from Pacbio HiFi reads
+summary: A python workflow that assembles mitogenomes from Pacbio HiFi reads (Requires Docker/Singularity).
 params:
   input:
     kind: input

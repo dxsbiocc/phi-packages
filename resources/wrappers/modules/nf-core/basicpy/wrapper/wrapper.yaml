@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/basicpy
 name: basicpy
-summary: BaSiCPy is a python package for background and shading correction of optical microscopy images.
+summary: BaSiCPy is a python package for background and shading correction of optical microscopy images (Requires Docker/Singularity).
 params:
   image:
     kind: input

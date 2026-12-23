@@ -3,7 +3,7 @@
 # Curated: val input(s) genuinely required (no safe default); caller must supply.
 id: nf-core/modules/mat2json
 name: mat2json
-summary: converst matlab .mat files into json or csv files.
+summary: converst matlab .mat files into json or csv files (Requires Docker/Singularity).
 params:
   matfile:
     kind: input

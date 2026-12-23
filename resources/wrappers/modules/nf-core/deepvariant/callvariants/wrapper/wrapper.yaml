@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/deepvariant-callvariants
 name: deepvariant callvariants
-summary: Call variants from the examples produced by make_examples
+summary: Call variants from the examples produced by make_examples (Requires Docker/Singularity).
 params:
   make_examples_tfrecords:
     kind: input

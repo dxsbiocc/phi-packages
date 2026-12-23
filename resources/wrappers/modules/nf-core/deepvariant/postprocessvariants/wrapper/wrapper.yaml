@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/deepvariant-postprocessvariants
 name: deepvariant postprocessvariants
-summary: DeepVariant is an analysis pipeline that uses a deep neural network to call genetic variants
+summary: DeepVariant is an analysis pipeline that uses a deep neural network to call genetic variants (Requires Docker/Singularity).
   from next-generation DNA sequencing data
 params:
   variant_calls_tfrecord_files:

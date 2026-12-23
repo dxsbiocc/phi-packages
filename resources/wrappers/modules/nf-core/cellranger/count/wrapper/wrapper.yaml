@@ -4,7 +4,7 @@
 # Manually wired: exotic staging pattern.
 id: nf-core/modules/cellranger-count
 name: cellranger count
-summary: Run 10x Genomics Cell Ranger count on GEX FASTQs against a Cell Ranger reference.
+summary: Run 10x Genomics Cell Ranger count on GEX FASTQs against a Cell Ranger reference (Requires Docker/Singularity).
 params:
   fastqs:
     kind: input

@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/numorph-dunet
 name: numorph 3dunet
-summary: 3DUnet for cell nuclei quantification on 3D microscopy images of the numorph toolkit.
+summary: 3DUnet for cell nuclei quantification on 3D microscopy images of the numorph toolkit (Requires Docker/Singularity).
 params:
   img_directory:
     kind: input

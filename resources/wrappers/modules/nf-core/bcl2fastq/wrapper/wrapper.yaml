@@ -3,7 +3,7 @@
 # Curated: companion input(s) are single-valued params broadcast onto each main-input item; .combine() is not cartesian here.
 id: nf-core/modules/bcl2fastq
 name: bcl2fastq
-summary: Demultiplex Illumina BCL files
+summary: Demultiplex Illumina BCL files (Requires Docker/Singularity).
 params:
   samplesheet:
     kind: input

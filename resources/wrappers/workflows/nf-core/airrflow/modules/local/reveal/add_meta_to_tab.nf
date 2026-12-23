@@ -4,6 +4,7 @@ process ADD_META_TO_TAB {
     label 'process_single'
     label 'immcantation_container'
 
+    conda "bioconda::r-alakazam=1.2.1 conda-forge::r-airr conda-forge::r-optparse conda-forge::r-dplyr conda-forge::r-dt conda-forge::r-stringi"
     container "docker.io/immcantation/airrflow:5.1.0"
 
     cache 'deep' // Without 'deep' this process would run when using -resume
@@ -20,11 +21,7 @@ process ADD_META_TO_TAB {
     tuple val("${task.process}"), val('R'), eval('Rscript -e "cat(as.character(getRversion()))"'), emit: versions_r, topic: versions
 
     script:
-    // Exit if running this module with -profile conda / -profile mamba
-    if (workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1) {
-        error "nf-core/airrflow currently does not support Conda. Please use a container profile instead."
-    }
-    """
+"""
     reveal_add_metadata.R --repertoire ${tab} --metadata ${validated_input} --input_id ${meta.id} --outname ${meta.id} > ${meta.id}_add-meta_command_log.txt
 
     """

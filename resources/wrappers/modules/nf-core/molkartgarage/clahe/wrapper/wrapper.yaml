@@ -2,7 +2,7 @@
 # Follows docs/contracts/wrapper.md. Generated; review flagged semantics.
 id: nf-core/modules/molkartgarage-clahe
 name: molkartgarage clahe
-summary: Contrast-limited adjusted histogram equalization (CLAHE) on single-channel tif images.
+summary: Contrast-limited adjusted histogram equalization (CLAHE) on single-channel tif images (Requires Docker/Singularity).
 params:
   image:
     kind: input

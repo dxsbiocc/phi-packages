@@ -7,6 +7,8 @@ process FILTER_CHROMSIZE {
     tag "${meta.id}"
     label 'process_low'
 
+    conda "conda-forge::gawk=5.3.0"
+
     input:
     tuple val(meta), path(sizes_file)
 

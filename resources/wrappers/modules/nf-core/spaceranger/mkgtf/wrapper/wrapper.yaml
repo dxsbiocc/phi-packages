@@ -3,7 +3,7 @@
 # Curated: verified single-invocation wiring (single-valued reference params; call arity matches module inputs).
 id: nf-core/modules/spaceranger-mkgtf
 name: spaceranger mkgtf
-summary: Module to build a filtered GTF needed by the 10x Genomics Space Ranger tool.
+summary: Module to build a filtered GTF needed by the 10x Genomics Space Ranger tool (Requires Docker/Singularity).
 params:
   gtf:
     kind: input

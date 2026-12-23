@@ -3,7 +3,7 @@
 # Curated: module expects exactly one datacube-definition.prj; the wrapper collects the mask param, so pass that single file (a multi-file glob would collide at staging).
 id: nf-core/modules/force-cube
 name: force cube
-summary: Generate processing masks for a give datacube definition and area of interest.
+summary: Generate processing masks for a give datacube definition and area of interest (Requires Docker/Singularity).
 params:
   aoi:
     kind: input

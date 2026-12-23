@@ -3,7 +3,7 @@
 # Curated: verified single-invocation wiring (single-valued reference params; call arity matches module inputs).
 id: nf-core/modules/ncbitools-vecscreen
 name: ncbitools vecscreen
-summary: NCBI tool for detecting vector contamination in nucleic acid sequences.
+summary: NCBI tool for detecting vector contamination in nucleic acid sequences (Requires Docker/Singularity).
 params:
   fasta_file:
     kind: input

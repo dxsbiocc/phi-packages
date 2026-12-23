@@ -4,7 +4,7 @@
 # Manually wired: exotic staging pattern.
 id: nf-core/modules/force-tileextent
 name: force tileextent
-summary: Compute the FORCE datacube tile extent for an area of interest.
+summary: Compute the FORCE datacube tile extent for an area of interest (Requires Docker/Singularity).
 params:
   aoi:
     kind: input
