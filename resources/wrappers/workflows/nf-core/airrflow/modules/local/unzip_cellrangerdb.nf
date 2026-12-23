@@ -2,7 +2,7 @@ process UNZIP_CELLRANGERDB {
     tag "unzip_cellrangerdb"
     label 'process_single'
 
-    conda "${moduleDir}/environment.yml"
+    conda "conda-forge::tar=1.34 conda-forge::sed=4.9"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/ubuntu:20.04' :
         'nf-core/ubuntu:20.04' }"

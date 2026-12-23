@@ -236,6 +236,21 @@ class TestWrapperFormat(unittest.TestCase):
 
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
+    def test_all_module_dir_conda_envs_exist(self):
+        errors = []
+        for nf_path in sorted(glob.glob(os.path.join(WRAPPERS_ROOT, "**", "*.nf"), recursive=True)):
+            if f"{os.sep}tests{os.sep}" in nf_path or f"{os.sep}.nextflow{os.sep}" in nf_path:
+                continue
+            with open(nf_path, encoding="utf-8", errors="ignore") as fh:
+                txt = fh.read()
+            for m in re.finditer(r'^\s*conda\s+["\']\$\{moduleDir\}/([^"\']+)["\']', txt, re.M):
+                target = os.path.normpath(os.path.join(os.path.dirname(nf_path), m.group(1)))
+                if not os.path.isfile(target):
+                    errors.append(
+                        f"{os.path.relpath(nf_path, REPO_ROOT)}: missing conda env {m.group(1)!r}"
+                    )
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
 
 if __name__ == "__main__":
     unittest.main()
