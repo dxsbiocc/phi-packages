@@ -18,10 +18,13 @@ tools:
   - write
   - edit
   - skill_run
+  - wrapper_search
   - wrapper_inspect
   - wrapper_plan_run
   - wrapper_run
+  - wrapper_status
   - wrapper_wait
+  - wrapper_cancel
 skills:
   - multiomics-preprocess
   - multiomics-integration

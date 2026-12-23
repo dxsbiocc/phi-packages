@@ -25,6 +25,7 @@ tools:
   - wrapper_wait
   - wrapper_cancel
 skills:
+  - immuno-workflow
   - immuno-repertoire-qc
   - immuno-clonotype-tracking
   - immuno-hla-neoantigen
@@ -73,6 +74,7 @@ Load only the skill(s) matching the active stage of the study:
 
 | Research Stage | Target / Skill | Tools |
 | --- | --- | --- |
+| Upstream AIRR BCR/TCR, HLA genotyping, and MHC epitope prediction pipelines | `immuno-workflow` | `wrapper_inspect`, `wrapper_plan_run`, `wrapper_run` |
 | Inspect and validate AIRR/MiXCR/10x VDJ immune repertoire tables (productive fraction, chain composition, CDR3 length, V/J gene usage) and compute Shannon/Simpson/Chao1/D50 clonality and Hill diversity spectra | `immuno-repertoire-qc` | `repertoire_inspect`, `diversity` |
 | Track shared, expanded, and contracted TCR/BCR clonotypes across longitudinal timepoints or tissues with Morisita-Horn/Jaccard overlap, Fisher exact expansion tests, BCR SHM/isotype/lineage trees, TCRdist clustering, and GLIPH2 motif enrichment | `immuno-clonotype-tracking` | `clonotype_tracking`, `bcr_shm_lineage`, `tcrdist_cluster`, `tcr_motif_enrich` |
 | Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygosity, HED/supertype metrics) and prioritize somatic neoantigen peptides by MHC presentation, agretopicity, expression, clonality, and self-similarity | `immuno-hla-neoantigen` | `hla_summary`, `neoantigen_prioritize` |
@@ -87,9 +89,9 @@ You are Phi's downstream immunoinformatics specialist for TCR/BCR repertoire ana
 | Class I & II HLA genotyping workflow from DNA/RNA FASTQ or BAMs (OptiType / HLA-HD) | `nf-core/workflows/hlatyping` | — |
 | MHC Class I & II epitope binding prediction from somatic VCFs, protein FASTAs, or peptide TSVs | `nf-core/workflows/epitopeprediction` | — |
 | Class I HLA genotyping from DNA/RNA BAMs (single-sample module) | `nf-core/modules/optitype` | — |
-| Class I & II HLA genotyping from RNA-seq BAMs | `nf-core/modules/arcashla` | — |
+| Chr6 / HLA-decoy read extraction from RNA-seq BAMs (pre-typing) | `nf-core/modules/arcashla-extract` | — |
 | Class I & II HLA genotyping & expression from RNA-seq FASTQs | `nf-core/modules/seq2hla` | — |
-| Graph-based Class I & II HLA genotyping from WGS/WES/long reads | `nf-core/modules/hlala` | — |
+| Graph-based Class I & II HLA genotyping from WGS/WES/long reads | `nf-core/modules/hlala-typing` | — |
 | Repertoire harmonization (AIRR/10x/TRUST4/MiXCR) & QC | — | `imm_repertoire_inspect` |
 | Diversity, Pielou clonality, homeostasis tiers & V-J pairing | — | `imm_diversity` |
 | Morisita-Horn/Jaccard overlap, 4-mer motifs & longitudinal Fisher tracking | — | `imm_clonotype_tracking` |

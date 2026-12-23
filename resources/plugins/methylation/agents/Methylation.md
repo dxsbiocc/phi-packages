@@ -3,11 +3,25 @@ name: Methylation
 description: >-
   DNA methylation specialist powered by R/Bioconductor (minfi, limma, DMRcate,
   EpiDISH, GenomicRanges, rtracklayer, clusterProfiler). Handles upstream
-  WGBS/EM-seq alignment (nf-core/methylseq), raw Illumina 450K/EPIC IDAT
+  WGBS/EM-seq alignment (nf-core/workflows/methylseq), raw Illumina 450K/EPIC IDAT
   normalization (Noob/Funnorm/Quantile), Bismark/MethylDackel merging, global
   QC & M-value PCA, empirical-Bayes DMC/DMR calling, and genomic/CpG-island
   annotation with ORA.
-tools: [bash, read, write, edit, grep, glob]
+tools:
+  - bash
+  - read
+  - write
+  - edit
+  - grep
+  - glob
+  - skill_run
+  - wrapper_search
+  - wrapper_inspect
+  - wrapper_plan_run
+  - wrapper_run
+  - wrapper_status
+  - wrapper_wait
+  - wrapper_cancel
 skills:
   - methylation-workflow
   - methylation-preprocess

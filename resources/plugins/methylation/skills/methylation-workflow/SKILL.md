@@ -2,7 +2,7 @@
 name: methylation-workflow
 description: >-
   Orchestrate end-to-end downstream DNA methylation workflows in Python for
-  WGBS, RRBS, EM-seq (nf-core/methylseq, Bismark .bismark.cov.gz, MethylDackel
+  WGBS, RRBS, EM-seq (nf-core/workflows/methylseq, Bismark .bismark.cov.gz, MethylDackel
   .bedGraph), and Illumina 450K/EPIC beta-value matrices: triage upstream
   alignment vs downstream coverage/matrix inputs, enforce M-value vs delta-beta
   and coverage gates, and route to methylation-preprocess, methylation-dmr, and
@@ -21,7 +21,7 @@ You orchestrate end-to-end downstream DNA methylation analyses for bisulfite/enz
 
 | Starting Input | Stage / Target | Action |
 | --- | --- | --- |
-| Raw bisulfite/EM-seq FASTQ | Upstream wrappers | Run `nf-core/methylseq`, `bismark`, or `methyldackel` wrappers to generate per-sample `.bismark.cov.gz` or `.bedGraph.gz` files first. |
+| Raw bisulfite/EM-seq FASTQ | Upstream wrappers | Run `nf-core/workflows/methylseq`, `nf-core/modules/bismark-align`, or `nf-core/modules/methyldackel-extract` wrappers to generate per-sample `.bismark.cov.gz` or `.bedGraph.gz` files first. |
 | Raw Illumina `.idat` fluorescence files | External prerequisite | Normalize dye-bias and Type I/II probe bias externally with `minfi` or `sesame` (Noob/BMIQ) to produce a $\beta$-value matrix before entering `methylation-preprocess`. |
 | Per-sample `.cov(.gz)` / `.bedGraph(.gz)` or $\beta$/$M$-value matrix | `methylation-preprocess` (`meth_inspect.R` → `meth_merge.R` → `meth_qc.R`) | Audit format, coverage depth, value scale & metadata alignment; merge per-sample coverage files into depth-filtered `beta_matrix.tsv` + `coverage_matrix.tsv`; run bimodal $\beta$ density and logit $M$-value PCA QC. |
 | QC-verified $\beta$ or $M$-value matrix + metadata | `methylation-dmr` (`meth_dmr.R`) | Fit confounder-adjusted empirical-Bayes moderated linear models on logit $M$-values paired with biological $|\Delta\beta|$ cutoffs to call DMCs and spatially aggregated Stouffer-Z DMRs. |
@@ -30,7 +30,7 @@ You orchestrate end-to-end downstream DNA methylation analyses for bisulfite/enz
 # Honest Scope Boundaries (Out-of-Scope Gaps)
 
 Report these boundaries honestly rather than fabricating workarounds:
-- **Upstream alignment & extraction**: Raw FASTQ bisulfite/EM-seq alignment and deduplication belong on `nf-core/methylseq` / `bismark` / `methyldackel` wrappers.
+- **Upstream alignment & extraction**: Raw FASTQ bisulfite/EM-seq alignment and deduplication belong on `nf-core/workflows/methylseq` / `nf-core/modules/bismark-align` / `nf-core/modules/methyldackel-extract` wrappers.
 - **Raw `.idat` array preprocessing**: Color-channel dye-bias correction and Type I/II probe normalization (`minfi`/`sesame`) are external prerequisites.
 - **Cell-type deconvolution & epigenetic clocks**: Reference-based leukocyte/tissue deconvolution (`EpiDISH`, `Houseman`) and Horvath/Hannum epigenetic clock estimation are not bundled; pass known purity or cell-fraction columns via `--covariates` in `meth_dmr.R`.
 - **Single-cell methylation / allele-specific haplotype methylation**: Single-cell WGBS imputation and phased ASM/haplotyping are out of scope.

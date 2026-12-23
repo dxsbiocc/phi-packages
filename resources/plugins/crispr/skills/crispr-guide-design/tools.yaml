@@ -169,7 +169,7 @@ tools:
         required: true
         description: >-
           Reference, locus, transcriptome, or panel FASTA (up to ~100 MB; >250
-          MB should use nf-core/modules/bowtie or Cas-OFFinder).
+          MB should use nf-core/modules/bowtie-align or Cas-OFFinder).
       output_dir:
         type: string
         format: project-path

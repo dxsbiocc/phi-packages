@@ -26,6 +26,7 @@ tools:
   - wrapper_wait
   - wrapper_cancel
 skills:
+  - metabolomics-workflow
   - metabolomics-preprocess
   - metabolomics-stats
   - metabolomics-annotation-pathway
@@ -75,6 +76,7 @@ Load only the skill(s) matching the active stage of the study:
 
 | Research Stage | Skill | When to Invoke |
 | --- | --- | --- |
+| Upstream HPC LC-MS processing (`nf-core/workflows/metaboigniter`) | `metabolomics-workflow` | Large `.mzML` cohorts, OpenMS gap-filling requantification, or MS2Query/SIRIUS MS2 identification via `wrapper_inspect` / `wrapper_run` |
 | Raw `xcms`, audit, drift, QC & normalization | `metabolomics-preprocess` | Centroided `mzML` peak picking (`mb_xcms.R`), input inspection (`mb_inspect.R`), QC-RLSC drift correction (`mb_drift_correct.R`), pooled-QC RSD & blank filtering (`mb_qc.R`), impute/normalize/transform (`mb_preprocess.R`) |
 | Multivariate & univariate modeling | `metabolomics-stats` | PCA, PLS-DA & binary OPLS-DA with VIP/$Q^2$/permutation/S-plot (`mb_multivariate.R`), scale-aware Welch/Wilcoxon/paired/`limma` covariate DE (`mb_univariate.R`), clustered heatmaps (`mb_plot.R`) |
 | MS1/MS2 annotation, pathway/lipid & isotope tracing | `metabolomics-annotation-pathway` | `13C` isotope/adduct/neutral-loss grouping & exact-mass match (`mb_annotate.R`), MSP/MGF MS2 cosine matching (`mb_ms2_match.R`), Reactome CC0 mapping fetch (`mb_fetch_pathways.R`), ORA/mummichog/lipid-class enrichment (`mb_pathway.R`), SIRM `13C`/`15N`/`2H` natural-abundance MID & Fractional Contribution flux analysis (`mb_isotope_tracing.R`) |

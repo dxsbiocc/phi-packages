@@ -21,10 +21,10 @@ Organized into focused skills with shared helpers in `lib/` and declarative `too
 
 | Stage / Task | Upstream `nf-core` Wrapper | Deterministic Local Tool (`plugin:statistical-genetics`) | Downstream `mendelian-randomization` (`plugin:mendelian-randomization`) |
 | --- | --- | --- | --- |
-| Genotype QC, PCA, MAF/HWE filtering & LD matrix computation | `nf-core/modules/plink2` | — | — |
-| Whole-genome mixed-model association (quantitative & binary) | `nf-core/modules/regenie` | — | — |
-| GREML SNP heritability, COJO conditional & fastGWA | `nf-core/modules/gcta` | — | — |
-| Genotype phasing & imputation (large biobanks / reference panels) | `nf-core/modules/shapeit5`, `nf-core/modules/beagle5` | — | — |
+| Genotype QC, PCA, MAF/HWE filtering & LD matrix computation | `nf-core/modules/plink2-filter`, `nf-core/modules/plink2-pca`, `nf-core/modules/plink2-score` | — | — |
+| Whole-genome mixed-model association (quantitative & binary) | `nf-core/modules/regenie-step1`, `nf-core/modules/regenie-step2` | — | — |
+| GREML SNP heritability, COJO conditional & fastGWA | `nf-core/modules/gcta-fastgwa` | — | — |
+| Genotype phasing & imputation (large biobanks / reference panels) | `nf-core/modules/shapeit5-phasecommon`, `nf-core/modules/beagle5-beagle` | — | — |
 | GWAS summary-stat harmonization, $\lambda_{\text{GC}}/\lambda_{1000}$, lead clumping | — | `gwas_sumstats_harmonize` | — |
 | Univariate & cross-trait bivariate LD Score Regression ($h^2$, intercept, $r_g$) | — | `gwas_ldsc_interpret` | — |
 | Multi-causal SuSiE-RSS / Wakefield ABF fine-mapping & 95% credible sets | — | `gwas_finemap` | — |

@@ -3,7 +3,8 @@ name: BulkRnaSeq
 description: >-
   Bulk RNA-seq and microarray transcriptomics specialist. Handles end-to-end
   experimental and public-cohort transcriptomics: upstream FASTQ alignment &
-  quantification (nf-core/workflows/rna-seq, rnasplice), Salmon/kallisto tximport, GEO
+  quantification (nf-core/workflows/rna-seq, nf-core/workflows/rnafusion,
+  local/workflows/rnasplice), Salmon/kallisto tximport, GEO
   Series Matrix & raw Affymetrix .CEL (RMA/MAS5), online biomaRt ID mapping,
   two-factor PCA QC, ComBat batch adjustment, scale-aware DE (DESeq2, edgeR,
   limma-voom, limma-trend for FPKM/TPM, limma for microarray), ORA/GSEA/GSVA,

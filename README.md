@@ -15,7 +15,7 @@ Learn more, download the desktop application, or browse the live catalog at **[p
 | Category | Count |
 | --- | ---: |
 | Composite Phi plugins | 25 |
-| Skills bundled within plugins | 83 |
+| Skills bundled within plugins | 88 |
 | Standalone skills | 20 |
 | MCP connector definitions | 32 |
 | Self-hosted omics & biomedical MCP servers | 15 |

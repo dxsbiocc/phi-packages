@@ -6,7 +6,8 @@ Lightweight pure-Python computational pathology ingestion, slide/tile QC, H&E st
 
 - **Upstream data discovery**: Use the `imaging-data-commons` MCP connector and skill to query and download DICOM Slide Microscopy (`SM`) whole-slide images and clinical metadata.
 - **Heavy containerized tiling, stain features & batch cohort orchestration**: Run `local/modules/wsi-tiling`, `local/modules/wsi-stain-features`, or the batch cohort workflow `local/workflows/wsi-pathology-cohort` via Nextflow to keep OpenSlide/Bio-Formats/GPU/GPL-2.0 dependencies isolated outside the local Python environment. Outputs are exchanged strictly as tabular `TSV`/`Parquet` + `NPZ` + `JSON` (never untrusted `.h5path` files).
-- **Local CPU plugin (`path_*`, 4 skills / 10 tools)**:
+- **Local CPU plugin (`path_*`, 5 skills / 10 tools)**:
+  - `pathology-workflow`: upstream Nextflow wrapper orchestration (`local/workflows/wsi-pathology-cohort`, `local/modules/wsi-tiling`, `local/modules/wsi-stain-features`)
   - `pathology-ingest-qc`: `path_idc_manifest`, `path_inspect_slide`, `path_tile_qc`
   - `pathology-morphology-features`: `path_extract_tile_features`, `path_spatial_corr`
   - `pathology-spatial-bridge`: `path_register_coords`, `path_tile_aggregate`, `path_to_anndata`

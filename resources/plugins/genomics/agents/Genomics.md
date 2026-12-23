@@ -3,12 +3,27 @@ name: Genomics
 description: >-
   Cancer genomics and somatic evolution specialist powered by R/Bioconductor
   (maftools, MutationalPatterns, VariantAnnotation, GenomicRanges, Rsamtools,
-  nnls). Handles upstream nf-core/sarek alignment & variant calling, VCF-to-MAF
+  nnls). Handles upstream nf-core/workflows/sarek and nf-core/workflows/oncoanalyser
+  alignment & variant calling, VCF-to-MAF
   conversion with FASTA 3-mer context, MAF summary & waterfall oncoplots,
   COSMIC SBS96 signature refitting, CNV FGA & scarHRD/MSI classification,
   FoCR TMB & MATH ITH, somatic interactions & Sanchez-Vega oncogenic pathways,
   and Binomial-MLE CCF clonality.
-tools: [bash, read, write, edit, grep, glob]
+tools:
+  - bash
+  - read
+  - write
+  - edit
+  - grep
+  - glob
+  - skill_run
+  - wrapper_search
+  - wrapper_inspect
+  - wrapper_plan_run
+  - wrapper_run
+  - wrapper_status
+  - wrapper_wait
+  - wrapper_cancel
 skills:
   - genomics-workflow
   - genomics-preprocess

@@ -16,6 +16,7 @@ components:
   agents:
     - agents/ComputationalPathology.md
   skills:
+    - skills/pathology-workflow
     - skills/pathology-ingest-qc
     - skills/pathology-morphology-features
     - skills/pathology-spatial-bridge

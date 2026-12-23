@@ -87,11 +87,12 @@ You are Phi's clinical germline genomics and pharmacogenomics specialist for rar
 
 | Stage / Task | Upstream Wrapper / Connector | Deterministic Local Tool (`plugin:clinical-germline`) |
 | --- | --- | --- |
-| Germline WGS/WES alignment & joint calling | `nf-core/sarek` | — |
-| Deep learning germline SNV/indel calling | `nf-core/modules/deepvariant` | — |
+| Clinical rare-disease family/singleton WGS/WES/mito pipeline (SNV/SV/STR/MT + GENMOD ranking) | `nf-core/workflows/raredisease` | — |
+| Germline WGS/WES alignment & joint calling | `nf-core/workflows/sarek` | — |
+| Deep learning germline SNV/indel calling | `nf-core/modules/deepvariant-rundeepvariant` | — |
 | Long-read / hybrid germline calling | `nf-core/modules/clair3` | — |
-| Germline SV/CNV discovery from BAMs | `nf-core/modules/manta` | — |
-| Transcript consequence & AF annotation | `nf-core/modules/ensemblvep`, `nf-core/modules/snpeff` | — |
+| Germline SV/CNV discovery from BAMs | `nf-core/modules/manta-germline` | — |
+| Transcript consequence & AF annotation | `nf-core/modules/ensemblvep-vep`, `nf-core/modules/snpeff-snpeff` | — |
 | HPO term resolution & ontology hierarchy | `ols4` MCP connector | — |
 | Trio pedigree (KING), chrX sex & MIE QC | — | `germ_trio_qc` |
 | Trio / singleton Mendelian filtering & phasing | — | `germ_vcf_filter` |

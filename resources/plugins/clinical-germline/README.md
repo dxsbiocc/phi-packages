@@ -18,11 +18,12 @@ Organized into focused skills with shared helpers in `lib/` and declarative `too
 
 | Stage / Task | Upstream Wrapper / Connector | Deterministic Downstream Tool (`plugin:clinical-germline`) |
 | --- | --- | --- |
-| End-to-end germline WGS/WES alignment & calling | `nf-core/sarek` | — |
-| Deep learning germline SNV/indel calling | `nf-core/modules/deepvariant` | — |
+| Clinical rare-disease family/singleton WGS/WES/mito pipeline (SNV/SV/STR/MT + ranking) | `nf-core/workflows/raredisease` | — |
+| End-to-end germline WGS/WES alignment & calling | `nf-core/workflows/sarek` | — |
+| Deep learning germline SNV/indel calling | `nf-core/modules/deepvariant-rundeepvariant` | — |
 | Long-read / hybrid germline variant calling | `nf-core/modules/clair3` | — |
-| Germline structural variant (SV) calling | `nf-core/modules/manta` | — |
-| Functional transcript annotation (CSQ / ANN) | `nf-core/modules/ensemblvep`, `nf-core/modules/snpeff` | — |
+| Germline structural variant (SV) calling | `nf-core/modules/manta-germline` | — |
+| Functional transcript annotation (CSQ / ANN) | `nf-core/modules/ensemblvep-vep`, `nf-core/modules/snpeff-snpeff` | — |
 | Interactive HPO ontology lookup & semantic expansion | `ols4` MCP connector (EMBL-EBI OLS4) | — |
 | Trio / singleton Mendelian inheritance & phasing filter | — | `germ_vcf_filter` |
 | ACMG/AMP 2015 + Tavtigian Bayesian & SF v3.2 classification | — | `germ_acmg_prioritize` |

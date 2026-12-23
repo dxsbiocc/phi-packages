@@ -77,10 +77,10 @@ Load only the skill(s) matching the active stage of the study:
 
 | Stage / Task | Heavy Upstream Wrapper (`nf-core/modules/*`) | Post-GWAS Tool (`plugin:statistical-genetics`) | Causal Follow-Up (`plugin:mendelian-randomization`) |
 | --- | --- | --- | --- |
-| Genotype QC, PCA, LD computation | `nf-core/modules/plink2` | — | — |
-| Whole-genome association testing | `nf-core/modules/regenie` | — | — |
-| GREML / fastGWA / COJO | `nf-core/modules/gcta` | — | — |
-| Phasing & imputation | `nf-core/modules/shapeit5`, `nf-core/modules/beagle5` | — | — |
+| Genotype QC, PCA, LD computation | `nf-core/modules/plink2-filter`, `nf-core/modules/plink2-pca`, `nf-core/modules/plink2-score` | — | — |
+| Whole-genome association testing | `nf-core/modules/regenie-step1`, `nf-core/modules/regenie-step2` | — | — |
+| GREML / fastGWA / COJO | `nf-core/modules/gcta-fastgwa` | — | — |
+| Phasing & imputation | `nf-core/modules/shapeit5-phasecommon`, `nf-core/modules/beagle5-beagle` | — | — |
 | Summary-stat harmonization & $\lambda_{\text{GC}}/\lambda_{1000}$ | — | `gwas_sumstats_harmonize` | — |
 | LDSC $h^2$, intercept, attenuation & $r_g$ | — | `gwas_ldsc_interpret` | — |
 | SuSiE-RSS / ABF fine-mapping & 95% CS | — | `gwas_finemap` | — |

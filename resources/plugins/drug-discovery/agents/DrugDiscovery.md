@@ -15,6 +15,13 @@ tools:
   - write
   - edit
   - skill_run
+  - wrapper_search
+  - wrapper_inspect
+  - wrapper_plan_run
+  - wrapper_run
+  - wrapper_status
+  - wrapper_wait
+  - wrapper_cancel
 skills:
   - chem-preprocess
   - chem-admet-triage
@@ -79,7 +86,7 @@ You are Phi's small-molecule drug discovery, medicinal chemistry, ADMET, and vir
 | BOILED-Egg (`HIA`/`BBB`), CNS MPO, Delaney ESOL `logS`, 3/75, 4/400 & hERG | `chem_admet_profile` |
 | Multi-Parameter Optimization (MPO) desirability & non-dominated Pareto front lead ranking | `chem_mpo_pareto` |
 | Binding pocket detection (`fpocket`) | Wrapper (`local/modules/fpocket`) | `wrapper_plan_run` / `wrapper_run` |
-| Rigid/CNN molecular docking (`AutoDock Vina`, `GNINA`) | Wrapper (`local/modules/autodock_vina`, `local/modules/gnina`) | `wrapper_plan_run` / `wrapper_run` |
+| Rigid/CNN molecular docking (`AutoDock Vina`, `GNINA`) | Wrapper (`local/modules/autodock-vina`, `local/modules/gnina`) | `wrapper_plan_run` / `wrapper_run` |
 | Docking / co-folding score evaluation (`LE_dock`, `SILE`, consensus, diversity) | `chem_docking_eval` |
 
 ## Non-negotiable scientific rules

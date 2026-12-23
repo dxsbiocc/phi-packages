@@ -9,6 +9,7 @@ All code in `plugin:immunoinformatics` is 100% original MIT-licensed Python with
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
+- **`immuno-workflow`** — Upstream Nextflow wrapper orchestration (`nf-core/workflows/airrflow`, `nf-core/workflows/hlatyping`, `nf-core/workflows/epitopeprediction`, `nf-core/modules/trust4`, `optitype`, `seq2hla`, `hlala-typing`, `arcashla-extract`) and stage routing.
 - **`immuno-repertoire-qc`** — Inspect and validate AIRR/MiXCR/10x VDJ immune repertoire tables (productive fraction, chain composition, CDR3 length, V/J gene usage) and compute Shannon/Simpson/Chao1/D50 clonality and Hill diversity spectra (`tools.yaml`: `repertoire_inspect`, `diversity`).
 - **`immuno-clonotype-tracking`** — Track shared, expanded, and contracted TCR/BCR clonotypes across longitudinal timepoints or tissues with Morisita-Horn/Jaccard overlap and Fisher exact expansion tests (`tools.yaml`: `clonotype_tracking`).
 - **`immuno-hla-neoantigen`** — Summarize 2-field/4-digit HLA-I/II typing cohorts (allele frequencies, homozygosity, HED/supertype metrics) and prioritize somatic neoantigen peptides by MHC presentation, agretopicity, expression, clonality, and self-similarity (`tools.yaml`: `hla_summary`, `neoantigen_prioritize`).
@@ -19,9 +20,9 @@ Organized into focused skills with shared helpers in `lib/` and declarative `too
 | --- | --- | --- |
 | Raw RNA-seq / scRNA-seq TCR & BCR de novo assembly | `nf-core/modules/trust4` | — |
 | Class I HLA typing from DNA/RNA BAMs (ILP) | `nf-core/modules/optitype` | — |
-| Class I & II HLA typing from RNA-seq BAMs | `nf-core/modules/arcashla` | — |
+| Chr6 / HLA-decoy read extraction from RNA-seq BAMs (pre-typing) | `nf-core/modules/arcashla-extract` | — |
 | Class I & II HLA typing & expression from RNA-seq FASTQs | `nf-core/modules/seq2hla` | — |
-| Graph-based Class I & II HLA typing from WGS/WES/long reads | `nf-core/modules/hlala` | — |
+| Graph-based Class I & II HLA typing from WGS/WES/long reads | `nf-core/modules/hlala-typing` | — |
 | AIRR / 10x Cell Ranger V(D)J / TRUST4 / MiXCR harmonization & QC | — | `imm_repertoire_inspect` |
 | Shannon/Pielou/Simpson/D50 diversity, homeostasis tiers & V-J usage | — | `imm_diversity` |
 | Morisita-Horn/Jaccard overlap, 4-mer motifs & Fisher clonotype tracking | — | `imm_clonotype_tracking` |

@@ -3,7 +3,7 @@ name: scatac-workflow
 description: >-
   Orchestrate upstream single-cell ATAC-seq raw-read processing and genome
   reference provisioning via wrappers (local/modules/reference-genome-fetch,
-  nf-core/modules/cellrangeratac) and route fragment files, peak matrices, or
+  nf-core/modules/cellrangeratac-count) and route fragment files, peak matrices, or
   .h5ad objects to scatac-preprocess, scatac-peaks-annotation, or
   scatac-regulatory.
 phi:
@@ -20,7 +20,7 @@ You orchestrate upstream scATAC-seq reference provisioning (`FASTA`, `GTF`, `chr
 | Wrapper / Target | Purpose | Jump |
 | --- | --- | --- |
 | `local/modules/reference-genome-fetch` | Fetch aligned `genome.fa`, `.fai`, `chrom.sizes`, and `genes.gtf` (`hg38`/`mm10` or NCBI `GCF_*`) | [Usage](#localmodulesreference-genome-fetch) |
-| `nf-core/modules/cellrangeratac` | 10x Cell Ranger ATAC `FASTQ` alignment, barcode processing & `fragments.tsv.gz` generation | [Usage](#nf-coremodulescellrangeratac) |
+| `nf-core/modules/cellrangeratac-count` | 10x Cell Ranger ATAC `FASTQ` alignment, barcode processing & `fragments.tsv.gz` generation (plus `nf-core/modules/cellrangeratac-mkref` / `nf-core/modules/cellrangeratac-mkfastq`) | [Usage](#nf-coremodulescellrangeratac-count) |
 | Downstream Skills | `scatac-preprocess` → `scatac-peaks-annotation` → `scatac-regulatory` | [Routing](#downstream-routing) |
 
 ---
@@ -43,7 +43,7 @@ Verify `genome.fa`, `chrom.sizes`, and `genes.gtf` exist in `outdir` after `wrap
 
 ---
 
-## `nf-core/modules/cellrangeratac`
+## `nf-core/modules/cellrangeratac-count`
 
 ### When to Use
 - Inputs are raw 10x Chromium scATAC `FASTQ` files requiring alignment and `fragments.tsv.gz` generation.
@@ -51,7 +51,7 @@ Verify `genome.fa`, `chrom.sizes`, and `genes.gtf` exist in `outdir` after `wrap
 
 ### How to Use
 ```text
-1. wrapper_inspect(id="nf-core/modules/cellrangeratac")
+1. wrapper_inspect(id="nf-core/modules/cellrangeratac-count")
 2. wrapper_plan_run / wrapper_run with FASTQ directory, Cell Ranger ATAC reference, and outdir.
 ```
 Verify `fragments.tsv.gz` (and `.tbi` index) exists after `wrapper_wait`.

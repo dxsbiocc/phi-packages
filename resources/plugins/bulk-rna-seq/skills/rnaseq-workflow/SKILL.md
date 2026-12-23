@@ -27,6 +27,7 @@ You orchestrate upstream bulk RNA-seq raw-read processing (`Accession` → `FAST
 | `nf-core/workflows/rna-seq` | FASTQ QC, alignment & gene/isoform quantification (STAR/Salmon/HISAT2 + MultiQC) | [Usage](#nf-coreworkflowsrna-seq) |
 | `nf-core/workflows/smrnaseq` | Small RNA-seq & miRNA quantification (fastp, optional UMI dedup, miRBase/MirGeneDB, mirtop isomiRs, miRTrace, miRDeep2) | [Usage](#nf-coreworkflowssmrnaseq) |
 | `nf-core/workflows/nanoseq` | Oxford Nanopore (ONT) long-read cDNA/directRNA/DNA alignment, Bambu/StringTie2 isoform counts, JAFFAL fusions, and xPore/m6Anet RNA modifications | [Usage](#nf-coreworkflowsnanoseq) |
+| `nf-core/workflows/rnafusion` | Bulk short-read RNA-seq gene fusion discovery and visualization (Arriba, STAR-Fusion, FusionCatcher, Pizzly, Squid + FusionInspector/FusionReport) | [Usage](#nf-coreworkflowsrnafusion) |
 | `local/workflows/rnasplice` | Upstream alternative splicing quantification (`rMATS` prep + `SUPPA2` PSI/diffSplice) | [Usage](#localworkflowsrnasplice) |
 | Downstream Skills | `rnaseq-preprocess` → `rnaseq-de-enrichment` → `rnaseq-downstream` | [Routing](#downstream-routing) |
 
@@ -141,6 +142,24 @@ Verify `mirna_quant/mirtop/mirna.tsv` (features × samples raw counts, ready for
    - outdir: "<project>/results/nfcore_nanoseq"
 ```
 Verify `bambu/counts_gene.txt`, `bambu/counts_transcript.txt`, `bambu/extended_annotations.gtf` (or `stringtie2/featureCounts/*`), `jaffal/*`, `rna_modifications/*`, and `multiqc/*/multiqc_report.html` after `wrapper_wait`. **Matrix & scope warnings**: (1) `bambu/counts_gene.txt` (`GENEID\t<sample>...`) and `bambu/counts_transcript.txt` (`TXNAME\tGENEID\t<sample>...`, **two** leading ID columns) contain **floating-point EM expected counts**, not pre-rounded integers—always `round()` counts to integers (and drop the extra `GENEID` column for transcript-level matrices) before passing them to `rnaseq-preprocess` / `rnaseq-de-enrichment` (DESeq2/edgeR). (2) `rna_modifications/{nanopolish,xpore,m6anet}` reports **directRNA epitranscriptomic m6A** calls—do **not** route these outputs into `plugin:methylation`, which is strictly for DNA 5mC CpG methylation (`Bismark`/`MethylDackel`/Illumina arrays).
+
+---
+
+## `nf-core/workflows/rnafusion`
+
+### When to Use
+- Gene fusion detection is requested on bulk short-read RNA-seq FASTQs (cancer fusion discovery, chimeric transcript validation).
+
+### How to Use
+```text
+1. wrapper_inspect(id="nf-core/workflows/rnafusion")
+2. wrapper_plan_run / wrapper_run:
+   - input: "<project>/samplesheet.csv"              # CSV: sample,fastq_1,fastq_2,strandedness
+   - tools: "arriba,starfusion"                      # required: comma-delimited callers (e.g. arriba,starfusion,fusioncatcher)
+   - genomes_base: "<project>/references/rnafusion"  # local reference bundle (recommended for offline/HPC runs)
+   - outdir: "<project>/results/rnafusion"
+```
+Verify consensus fusion reports and caller outputs in `outdir` after `wrapper_wait`.
 
 ---
 

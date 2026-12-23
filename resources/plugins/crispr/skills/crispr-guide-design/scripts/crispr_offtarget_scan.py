@@ -246,7 +246,7 @@ def main() -> None:
     if ref_path.stat().st_size > MAX_REF_BYTES:
         fail(
             f"Reference FASTA exceeds 250 MB ({ref_path.stat().st_size / (1024**2):.1f} MB). "
-            "Use nf-core/modules/bowtie (bowtie-build + bowtie-align) or external Cas-OFFinder for whole-genome scans."
+            "Use nf-core/modules/bowtie-build + nf-core/modules/bowtie-align or external Cas-OFFinder for whole-genome scans."
         )
 
     import numpy as np
@@ -262,7 +262,7 @@ def main() -> None:
     warnings: list[str] = []
     if ref_path.stat().st_size > 100 * 1024 * 1024:
         warnings.append(
-            "Reference FASTA >100 MB; consider nf-core/modules/bowtie for faster genome-wide alignment."
+            "Reference FASTA >100 MB; consider nf-core/modules/bowtie-align for faster genome-wide alignment."
         )
 
     # Separate primary on-target exact match from off-targets (including duplicate exact matches)

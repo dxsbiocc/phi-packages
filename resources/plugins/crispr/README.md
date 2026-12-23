@@ -7,6 +7,7 @@ CRISPR gene-editing design (knockout, CRISPRi/a, base editing, Prime Editing), o
 
 Organized into focused skills with shared helpers in `lib/` and declarative `tools.yaml` manifests:
 
+- **`crispr-workflow`** — Upstream Nextflow wrapper orchestration (`local/modules/sra-fastq-fetch`, `nf-core/workflows/crisprseq`, `nf-core/modules/mageck-count`, `nf-core/modules/crisprcleanr-normalize`, `nf-core/modules/crispresso2`, `nf-core/modules/bowtie-align`) and stage routing.
 - **`crispr-guide-design`** — Design and score SpCas9/Cas12a sgRNAs (Doench Rule Set 2/GC/homopolymer/restriction checks), design prime-editing pegRNAs (PBS + RTT + nicking sgRNA), scan off-target sites (CFD/MIT scores), and audit sgRNA libraries for balance and cloning collisions (`tools.yaml`: `design_guides`, `design_pegrna`, `offtarget_scan`, `library_check`).
 - **`crispr-screen-analysis`** — Audit pooled CRISPR screen count matrices (Gini index, zero-count fraction, replicate correlation, DESeq size factors), call depleted/enriched genes via MAGeCK-style alpha-RRA, and detect synthetic-lethal/chemogenetic drug interactions via DrugZ (`tools.yaml`: `screen_qc`, `screen_hits`, `drugz`).
 - **`crispr-editing-quant`** — Quantify CRISPR amplicon editing outcomes (NHEJ indels, frameshift fraction, HDR efficiency, and base-editing C>T/A>G bystander windows) from CRISPResso2 allele frequency tables or aligned read summaries (`tools.yaml`: `editing_quant`).
@@ -20,7 +21,7 @@ Phi separates **heavy raw-read / genome-wide processing** (run through vendored 
   - `nf-core/modules/mageck-test` & `nf-core/modules/mageck-mle`: upstream MAGeCK RRA / MLE CLI alternatives when multi-condition design matrices or official MAGeCK CLI outputs are needed.
   - `nf-core/modules/crisprcleanr-normalize`: CNV-amplification false-positive correction on sgRNA raw counts before hit calling in cancer cell lines with copy-number amplifications.
   - `nf-core/modules/crispresso2`: deep-sequencing amplicon FASTQ demultiplexing, alignment, and allele frequency table generation (`Alleles_frequency_table_around_sgRNA_*.txt`).
-  - `nf-core/modules/bowtie` & `nf-core/modules/bowtie2`: whole-genome reference indexing (`bowtie-build` / `bowtie2-build`) and genome-wide short-read/oligo alignment (`bowtie-align` / `bowtie2-align`).
+  - `nf-core/modules/bowtie-build`, `nf-core/modules/bowtie-align`, `nf-core/modules/bowtie2-build`, & `nf-core/modules/bowtie2-align`: whole-genome reference indexing and genome-wide short-read/oligo alignment.
 
 - **Local Deterministic `crispr_*` Tools (`plugin:crispr`, 9 tools across 3 executable skills)**:
   - **Skill 1 (`crispr-guide-design`, 4 tools)**:

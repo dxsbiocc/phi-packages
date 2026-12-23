@@ -65,7 +65,7 @@ Load only the skill(s) matching the active stage:
 
 | Research Stage | Skill | When to Invoke |
 | --- | --- | --- |
-| Upstream raw reads & genome refs | `scatac-workflow` | Starting from `FASTQ`, missing `FASTA`/`GTF`/`chrom.sizes`, running `nf-core/modules/cellrangeratac` or `local/modules/reference-genome-fetch` |
+| Upstream raw reads & genome refs | `scatac-workflow` | Starting from `FASTQ`, missing `FASTA`/`GTF`/`chrom.sizes`, running `nf-core/modules/cellrangeratac-count` (or `-mkref`/`-mkfastq`) or `local/modules/reference-genome-fetch` |
 | Inspect, QC, Embedding & Integration | `scatac-preprocess` | Fragment import, `n_fragment`/TSSe/mito QC, Scrublet doublets, 500 bp tile matrix, spectral embedding, Leiden clustering, Harmony/MNN batch integration |
 | Peaks, DARs & Annotation | `scatac-peaks-annotation` | Per-cluster MACS3 peak calling & consensus peak matrix, cluster marker regions (DARs), gene activity matrix, scRNA `sc.tl.ingest` label transfer or curated mapping |
 | Cis-Regulatory Inference | `scatac-regulatory` | TF motif enrichment on cluster DARs, accessibility-matched chromVAR-style TF deviation Z-scores, cis peak-to-gene correlation linkage |

@@ -7,7 +7,21 @@ description: >-
   peptide-to-protein rollup, MNAR/MAR imputation & ComBat batch correction,
   limma/DEqMS differential abundance, total-protein-normalized PTM & KSEA,
   detected-proteome ORA/GSEA, and co-abundance networks.
-tools: [bash, read, write, edit, grep, glob]
+tools:
+  - bash
+  - read
+  - write
+  - edit
+  - grep
+  - glob
+  - skill_run
+  - wrapper_search
+  - wrapper_inspect
+  - wrapper_plan_run
+  - wrapper_run
+  - wrapper_status
+  - wrapper_wait
+  - wrapper_cancel
 skills:
   - proteomics-workflow
   - proteomics-preprocess

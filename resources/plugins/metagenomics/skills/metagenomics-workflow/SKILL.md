@@ -29,11 +29,11 @@ Orchestrate **heavy upstream** microbiome processing through Phi Nextflow wrappe
 | Public SRA / ENA / GEO / BioProject accessions (`GSE*`, `PRJNA*`, `SRP*`, `SRR*`) | `local/modules/sra-fastq-fetch` or `nf-core/workflows/fetchngs` | Verified `FASTQ.gz` + schema-compliant `samplesheet.csv` (`target_pipeline: "taxprofiler"` / `"ampliseq"` / `"mag"`) |
 | Shotgun multi-classifier taxonomic profiling (short & long reads) | `nf-core/workflows/taxprofiler` | Standardized TaxPasta / Kraken2 / Bracken / MetaPhlAn / mOTUs / Sylph tables → `metagenomics-profiling` (`mg_merge.R` → `mg_diversity.R` / `mg_differential.R`) |
 | 16S / 18S / ITS amplicon FASTQs | `nf-core/workflows/ampliseq` | ASV count table + rooted tree → `metagenomics-amplicon` (`mg_unifrac.R`) & `metagenomics-profiling` |
-| Single-step shotgun host decontamination or functional profiling | `local/modules/kneaddata`, `nf-core/modules/kraken2`, `nf-core/modules/metaphlan`, `nf-core/modules/humann3` | Host-depleted FASTQs or single-tool pathway/taxon tables → `metagenomics-profiling` |
-| Shotgun assembly, binning & MAG recovery | `nf-core/workflows/mag`, `nf-core/modules/checkm2`, `nf-core/modules/drep` | QUAST/CheckM2/GTDB-Tk/CoverM/dRep/eggNOG/tree → `metagenomics-mag` |
+| Single-step shotgun host decontamination or functional profiling | `local/modules/kneaddata`, `nf-core/modules/kraken2-kraken2`, `nf-core/modules/metaphlan-metaphlan`, `nf-core/modules/humann3-humann` | Host-depleted FASTQs or single-tool pathway/taxon tables → `metagenomics-profiling` |
+| Shotgun assembly, binning & MAG recovery | `nf-core/workflows/mag`, `nf-core/modules/checkm2-predict`, `nf-core/modules/drep-dereplicate` | QUAST/CheckM2/GTDB-Tk/CoverM/dRep/eggNOG/tree → `metagenomics-mag` |
 | Metagenome / MAG functional screening (ARG, AMP, BGC) | `nf-core/workflows/funcscan` | AMRFinderPlus/ABRicate/RGI (`arg/`, `reports/hamronization_summarize/`), AMP (`reports/ampcombi2/`), BGC (`reports/combgc/`) → `metagenomics-mag` (`mg_mag_traits.R`) |
 | Viral genome assembly, consensus calling & lineage/wastewater surveillance (Illumina & Nanopore) | `nf-core/workflows/viralrecon` | Viral BAMs, iVar/BCFtools/ARTIC VCFs, consensus FASTAs, SnpEff long tables, Pangolin/Nextclade lineage calls, Freyja demix proportions, and SPAdes/Unicycler/Minia assemblies |
-| LEfSe cladograms & virome mining | `local/modules/lefse`, `local/modules/virsorter2`, `local/modules/dramv` | External wrapper outputs (report alongside downstream tables) |
+| LEfSe cladograms & virome mining | `local/modules/lefse-format`, `local/modules/lefse-run`, `local/modules/lefse-cladogram`, `local/modules/virsorter2`, `local/modules/dramv` | External wrapper outputs (report alongside downstream tables) |
 
 # Stage 0 → `nf-core/workflows/taxprofiler` Quickstart
 

@@ -24,6 +24,7 @@ tools:
   - wrapper_wait
   - wrapper_cancel
 skills:
+  - pathology-workflow
   - pathology-ingest-qc
   - pathology-morphology-features
   - pathology-spatial-bridge
