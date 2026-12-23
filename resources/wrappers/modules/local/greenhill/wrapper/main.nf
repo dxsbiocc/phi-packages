@@ -19,7 +19,13 @@ workflow {
     if (params.aware && params.cph) {
         error "greenhill: 'aware' and 'cph' cannot be used at the same time."
     }
-    def files = { p -> p ? file(p, checkIfExists: true).listFiles().findAll { it.isFile() }.toList() : [] }
+    def files = { p ->
+        if (!p) return []
+        def target = file(p, checkIfExists: true)
+        target.isDirectory()
+            ? (target.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
+            : [target]
+    }
 
     GREENHILL(
         Channel.value([[id: 'greenhill'], file(params.hic, checkIfExists: true)]),

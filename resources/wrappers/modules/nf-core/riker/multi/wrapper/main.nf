@@ -24,7 +24,13 @@ params.outdir = null
 
 workflow {
     def opt = { p -> p ? file(p, checkIfExists: true) : [] }
-    def dirlist = { p -> p ? file(p, checkIfExists: true).listFiles().findAll { it.isFile() }.toList() : [] }
+    def dirlist = { p ->
+        if (!p) return []
+        def target = file(p, checkIfExists: true)
+        target.isDirectory()
+            ? (target.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
+            : [target]
+    }
 
     RIKER_MULTI(
         Channel.value([

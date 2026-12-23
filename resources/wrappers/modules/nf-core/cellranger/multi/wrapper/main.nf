@@ -32,7 +32,14 @@ params.outdir = null
 // REVIEW: only the GEX-only and full-library combinations are exercised upstream;
 // other partial combinations are not runtime-verified.
 workflow {
-    def fq  = { p -> p ? file(p, checkIfExists: true).listFiles().findAll { it.isFile() }.toList() : [] }
+    def fq = { p ->
+        if (!p) return []
+        def target = file(p, checkIfExists: true)
+        if (!target.isDirectory()) return [target]
+        def children = (target.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }
+        def fastqs = children.findAll { it.name ==~ /(?i).*\.(?:fastq|fq)(?:\.gz)?$/ }
+        (fastqs ?: children).sort { it.name }.toList()
+    }
     def ref = { p -> p ? file(p, checkIfExists: true) : [] }
 
     CELLRANGER_MULTI(

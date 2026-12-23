@@ -14,9 +14,13 @@ params.args = null
 params.outdir = null
 
 workflow {
-    def bams = params.bams
-        ? file(params.bams, checkIfExists: true).listFiles().findAll { it.isFile() && it.name.endsWith('.bam') }.toList()
-        : []
+    def bams = []
+    if (params.bams) {
+        def bamTarget = file(params.bams, checkIfExists: true)
+        bams = bamTarget.isDirectory()
+            ? (bamTarget.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') && it.name.endsWith('.bam') }.sort { it.name }.toList()
+            : [bamTarget]
+    }
     def opt = { p -> p ? file(p, checkIfExists: true) : [] }
 
     VAMB_BIN(Channel.value([

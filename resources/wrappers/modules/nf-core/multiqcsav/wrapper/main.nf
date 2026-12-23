@@ -23,9 +23,13 @@ workflow {
         if (f.fileName.toString() == 'RunInfo.xml') xml << f
         if (f.parent?.fileName?.toString() == 'InterOp' && f.fileName.toString().endsWith('.bin')) interop << f
     }
-    def extra = params.extra_multiqc_files
-        ? file(params.extra_multiqc_files, checkIfExists: true).listFiles().findAll { it.isFile() }.toList()
-        : []
+    def extra = []
+    if (params.extra_multiqc_files) {
+        def extraTarget = file(params.extra_multiqc_files, checkIfExists: true)
+        extra = extraTarget.isDirectory()
+            ? (extraTarget.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
+            : [extraTarget]
+    }
     def opt = { p -> p ? file(p, checkIfExists: true) : [] }
 
     MULTIQCSAV(Channel.value([

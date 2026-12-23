@@ -16,13 +16,32 @@ params.outdir = null
 
 // The vendored module refuses -profile conda; use docker/singularity.
 workflow {
-    def ms = params.ms_files
-        ? file(params.ms_files, checkIfExists: true).listFiles().findAll { it.isFile() }.toList()
-        : []
+    def ms = []
+    if (params.ms_files) {
+        def msTarget = file(params.ms_files, checkIfExists: true)
+        if (msTarget.isDirectory() && !msTarget.name.toLowerCase().endsWith('.d')) {
+            def children = (msTarget.listFiles() ?: []).findAll { !it.name.startsWith('.') }
+            def msExts = ['.mzml', '.raw', '.wiff', '.dia', '.d']
+            def matched = children.findAll { f ->
+                def lower = f.name.toLowerCase()
+                msExts.any { ext -> lower.endsWith(ext) } && (lower.endsWith('.d') ? f.isDirectory() : f.isFile())
+            }
+            ms = (matched ?: children.findAll { it.isFile() }).sort { it.name }.toList()
+        } else {
+            ms = [msTarget]
+        }
+        if (ms.isEmpty()) {
+            error "No MS input files found under params.ms_files: ${params.ms_files}"
+        }
+    }
     def names = params.ms_file_names ? params.ms_file_names.tokenize(',')*.trim() : []
-    def quant = params.quant
-        ? file(params.quant, checkIfExists: true).listFiles().findAll { it.isFile() }.toList()
-        : []
+    def quant = []
+    if (params.quant) {
+        def qTarget = file(params.quant, checkIfExists: true)
+        quant = qTarget.isDirectory()
+            ? (qTarget.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
+            : [qTarget]
+    }
 
     DIANN(Channel.value([
         [id: 'diann'], ms, names,
