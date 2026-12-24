@@ -24,7 +24,9 @@ workflow {
     reads_ch = params.reads ? Channel.fromPath(params.reads, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     fasta_ch = params.fasta ? Channel.fromPath(params.fasta, checkIfExists: true).first() : Channel.value([])
     vdj_reference_ch = params.vdj_reference ? Channel.fromPath(params.vdj_reference, checkIfExists: true).first() : Channel.value([])
-    barcode_whitelist_ch = Channel.fromPath(params.barcode_whitelist, checkIfExists: true)
+    barcode_whitelist_ch = params.barcode_whitelist
+        ? Channel.fromPath(params.barcode_whitelist, checkIfExists: true).first()
+        : Channel.value([])
 
     TRUST4(bam_ch.combine(reads_ch), fasta_ch, vdj_reference_ch, barcode_whitelist_ch, params.cell_barcode_read, params.umi_read, params.read_format)
 }

@@ -23,7 +23,7 @@ params:
   taxonomy:
     kind: input
     type: path
-    required: true
+    required: false
     description: Directory containing at a minimum nodes.dmp and names.dmp files (optional)
   args:
     kind: option

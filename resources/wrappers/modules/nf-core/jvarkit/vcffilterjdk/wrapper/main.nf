@@ -32,12 +32,12 @@ workflow {
     dict_ch = Channel
         .fromPath(params.dict, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    code_ch = Channel
-        .fromPath(params.code, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    pedigree_ch = Channel
-        .fromPath(params.pedigree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    code_ch = params.code
+        ? Channel.fromPath(params.code, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    pedigree_ch = params.pedigree
+        ? Channel.fromPath(params.pedigree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    JVARKIT_VCFFILTERJDK(vcf_ch.combine(tbi_ch).combine(regions_file_ch), fasta_ch.first(), fai_ch.first(), dict_ch.first(), code_ch.first(), pedigree_ch.first())
+    JVARKIT_VCFFILTERJDK(vcf_ch.combine(tbi_ch).combine(regions_file_ch), fasta_ch.first(), fai_ch.first(), dict_ch.first(), code_ch, pedigree_ch)
 }

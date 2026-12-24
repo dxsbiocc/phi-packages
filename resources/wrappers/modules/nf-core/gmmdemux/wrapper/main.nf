@@ -19,8 +19,12 @@ workflow {
     hto_matrix_ch = Channel
         .fromPath(params.hto_matrix, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    skip_ch = Channel.fromPath(params.skip, checkIfExists: true)
-    examine_ch = Channel.fromPath(params.examine, checkIfExists: true)
+    skip_ch = params.skip
+        ? Channel.fromPath(params.skip, checkIfExists: true).first()
+        : Channel.value([])
+    examine_ch = params.examine
+        ? Channel.fromPath(params.examine, checkIfExists: true).first()
+        : Channel.value([])
 
     GMMDEMUX(hto_matrix_ch.map { t -> t + [params.hto_names] }, params.type_report, params.summary_report, skip_ch, examine_ch)
 }

@@ -20,23 +20,23 @@ params:
   map_wig:
     kind: input
     type: path
-    required: true
+    required: false
     description: hmmcopy/mapCounter processed .wig file giving the mapability in the reference fasta,
       in each genomic window
   centromere:
     kind: input
     type: path
-    required: true
+    required: false
     description: Text file giving centromere locations of each genome, to exclude these windows
   rep_time_wig:
     kind: input
     type: path
-    required: true
+    required: false
     description: Replication/timing .wig file.
   exons:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file for exon regions to annotate CNA regions.
   args:
     kind: option

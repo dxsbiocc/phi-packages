@@ -16,9 +16,9 @@ workflow {
     aln_ch = Channel
         .fromPath(params.aln, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    tree_ch = Channel
-        .fromPath(params.tree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    TCOFFEE_CONSENSUS(aln_ch, tree_ch.first(), params.compress)
+    TCOFFEE_CONSENSUS(aln_ch, tree_ch, params.compress)
 }

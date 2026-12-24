@@ -48,7 +48,7 @@ params:
   groups:
     kind: input
     type: path
-    required: true
+    required: false
     description: Alternative to frequency bins, group bins are user defined, provided in a file.
   bins:
     kind: option

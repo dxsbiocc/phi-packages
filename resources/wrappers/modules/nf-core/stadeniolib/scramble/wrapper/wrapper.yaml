@@ -23,7 +23,7 @@ params:
   gzi:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional gzip index file for BAM inputs
   args:
     kind: option

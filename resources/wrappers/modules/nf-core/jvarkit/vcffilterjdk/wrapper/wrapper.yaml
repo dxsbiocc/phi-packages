@@ -38,12 +38,12 @@ params:
   code:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing custom user code .
   pedigree:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional jvarkit pedigree.
   args:
     kind: option

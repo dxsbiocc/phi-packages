@@ -23,7 +23,7 @@ params:
   rclone_config:
     kind: input
     type: path
-    required: true
+    required: false
     description: Rclone configuration file defining the remotes used by source_path and/or destination_path.
   args:
     kind: option

@@ -24,7 +24,7 @@ params:
   cache:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional civicpy cache file (*.pkl).
   args:
     kind: option

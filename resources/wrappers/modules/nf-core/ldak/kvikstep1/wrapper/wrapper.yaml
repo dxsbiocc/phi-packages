@@ -34,12 +34,12 @@ params:
   quant_covariates_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional quantitative covariates file passed to `--covar`; provide `[]` when absent
   cat_covariates_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional categorical covariates file passed to `--factors`; provide `[]` when absent
   args:
     kind: option

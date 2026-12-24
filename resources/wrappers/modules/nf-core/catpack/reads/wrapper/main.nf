@@ -39,27 +39,27 @@ workflow {
         .fromPath("${params.bins}/*", checkIfExists: true)
         .collect()
         .map { files -> [[id: 'input'], files] }
-    bam_aligned_ch = Channel
-        .fromPath(params.bam_aligned, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    bam_unaligned_ch = Channel
-        .fromPath(params.bam_unaligned, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    contig2classification_ch = Channel
-        .fromPath(params.contig2classification, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    bin2classification_ch = Channel
-        .fromPath(params.bin2classification, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    unclassified2classification_ch = Channel
-        .fromPath(params.unclassified2classification, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    proteins_ch = Channel
-        .fromPath(params.proteins, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    diamond_alignment_ch = Channel
-        .fromPath(params.diamond_alignment, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    bam_aligned_ch = params.bam_aligned
+        ? Channel.fromPath(params.bam_aligned, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    bam_unaligned_ch = params.bam_unaligned
+        ? Channel.fromPath(params.bam_unaligned, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    contig2classification_ch = params.contig2classification
+        ? Channel.fromPath(params.contig2classification, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    bin2classification_ch = params.bin2classification
+        ? Channel.fromPath(params.bin2classification, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    unclassified2classification_ch = params.unclassified2classification
+        ? Channel.fromPath(params.unclassified2classification, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    proteins_ch = params.proteins
+        ? Channel.fromPath(params.proteins, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    diamond_alignment_ch = params.diamond_alignment
+        ? Channel.fromPath(params.diamond_alignment, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    CATPACK_READS(reads_ch, contigs_ch.first(), database_ch.first(), taxonomy_ch.first(), bins_ch.first(), params.mode, bam_aligned_ch.first(), bam_unaligned_ch.first(), contig2classification_ch.first(), bin2classification_ch.first(), unclassified2classification_ch.first(), proteins_ch.first(), diamond_alignment_ch.first())
+    CATPACK_READS(reads_ch, contigs_ch.first(), database_ch.first(), taxonomy_ch.first(), bins_ch.first(), params.mode, bam_aligned_ch, bam_unaligned_ch, contig2classification_ch, bin2classification_ch, unclassified2classification_ch, proteins_ch, diamond_alignment_ch)
 }

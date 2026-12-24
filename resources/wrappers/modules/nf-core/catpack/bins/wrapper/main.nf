@@ -26,12 +26,12 @@ workflow {
     taxonomy_ch = Channel
         .fromPath(params.taxonomy, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    proteins_ch = Channel
-        .fromPath(params.proteins, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    diamond_table_ch = Channel
-        .fromPath(params.diamond_table, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    proteins_ch = params.proteins
+        ? Channel.fromPath(params.proteins, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    diamond_table_ch = params.diamond_table
+        ? Channel.fromPath(params.diamond_table, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    CATPACK_BINS(bins_ch, database_ch.first(), taxonomy_ch.first(), proteins_ch.first(), diamond_table_ch.first(), params.bin_suffix)
+    CATPACK_BINS(bins_ch, database_ch.first(), taxonomy_ch.first(), proteins_ch, diamond_table_ch, params.bin_suffix)
 }

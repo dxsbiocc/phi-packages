@@ -13,7 +13,7 @@ params:
   umis:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional file(s) of known UMI sequences, passed to fgumi correct via `--umi-files`.
   min_distance:
     kind: option

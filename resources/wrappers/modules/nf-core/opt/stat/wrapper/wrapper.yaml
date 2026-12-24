@@ -18,7 +18,7 @@ params:
   gene_synonyms:
     kind: input
     type: path
-    required: true
+    required: false
     description: Gene synonyms that may have been counted as off-targets but simply differ in name (optional
       input)
   args:

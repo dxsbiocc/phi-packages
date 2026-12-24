@@ -36,18 +36,18 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    germline_resource_ch = Channel
-        .fromPath(params.germline_resource, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    germline_resource_ch = params.germline_resource
+        ? Channel.fromPath(params.germline_resource, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     germline_resource_tbi_ch = Channel
         .fromPath(params.germline_resource_tbi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    panel_of_normals_ch = Channel
-        .fromPath(params.panel_of_normals, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    panel_of_normals_ch = params.panel_of_normals
+        ? Channel.fromPath(params.panel_of_normals, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     panel_of_normals_tbi_ch = Channel
         .fromPath(params.panel_of_normals_tbi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    SENTIEON_TNHAPLOTYPER2(input_ch.combine(input_index_ch).combine(intervals_ch), dict_ch.first(), fasta_ch.first(), fai_ch.first(), germline_resource_ch.first(), germline_resource_tbi_ch.first(), panel_of_normals_ch.first(), panel_of_normals_tbi_ch.first(), params.emit_orientation_data, params.emit_contamination_data)
+    SENTIEON_TNHAPLOTYPER2(input_ch.combine(input_index_ch).combine(intervals_ch), dict_ch.first(), fasta_ch.first(), fai_ch.first(), germline_resource_ch, germline_resource_tbi_ch.first(), panel_of_normals_ch, panel_of_normals_tbi_ch.first(), params.emit_orientation_data, params.emit_contamination_data)
 }

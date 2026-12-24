@@ -16,7 +16,9 @@ workflow {
     reads_ch = Channel
         .fromFilePairs(params.reads, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    amplicon_file_ch = Channel.fromPath(params.amplicon_file, checkIfExists: true)
+    amplicon_file_ch = params.amplicon_file
+        ? Channel.fromPath(params.amplicon_file, checkIfExists: true).first()
+        : Channel.value([])
 
     CRISPRESSO2(reads_ch, params.amplicon_sequences, amplicon_file_ch)
 }

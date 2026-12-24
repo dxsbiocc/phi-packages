@@ -18,7 +18,7 @@ params:
   tree:
     kind: input
     type: path
-    required: true
+    required: false
     description: A Newick formatted tree for phylogenetic analyses
   args:
     kind: option

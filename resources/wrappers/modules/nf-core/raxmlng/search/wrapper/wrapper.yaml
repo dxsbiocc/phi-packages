@@ -19,23 +19,23 @@ params:
   tree:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional starting tree in Newick format.
   tree_constraint:
     kind: input
     type: path
-    required: true
+    required: false
     description: A backbone/topology constraint tree in Newick format
   partitions:
     kind: input
     type: path
-    required: true
+    required: false
     description: A RAxML-NG partition/model-definition file, used in place of the `model` string input
       when given (e.g.
   site_weights:
     kind: input
     type: path
-    required: true
+    required: false
     description: A file of positive-integer MSA column weights
   args:
     kind: option

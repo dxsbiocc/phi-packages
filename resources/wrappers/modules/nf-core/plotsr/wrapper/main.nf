@@ -27,21 +27,21 @@ workflow {
     genomes_ch = Channel
         .fromPath(params.genomes, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    bedpe_ch = Channel
-        .fromPath(params.bedpe, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    markers_ch = Channel
-        .fromPath(params.markers, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    tracks_ch = Channel
-        .fromPath(params.tracks, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    chrord_ch = Channel
-        .fromPath(params.chrord, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    chrname_ch = Channel
-        .fromPath(params.chrname, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    bedpe_ch = params.bedpe
+        ? Channel.fromPath(params.bedpe, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    markers_ch = params.markers
+        ? Channel.fromPath(params.markers, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    tracks_ch = params.tracks
+        ? Channel.fromPath(params.tracks, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    chrord_ch = params.chrord
+        ? Channel.fromPath(params.chrord, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    chrname_ch = params.chrname
+        ? Channel.fromPath(params.chrname, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    PLOTSR(syri_ch, fastas_ch.first(), genomes_ch.first(), bedpe_ch.first(), markers_ch.first(), tracks_ch.first(), chrord_ch.first(), chrname_ch.first())
+    PLOTSR(syri_ch, fastas_ch.first(), genomes_ch.first(), bedpe_ch, markers_ch, tracks_ch, chrord_ch, chrname_ch)
 }

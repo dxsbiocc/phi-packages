@@ -23,12 +23,12 @@ params:
   bfastfile:
     kind: input
     type: path
-    required: true
+    required: false
     description: file argument to the --bfast parameter
   binaryfile:
     kind: input
     type: path
-    required: true
+    required: false
     description: file argument to the --binary parameter
   args:
     kind: option

@@ -28,7 +28,7 @@ params:
   intervals:
     kind: input
     type: path
-    required: true
+    required: false
     description: file containing intervals
   fasta:
     kind: input

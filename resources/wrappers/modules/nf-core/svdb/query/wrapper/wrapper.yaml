@@ -33,12 +33,12 @@ params:
   vcf_dbs:
     kind: input
     type: path
-    required: true
+    required: false
     description: path to a database vcf, or a comma separated list of vcfs
   bedpe_dbs:
     kind: input
     type: path
-    required: true
+    required: false
     description: path to a SV database of the following format chrA-posA-chrB-posB-type-count-frequency,
       or a comma separated list of files
   args:

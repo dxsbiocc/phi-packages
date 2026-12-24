@@ -13,7 +13,7 @@ params:
   reference:
     kind: input
     type: path
-    required: true
+    required: false
     description: Fasta file to be used as the reference.
   ql:
     kind: input

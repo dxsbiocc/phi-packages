@@ -12,7 +12,7 @@ params:
   scheme_metadata:
     kind: input
     type: path
-    required: true
+    required: false
     description: Scheme subtype metadata table
   args:
     kind: option

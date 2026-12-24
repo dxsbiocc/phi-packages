@@ -19,7 +19,7 @@ params:
   markers:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional CSV file with a column named marker_name containing the names of the channels
   mpp:
     kind: option

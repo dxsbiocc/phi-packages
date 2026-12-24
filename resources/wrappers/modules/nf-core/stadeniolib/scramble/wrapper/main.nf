@@ -19,7 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     fasta_ch = params.fasta ? Channel.fromPath(params.fasta, checkIfExists: true).first() : Channel.value([])
     fai_ch = params.fai ? Channel.fromPath(params.fai, checkIfExists: true).first() : Channel.value([])
-    gzi_ch = Channel.fromPath(params.gzi, checkIfExists: true)
+    gzi_ch = params.gzi
+        ? Channel.fromPath(params.gzi, checkIfExists: true).first()
+        : Channel.value([])
 
     STADENIOLIB_SCRAMBLE(reads_ch, fasta_ch, fai_ch, gzi_ch)
 }

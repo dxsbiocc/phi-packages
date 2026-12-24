@@ -18,13 +18,13 @@ params:
   intervals:
     kind: input
     type: path
-    required: true
+    required: false
     description: (optional) file(s) containing genomic intervals for use in base quality score recalibration
       (BQSR)
   known_sites:
     kind: input
     type: path
-    required: true
+    required: false
     description: (optional) known sites file(s) for calculating BQSR.
   output_fmt:
     kind: option

@@ -17,8 +17,12 @@ workflow {
     input_ch = Channel
         .fromPath(params.input, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    input_tsv_ch = Channel.fromPath(params.input_tsv, checkIfExists: true)
-    taxonomy_files_ch = Channel.fromPath(params.taxonomy_files, checkIfExists: true)
+    input_tsv_ch = params.input_tsv
+        ? Channel.fromPath(params.input_tsv, checkIfExists: true).first()
+        : Channel.value([])
+    taxonomy_files_ch = params.taxonomy_files
+        ? Channel.fromPath(params.taxonomy_files, checkIfExists: true).first()
+        : Channel.value([])
     genome_size_files_ch = params.genome_size_files ? Channel.fromPath(params.genome_size_files, checkIfExists: true).first() : Channel.value([])
 
     GANON_BUILDCUSTOM(input_ch, input_tsv_ch, taxonomy_files_ch, genome_size_files_ch)

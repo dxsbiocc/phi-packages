@@ -20,9 +20,9 @@ workflow {
     classified_reads_fastq_ch = Channel
         .fromPath(params.classified_reads_fastq, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    report_ch = Channel
-        .fromPath(params.report, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    report_ch = params.report
+        ? Channel.fromPath(params.report, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    KRAKENTOOLS_EXTRACTKRAKENREADS(params.taxid, classified_reads_assignment_ch, classified_reads_fastq_ch.first(), report_ch.first())
+    KRAKENTOOLS_EXTRACTKRAKENREADS(params.taxid, classified_reads_assignment_ch, classified_reads_fastq_ch.first(), report_ch)
 }

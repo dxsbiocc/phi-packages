@@ -19,12 +19,12 @@ workflow {
         .fromPath(params.bam, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     bai_ch = params.bai ? Channel.fromPath(params.bai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    NGSBITS_SAMPLEGENDER(bam_ch.combine(bai_ch), fasta_ch.first(), fai_ch.first(), params.method)
+    NGSBITS_SAMPLEGENDER(bam_ch.combine(bai_ch), fasta_ch, fai_ch.first(), params.method)
 }

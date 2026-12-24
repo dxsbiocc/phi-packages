@@ -23,9 +23,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    mature_ch = Channel
-        .fromPath(params.mature, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    mature_ch = params.mature
+        ? Channel.fromPath(params.mature, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     hairpin_ch = params.hairpin ? Channel.fromPath(params.hairpin, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     mature_other_species_ch = params.mature_other_species ? Channel.fromPath(params.mature_other_species, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 

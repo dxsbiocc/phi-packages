@@ -19,9 +19,9 @@ workflow {
         .fromPath(params.maf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     annot_b_ch = params.annot_b ? Channel.fromPath(params.annot_b, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    annot_a_ch = Channel
-        .fromPath(params.annot_a, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    annot_a_ch = params.annot_a
+        ? Channel.fromPath(params.annot_a, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    LAST_DOTPLOT(maf_ch.combine(annot_b_ch), annot_a_ch.first(), params.format, params.filter)
+    LAST_DOTPLOT(maf_ch.combine(annot_b_ch), annot_a_ch, params.format, params.filter)
 }

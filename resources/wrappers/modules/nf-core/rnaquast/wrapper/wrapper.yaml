@@ -13,12 +13,12 @@ params:
   reference:
     kind: input
     type: path
-    required: true
+    required: false
     description: Provides the reference genome FASTA file against which transcripts will be aligned.
   gtf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Supplies the reference gene annotation file in GTF format for evaluating transcript accuracy
       and completeness.
   args:

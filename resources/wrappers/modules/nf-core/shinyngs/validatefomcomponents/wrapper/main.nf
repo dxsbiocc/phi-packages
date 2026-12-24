@@ -18,12 +18,12 @@ workflow {
         .fromPath(params.sample, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     assay_files_ch = params.assay_files ? Channel.fromPath(params.assay_files, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    feature_meta_ch = Channel
-        .fromPath(params.feature_meta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    feature_meta_ch = params.feature_meta
+        ? Channel.fromPath(params.feature_meta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     contrasts_ch = Channel
         .fromPath(params.contrasts, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    SHINYNGS_VALIDATEFOMCOMPONENTS(sample_ch.combine(assay_files_ch), feature_meta_ch.first(), contrasts_ch.first())
+    SHINYNGS_VALIDATEFOMCOMPONENTS(sample_ch.combine(assay_files_ch), feature_meta_ch, contrasts_ch.first())
 }

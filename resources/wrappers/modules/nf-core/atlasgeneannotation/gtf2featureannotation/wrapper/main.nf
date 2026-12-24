@@ -15,9 +15,9 @@ workflow {
     gtf_ch = Channel
         .fromPath(params.gtf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    ATLASGENEANNOTATIONMANIPULATION_GTF2FEATUREANNOTATION(gtf_ch, fasta_ch.first())
+    ATLASGENEANNOTATIONMANIPULATION_GTF2FEATUREANNOTATION(gtf_ch, fasta_ch)
 }

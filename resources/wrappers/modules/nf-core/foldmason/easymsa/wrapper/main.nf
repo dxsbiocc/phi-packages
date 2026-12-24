@@ -16,9 +16,9 @@ workflow {
     pdbs_ch = Channel
         .fromPath(params.pdbs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    tree_ch = Channel
-        .fromPath(params.tree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    FOLDMASON_EASYMSA(pdbs_ch, tree_ch.first(), params.compress)
+    FOLDMASON_EASYMSA(pdbs_ch, tree_ch, params.compress)
 }

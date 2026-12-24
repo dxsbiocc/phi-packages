@@ -23,12 +23,12 @@ params:
   t1c:
     kind: input
     type: path
-    required: true
+    required: false
     description: kb ref's c1 cdna_t2c file
   t2c:
     kind: input
     type: path
-    required: true
+    required: false
     description: kb ref's c2 intron_t2c file
   technology:
     kind: option

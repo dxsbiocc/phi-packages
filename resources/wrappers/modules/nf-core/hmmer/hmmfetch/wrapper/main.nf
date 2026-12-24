@@ -17,7 +17,9 @@ workflow {
     hmm_ch = Channel
         .fromPath(params.hmm, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    keyfile_ch = Channel.fromPath(params.keyfile, checkIfExists: true)
+    keyfile_ch = params.keyfile
+        ? Channel.fromPath(params.keyfile, checkIfExists: true).first()
+        : Channel.value([])
     index_ch = params.index ? Channel.fromPath(params.index, checkIfExists: true).first() : Channel.value([])
 
     HMMER_HMMFETCH(hmm_ch, params.key, keyfile_ch, index_ch)

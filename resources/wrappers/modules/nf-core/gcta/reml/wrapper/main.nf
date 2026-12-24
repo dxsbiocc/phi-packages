@@ -20,12 +20,12 @@ workflow {
     phenotypes_file_ch = Channel
         .fromPath(params.phenotypes_file, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    quant_covariates_file_ch = Channel
-        .fromPath(params.quant_covariates_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    cat_covariates_file_ch = Channel
-        .fromPath(params.cat_covariates_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    quant_covariates_file_ch = params.quant_covariates_file
+        ? Channel.fromPath(params.quant_covariates_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    cat_covariates_file_ch = params.cat_covariates_file
+        ? Channel.fromPath(params.cat_covariates_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    GCTA_REML(grm_files_ch, phenotypes_file_ch.first(), quant_covariates_file_ch.first(), cat_covariates_file_ch.first())
+    GCTA_REML(grm_files_ch, phenotypes_file_ch.first(), quant_covariates_file_ch, cat_covariates_file_ch)
 }

@@ -19,10 +19,18 @@ workflow {
     alignment_ch = Channel
         .fromPath(params.alignment, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    tree_ch = Channel.fromPath(params.tree, checkIfExists: true)
-    tree_constraint_ch = Channel.fromPath(params.tree_constraint, checkIfExists: true)
-    partitions_ch = Channel.fromPath(params.partitions, checkIfExists: true)
-    site_weights_ch = Channel.fromPath(params.site_weights, checkIfExists: true)
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).first()
+        : Channel.value([])
+    tree_constraint_ch = params.tree_constraint
+        ? Channel.fromPath(params.tree_constraint, checkIfExists: true).first()
+        : Channel.value([])
+    partitions_ch = params.partitions
+        ? Channel.fromPath(params.partitions, checkIfExists: true).first()
+        : Channel.value([])
+    site_weights_ch = params.site_weights
+        ? Channel.fromPath(params.site_weights, checkIfExists: true).first()
+        : Channel.value([])
 
     RAXMLNG_SEARCH(alignment_ch.map { t -> t + [params.model] }, tree_ch, tree_constraint_ch, partitions_ch, site_weights_ch)
 }

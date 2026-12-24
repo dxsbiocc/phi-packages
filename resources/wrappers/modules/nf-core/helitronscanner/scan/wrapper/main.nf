@@ -17,7 +17,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    lcv_filepath_ch = Channel.fromPath(params.lcv_filepath, checkIfExists: true)
+    lcv_filepath_ch = params.lcv_filepath
+        ? Channel.fromPath(params.lcv_filepath, checkIfExists: true).first()
+        : Channel.value([])
 
     HELITRONSCANNER_SCAN(fasta_ch, params.command, lcv_filepath_ch, params.buffer_size)
 }

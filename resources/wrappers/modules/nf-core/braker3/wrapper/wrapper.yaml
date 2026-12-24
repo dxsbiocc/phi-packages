@@ -12,27 +12,27 @@ params:
   bam:
     kind: input
     type: path
-    required: true
+    required: false
     description: BAM file of RNA-seq data to be passed to --bam
   rnaseq_sets_dirs:
     kind: input
     type: path
-    required: true
+    required: false
     description: Directories of RNA-seq data sets to be passed to --rnaseq_sets_dirs
   rnaseq_sets_ids:
     kind: input
     type: path
-    required: true
+    required: false
     description: IDs of RNA-seq data sets to be passed to --rnaseq_sets_ids
   proteins:
     kind: input
     type: path
-    required: true
+    required: false
     description: Protein evidence to be passed to --proteins
   hintsfile:
     kind: input
     type: path
-    required: true
+    required: false
     description: Hintsfile to be passed to --hintsfile
   args:
     kind: option

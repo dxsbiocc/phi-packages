@@ -13,7 +13,7 @@ params:
   model_dir:
     kind: input
     type: path
-    required: true
+    required: false
     description: Path containing clair3 models, defaults to models packaged with conda installation
   model:
     kind: option
@@ -34,7 +34,7 @@ params:
   hdf5_plugin_path:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional path to HDF5 plugin library
   args:
     kind: option

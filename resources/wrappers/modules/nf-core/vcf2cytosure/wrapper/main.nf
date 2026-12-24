@@ -18,16 +18,16 @@ workflow {
     sv_vcf_ch = Channel
         .fromPath(params.sv_vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    coverage_bed_ch = Channel
-        .fromPath(params.coverage_bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    cns_ch = Channel
-        .fromPath(params.cns, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    snv_vcf_ch = Channel
-        .fromPath(params.snv_vcf, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    coverage_bed_ch = params.coverage_bed
+        ? Channel.fromPath(params.coverage_bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    cns_ch = params.cns
+        ? Channel.fromPath(params.cns, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    snv_vcf_ch = params.snv_vcf
+        ? Channel.fromPath(params.snv_vcf, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     blacklist_bed_ch = params.blacklist_bed ? Channel.fromPath(params.blacklist_bed, checkIfExists: true).first() : Channel.value([])
 
-    VCF2CYTOSURE(sv_vcf_ch, coverage_bed_ch.first(), cns_ch.first(), snv_vcf_ch.first(), blacklist_bed_ch)
+    VCF2CYTOSURE(sv_vcf_ch, coverage_bed_ch, cns_ch, snv_vcf_ch, blacklist_bed_ch)
 }

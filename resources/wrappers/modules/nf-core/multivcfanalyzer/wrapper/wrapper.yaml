@@ -18,12 +18,12 @@ params:
   snpeff_results:
     kind: input
     type: path
-    required: true
+    required: false
     description: Results from snpEff in txt format (Optional)
   gff:
     kind: input
     type: path
-    required: true
+    required: false
     description: GFF file corresponding to reference genome fasta (Optional)
   allele_freqs:
     kind: option
@@ -54,7 +54,7 @@ params:
   gff_exclude:
     kind: input
     type: path
-    required: true
+    required: false
     description: file listing positions that will be 'filtered' (i.e.
   args:
     kind: option

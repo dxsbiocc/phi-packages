@@ -15,7 +15,7 @@ params:
   program_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional file containing logic for awk to execute.
   disable_redirect_output:
     kind: option

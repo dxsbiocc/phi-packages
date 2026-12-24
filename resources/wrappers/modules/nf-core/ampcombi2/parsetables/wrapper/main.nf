@@ -21,8 +21,12 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     faa_input_ch = Channel.fromPath(params.faa_input, checkIfExists: true)
     gbk_input_ch = Channel.fromPath(params.gbk_input, checkIfExists: true)
-    opt_amp_db_dir_ch = Channel.fromPath(params.opt_amp_db_dir, checkIfExists: true)
-    opt_interproscan_ch = Channel.fromPath(params.opt_interproscan, checkIfExists: true)
+    opt_amp_db_dir_ch = params.opt_amp_db_dir
+        ? Channel.fromPath(params.opt_amp_db_dir, checkIfExists: true).first()
+        : Channel.value([])
+    opt_interproscan_ch = params.opt_interproscan
+        ? Channel.fromPath(params.opt_interproscan, checkIfExists: true).first()
+        : Channel.value([])
 
     AMPCOMBI2_PARSETABLES(amp_input_ch, faa_input_ch, gbk_input_ch, params.opt_amp_db, opt_amp_db_dir_ch, opt_interproscan_ch)
 }

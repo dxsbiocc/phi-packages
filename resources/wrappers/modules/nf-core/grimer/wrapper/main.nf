@@ -16,8 +16,12 @@ workflow {
     input_table_ch = Channel
         .fromPath(params.input_table, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    sample_metadata_ch = Channel.fromPath(params.sample_metadata, checkIfExists: true)
-    config_ch = Channel.fromPath(params.config, checkIfExists: true)
+    sample_metadata_ch = params.sample_metadata
+        ? Channel.fromPath(params.sample_metadata, checkIfExists: true).first()
+        : Channel.value([])
+    config_ch = params.config
+        ? Channel.fromPath(params.config, checkIfExists: true).first()
+        : Channel.value([])
 
     GRIMER(input_table_ch, sample_metadata_ch, config_ch)
 }

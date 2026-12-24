@@ -17,7 +17,9 @@ workflow {
     input_ch = Channel
         .fromFilePairs(params.input, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    program_file_ch = Channel.fromPath(params.program_file, checkIfExists: true)
+    program_file_ch = params.program_file
+        ? Channel.fromPath(params.program_file, checkIfExists: true).first()
+        : Channel.value([])
 
     BIOAWK(input_ch, program_file_ch, params.disable_redirect_output, params.output_file_extension)
 }

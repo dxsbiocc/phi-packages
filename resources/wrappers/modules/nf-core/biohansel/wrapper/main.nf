@@ -15,7 +15,9 @@ workflow {
     seqs_ch = Channel
         .fromFilePairs(params.seqs, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    scheme_metadata_ch = Channel.fromPath(params.scheme_metadata, checkIfExists: true)
+    scheme_metadata_ch = params.scheme_metadata
+        ? Channel.fromPath(params.scheme_metadata, checkIfExists: true).first()
+        : Channel.value([])
 
     BIOHANSEL(seqs_ch, scheme_metadata_ch)
 }

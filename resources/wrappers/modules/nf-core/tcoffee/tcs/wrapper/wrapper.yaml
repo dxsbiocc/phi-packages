@@ -13,7 +13,7 @@ params:
   lib:
     kind: input
     type: path
-    required: true
+    required: false
     description: lib file containing the alignment library of the given msa.
   outdir:
     kind: output

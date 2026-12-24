@@ -15,7 +15,9 @@ workflow {
     gffs_ch = Channel
         .fromPath(params.gffs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    config_ch = Channel.fromPath(params.config, checkIfExists: true)
+    config_ch = params.config
+        ? Channel.fromPath(params.config, checkIfExists: true).first()
+        : Channel.value([])
 
     AGAT_SPMERGEANNOTATIONS(gffs_ch, config_ch)
 }

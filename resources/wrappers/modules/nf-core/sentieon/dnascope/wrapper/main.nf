@@ -32,15 +32,15 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    dbsnp_ch = Channel
-        .fromPath(params.dbsnp, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    dbsnp_ch = params.dbsnp
+        ? Channel.fromPath(params.dbsnp, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     dbsnp_tbi_ch = Channel
         .fromPath(params.dbsnp_tbi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    ml_model_ch = Channel
-        .fromPath(params.ml_model, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    ml_model_ch = params.ml_model
+        ? Channel.fromPath(params.ml_model, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SENTIEON_DNASCOPE(bam_ch.combine(bai_ch).combine(intervals_ch), fasta_ch.first(), fai_ch.first(), dbsnp_ch.first(), dbsnp_tbi_ch.first(), ml_model_ch.first(), params.pcr_indel_model, params.emit_vcf, params.emit_gvcf)
+    SENTIEON_DNASCOPE(bam_ch.combine(bai_ch).combine(intervals_ch), fasta_ch.first(), fai_ch.first(), dbsnp_ch, dbsnp_tbi_ch.first(), ml_model_ch, params.pcr_indel_model, params.emit_vcf, params.emit_gvcf)
 }

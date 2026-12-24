@@ -23,9 +23,9 @@ workflow {
     bed_ch = Channel
         .fromPath(params.bed, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    filter_bed_ch = Channel
-        .fromPath(params.filter_bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    filter_bed_ch = params.filter_bed
+        ? Channel.fromPath(params.filter_bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SLAMDUNK_ALL(input_ch, fasta_ch.first(), bed_ch.first(), filter_bed_ch.first())
+    SLAMDUNK_ALL(input_ch, fasta_ch.first(), bed_ch.first(), filter_bed_ch)
 }

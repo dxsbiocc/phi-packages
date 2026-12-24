@@ -15,9 +15,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    db_hmm_ch = Channel
-        .fromPath(params.db_hmm, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    db_hmm_ch = params.db_hmm
+        ? Channel.fromPath(params.db_hmm, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    TESORTER(fasta_ch, db_hmm_ch.first())
+    TESORTER(fasta_ch, db_hmm_ch)
 }

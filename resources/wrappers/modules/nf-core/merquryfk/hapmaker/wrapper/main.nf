@@ -16,12 +16,12 @@ workflow {
     matktab_ch = Channel
         .fromPath(params.matktab, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    patktab_ch = Channel
-        .fromPath(params.patktab, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    childktab_ch = Channel
-        .fromPath(params.childktab, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    patktab_ch = params.patktab
+        ? Channel.fromPath(params.patktab, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    childktab_ch = params.childktab
+        ? Channel.fromPath(params.childktab, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    MERQURYFK_HAPMAKER(matktab_ch, patktab_ch.first(), childktab_ch.first())
+    MERQURYFK_HAPMAKER(matktab_ch, patktab_ch, childktab_ch)
 }

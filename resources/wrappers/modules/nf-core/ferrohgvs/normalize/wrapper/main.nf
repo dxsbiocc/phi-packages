@@ -15,9 +15,9 @@ workflow {
     variants_ch = Channel
         .fromPath(params.variants, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    reference_ch = Channel
-        .fromPath(params.reference, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    reference_ch = params.reference
+        ? Channel.fromPath(params.reference, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    FERROHGVS_NORMALIZE(variants_ch, reference_ch.first())
+    FERROHGVS_NORMALIZE(variants_ch, reference_ch)
 }

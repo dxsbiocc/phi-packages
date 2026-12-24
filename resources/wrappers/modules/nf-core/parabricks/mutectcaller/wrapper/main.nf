@@ -30,7 +30,9 @@ workflow {
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     fasta_fai_ch = params.fasta_fai ? Channel.fromPath(params.fasta_fai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    panel_of_normals_ch = Channel.fromPath(params.panel_of_normals, checkIfExists: true)
+    panel_of_normals_ch = params.panel_of_normals
+        ? Channel.fromPath(params.panel_of_normals, checkIfExists: true).first()
+        : Channel.value([])
     panel_of_normals_index_ch = params.panel_of_normals_index ? Channel.fromPath(params.panel_of_normals_index, checkIfExists: true).first() : Channel.value([])
 
     PARABRICKS_MUTECTCALLER(tumor_bam_ch.combine(tumor_bam_index_ch).combine(normal_bam_ch).combine(normal_bam_index_ch).combine(intervals_ch), fasta_ch.combine(fasta_fai_ch).first(), panel_of_normals_ch, panel_of_normals_index_ch)

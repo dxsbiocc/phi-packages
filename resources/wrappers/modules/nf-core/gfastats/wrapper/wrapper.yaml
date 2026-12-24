@@ -29,22 +29,22 @@ params:
   agpfile:
     kind: input
     type: path
-    required: true
+    required: false
     description: converts input agp to path and replaces existing paths.
   include_bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: generates output on a subset list of headers or coordinates in 0-based bed format.
   exclude_bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: opposite of --include-bed.
   instructions:
     kind: input
     type: path
-    required: true
+    required: false
     description: set of instructions provided as an ordered list.
   args:
     kind: option

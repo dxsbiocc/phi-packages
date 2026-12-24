@@ -17,7 +17,9 @@ workflow {
     bam_ch = Channel
         .fromPath(params.bam, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    umis_ch = Channel.fromPath(params.umis, checkIfExists: true)
+    umis_ch = params.umis
+        ? Channel.fromPath(params.umis, checkIfExists: true).first()
+        : Channel.value([])
 
     FGUMI_CORRECT(bam_ch, umis_ch, params.min_distance, params.keep_rejected)
 }

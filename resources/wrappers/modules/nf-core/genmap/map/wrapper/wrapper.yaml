@@ -13,7 +13,7 @@ params:
   regions:
     kind: input
     type: path
-    required: true
+    required: false
     description: optional - a bed file with regions to define the mappability off
   args:
     kind: option

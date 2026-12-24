@@ -28,12 +28,12 @@ params:
   barcode:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional barcode file.
   umi:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional UMI file.
   args:
     kind: option

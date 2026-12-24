@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.sra, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     ncbi_settings_ch = Channel.fromPath(params.ncbi_settings, checkIfExists: true)
-    certificate_ch = Channel.fromPath(params.certificate, checkIfExists: true)
+    certificate_ch = params.certificate
+        ? Channel.fromPath(params.certificate, checkIfExists: true).first()
+        : Channel.value([])
 
     SRATOOLS_FASTERQDUMP(sra_ch, ncbi_settings_ch, certificate_ch)
 }

@@ -25,9 +25,9 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    bed_ch = Channel
-        .fromPath(params.bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    bed_ch = params.bed
+        ? Channel.fromPath(params.bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    STRDUST(bam_ch.combine(bai_ch), fasta_ch.first(), fai_ch.first(), bed_ch.first())
+    STRDUST(bam_ch.combine(bai_ch), fasta_ch.first(), fai_ch.first(), bed_ch)
 }

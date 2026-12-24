@@ -32,12 +32,12 @@ workflow {
     psem_ch = Channel
         .fromPath(params.psem, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    exclude_bed_ch = Channel
-        .fromPath(params.exclude_bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    genes_ch = Channel
-        .fromPath(params.genes, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    exclude_bed_ch = params.exclude_bed
+        ? Channel.fromPath(params.exclude_bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    genes_ch = params.genes
+        ? Channel.fromPath(params.genes, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    STARE(bed_file_ch.combine(contact_folder_ch).combine(existing_abc_ch), annotation_ch.first(), genome_ch.first(), psem_ch.first(), exclude_bed_ch.first(), genes_ch.first())
+    STARE(bed_file_ch.combine(contact_folder_ch).combine(existing_abc_ch), annotation_ch.first(), genome_ch.first(), psem_ch.first(), exclude_bed_ch, genes_ch)
 }

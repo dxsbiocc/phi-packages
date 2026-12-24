@@ -38,7 +38,7 @@ params:
   ref_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional bgzipped input VCF file of a reference panel of STR genotypes.
   ref_vcf_tbi:
     kind: input
@@ -48,7 +48,7 @@ params:
   snp_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional bgzipped input VCF file containing phased SNP genotypes for the samples to be
       genotyped.
   snp_vcf_tbi:
@@ -59,18 +59,18 @@ params:
   stutter_in:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional input file containing stutter models.
   fam:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional FAM file (PLINK sample information file) containing pedigree information for
       samples of interest.
   hap_chr_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional file containing chromosomes to treat as haploid, one per line
   save_log:
     kind: option

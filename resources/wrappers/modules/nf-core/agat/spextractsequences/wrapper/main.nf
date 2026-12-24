@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.gxf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     fasta_ch = params.fasta ? Channel.fromPath(params.fasta, checkIfExists: true).first() : Channel.value([])
-    config_ch = Channel.fromPath(params.config, checkIfExists: true)
+    config_ch = params.config
+        ? Channel.fromPath(params.config, checkIfExists: true).first()
+        : Channel.value([])
 
     AGAT_SPEXTRACTSEQUENCES(gxf_ch, fasta_ch, config_ch)
 }

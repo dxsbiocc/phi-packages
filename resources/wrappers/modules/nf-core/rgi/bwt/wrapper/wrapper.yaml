@@ -17,7 +17,7 @@ params:
   wildcard:
     kind: input
     type: path
-    required: true
+    required: false
     description: Directory containing the WildCARD database (optional).
   args:
     kind: option

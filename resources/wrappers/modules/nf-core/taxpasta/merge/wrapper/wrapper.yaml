@@ -23,12 +23,12 @@ params:
   taxonomy:
     kind: input
     type: path
-    required: true
+    required: false
     description: Directory containing at a minimum nodes.dmp and names.dmp files (optional)
   samplesheet:
     kind: input
     type: path
-    required: true
+    required: false
     description: A samplesheet describing the sample name and a filepath to a taxonomic abundance profile
       that needs to be relative from the Nextflow work directory of the executed process.
   args:

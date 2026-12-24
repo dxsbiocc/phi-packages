@@ -16,9 +16,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    tree_ch = Channel
-        .fromPath(params.tree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    MAGUS_ALIGN(fasta_ch, tree_ch.first(), params.compress)
+    MAGUS_ALIGN(fasta_ch, tree_ch, params.compress)
 }

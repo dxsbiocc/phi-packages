@@ -55,6 +55,18 @@ def snake(name):
     return s.lstrip("_0123456789") or "input"
 
 
+def is_optional_path_in_script(var_name, text):
+    """Return True if the upstream script: block guards `var_name` as optional."""
+    m_sc = re.search(r"^\s*script:\s*\n(.*?)(?=^\s*stub:|\Z)", text, re.M | re.S)
+    if not m_sc:
+        return False
+    sc = m_sc.group(1)
+    return bool(
+        re.search(rf"(?<![A-Za-z0-9_.]){re.escape(var_name)}\s*\?", sc)
+        or re.search(rf"if\s*\(\s*!?\s*{re.escape(var_name)}\b", sc)
+    )
+
+
 def parse_input_lines(text):
     m = INPUT_BLOCK_RE.search(text)
     if not m:
@@ -278,7 +290,8 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
                 desc = desc or "FASTQ files (glob matching paired- or single-end reads)."
             else:
                 ptype = "path"
-            params[pname] = {"kind": "input", "type": ptype, "required": True, "description": desc}
+            opt_secondary = (not is_main) and (not primary_elem.get("glob")) and is_optional_path_in_script(primary_elem["name"], text)
+            params[pname] = {"kind": "input", "type": ptype, "required": not opt_secondary, "description": desc}
             defaults[pname] = test_urls[0] if test_urls and is_main else None
 
             ch_name = f"{pname}_ch"
@@ -304,6 +317,13 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
                     f"    {ch_name} = Channel\n"
                     f"        .fromFilePairs(params.{pname}, size: -1)\n"
                     f"        .map {{ sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }}"
+                )
+            elif has_meta and opt_secondary:
+                suffix = "" if len(file_elems) > 1 or val_elems else ".first()"
+                wiring.append(
+                    f"    {ch_name} = params.{pname}\n"
+                    f"        ? Channel.fromPath(params.{pname}, checkIfExists: true).map {{ f -> [[id: f.simpleName], f] }}{suffix}\n"
+                    f"        : Channel.value([[:], []])"
                 )
             elif has_meta:
                 wiring.append(
@@ -349,7 +369,7 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
             if val_elems:
                 ordered_exprs = [elem_to_expr[id(e)] for e in elems]
                 tuple_expr = f"{tuple_expr}.map {{ {', '.join(combined_slots)} -> [{', '.join(ordered_exprs)}] }}"
-            if not is_main:
+            if not is_main and not (has_meta and opt_secondary and len(file_elems) == 1 and not val_elems):
                 tuple_expr = f"{tuple_expr}.first()"
             call_args.append(tuple_expr)
         else:
@@ -376,10 +396,10 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
                     )
                     flags.append(f"glob input '{ename}' collected into one staged list; verify staging layout")
                 else:
-                    required = not REF_NAME_RE.search(ename)
-                    params[ename] = {"kind": "input", "type": "path", "required": required, "description": desc}
+                    is_opt = bool(REF_NAME_RE.search(ename)) or (idx != main_idx and is_optional_path_in_script(elem["name"], text))
+                    params[ename] = {"kind": "input", "type": "path", "required": not is_opt, "description": desc}
                     defaults[ename] = None
-                    if REF_NAME_RE.search(ename):
+                    if is_opt:
                         wiring.append(
                             f"    {ename}_ch = params.{ename} ? Channel.fromPath(params.{ename}, checkIfExists: true).first() : Channel.value([])"
                         )
@@ -442,6 +462,8 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
 
     label = (LABEL_RE.search(text) or [None, "process_medium"])[1] if LABEL_RE.search(text) else "process_medium"
     cpus, memory, time = RESOURCES.get(label, RESOURCES["process_medium"])
+    has_name_collision_guard = bool(re.search(r"Input and output names are the same|input and output files cannot be the same", text, re.I))
+    ext_prefix_line = "\n        ext.prefix = { \"${meta.id}.out\" }" if has_name_collision_guard else ""
     ext_args_line = "\n        ext.args = { params.args ?: '' }" if uses_ext_args else ""
     config = f"""// Launcher config for the {name} wrapper adapter. Not part of the fixed
 // wrapper/{{main.nf,params.json,wrapper.yaml}} contract — Nextflow picks this
@@ -452,7 +474,7 @@ process {{
     memory = '{memory}'
     time   = '{time}'
 
-    withName: '{process}' {{
+    withName: '{process}' {{{ext_prefix_line}
         publishDir = [
             path: {{ "${{params.outdir}}/{proc_dir}" }},
             mode: 'copy',

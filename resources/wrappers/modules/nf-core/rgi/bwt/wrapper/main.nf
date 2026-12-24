@@ -17,7 +17,9 @@ workflow {
         .fromFilePairs(params.reads, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
     card_ch = Channel.fromPath(params.card, checkIfExists: true)
-    wildcard_ch = Channel.fromPath(params.wildcard, checkIfExists: true)
+    wildcard_ch = params.wildcard
+        ? Channel.fromPath(params.wildcard, checkIfExists: true).first()
+        : Channel.value([])
 
     RGI_BWT(reads_ch, card_ch, wildcard_ch)
 }

@@ -23,7 +23,7 @@ params:
   intervals:
     kind: input
     type: path
-    required: true
+    required: false
     description: intervals
   fasta:
     kind: input

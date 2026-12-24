@@ -13,7 +13,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Reference genome in FASTA format
   index:
     kind: input

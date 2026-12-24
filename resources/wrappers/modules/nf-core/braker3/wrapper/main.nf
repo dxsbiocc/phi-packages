@@ -19,11 +19,21 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    bam_ch = Channel.fromPath(params.bam, checkIfExists: true)
-    rnaseq_sets_dirs_ch = Channel.fromPath(params.rnaseq_sets_dirs, checkIfExists: true)
-    rnaseq_sets_ids_ch = Channel.fromPath(params.rnaseq_sets_ids, checkIfExists: true)
-    proteins_ch = Channel.fromPath(params.proteins, checkIfExists: true)
-    hintsfile_ch = Channel.fromPath(params.hintsfile, checkIfExists: true)
+    bam_ch = params.bam
+        ? Channel.fromPath(params.bam, checkIfExists: true).first()
+        : Channel.value([])
+    rnaseq_sets_dirs_ch = params.rnaseq_sets_dirs
+        ? Channel.fromPath(params.rnaseq_sets_dirs, checkIfExists: true).first()
+        : Channel.value([])
+    rnaseq_sets_ids_ch = params.rnaseq_sets_ids
+        ? Channel.fromPath(params.rnaseq_sets_ids, checkIfExists: true).first()
+        : Channel.value([])
+    proteins_ch = params.proteins
+        ? Channel.fromPath(params.proteins, checkIfExists: true).first()
+        : Channel.value([])
+    hintsfile_ch = params.hintsfile
+        ? Channel.fromPath(params.hintsfile, checkIfExists: true).first()
+        : Channel.value([])
 
     BRAKER3(fasta_ch, bam_ch, rnaseq_sets_dirs_ch, rnaseq_sets_ids_ch, proteins_ch, hintsfile_ch)
 }

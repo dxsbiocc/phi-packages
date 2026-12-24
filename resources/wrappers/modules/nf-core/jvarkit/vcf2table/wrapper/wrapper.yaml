@@ -23,7 +23,7 @@ params:
   pedigree:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional pedigree for jvarkit
   args:
     kind: option

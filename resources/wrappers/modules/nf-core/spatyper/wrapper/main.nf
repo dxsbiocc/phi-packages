@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     repeats_ch = Channel.fromPath(params.repeats, checkIfExists: true)
-    repeat_order_ch = Channel.fromPath(params.repeat_order, checkIfExists: true)
+    repeat_order_ch = params.repeat_order
+        ? Channel.fromPath(params.repeat_order, checkIfExists: true).first()
+        : Channel.value([])
 
     SPATYPER(fasta_ch, repeats_ch, repeat_order_ch)
 }

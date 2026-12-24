@@ -23,12 +23,12 @@ params:
   proteins:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional pre predicted-made proteins FASTA
   diamond_table:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional pre-made DIAMOND alignment table
   bin_suffix:
     kind: option

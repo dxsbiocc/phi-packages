@@ -23,12 +23,12 @@ workflow {
     bqsr_table_ch = Channel
         .fromPath(params.bqsr_table, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    intervals_ch = Channel
-        .fromPath(params.intervals, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    intervals_ch = params.intervals
+        ? Channel.fromPath(params.intervals, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    PARABRICKS_APPLYBQSR(bam_ch.combine(bai_ch), bqsr_table_ch.first(), intervals_ch.first(), fasta_ch.first(), params.output_fmt)
+    PARABRICKS_APPLYBQSR(bam_ch.combine(bai_ch), bqsr_table_ch.first(), intervals_ch, fasta_ch.first(), params.output_fmt)
 }

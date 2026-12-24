@@ -43,12 +43,12 @@ params:
   exclude_bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file with regions to exclude; overlapping regions are discarded
   genes:
     kind: input
     type: path
-    required: true
+    required: false
     description: File listing gene IDs or symbols to restrict output; optional
   args:
     kind: option

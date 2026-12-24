@@ -18,7 +18,7 @@ params:
   annotation_beds:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file with annotation regions for ROH detection
   args:
     kind: option

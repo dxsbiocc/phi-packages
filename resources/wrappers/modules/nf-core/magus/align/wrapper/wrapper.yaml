@@ -13,7 +13,7 @@ params:
   tree:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional path to a file containing a guide tree in newick format to use as input.
   compress:
     kind: option

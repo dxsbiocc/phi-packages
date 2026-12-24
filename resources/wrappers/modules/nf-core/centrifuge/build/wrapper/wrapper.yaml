@@ -27,7 +27,7 @@ params:
   size_table:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional list of taxonomic IDs and lengths of the sequences belonging to the same taxonomic
       IDs.
   args:

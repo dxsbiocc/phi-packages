@@ -24,12 +24,12 @@ params:
   yml:
     kind: input
     type: path
-    required: true
+    required: false
     description: Path to yml file containing read information.
   hmm:
     kind: input
     type: path
-    required: true
+    required: false
     description: File or directory with amino acid HMMs for Spades HMM-guided mode.
   args:
     kind: option

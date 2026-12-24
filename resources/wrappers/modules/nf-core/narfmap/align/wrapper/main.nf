@@ -20,9 +20,9 @@ workflow {
     hashmap_ch = Channel
         .fromPath(params.hashmap, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    NARFMAP_ALIGN(reads_ch, hashmap_ch.first(), fasta_ch.first(), params.sort_bam)
+    NARFMAP_ALIGN(reads_ch, hashmap_ch.first(), fasta_ch, params.sort_bam)
 }

@@ -23,7 +23,9 @@ workflow {
     index_ch = Channel
         .fromPath(params.index, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    known_sites_ch = Channel.fromPath(params.known_sites, checkIfExists: true)
+    known_sites_ch = params.known_sites
+        ? Channel.fromPath(params.known_sites, checkIfExists: true).first()
+        : Channel.value([])
 
     PARABRICKS_FQ2BAMMETH(reads_ch, fasta_ch.first(), index_ch.first(), known_sites_ch)
 }

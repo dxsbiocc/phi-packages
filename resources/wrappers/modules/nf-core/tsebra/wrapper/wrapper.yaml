@@ -24,7 +24,7 @@ params:
   config:
     kind: input
     type: path
-    required: true
+    required: false
     description: Configuration file that sets the parameter for TSEBRA
   args:
     kind: option

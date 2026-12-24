@@ -22,7 +22,9 @@ workflow {
     coverage_ch = params.coverage ? Channel.fromPath(params.coverage, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     vcf_ch = params.vcf ? Channel.fromPath(params.vcf, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     normal_db_ch = params.normal_db ? Channel.fromPath(params.normal_db, checkIfExists: true).first() : Channel.value([])
-    mapping_bias_ch = Channel.fromPath(params.mapping_bias, checkIfExists: true)
+    mapping_bias_ch = params.mapping_bias
+        ? Channel.fromPath(params.mapping_bias, checkIfExists: true).first()
+        : Channel.value([])
 
     PURECN_RUN(intervals_ch.combine(coverage_ch).combine(vcf_ch), normal_db_ch, mapping_bias_ch, params.genome)
 }

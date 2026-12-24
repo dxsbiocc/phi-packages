@@ -28,7 +28,7 @@ params:
   barcode_whitelist:
     kind: input
     type: path
-    required: true
+    required: false
     description: BarocdeWhitelist file
   cell_barcode_read:
     kind: option

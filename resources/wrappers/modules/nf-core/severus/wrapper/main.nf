@@ -23,9 +23,9 @@ workflow {
     control_input_ch = params.control_input ? Channel.fromPath(params.control_input, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     control_index_ch = params.control_index ? Channel.fromPath(params.control_index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     vcf_ch = params.vcf ? Channel.fromPath(params.vcf, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    bed_ch = Channel
-        .fromPath(params.bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    bed_ch = params.bed
+        ? Channel.fromPath(params.bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SEVERUS(target_input_ch.combine(target_index_ch).combine(control_input_ch).combine(control_index_ch).combine(vcf_ch), bed_ch.first())
+    SEVERUS(target_input_ch.combine(target_index_ch).combine(control_input_ch).combine(control_index_ch).combine(vcf_ch), bed_ch)
 }

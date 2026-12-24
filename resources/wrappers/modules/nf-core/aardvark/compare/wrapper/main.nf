@@ -31,9 +31,9 @@ workflow {
     stratification_tsv_ch = Channel
         .fromPath(params.stratification_tsv, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    stratification_beds_ch = Channel
-        .fromPath(params.stratification_beds, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    stratification_beds_ch = params.stratification_beds
+        ? Channel.fromPath(params.stratification_beds, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    AARDVARK_COMPARE(query_vcf_ch.combine(query_vcf_tbi_ch).combine(truth_vcf_ch).combine(truth_vcf_tbi_ch).combine(regions_bed_ch), fasta_ch.first(), stratification_tsv_ch.first(), stratification_beds_ch.first())
+    AARDVARK_COMPARE(query_vcf_ch.combine(query_vcf_tbi_ch).combine(truth_vcf_ch).combine(truth_vcf_tbi_ch).combine(regions_bed_ch), fasta_ch.first(), stratification_tsv_ch.first(), stratification_beds_ch)
 }

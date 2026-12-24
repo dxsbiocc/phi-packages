@@ -18,7 +18,7 @@ params:
   ref_gb:
     kind: input
     type: path
-    required: true
+    required: false
     description: mtDNA reference genome in Genbank format, optional if empty NC_012920.1.gb will be used
   args:
     kind: option

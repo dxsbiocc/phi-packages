@@ -21,7 +21,9 @@ workflow {
     conversion_table_ch = Channel.fromPath(params.conversion_table, checkIfExists: true)
     taxonomy_tree_ch = Channel.fromPath(params.taxonomy_tree, checkIfExists: true)
     name_table_ch = Channel.fromPath(params.name_table, checkIfExists: true)
-    size_table_ch = Channel.fromPath(params.size_table, checkIfExists: true)
+    size_table_ch = params.size_table
+        ? Channel.fromPath(params.size_table, checkIfExists: true).first()
+        : Channel.value([])
 
     CENTRIFUGE_BUILD(fasta_ch, conversion_table_ch, taxonomy_tree_ch, name_table_ch, size_table_ch)
 }

@@ -18,7 +18,7 @@ params:
   stb_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: Path to .stb (scaffold to bin) file that was profiled
   args:
     kind: option

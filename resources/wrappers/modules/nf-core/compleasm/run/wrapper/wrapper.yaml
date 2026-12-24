@@ -18,7 +18,7 @@ params:
   library_path:
     kind: input
     type: path
-    required: true
+    required: false
     description: Directory holding downloaded BUSCO lineages.
   args:
     kind: option

@@ -25,7 +25,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Reference fasta file
   fai:
     kind: input

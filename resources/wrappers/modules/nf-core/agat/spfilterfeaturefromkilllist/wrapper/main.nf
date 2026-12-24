@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.gff, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     kill_list_ch = Channel.fromPath(params.kill_list, checkIfExists: true)
-    config_ch = Channel.fromPath(params.config, checkIfExists: true)
+    config_ch = params.config
+        ? Channel.fromPath(params.config, checkIfExists: true).first()
+        : Channel.value([])
 
     AGAT_SPFILTERFEATUREFROMKILLLIST(gff_ch, kill_list_ch, config_ch)
 }

@@ -15,9 +15,9 @@ workflow {
     img_ch = Channel
         .fromPath(params.img, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    membrane_img_ch = Channel
-        .fromPath(params.membrane_img, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    membrane_img_ch = params.membrane_img
+        ? Channel.fromPath(params.membrane_img, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    DEEPCELL_MESMER(img_ch, membrane_img_ch.first())
+    DEEPCELL_MESMER(img_ch, membrane_img_ch)
 }

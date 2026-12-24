@@ -13,7 +13,7 @@ params:
   index:
     kind: input
     type: path
-    required: true
+    required: false
     description: Annotation index created by mudskipper/index
   gtf:
     kind: input

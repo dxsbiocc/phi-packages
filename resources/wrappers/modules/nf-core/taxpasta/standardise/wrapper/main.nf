@@ -17,7 +17,9 @@ workflow {
     profile_ch = Channel
         .fromPath(params.profile, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    taxonomy_ch = Channel.fromPath(params.taxonomy, checkIfExists: true)
+    taxonomy_ch = params.taxonomy
+        ? Channel.fromPath(params.taxonomy, checkIfExists: true).first()
+        : Channel.value([])
 
     TAXPASTA_STANDARDISE(profile_ch, params.profiler, params.format, taxonomy_ch)
 }

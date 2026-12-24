@@ -13,7 +13,7 @@ params:
   sample_list_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing the list of samples to be processed.
   args:
     kind: option

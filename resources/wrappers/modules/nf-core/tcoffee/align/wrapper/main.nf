@@ -18,13 +18,13 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    tree_ch = Channel
-        .fromPath(params.tree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    template_ch = Channel
-        .fromPath(params.template, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    template_ch = params.template
+        ? Channel.fromPath(params.template, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     accessory_information_ch = params.accessory_information ? Channel.fromPath(params.accessory_information, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
-    TCOFFEE_ALIGN(fasta_ch, tree_ch.first(), template_ch.combine(accessory_information_ch).first(), params.compress)
+    TCOFFEE_ALIGN(fasta_ch, tree_ch, template_ch.combine(accessory_information_ch).first(), params.compress)
 }

@@ -17,7 +17,9 @@ workflow {
     files_ch = Channel
         .fromPath(params.files, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    pattern_file_ch = Channel.fromPath(params.pattern_file, checkIfExists: true)
+    pattern_file_ch = params.pattern_file
+        ? Channel.fromPath(params.pattern_file, checkIfExists: true).first()
+        : Channel.value([])
 
     RIPGREP(files_ch, params.pattern, pattern_file_ch, params.compress)
 }

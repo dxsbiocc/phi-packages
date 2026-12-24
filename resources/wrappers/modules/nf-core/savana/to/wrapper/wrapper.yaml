@@ -43,12 +43,12 @@ params:
   contigs:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional contigs list file for SAVANA to restrict analysis to specific contigs
   blacklist:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional blacklist BED for CNA analysis
   g1000_vcf:
     kind: option

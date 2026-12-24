@@ -32,12 +32,12 @@ params:
   opt_amp_db_dir:
     kind: input
     type: path
-    required: true
+    required: false
     description: The path to the folder containing the fasta and tsv database files.
   opt_interproscan:
     kind: input
     type: path
-    required: true
+    required: false
     description: A path to a file corresponding to the respective tsv files containing protein classifications
       of the annotated CDSs.
   args:

@@ -19,7 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     signature_ch = Channel.fromPath(params.signature, checkIfExists: true)
     high_thresholds_ch = Channel.fromPath(params.high_thresholds, checkIfExists: true)
-    low_thresholds_ch = Channel.fromPath(params.low_thresholds, checkIfExists: true)
+    low_thresholds_ch = params.low_thresholds
+        ? Channel.fromPath(params.low_thresholds, checkIfExists: true).first()
+        : Channel.value([])
 
     CELESTA(img_data_ch, signature_ch, high_thresholds_ch, low_thresholds_ch)
 }

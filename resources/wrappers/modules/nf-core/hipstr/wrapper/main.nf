@@ -38,17 +38,23 @@ workflow {
     ref_regions_ch = Channel
         .fromPath(params.ref_regions, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    ref_vcf_ch = Channel
-        .fromPath(params.ref_vcf, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    ref_vcf_ch = params.ref_vcf
+        ? Channel.fromPath(params.ref_vcf, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     ref_vcf_tbi_ch = params.ref_vcf_tbi ? Channel.fromPath(params.ref_vcf_tbi, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    snp_vcf_ch = Channel
-        .fromPath(params.snp_vcf, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    snp_vcf_ch = params.snp_vcf
+        ? Channel.fromPath(params.snp_vcf, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     snp_vcf_tbi_ch = params.snp_vcf_tbi ? Channel.fromPath(params.snp_vcf_tbi, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    stutter_in_ch = Channel.fromPath(params.stutter_in, checkIfExists: true)
-    fam_ch = Channel.fromPath(params.fam, checkIfExists: true)
-    hap_chr_file_ch = Channel.fromPath(params.hap_chr_file, checkIfExists: true)
+    stutter_in_ch = params.stutter_in
+        ? Channel.fromPath(params.stutter_in, checkIfExists: true).first()
+        : Channel.value([])
+    fam_ch = params.fam
+        ? Channel.fromPath(params.fam, checkIfExists: true).first()
+        : Channel.value([])
+    hap_chr_file_ch = params.hap_chr_file
+        ? Channel.fromPath(params.hap_chr_file, checkIfExists: true).first()
+        : Channel.value([])
 
     HIPSTR(alignment_files_ch.combine(alignment_indices_ch).combine(alignment_file_list_ch), fasta_ch.combine(fai_ch).first(), ref_regions_ch.first(), ref_vcf_ch.combine(ref_vcf_tbi_ch).first(), snp_vcf_ch.combine(snp_vcf_tbi_ch).first(), stutter_in_ch, fam_ch, hap_chr_file_ch, params.save_log, params.save_viz, params.save_stutter)
 }

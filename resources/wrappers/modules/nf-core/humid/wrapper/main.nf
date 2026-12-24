@@ -15,9 +15,9 @@ workflow {
     reads_ch = Channel
         .fromFilePairs(params.reads, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    umi_file_ch = Channel
-        .fromPath(params.umi_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    umi_file_ch = params.umi_file
+        ? Channel.fromPath(params.umi_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    HUMID(reads_ch, umi_file_ch.first())
+    HUMID(reads_ch, umi_file_ch)
 }

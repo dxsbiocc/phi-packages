@@ -13,7 +13,9 @@ params.args = ""
 params.outdir = "results"
 
 workflow {
-    rclone_config_ch = Channel.fromPath(params.rclone_config, checkIfExists: true)
+    rclone_config_ch = params.rclone_config
+        ? Channel.fromPath(params.rclone_config, checkIfExists: true).first()
+        : Channel.value([])
 
     RCLONE_CHECK(Channel.value([[id: 'input'], params.source, params.destination]), rclone_config_ch)
 }

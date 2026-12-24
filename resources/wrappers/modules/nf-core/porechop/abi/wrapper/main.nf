@@ -15,7 +15,9 @@ workflow {
     reads_ch = Channel
         .fromFilePairs(params.reads, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    custom_adapters_ch = Channel.fromPath(params.custom_adapters, checkIfExists: true)
+    custom_adapters_ch = params.custom_adapters
+        ? Channel.fromPath(params.custom_adapters, checkIfExists: true).first()
+        : Channel.value([])
 
     PORECHOP_ABI(reads_ch, custom_adapters_ch)
 }

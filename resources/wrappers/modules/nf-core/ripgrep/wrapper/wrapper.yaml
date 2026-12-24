@@ -18,7 +18,7 @@ params:
   pattern_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing list of patterns to search for
   compress:
     kind: option

@@ -12,7 +12,7 @@ params:
   prelude:
     kind: input
     type: path
-    required: true
+    required: false
     description: File(s) containing lua(u) code to run once before any variants are processed.
   args:
     kind: option

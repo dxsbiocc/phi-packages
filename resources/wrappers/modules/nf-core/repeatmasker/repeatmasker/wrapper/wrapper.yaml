@@ -12,7 +12,7 @@ params:
   lib:
     kind: input
     type: path
-    required: true
+    required: false
     description: Custom library (e.g.
   args:
     kind: option

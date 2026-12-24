@@ -18,8 +18,12 @@ workflow {
     profiles_ch = Channel
         .fromPath(params.profiles, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    taxonomy_ch = Channel.fromPath(params.taxonomy, checkIfExists: true)
-    samplesheet_ch = Channel.fromPath(params.samplesheet, checkIfExists: true)
+    taxonomy_ch = params.taxonomy
+        ? Channel.fromPath(params.taxonomy, checkIfExists: true).first()
+        : Channel.value([])
+    samplesheet_ch = params.samplesheet
+        ? Channel.fromPath(params.samplesheet, checkIfExists: true).first()
+        : Channel.value([])
 
     TAXPASTA_MERGE(profiles_ch, params.profiler, params.format, taxonomy_ch, samplesheet_ch)
 }

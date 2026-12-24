@@ -13,12 +13,12 @@ params:
   sample_metadata:
     kind: input
     type: path
-    required: true
+    required: false
     description: Tab-separated metadata file.
   config:
     kind: input
     type: path
-    required: true
+    required: false
     description: YAML configuration file defining external tool references, controls, and annotations.
   args:
     kind: option

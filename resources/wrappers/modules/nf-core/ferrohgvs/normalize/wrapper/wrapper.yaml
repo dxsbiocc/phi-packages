@@ -13,7 +13,7 @@ params:
   reference:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional reference data directory produced by `ferro prepare`.
   args:
     kind: option

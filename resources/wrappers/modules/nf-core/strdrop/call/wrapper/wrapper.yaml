@@ -13,7 +13,7 @@ params:
   training_set_json:
     kind: input
     type: path
-    required: true
+    required: false
     description: Input training set as json
   training_set_vcfs:
     kind: input

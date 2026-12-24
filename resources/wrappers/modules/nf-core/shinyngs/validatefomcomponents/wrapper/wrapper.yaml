@@ -19,7 +19,7 @@ params:
   feature_meta:
     kind: input
     type: path
-    required: true
+    required: false
     description: TSV-format feature (e.g.
   contrasts:
     kind: input

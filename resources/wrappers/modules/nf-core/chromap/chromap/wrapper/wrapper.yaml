@@ -24,22 +24,22 @@ params:
   barcodes:
     kind: input
     type: path
-    required: true
+    required: false
     description: Cell barcode files
   whitelist:
     kind: input
     type: path
-    required: true
+    required: false
     description: Cell barcode whitelist file
   chr_order:
     kind: input
     type: path
-    required: true
+    required: false
     description: Custom chromosome order
   pairs_chr_order:
     kind: input
     type: path
-    required: true
+    required: false
     description: Natural chromosome order for pairs flipping
   args:
     kind: option

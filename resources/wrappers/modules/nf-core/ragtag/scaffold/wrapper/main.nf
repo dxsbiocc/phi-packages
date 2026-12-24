@@ -21,13 +21,13 @@ workflow {
     reference_ch = Channel
         .fromPath(params.reference, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    exclude_ch = Channel
-        .fromPath(params.exclude, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    skip_ch = Channel
-        .fromPath(params.skip, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    exclude_ch = params.exclude
+        ? Channel.fromPath(params.exclude, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    skip_ch = params.skip
+        ? Channel.fromPath(params.skip, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     hard_skip_ch = params.hard_skip ? Channel.fromPath(params.hard_skip, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
-    RAGTAG_SCAFFOLD(assembly_ch, reference_ch.first(), exclude_ch.first(), skip_ch.combine(hard_skip_ch).first())
+    RAGTAG_SCAFFOLD(assembly_ch, reference_ch.first(), exclude_ch, skip_ch.combine(hard_skip_ch).first())
 }

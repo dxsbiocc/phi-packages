@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.id_file, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     spectra_ch = params.spectra ? Channel.fromPath(params.spectra, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    unimod_ch = Channel.fromPath(params.unimod, checkIfExists: true)
+    unimod_ch = params.unimod
+        ? Channel.fromPath(params.unimod, checkIfExists: true).first()
+        : Channel.value([])
 
     EASYPQP_CONVERT(id_file_ch.combine(spectra_ch), unimod_ch)
 }

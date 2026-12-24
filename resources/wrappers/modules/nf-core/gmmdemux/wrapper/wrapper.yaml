@@ -31,12 +31,12 @@ params:
   skip:
     kind: input
     type: path
-    required: true
+    required: false
     description: Load a full classification report and skip the mtx folder as input.
   examine:
     kind: input
     type: path
-    required: true
+    required: false
     description: Provide the cell list.
   args:
     kind: option

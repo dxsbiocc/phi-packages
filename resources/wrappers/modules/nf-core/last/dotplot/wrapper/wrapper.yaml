@@ -19,7 +19,7 @@ params:
   annot_a:
     kind: input
     type: path
-    required: true
+    required: false
     description: Annotation file in BED, Repeamasker, genePred or AGP format for the first (horizontal)
       sequence
   format:

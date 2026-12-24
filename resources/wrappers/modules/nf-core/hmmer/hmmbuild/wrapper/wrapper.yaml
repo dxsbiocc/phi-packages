@@ -12,7 +12,7 @@ params:
   mxfile:
     kind: input
     type: path
-    required: true
+    required: false
     description: read substitution score matrix, for use when building profiles from single sequences
       (--singlemx option)
   args:

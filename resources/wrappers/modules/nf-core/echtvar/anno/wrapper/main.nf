@@ -16,9 +16,9 @@ workflow {
     vcf_ch = Channel
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    annotation_files_ch = Channel
-        .fromPath(params.annotation_files, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    annotation_files_ch = params.annotation_files
+        ? Channel.fromPath(params.annotation_files, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    ECHTVAR_ANNO(vcf_ch, annotation_files_ch.first(), params.output_suffix)
+    ECHTVAR_ANNO(vcf_ch, annotation_files_ch, params.output_suffix)
 }

@@ -18,7 +18,7 @@ params:
   config:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional YAML configuration file for CADD-SV scoring.
   args:
     kind: option

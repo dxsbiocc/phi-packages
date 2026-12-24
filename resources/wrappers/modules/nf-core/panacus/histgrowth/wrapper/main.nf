@@ -17,9 +17,15 @@ workflow {
     gfa_ch = Channel
         .fromPath(params.gfa, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    bed_subset_ch = Channel.fromPath(params.bed_subset, checkIfExists: true)
-    bed_exclude_ch = Channel.fromPath(params.bed_exclude, checkIfExists: true)
-    tsv_groupby_ch = Channel.fromPath(params.tsv_groupby, checkIfExists: true)
+    bed_subset_ch = params.bed_subset
+        ? Channel.fromPath(params.bed_subset, checkIfExists: true).first()
+        : Channel.value([])
+    bed_exclude_ch = params.bed_exclude
+        ? Channel.fromPath(params.bed_exclude, checkIfExists: true).first()
+        : Channel.value([])
+    tsv_groupby_ch = params.tsv_groupby
+        ? Channel.fromPath(params.tsv_groupby, checkIfExists: true).first()
+        : Channel.value([])
 
     PANACUS_HISTGROWTH(gfa_ch, bed_subset_ch, bed_exclude_ch, tsv_groupby_ch)
 }

@@ -23,12 +23,12 @@ params:
   obo:
     kind: input
     type: path
-    required: true
+    required: false
     description: Gene Ontology OBO file
   goslim:
     kind: input
     type: path
-    required: true
+    required: false
     description: GO slim mapping file used for slim-specific enrichment summaries
   args:
     kind: option

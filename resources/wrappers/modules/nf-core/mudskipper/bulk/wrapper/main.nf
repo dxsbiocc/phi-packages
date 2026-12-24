@@ -17,10 +17,10 @@ workflow {
     bam_ch = Channel
         .fromPath(params.bam, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    index_ch = Channel
-        .fromPath(params.index, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    index_ch = params.index
+        ? Channel.fromPath(params.index, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     gtf_ch = params.gtf ? Channel.fromPath(params.gtf, checkIfExists: true).first() : Channel.value([])
 
-    MUDSKIPPER_BULK(bam_ch, index_ch.first(), gtf_ch, params.rad)
+    MUDSKIPPER_BULK(bam_ch, index_ch, gtf_ch, params.rad)
 }

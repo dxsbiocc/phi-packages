@@ -13,12 +13,12 @@ params:
   tree:
     kind: input
     type: path
-    required: true
+    required: false
     description: Input guide tree in Newick format
   template:
     kind: input
     type: path
-    required: true
+    required: false
     description: T_coffee template file that maps sequences to the accessory information files to be used.
   accessory_information:
     kind: input

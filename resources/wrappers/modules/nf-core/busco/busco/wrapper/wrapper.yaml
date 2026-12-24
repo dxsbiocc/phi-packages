@@ -24,12 +24,12 @@ params:
   busco_lineages_path:
     kind: input
     type: path
-    required: true
+    required: false
     description: Path to local BUSCO lineages directory.
   config_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: Path to BUSCO config file.
   clean_intermediates:
     kind: option

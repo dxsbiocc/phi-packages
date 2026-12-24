@@ -13,7 +13,7 @@ params:
   contigs:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional nucleotide FASTA file containing long DNA sequences such as contigs that were
       classified (only if classification table is from CAT_pack contigs)
   args:

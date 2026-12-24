@@ -18,7 +18,7 @@ params:
   model_fp:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional - Prodigal model to use for gene prediction
   args:
     kind: option

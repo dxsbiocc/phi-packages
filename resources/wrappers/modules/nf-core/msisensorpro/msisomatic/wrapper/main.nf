@@ -24,10 +24,10 @@ workflow {
     tumor_ch = params.tumor ? Channel.fromPath(params.tumor, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     tumor_index_ch = params.tumor_index ? Channel.fromPath(params.tumor_index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     intervals_ch = params.intervals ? Channel.fromPath(params.intervals, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     msisensor_scan_ch = Channel.fromPath(params.msisensor_scan, checkIfExists: true)
 
-    MSISENSORPRO_MSISOMATIC(normal_ch.combine(normal_index_ch).combine(tumor_ch).combine(tumor_index_ch).combine(intervals_ch), fasta_ch.first(), msisensor_scan_ch)
+    MSISENSORPRO_MSISOMATIC(normal_ch.combine(normal_index_ch).combine(tumor_ch).combine(tumor_index_ch).combine(intervals_ch), fasta_ch, msisensor_scan_ch)
 }

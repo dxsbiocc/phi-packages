@@ -38,7 +38,7 @@ params:
   chr_norm:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional - A txt file containing the chromosomes and their aliases for normalization
   args:
     kind: option

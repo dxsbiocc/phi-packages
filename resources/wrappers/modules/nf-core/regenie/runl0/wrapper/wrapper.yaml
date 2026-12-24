@@ -44,7 +44,7 @@ params:
   covar:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional covariate file passed to `--covarFile`; provide `[]` when absent
   bsize:
     kind: option

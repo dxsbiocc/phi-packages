@@ -14,7 +14,7 @@ params:
   umi_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: UMI file
   args:
     kind: option

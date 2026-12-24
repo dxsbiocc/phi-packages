@@ -16,7 +16,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    library_path_ch = Channel.fromPath(params.library_path, checkIfExists: true)
+    library_path_ch = params.library_path
+        ? Channel.fromPath(params.library_path, checkIfExists: true).first()
+        : Channel.value([])
 
     COMPLEASM_RUN(fasta_ch, params.lineage, library_path_ch)
 }

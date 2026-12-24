@@ -28,7 +28,7 @@ params:
   known_sites:
     kind: input
     type: path
-    required: true
+    required: false
     description: VCF files with known sites for indels / snps (optional)
   known_sites_tbi:
     kind: input
@@ -38,7 +38,7 @@ params:
   recalibration_table:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing recalibration values (optional)
   generate_recalibrated_bams:
     kind: option

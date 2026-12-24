@@ -20,10 +20,18 @@ workflow {
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     db_ch = params.db ? Channel.fromPath(params.db, checkIfExists: true).first() : Channel.value([])
-    proteins_ch = Channel.fromPath(params.proteins, checkIfExists: true)
-    prodigal_tf_ch = Channel.fromPath(params.prodigal_tf, checkIfExists: true)
-    regions_ch = Channel.fromPath(params.regions, checkIfExists: true)
-    hmms_ch = Channel.fromPath(params.hmms, checkIfExists: true)
+    proteins_ch = params.proteins
+        ? Channel.fromPath(params.proteins, checkIfExists: true).first()
+        : Channel.value([])
+    prodigal_tf_ch = params.prodigal_tf
+        ? Channel.fromPath(params.prodigal_tf, checkIfExists: true).first()
+        : Channel.value([])
+    regions_ch = params.regions
+        ? Channel.fromPath(params.regions, checkIfExists: true).first()
+        : Channel.value([])
+    hmms_ch = params.hmms
+        ? Channel.fromPath(params.hmms, checkIfExists: true).first()
+        : Channel.value([])
 
     BAKTA_BAKTA(fasta_ch, db_ch, proteins_ch, prodigal_tf_ch, regions_ch, hmms_ch)
 }

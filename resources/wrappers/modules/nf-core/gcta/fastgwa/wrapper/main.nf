@@ -25,15 +25,15 @@ workflow {
     phenotype_file_ch = Channel
         .fromPath(params.phenotype_file, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    quant_covariates_file_ch = Channel
-        .fromPath(params.quant_covariates_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    cat_covariates_file_ch = Channel
-        .fromPath(params.cat_covariates_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    quant_covariates_file_ch = params.quant_covariates_file
+        ? Channel.fromPath(params.quant_covariates_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    cat_covariates_file_ch = params.cat_covariates_file
+        ? Channel.fromPath(params.cat_covariates_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     sparse_grm_files_ch = Channel
         .fromPath(params.sparse_grm_files, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    GCTA_FASTGWA(bed_pgen_ch.combine(bim_pvar_ch).combine(fam_psam_ch), phenotype_file_ch.first(), quant_covariates_file_ch.first(), cat_covariates_file_ch.first(), sparse_grm_files_ch.first())
+    GCTA_FASTGWA(bed_pgen_ch.combine(bim_pvar_ch).combine(fam_psam_ch), phenotype_file_ch.first(), quant_covariates_file_ch, cat_covariates_file_ch, sparse_grm_files_ch.first())
 }

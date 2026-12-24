@@ -14,9 +14,9 @@ workflow {
     msa_ch = Channel
         .fromPath(params.msa, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    lib_ch = Channel
-        .fromPath(params.lib, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    lib_ch = params.lib
+        ? Channel.fromPath(params.lib, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    TCOFFEE_TCS(msa_ch, lib_ch.first())
+    TCOFFEE_TCS(msa_ch, lib_ch)
 }

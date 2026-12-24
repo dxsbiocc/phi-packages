@@ -15,9 +15,9 @@ workflow {
     vcf_ch = Channel
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    variant_catalog_ch = Channel
-        .fromPath(params.variant_catalog, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    variant_catalog_ch = params.variant_catalog
+        ? Channel.fromPath(params.variant_catalog, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    STRANGER(vcf_ch, variant_catalog_ch.first())
+    STRANGER(vcf_ch, variant_catalog_ch)
 }

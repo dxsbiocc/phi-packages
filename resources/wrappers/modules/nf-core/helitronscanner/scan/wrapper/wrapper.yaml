@@ -18,7 +18,7 @@ params:
   lcv_filepath:
     kind: input
     type: path
-    required: true
+    required: false
     description: LCV file path.
   buffer_size:
     kind: option

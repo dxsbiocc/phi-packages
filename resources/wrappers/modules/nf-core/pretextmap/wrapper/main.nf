@@ -16,9 +16,9 @@ workflow {
     input_ch = Channel
         .fromPath(params.input, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     fai_ch = params.fai ? Channel.fromPath(params.fai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
     PRETEXTMAP(input_ch, fasta_ch.combine(fai_ch).first())

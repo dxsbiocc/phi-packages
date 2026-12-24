@@ -18,7 +18,7 @@ params:
   interval:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file of genome regions to draw coverage from
   fasta:
     kind: input
@@ -33,7 +33,7 @@ params:
   gene_list:
     kind: input
     type: path
-    required: true
+    required: false
     description: RefSeq file used to aggregate the results
   args:
     kind: option

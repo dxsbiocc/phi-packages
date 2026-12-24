@@ -20,18 +20,18 @@ workflow {
         .fromPath(params.bam, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     bai_ch = params.bai ? Channel.fromPath(params.bai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    interval_ch = Channel
-        .fromPath(params.interval, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    interval_ch = params.interval
+        ? Channel.fromPath(params.interval, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    gene_list_ch = Channel
-        .fromPath(params.gene_list, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    gene_list_ch = params.gene_list
+        ? Channel.fromPath(params.gene_list, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SENTIEON_COVERAGEMETRICS(bam_ch.combine(bai_ch), interval_ch.first(), fasta_ch.first(), fai_ch.first(), gene_list_ch.first())
+    SENTIEON_COVERAGEMETRICS(bam_ch.combine(bai_ch), interval_ch, fasta_ch.first(), fai_ch.first(), gene_list_ch)
 }

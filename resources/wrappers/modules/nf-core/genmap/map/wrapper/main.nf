@@ -15,9 +15,9 @@ workflow {
     index_ch = Channel
         .fromPath(params.index, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    regions_ch = Channel
-        .fromPath(params.regions, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    regions_ch = params.regions
+        ? Channel.fromPath(params.regions, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    GENMAP_MAP(index_ch, regions_ch.first())
+    GENMAP_MAP(index_ch, regions_ch)
 }

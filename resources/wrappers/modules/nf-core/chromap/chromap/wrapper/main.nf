@@ -26,10 +26,18 @@ workflow {
     index_ch = Channel
         .fromPath(params.index, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    barcodes_ch = Channel.fromPath(params.barcodes, checkIfExists: true)
-    whitelist_ch = Channel.fromPath(params.whitelist, checkIfExists: true)
-    chr_order_ch = Channel.fromPath(params.chr_order, checkIfExists: true)
-    pairs_chr_order_ch = Channel.fromPath(params.pairs_chr_order, checkIfExists: true)
+    barcodes_ch = params.barcodes
+        ? Channel.fromPath(params.barcodes, checkIfExists: true).first()
+        : Channel.value([])
+    whitelist_ch = params.whitelist
+        ? Channel.fromPath(params.whitelist, checkIfExists: true).first()
+        : Channel.value([])
+    chr_order_ch = params.chr_order
+        ? Channel.fromPath(params.chr_order, checkIfExists: true).first()
+        : Channel.value([])
+    pairs_chr_order_ch = params.pairs_chr_order
+        ? Channel.fromPath(params.pairs_chr_order, checkIfExists: true).first()
+        : Channel.value([])
 
     CHROMAP_CHROMAP(reads_ch, fasta_ch.first(), index_ch.first(), barcodes_ch, whitelist_ch, chr_order_ch, pairs_chr_order_ch)
 }

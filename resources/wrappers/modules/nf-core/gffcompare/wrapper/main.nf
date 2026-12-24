@@ -17,13 +17,13 @@ workflow {
     gtfs_ch = Channel
         .fromPath(params.gtfs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     fai_ch = params.fai ? Channel.fromPath(params.fai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    reference_gtf_ch = Channel
-        .fromPath(params.reference_gtf, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    reference_gtf_ch = params.reference_gtf
+        ? Channel.fromPath(params.reference_gtf, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    GFFCOMPARE(gtfs_ch, fasta_ch.combine(fai_ch).first(), reference_gtf_ch.first())
+    GFFCOMPARE(gtfs_ch, fasta_ch.combine(fai_ch).first(), reference_gtf_ch)
 }

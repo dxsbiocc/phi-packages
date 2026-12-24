@@ -29,17 +29,17 @@ params:
   candidate_genes:
     kind: input
     type: path
-    required: true
+    required: false
     description: OPTIONAL - A file containing genes (either space-separated, tab-separated or line-break-separated)
   false_positive_snv:
     kind: input
     type: path
-    required: true
+    required: false
     description: OPTIONAL - A VCF file containing small variant candidates
   gene_transcripts:
     kind: input
     type: path
-    required: true
+    required: false
     description: OPTIONAL - A file containing the preferred gene transcripts to be used in priority during
       annotation (either space-separated or tab-separated)
   args:

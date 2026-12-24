@@ -24,7 +24,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: indexed reference FASTA file (recommended for reading CRAM files)
   args:
     kind: option

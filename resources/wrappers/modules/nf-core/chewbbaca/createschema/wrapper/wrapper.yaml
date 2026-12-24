@@ -13,12 +13,12 @@ params:
   prodigal_tf:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing the prodigal training file
   cds:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing the prodigal cds file
   args:
     kind: option

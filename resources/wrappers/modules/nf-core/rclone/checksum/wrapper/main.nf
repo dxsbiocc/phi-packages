@@ -17,7 +17,9 @@ workflow {
     sumfile_ch = Channel
         .fromPath(params.sumfile, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    rclone_config_ch = Channel.fromPath(params.rclone_config, checkIfExists: true)
+    rclone_config_ch = params.rclone_config
+        ? Channel.fromPath(params.rclone_config, checkIfExists: true).first()
+        : Channel.value([])
 
     RCLONE_CHECKSUM(sumfile_ch.map { t -> t + [params.hash] }.map { t -> t + [params.destination] }, rclone_config_ch)
 }

@@ -15,7 +15,9 @@ workflow {
     alignment_ch = Channel
         .fromPath(params.alignment, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    mxfile_ch = Channel.fromPath(params.mxfile, checkIfExists: true)
+    mxfile_ch = params.mxfile
+        ? Channel.fromPath(params.mxfile, checkIfExists: true).first()
+        : Channel.value([])
 
     HMMER_HMMBUILD(alignment_ch, mxfile_ch)
 }

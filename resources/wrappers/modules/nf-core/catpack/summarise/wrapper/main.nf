@@ -15,9 +15,9 @@ workflow {
     classification_ch = Channel
         .fromPath(params.classification, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    contigs_ch = Channel
-        .fromPath(params.contigs, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    contigs_ch = params.contigs
+        ? Channel.fromPath(params.contigs, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    CATPACK_SUMMARISE(classification_ch, contigs_ch.first())
+    CATPACK_SUMMARISE(classification_ch, contigs_ch)
 }

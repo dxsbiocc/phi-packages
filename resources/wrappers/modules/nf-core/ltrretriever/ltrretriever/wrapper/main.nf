@@ -18,10 +18,18 @@ workflow {
     genome_ch = Channel
         .fromPath(params.genome, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    harvest_ch = Channel.fromPath(params.harvest, checkIfExists: true)
-    finder_ch = Channel.fromPath(params.finder, checkIfExists: true)
-    mgescan_ch = Channel.fromPath(params.mgescan, checkIfExists: true)
-    non_tgca_ch = Channel.fromPath(params.non_tgca, checkIfExists: true)
+    harvest_ch = params.harvest
+        ? Channel.fromPath(params.harvest, checkIfExists: true).first()
+        : Channel.value([])
+    finder_ch = params.finder
+        ? Channel.fromPath(params.finder, checkIfExists: true).first()
+        : Channel.value([])
+    mgescan_ch = params.mgescan
+        ? Channel.fromPath(params.mgescan, checkIfExists: true).first()
+        : Channel.value([])
+    non_tgca_ch = params.non_tgca
+        ? Channel.fromPath(params.non_tgca, checkIfExists: true).first()
+        : Channel.value([])
 
     LTRRETRIEVER_LTRRETRIEVER(genome_ch, harvest_ch, finder_ch, mgescan_ch, non_tgca_ch)
 }

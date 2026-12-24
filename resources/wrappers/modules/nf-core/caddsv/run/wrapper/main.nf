@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.variants, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     annotations_dir_ch = Channel.fromPath(params.annotations_dir, checkIfExists: true)
-    config_ch = Channel.fromPath(params.config, checkIfExists: true)
+    config_ch = params.config
+        ? Channel.fromPath(params.config, checkIfExists: true).first()
+        : Channel.value([])
 
     CADDSV_RUN(variants_ch, annotations_dir_ch, config_ch)
 }

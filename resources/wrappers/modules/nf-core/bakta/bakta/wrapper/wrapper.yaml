@@ -18,22 +18,22 @@ params:
   proteins:
     kind: input
     type: path
-    required: true
+    required: false
     description: FASTA/GenBank file of trusted proteins to first annotate from (optional)
   prodigal_tf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Training file to use for Prodigal for CDS prediction(optional)
   regions:
     kind: input
     type: path
-    required: true
+    required: false
     description: GFF3 or GenBank file of pre-annotated regions (optional)
   hmms:
     kind: input
     type: path
-    required: true
+    required: false
     description: HMM database file for custom annotation (optional)
   args:
     kind: option

@@ -12,7 +12,7 @@ params:
   custom_adapters:
     kind: input
     type: path
-    required: true
+    required: false
     description: Text file containing custom adapters
   args:
     kind: option

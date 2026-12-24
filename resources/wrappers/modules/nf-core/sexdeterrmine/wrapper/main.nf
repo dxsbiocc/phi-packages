@@ -15,7 +15,9 @@ workflow {
     depth_ch = Channel
         .fromPath(params.depth, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    sample_list_file_ch = Channel.fromPath(params.sample_list_file, checkIfExists: true)
+    sample_list_file_ch = params.sample_list_file
+        ? Channel.fromPath(params.sample_list_file, checkIfExists: true).first()
+        : Channel.value([])
 
     SEXDETERRMINE(depth_ch, sample_list_file_ch)
 }

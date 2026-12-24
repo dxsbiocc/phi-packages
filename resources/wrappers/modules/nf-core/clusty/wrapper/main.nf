@@ -15,9 +15,9 @@ workflow {
     distances_ch = Channel
         .fromPath(params.distances, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    objects_ch = Channel
-        .fromPath(params.objects, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    objects_ch = params.objects
+        ? Channel.fromPath(params.objects, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    CLUSTY(distances_ch, objects_ch.first())
+    CLUSTY(distances_ch, objects_ch)
 }

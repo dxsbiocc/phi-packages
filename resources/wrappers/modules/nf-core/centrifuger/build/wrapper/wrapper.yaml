@@ -23,7 +23,7 @@ params:
   conversion_table:
     kind: input
     type: path
-    required: true
+    required: false
     description: 'Required: a tab-seperated file, mapping sequence IDs to taxonomy IDs.'
   args:
     kind: option

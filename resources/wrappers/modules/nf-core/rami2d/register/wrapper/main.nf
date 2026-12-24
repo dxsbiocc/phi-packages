@@ -22,9 +22,9 @@ workflow {
         .fromPath(params.fixed_img, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     moving_img_ch = params.moving_img ? Channel.fromPath(params.moving_img, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    markers_ch = Channel
-        .fromPath(params.markers, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    markers_ch = params.markers
+        ? Channel.fromPath(params.markers, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    RAMI2D_REGISTER(fixed_img_ch.combine(moving_img_ch), markers_ch.first(), params.ifix, params.imov, params.mpp_fix, params.mpp_mov, params.mpp_reg)
+    RAMI2D_REGISTER(fixed_img_ch.combine(moving_img_ch), markers_ch, params.ifix, params.imov, params.mpp_fix, params.mpp_mov, params.mpp_reg)
 }

@@ -18,7 +18,7 @@ params:
   blacklist:
     kind: input
     type: path
-    required: true
+    required: false
     description: OPTIONAL - A BED file containing blacklist regions (used mainly when the reference is
       small)
   args:

@@ -24,7 +24,7 @@ params:
   mature:
     kind: input
     type: path
-    required: true
+    required: false
     description: FASTA file containing known mature miRNAs of the species being analyzed.
   hairpin:
     kind: input

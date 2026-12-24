@@ -21,12 +21,12 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    intervals_ch = Channel
-        .fromPath(params.intervals, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    known_sites_ch = Channel
-        .fromPath(params.known_sites, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    intervals_ch = params.intervals
+        ? Channel.fromPath(params.intervals, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    known_sites_ch = params.known_sites
+        ? Channel.fromPath(params.known_sites, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    PARABRICKS_MINIMAP2(reads_ch, fasta_ch.first(), intervals_ch.first(), known_sites_ch.first(), params.output_fmt)
+    PARABRICKS_MINIMAP2(reads_ch, fasta_ch.first(), intervals_ch, known_sites_ch, params.output_fmt)
 }

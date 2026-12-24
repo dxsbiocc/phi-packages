@@ -20,8 +20,12 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     population_list_ch = params.population_list ? Channel.fromPath(params.population_list, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     annotation_ch = params.annotation ? Channel.fromPath(params.annotation, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    obo_ch = Channel.fromPath(params.obo, checkIfExists: true)
-    goslim_ch = Channel.fromPath(params.goslim, checkIfExists: true)
+    obo_ch = params.obo
+        ? Channel.fromPath(params.obo, checkIfExists: true).first()
+        : Channel.value([])
+    goslim_ch = params.goslim
+        ? Channel.fromPath(params.goslim, checkIfExists: true).first()
+        : Channel.value([])
 
     GOATOOLS_FINDENRICHMENT(study_list_ch.combine(population_list_ch).combine(annotation_ch), obo_ch, goslim_ch)
 }

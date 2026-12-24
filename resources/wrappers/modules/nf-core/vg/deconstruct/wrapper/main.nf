@@ -16,7 +16,9 @@ workflow {
     gfa_ch = Channel
         .fromPath(params.gfa, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    pb_ch = Channel.fromPath(params.pb, checkIfExists: true)
+    pb_ch = params.pb
+        ? Channel.fromPath(params.pb, checkIfExists: true).first()
+        : Channel.value([])
     gbwt_ch = params.gbwt ? Channel.fromPath(params.gbwt, checkIfExists: true).first() : Channel.value([])
 
     VG_DECONSTRUCT(gfa_ch, pb_ch, gbwt_ch)

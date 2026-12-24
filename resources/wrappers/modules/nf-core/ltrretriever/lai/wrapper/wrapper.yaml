@@ -22,7 +22,7 @@ params:
   monoploid_seqs:
     kind: input
     type: path
-    required: true
+    required: false
     description: This parameter is mainly for ployploid genomes.
   args:
     kind: option

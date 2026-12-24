@@ -19,7 +19,7 @@ params:
   model_dir:
     kind: input
     type: path
-    required: true
+    required: false
     description: Path to an alternative CRF (Conditional Random Fields) module to use
   args:
     kind: option

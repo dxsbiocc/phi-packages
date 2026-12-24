@@ -20,8 +20,12 @@ workflow {
         .fromPath("${params.fasta}/*", checkIfExists: true)
         .collect()
         .map { files -> [[id: 'input'], files] }
-    busco_lineages_path_ch = Channel.fromPath(params.busco_lineages_path, checkIfExists: true)
-    config_file_ch = Channel.fromPath(params.config_file, checkIfExists: true)
+    busco_lineages_path_ch = params.busco_lineages_path
+        ? Channel.fromPath(params.busco_lineages_path, checkIfExists: true).first()
+        : Channel.value([])
+    config_file_ch = params.config_file
+        ? Channel.fromPath(params.config_file, checkIfExists: true).first()
+        : Channel.value([])
 
     BUSCO_BUSCO(fasta_ch, params.mode, params.lineage, busco_lineages_path_ch, config_file_ch, params.clean_intermediates)
 }

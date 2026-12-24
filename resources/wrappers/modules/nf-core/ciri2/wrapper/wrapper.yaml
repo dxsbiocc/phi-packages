@@ -13,12 +13,12 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Fasta file for reference sequence
   annotation:
     kind: input
     type: path
-    required: true
+    required: false
     description: GTF or GFF3 annotation file
   ref_dir:
     kind: input

@@ -23,7 +23,7 @@ params:
   specieslist:
     kind: input
     type: path
-    required: true
+    required: false
     description: OPTIONAL text file with list of target reference headers
   args:
     kind: option

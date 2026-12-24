@@ -34,7 +34,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Reference genome
   msisensor_scan:
     kind: input

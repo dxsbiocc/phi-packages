@@ -16,7 +16,9 @@ params.outdir = "results"
 workflow {
     fasta_ch = params.fasta ? Channel.fromPath(params.fasta, checkIfExists: true).first() : Channel.value([])
     gtf_ch = params.gtf ? Channel.fromPath(params.gtf, checkIfExists: true).first() : Channel.value([])
-    seqs_ch = Channel.fromPath(params.seqs, checkIfExists: true)
+    seqs_ch = params.seqs
+        ? Channel.fromPath(params.seqs, checkIfExists: true).first()
+        : Channel.value([])
 
     CELLRANGER_MKVDJREF(fasta_ch, gtf_ch, seqs_ch, params.reference_name)
 }

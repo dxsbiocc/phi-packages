@@ -25,12 +25,12 @@ workflow {
     phenotype_file_ch = Channel
         .fromPath(params.phenotype_file, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    quant_covariates_file_ch = Channel
-        .fromPath(params.quant_covariates_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    cat_covariates_file_ch = Channel
-        .fromPath(params.cat_covariates_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    quant_covariates_file_ch = params.quant_covariates_file
+        ? Channel.fromPath(params.quant_covariates_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    cat_covariates_file_ch = params.cat_covariates_file
+        ? Channel.fromPath(params.cat_covariates_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    LDAK_KVIKSTEP1(bed_ch.combine(bim_ch).combine(fam_ch), phenotype_file_ch.map { t -> t + [params.is_binary] }.first(), quant_covariates_file_ch.first(), cat_covariates_file_ch.first())
+    LDAK_KVIKSTEP1(bed_ch.combine(bim_ch).combine(fam_ch), phenotype_file_ch.map { t -> t + [params.is_binary] }.first(), quant_covariates_file_ch, cat_covariates_file_ch)
 }

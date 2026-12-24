@@ -15,7 +15,9 @@ workflow {
     reads_ch = Channel
         .fromFilePairs(params.reads, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    adapterlist_ch = Channel.fromPath(params.adapterlist, checkIfExists: true)
+    adapterlist_ch = params.adapterlist
+        ? Channel.fromPath(params.adapterlist, checkIfExists: true).first()
+        : Channel.value([])
 
     ADAPTERREMOVAL(reads_ch, adapterlist_ch)
 }

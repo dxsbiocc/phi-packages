@@ -41,37 +41,37 @@ params:
   bam_aligned:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional pre-aligned and sorted reads mapped against contigs/bins.
   bam_unaligned:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional sorted unaligned reads from mapping against contigs/bins.
   contig2classification:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional TSV file with per-contig hit stats and assignment justification information
   bin2classification:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional TSV file with per-bin hit stats and assignment justification information
   unclassified2classification:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional TSV file with pre-made CAT_pack reads unmapped2classification.txt file information
   proteins:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional pre predicted-made proteins FASTA
   diamond_alignment:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional pre-made DIAMOND alignment table
   args:
     kind: option

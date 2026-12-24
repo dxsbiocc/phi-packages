@@ -25,9 +25,9 @@ workflow {
         .fromPath(params.bams, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     bais_ch = params.bais ? Channel.fromPath(params.bais, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    sample_csv_ch = Channel
-        .fromPath(params.sample_csv, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    sample_csv_ch = params.sample_csv
+        ? Channel.fromPath(params.sample_csv, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SAWFISH_JOINTCALL(sample_dirs_ch, fasta_ch.first(), bams_ch.combine(bais_ch).first(), sample_csv_ch.first())
+    SAWFISH_JOINTCALL(sample_dirs_ch, fasta_ch.first(), bams_ch.combine(bais_ch).first(), sample_csv_ch)
 }

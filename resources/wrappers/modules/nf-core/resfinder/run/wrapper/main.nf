@@ -23,8 +23,12 @@ workflow {
             groups[0]
         }
     fasta_ch = params.fasta ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    db_point_ch = Channel.fromPath(params.db_point, checkIfExists: true)
-    db_res_ch = Channel.fromPath(params.db_res, checkIfExists: true)
+    db_point_ch = params.db_point
+        ? Channel.fromPath(params.db_point, checkIfExists: true).first()
+        : Channel.value([])
+    db_res_ch = params.db_res
+        ? Channel.fromPath(params.db_res, checkIfExists: true).first()
+        : Channel.value([])
 
     RESFINDER_RUN(fastq_ch.combine(fasta_ch), db_point_ch, db_res_ch)
 }

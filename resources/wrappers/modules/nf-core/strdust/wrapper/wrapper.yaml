@@ -28,7 +28,7 @@ params:
   bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file containing STR regions to genotype (optional)
   args:
     kind: option

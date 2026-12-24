@@ -13,12 +13,12 @@ params:
   config:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional AuthentiCT configuration text file
   positions:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional text file with positions that sequences should overlap
   args:
     kind: option

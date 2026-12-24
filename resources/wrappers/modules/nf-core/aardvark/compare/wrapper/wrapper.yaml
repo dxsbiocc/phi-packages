@@ -43,7 +43,7 @@ params:
   stratification_beds:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional BED files corresponding to the regions defined in the stratification TSV
   args:
     kind: option

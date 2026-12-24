@@ -20,12 +20,12 @@ workflow {
     query_ch = Channel
         .fromPath(params.query, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    exclude_ch = Channel
-        .fromPath(params.exclude, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    skip_ch = Channel
-        .fromPath(params.skip, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    exclude_ch = params.exclude
+        ? Channel.fromPath(params.exclude, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    skip_ch = params.skip
+        ? Channel.fromPath(params.skip, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    RAGTAG_PATCH(target_ch, query_ch.first(), exclude_ch.first(), skip_ch.first())
+    RAGTAG_PATCH(target_ch, query_ch.first(), exclude_ch, skip_ch)
 }

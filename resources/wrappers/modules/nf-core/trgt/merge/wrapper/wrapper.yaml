@@ -20,7 +20,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: FASTA reference file (optional) Required if VCFs were generated with TRGT pre 1.0
   fai:
     kind: input

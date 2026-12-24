@@ -24,9 +24,9 @@ workflow {
     index_normal_ch = params.index_normal ? Channel.fromPath(params.index_normal, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     input_tumor_ch = params.input_tumor ? Channel.fromPath(params.input_tumor, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     index_tumor_ch = params.index_tumor ? Channel.fromPath(params.index_tumor, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    intervals_ch = Channel
-        .fromPath(params.intervals, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    intervals_ch = params.intervals
+        ? Channel.fromPath(params.intervals, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
@@ -37,5 +37,5 @@ workflow {
         .fromPath(params.gzi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    DEEPSOMATIC(input_normal_ch.combine(index_normal_ch).combine(input_tumor_ch).combine(index_tumor_ch), intervals_ch.first(), fasta_ch.first(), fai_ch.first(), gzi_ch.first())
+    DEEPSOMATIC(input_normal_ch.combine(index_normal_ch).combine(input_tumor_ch).combine(index_tumor_ch), intervals_ch, fasta_ch.first(), fai_ch.first(), gzi_ch.first())
 }

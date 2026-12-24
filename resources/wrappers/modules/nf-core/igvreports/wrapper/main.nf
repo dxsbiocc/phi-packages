@@ -20,9 +20,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     tracks_ch = params.tracks ? Channel.fromPath(params.tracks, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     tracks_indices_ch = params.tracks_indices ? Channel.fromPath(params.tracks_indices, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     fai_ch = params.fai ? Channel.fromPath(params.fai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
     IGVREPORTS(sites_ch.combine(tracks_ch).combine(tracks_indices_ch), fasta_ch.combine(fai_ch).first())

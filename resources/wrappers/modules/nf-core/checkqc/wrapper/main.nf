@@ -15,7 +15,9 @@ workflow {
     run_dir_ch = Channel
         .fromPath(params.run_dir, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    checkqc_config_ch = Channel.fromPath(params.checkqc_config, checkIfExists: true)
+    checkqc_config_ch = params.checkqc_config
+        ? Channel.fromPath(params.checkqc_config, checkIfExists: true).first()
+        : Channel.value([])
 
     CHECKQC(run_dir_ch, checkqc_config_ch)
 }

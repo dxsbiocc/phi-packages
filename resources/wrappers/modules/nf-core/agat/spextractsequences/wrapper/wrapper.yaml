@@ -18,7 +18,7 @@ params:
   config:
     kind: input
     type: path
-    required: true
+    required: false
     description: Input agat config file.
   args:
     kind: option

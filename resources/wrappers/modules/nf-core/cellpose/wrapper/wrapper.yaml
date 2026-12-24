@@ -12,7 +12,7 @@ params:
   model:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional custom cellpose model file.
   args:
     kind: option

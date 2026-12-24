@@ -17,7 +17,7 @@ params:
   sample_names_fn:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing the sample names
   args:
     kind: option

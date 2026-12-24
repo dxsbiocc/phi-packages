@@ -23,7 +23,7 @@ params:
   db_directory:
     kind: input
     type: path
-    required: true
+    required: false
     description: (optional) Directory of single copy gene database.
   args:
     kind: option

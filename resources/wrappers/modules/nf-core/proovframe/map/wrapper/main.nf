@@ -16,12 +16,12 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    faa_ch = Channel
-        .fromPath(params.faa, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    db_ch = Channel
-        .fromPath(params.db, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    faa_ch = params.faa
+        ? Channel.fromPath(params.faa, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    db_ch = params.db
+        ? Channel.fromPath(params.db, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    PROOVFRAME_MAP(fasta_ch, faa_ch.first(), db_ch.first())
+    PROOVFRAME_MAP(fasta_ch, faa_ch, db_ch)
 }

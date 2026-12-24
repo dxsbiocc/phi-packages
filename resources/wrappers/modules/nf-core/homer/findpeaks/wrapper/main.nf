@@ -15,7 +15,9 @@ workflow {
     tag_dir_ch = Channel
         .fromPath(params.tag_dir, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    uniqmap_ch = Channel.fromPath(params.uniqmap, checkIfExists: true)
+    uniqmap_ch = params.uniqmap
+        ? Channel.fromPath(params.uniqmap, checkIfExists: true).first()
+        : Channel.value([])
 
     HOMER_FINDPEAKS(tag_dir_ch, uniqmap_ch)
 }

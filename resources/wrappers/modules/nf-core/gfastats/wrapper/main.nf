@@ -21,18 +21,18 @@ workflow {
     assembly_ch = Channel
         .fromFilePairs(params.assembly, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    agpfile_ch = Channel
-        .fromPath(params.agpfile, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    include_bed_ch = Channel
-        .fromPath(params.include_bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    exclude_bed_ch = Channel
-        .fromPath(params.exclude_bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    instructions_ch = Channel
-        .fromPath(params.instructions, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    agpfile_ch = params.agpfile
+        ? Channel.fromPath(params.agpfile, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    include_bed_ch = params.include_bed
+        ? Channel.fromPath(params.include_bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    exclude_bed_ch = params.exclude_bed
+        ? Channel.fromPath(params.exclude_bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    instructions_ch = params.instructions
+        ? Channel.fromPath(params.instructions, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    GFASTATS(assembly_ch, params.out_fmt, params.genome_size, params.target, agpfile_ch.first(), include_bed_ch.first(), exclude_bed_ch.first(), instructions_ch.first())
+    GFASTATS(assembly_ch, params.out_fmt, params.genome_size, params.target, agpfile_ch, include_bed_ch, exclude_bed_ch, instructions_ch)
 }

@@ -18,7 +18,9 @@ workflow {
         .collect()
         .map { files -> [[id: 'input'], files] }
     taxonomy_ch = Channel.fromPath("${params.taxonomy}/*", checkIfExists: true).collect()
-    seq2taxid_ch = Channel.fromPath(params.seq2taxid, checkIfExists: true)
+    seq2taxid_ch = params.seq2taxid
+        ? Channel.fromPath(params.seq2taxid, checkIfExists: true).first()
+        : Channel.value([])
 
     METACACHE_BUILD(genome_files_ch, taxonomy_ch, seq2taxid_ch)
 }

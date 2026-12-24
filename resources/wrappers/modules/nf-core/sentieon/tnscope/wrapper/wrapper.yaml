@@ -35,7 +35,7 @@ params:
   dbsnp:
     kind: input
     type: path
-    required: true
+    required: false
     description: Single Nucleotide Polymorphism database (dbSNP) file
   dbsnp_tbi:
     kind: input
@@ -45,7 +45,7 @@ params:
   pon:
     kind: input
     type: path
-    required: true
+    required: false
     description: Single Nucleotide Polymorphism database (dbSNP) file
   pon_tbi:
     kind: input
@@ -55,7 +55,7 @@ params:
   cosmic:
     kind: input
     type: path
-    required: true
+    required: false
     description: Catalogue of Somatic Mutations in Cancer (COSMIC) VCF file.
   cosmic_tbi:
     kind: input

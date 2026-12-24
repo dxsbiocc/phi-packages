@@ -13,7 +13,7 @@ params:
   db_hmm:
     kind: input
     type: path
-    required: true
+    required: false
     description: The database HMM file used
   args:
     kind: option

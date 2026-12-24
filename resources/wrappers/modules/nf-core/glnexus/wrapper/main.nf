@@ -17,9 +17,9 @@ workflow {
         .fromPath(params.gvcfs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     custom_config_ch = params.custom_config ? Channel.fromPath(params.custom_config, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    bed_ch = Channel
-        .fromPath(params.bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    bed_ch = params.bed
+        ? Channel.fromPath(params.bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    GLNEXUS(gvcfs_ch.combine(custom_config_ch), bed_ch.first())
+    GLNEXUS(gvcfs_ch.combine(custom_config_ch), bed_ch)
 }

@@ -28,18 +28,42 @@ workflow {
         .fromPath(params.alignment, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     tree_ch = params.tree ? Channel.fromPath(params.tree, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    tree_te_ch = Channel.fromPath(params.tree_te, checkIfExists: true)
-    lmclust_ch = Channel.fromPath(params.lmclust, checkIfExists: true)
-    mdef_ch = Channel.fromPath(params.mdef, checkIfExists: true)
-    partitions_equal_ch = Channel.fromPath(params.partitions_equal, checkIfExists: true)
-    partitions_proportional_ch = Channel.fromPath(params.partitions_proportional, checkIfExists: true)
-    partitions_unlinked_ch = Channel.fromPath(params.partitions_unlinked, checkIfExists: true)
-    guide_tree_ch = Channel.fromPath(params.guide_tree, checkIfExists: true)
-    sitefreq_in_ch = Channel.fromPath(params.sitefreq_in, checkIfExists: true)
-    constraint_tree_ch = Channel.fromPath(params.constraint_tree, checkIfExists: true)
-    trees_z_ch = Channel.fromPath(params.trees_z, checkIfExists: true)
-    suptree_ch = Channel.fromPath(params.suptree, checkIfExists: true)
-    trees_rf_ch = Channel.fromPath(params.trees_rf, checkIfExists: true)
+    tree_te_ch = params.tree_te
+        ? Channel.fromPath(params.tree_te, checkIfExists: true).first()
+        : Channel.value([])
+    lmclust_ch = params.lmclust
+        ? Channel.fromPath(params.lmclust, checkIfExists: true).first()
+        : Channel.value([])
+    mdef_ch = params.mdef
+        ? Channel.fromPath(params.mdef, checkIfExists: true).first()
+        : Channel.value([])
+    partitions_equal_ch = params.partitions_equal
+        ? Channel.fromPath(params.partitions_equal, checkIfExists: true).first()
+        : Channel.value([])
+    partitions_proportional_ch = params.partitions_proportional
+        ? Channel.fromPath(params.partitions_proportional, checkIfExists: true).first()
+        : Channel.value([])
+    partitions_unlinked_ch = params.partitions_unlinked
+        ? Channel.fromPath(params.partitions_unlinked, checkIfExists: true).first()
+        : Channel.value([])
+    guide_tree_ch = params.guide_tree
+        ? Channel.fromPath(params.guide_tree, checkIfExists: true).first()
+        : Channel.value([])
+    sitefreq_in_ch = params.sitefreq_in
+        ? Channel.fromPath(params.sitefreq_in, checkIfExists: true).first()
+        : Channel.value([])
+    constraint_tree_ch = params.constraint_tree
+        ? Channel.fromPath(params.constraint_tree, checkIfExists: true).first()
+        : Channel.value([])
+    trees_z_ch = params.trees_z
+        ? Channel.fromPath(params.trees_z, checkIfExists: true).first()
+        : Channel.value([])
+    suptree_ch = params.suptree
+        ? Channel.fromPath(params.suptree, checkIfExists: true).first()
+        : Channel.value([])
+    trees_rf_ch = params.trees_rf
+        ? Channel.fromPath(params.trees_rf, checkIfExists: true).first()
+        : Channel.value([])
 
     IQTREE(alignment_ch.combine(tree_ch), tree_te_ch, lmclust_ch, mdef_ch, partitions_equal_ch, partitions_proportional_ch, partitions_unlinked_ch, guide_tree_ch, sitefreq_in_ch, constraint_tree_ch, trees_z_ch, suptree_ch, trees_rf_ch)
 }

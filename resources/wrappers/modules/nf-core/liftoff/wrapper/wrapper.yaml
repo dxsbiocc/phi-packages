@@ -19,7 +19,7 @@ params:
   ref_annotation:
     kind: input
     type: path
-    required: true
+    required: false
     description: Reference assembly annotations in gtf or gff3 format
   ref_db:
     kind: input

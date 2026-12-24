@@ -18,9 +18,9 @@ workflow {
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     full_table_ch = params.full_table ? Channel.fromPath(params.full_table, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    blob_dir_ch = Channel
-        .fromPath(params.blob_dir, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    blob_dir_ch = params.blob_dir
+        ? Channel.fromPath(params.blob_dir, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    BLOBTK_SNAIL(fasta_ch.combine(full_table_ch), blob_dir_ch.first(), params.format)
+    BLOBTK_SNAIL(fasta_ch.combine(full_table_ch), blob_dir_ch, params.format)
 }

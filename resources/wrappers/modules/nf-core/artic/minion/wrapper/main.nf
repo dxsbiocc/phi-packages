@@ -19,14 +19,16 @@ workflow {
     fastq_ch = Channel
         .fromFilePairs(params.fastq, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    model_dir_ch = Channel
-        .fromPath(params.model_dir, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    model_dir_ch = params.model_dir
+        ? Channel.fromPath(params.model_dir, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     bed_ch = params.bed ? Channel.fromPath(params.bed, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    hdf5_plugin_path_ch = Channel.fromPath(params.hdf5_plugin_path, checkIfExists: true)
+    hdf5_plugin_path_ch = params.hdf5_plugin_path
+        ? Channel.fromPath(params.hdf5_plugin_path, checkIfExists: true).first()
+        : Channel.value([])
 
     ARTIC_MINION(fastq_ch, model_dir_ch.map { t -> t + [params.model] }.first(), fasta_ch.combine(bed_ch).first(), hdf5_plugin_path_ch)
 }

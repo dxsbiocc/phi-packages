@@ -18,7 +18,7 @@ params:
   auxiliary_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional tab-delimited auxiliary file specifying which sites to keep or trim.
   args:
     kind: option

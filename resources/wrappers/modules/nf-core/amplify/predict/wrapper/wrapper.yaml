@@ -12,7 +12,7 @@ params:
   model_dir:
     kind: input
     type: path
-    required: true
+    required: false
     description: Directory of where models are stored (optional)
   args:
     kind: option

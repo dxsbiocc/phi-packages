@@ -17,7 +17,7 @@ params:
   repeat_order:
     kind: input
     type: path
-    required: true
+    required: false
     description: spa types and order of repeats (Optional)
   args:
     kind: option

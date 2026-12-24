@@ -18,7 +18,7 @@ params:
   seqs:
     kind: input
     type: path
-    required: true
+    required: false
     description: Reference genome FASTA file from the 10X Genomics fetch-imgt workflow (optional)
   reference_name:
     kind: option

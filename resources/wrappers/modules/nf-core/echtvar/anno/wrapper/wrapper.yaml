@@ -13,7 +13,7 @@ params:
   annotation_files:
     kind: input
     type: path
-    required: true
+    required: false
     description: List of echtvar annotation files to be used for annotation
   output_suffix:
     kind: option

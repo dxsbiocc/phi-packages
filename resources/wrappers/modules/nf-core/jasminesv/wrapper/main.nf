@@ -29,7 +29,9 @@ workflow {
     fasta_fai_ch = Channel
         .fromPath(params.fasta_fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    chr_norm_ch = Channel.fromPath(params.chr_norm, checkIfExists: true)
+    chr_norm_ch = params.chr_norm
+        ? Channel.fromPath(params.chr_norm, checkIfExists: true).first()
+        : Channel.value([])
 
     JASMINESV(vcfs_ch.combine(bams_ch).combine(bais_ch).combine(sample_dists_ch), fasta_ch.first(), fasta_fai_ch.first(), chr_norm_ch)
 }

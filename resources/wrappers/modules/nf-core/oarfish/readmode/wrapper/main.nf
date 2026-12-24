@@ -20,9 +20,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    novel_ch = Channel
-        .fromPath(params.novel, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    novel_ch = params.novel
+        ? Channel.fromPath(params.novel, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    OARFISH_READMODE(reads_ch.map { t -> t + [params.seq_tech] }, fasta_ch.first(), novel_ch.first())
+    OARFISH_READMODE(reads_ch.map { t -> t + [params.seq_tech] }, fasta_ch.first(), novel_ch)
 }

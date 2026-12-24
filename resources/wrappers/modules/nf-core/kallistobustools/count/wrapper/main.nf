@@ -24,8 +24,12 @@ workflow {
         .fromPath(params.index, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     t2g_ch = Channel.fromPath(params.t2g, checkIfExists: true)
-    t1c_ch = Channel.fromPath(params.t1c, checkIfExists: true)
-    t2c_ch = Channel.fromPath(params.t2c, checkIfExists: true)
+    t1c_ch = params.t1c
+        ? Channel.fromPath(params.t1c, checkIfExists: true).first()
+        : Channel.value([])
+    t2c_ch = params.t2c
+        ? Channel.fromPath(params.t2c, checkIfExists: true).first()
+        : Channel.value([])
 
     KALLISTOBUSTOOLS_COUNT(reads_ch, index_ch.first(), t2g_ch, t1c_ch, t2c_ch, params.technology, params.workflow_mode)
 }

@@ -25,28 +25,28 @@ params:
   bedpe:
     kind: input
     type: path
-    required: true
+    required: false
     description: Structural annotation mappings in BEDPE format
   markers:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing path to markers
   tracks:
     kind: input
     type: path
-    required: true
+    required: false
     description: File listing paths and details for all tracks to be plotted
   chrord:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing reference (first genome) chromosome IDs in the order in which they are
       to be plotted.
   chrname:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing reference (first genome) chromosome names to be used in the plot.
   args:
     kind: option

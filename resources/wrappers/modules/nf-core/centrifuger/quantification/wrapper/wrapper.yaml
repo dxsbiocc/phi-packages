@@ -13,22 +13,22 @@ params:
   db:
     kind: input
     type: path
-    required: true
+    required: false
     description: Path to directory containing Centrifuger database files (that end in `.cfr`).
   taxonomy_nodes:
     kind: input
     type: path
-    required: true
+    required: false
     description: File describing parent-child relationships of a taxonomic tree in NCBI nodes.dmp format
   taxonomy_names:
     kind: input
     type: path
-    required: true
+    required: false
     description: File describing individual members of a taxonomic tree in NCBI names.dmp format
   size_table:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional - Table of contig (or genome) sizes.
   args:
     kind: option

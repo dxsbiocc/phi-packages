@@ -15,7 +15,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    lib_ch = Channel.fromPath(params.lib, checkIfExists: true)
+    lib_ch = params.lib
+        ? Channel.fromPath(params.lib, checkIfExists: true).first()
+        : Channel.value([])
 
     REPEATMASKER_REPEATMASKER(fasta_ch, lib_ch)
 }

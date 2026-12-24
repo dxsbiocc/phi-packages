@@ -18,12 +18,12 @@ params:
   ar53_metadata:
     kind: input
     type: path
-    required: true
+    required: false
     description: GTDB ar53 metadata file (from https://data.ace.uq.edu.au/public/gtdb/data/releases/latest/)
   bac120_metadata:
     kind: input
     type: path
-    required: true
+    required: false
     description: GTDB bac120 metadata file (from https://data.ace.uq.edu.au/public/gtdb/data/releases/latest/)
   args:
     kind: option

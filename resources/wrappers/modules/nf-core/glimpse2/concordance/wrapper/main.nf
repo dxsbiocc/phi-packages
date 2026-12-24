@@ -33,9 +33,9 @@ workflow {
     freq_ch = params.freq ? Channel.fromPath(params.freq, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     freq_index_ch = params.freq_index ? Channel.fromPath(params.freq_index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     samples_ch = params.samples ? Channel.fromPath(params.samples, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    groups_ch = Channel
-        .fromPath(params.groups, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    groups_ch = params.groups
+        ? Channel.fromPath(params.groups, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
     GLIMPSE2_CONCORDANCE(estimate_ch.combine(estimate_index_ch).combine(truth_ch).combine(truth_index_ch).combine(freq_ch).combine(freq_index_ch).combine(samples_ch).map { t -> t + [params.region] }, groups_ch.map { t -> t + [params.bins] }.map { t -> t + [params.ac_bins] }.map { t -> t + [params.allele_counts] }.map { t -> t + [params.min_val_gl] }.map { t -> t + [params.min_val_dp] }.first())
 }

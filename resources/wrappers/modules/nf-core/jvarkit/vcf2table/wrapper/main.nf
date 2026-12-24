@@ -19,9 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     tbi_ch = params.tbi ? Channel.fromPath(params.tbi, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     regions_file_ch = params.regions_file ? Channel.fromPath(params.regions_file, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    pedigree_ch = Channel
-        .fromPath(params.pedigree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    pedigree_ch = params.pedigree
+        ? Channel.fromPath(params.pedigree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    JVARKIT_VCF2TABLE(vcf_ch.combine(tbi_ch).combine(regions_file_ch), pedigree_ch.first())
+    JVARKIT_VCF2TABLE(vcf_ch.combine(tbi_ch).combine(regions_file_ch), pedigree_ch)
 }

@@ -33,7 +33,7 @@ params:
   dbsnp:
     kind: input
     type: path
-    required: true
+    required: false
     description: dbSNP VCF file
   dbsnp_tbi:
     kind: input

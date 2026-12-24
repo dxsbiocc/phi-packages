@@ -17,8 +17,12 @@ workflow {
         .fromPath("${params.fasta}/*", checkIfExists: true)
         .collect()
         .map { files -> [[id: 'input'], files] }
-    prodigal_tf_ch = Channel.fromPath(params.prodigal_tf, checkIfExists: true)
-    cds_ch = Channel.fromPath(params.cds, checkIfExists: true)
+    prodigal_tf_ch = params.prodigal_tf
+        ? Channel.fromPath(params.prodigal_tf, checkIfExists: true).first()
+        : Channel.value([])
+    cds_ch = params.cds
+        ? Channel.fromPath(params.cds, checkIfExists: true).first()
+        : Channel.value([])
 
     CHEWBBACA_CREATESCHEMA(fasta_ch, prodigal_tf_ch, cds_ch)
 }

@@ -23,7 +23,7 @@ params:
   tree:
     kind: input
     type: path
-    required: true
+    required: false
     description: Guide tree used for the visualization .
   args:
     kind: option

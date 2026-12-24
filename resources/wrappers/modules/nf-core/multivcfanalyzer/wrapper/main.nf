@@ -26,15 +26,15 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    snpeff_results_ch = Channel
-        .fromPath(params.snpeff_results, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    gff_ch = Channel
-        .fromPath(params.gff, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    gff_exclude_ch = Channel
-        .fromPath(params.gff_exclude, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    snpeff_results_ch = params.snpeff_results
+        ? Channel.fromPath(params.snpeff_results, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    gff_ch = params.gff
+        ? Channel.fromPath(params.gff, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    gff_exclude_ch = params.gff_exclude
+        ? Channel.fromPath(params.gff_exclude, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    MULTIVCFANALYZER(vcfs_ch, fasta_ch.first(), snpeff_results_ch.first(), gff_ch.first(), params.allele_freqs, params.genotype_quality, params.coverage, params.homozygous_freq, params.heterozygous_freq, gff_exclude_ch.first())
+    MULTIVCFANALYZER(vcfs_ch, fasta_ch.first(), snpeff_results_ch, gff_ch, params.allele_freqs, params.genotype_quality, params.coverage, params.homozygous_freq, params.heterozygous_freq, gff_exclude_ch)
 }

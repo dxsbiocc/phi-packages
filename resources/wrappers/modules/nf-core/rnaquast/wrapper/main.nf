@@ -16,12 +16,12 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    reference_ch = Channel
-        .fromPath(params.reference, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    gtf_ch = Channel
-        .fromPath(params.gtf, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    reference_ch = params.reference
+        ? Channel.fromPath(params.reference, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    gtf_ch = params.gtf
+        ? Channel.fromPath(params.gtf, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    RNAQUAST(fasta_ch, reference_ch.first(), gtf_ch.first())
+    RNAQUAST(fasta_ch, reference_ch, gtf_ch)
 }

@@ -28,12 +28,12 @@ params:
   mathaptab:
     kind: input
     type: path
-    required: true
+    required: false
     description: trio maternal histogram ktab files from the program FastK (option -t)
   pathaptab:
     kind: input
     type: path
-    required: true
+    required: false
     description: trio paternal histogram ktab files from the program FastK (option -t)
   args:
     kind: option

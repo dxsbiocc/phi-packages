@@ -35,8 +35,12 @@ workflow {
         .fromPath(params.ref, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     ref_index_ch = params.ref_index ? Channel.fromPath(params.ref_index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    contigs_ch = Channel.fromPath(params.contigs, checkIfExists: true)
-    blacklist_ch = Channel.fromPath(params.blacklist, checkIfExists: true)
+    contigs_ch = params.contigs
+        ? Channel.fromPath(params.contigs, checkIfExists: true).first()
+        : Channel.value([])
+    blacklist_ch = params.blacklist
+        ? Channel.fromPath(params.blacklist, checkIfExists: true).first()
+        : Channel.value([])
 
     SAVANA_CNA(tumour_ch.combine(tumour_index_ch).combine(normal_ch).combine(normal_index_ch).combine(snp_vcf_ch).combine(allele_counts_het_snps_ch).combine(breakpoints_ch), ref_ch.combine(ref_index_ch).first(), contigs_ch, blacklist_ch, params.g1000_vcf)
 }

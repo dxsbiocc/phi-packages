@@ -28,7 +28,7 @@ params:
   mapping_bias:
     kind: input
     type: path
-    required: true
+    required: false
     description: Mapping bias file generated with normal panel
   genome:
     kind: option

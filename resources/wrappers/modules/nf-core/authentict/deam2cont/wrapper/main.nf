@@ -16,12 +16,12 @@ workflow {
     bam_ch = Channel
         .fromPath(params.bam, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    config_ch = Channel
-        .fromPath(params.config, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    positions_ch = Channel
-        .fromPath(params.positions, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    config_ch = params.config
+        ? Channel.fromPath(params.config, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    positions_ch = params.positions
+        ? Channel.fromPath(params.positions, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    AUTHENTICT_DEAM2CONT(bam_ch, config_ch.first(), positions_ch.first())
+    AUTHENTICT_DEAM2CONT(bam_ch, config_ch, positions_ch)
 }

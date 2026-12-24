@@ -13,7 +13,7 @@ params:
   checkqc_config:
     kind: input
     type: path
-    required: true
+    required: false
     description: CheckQC configuration file
   args:
     kind: option

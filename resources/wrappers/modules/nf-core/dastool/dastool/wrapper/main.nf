@@ -19,7 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     bins_ch = Channel.fromPath(params.bins, checkIfExists: true).collect().map { [it] }
     proteins_ch = params.proteins ? Channel.fromPath(params.proteins, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    db_directory_ch = Channel.fromPath(params.db_directory, checkIfExists: true)
+    db_directory_ch = params.db_directory
+        ? Channel.fromPath(params.db_directory, checkIfExists: true).first()
+        : Channel.value([])
 
     DASTOOL_DASTOOL(contigs_ch.combine(bins_ch).combine(proteins_ch), db_directory_ch)
 }

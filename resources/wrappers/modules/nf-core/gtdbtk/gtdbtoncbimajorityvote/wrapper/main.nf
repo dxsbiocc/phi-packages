@@ -17,12 +17,12 @@ workflow {
     gtdbtk_outdir_ch = Channel
         .fromPath(params.gtdbtk_outdir, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    ar53_metadata_ch = Channel
-        .fromPath(params.ar53_metadata, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    bac120_metadata_ch = Channel
-        .fromPath(params.bac120_metadata, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    ar53_metadata_ch = params.ar53_metadata
+        ? Channel.fromPath(params.ar53_metadata, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    bac120_metadata_ch = params.bac120_metadata
+        ? Channel.fromPath(params.bac120_metadata, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    GTDBTK_GTDBTONCBIMAJORITYVOTE(gtdbtk_outdir_ch.map { t -> t + [params.gtdbtk_prefix] }, ar53_metadata_ch.first(), bac120_metadata_ch.first())
+    GTDBTK_GTDBTONCBIMAJORITYVOTE(gtdbtk_outdir_ch.map { t -> t + [params.gtdbtk_prefix] }, ar53_metadata_ch, bac120_metadata_ch)
 }

@@ -18,15 +18,15 @@ workflow {
     vcf_ch = Channel
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    vcf_indels_ch = Channel
-        .fromPath(params.vcf_indels, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    vcf_indels_ch = params.vcf_indels
+        ? Channel.fromPath(params.vcf_indels, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     reference_ch = Channel
         .fromPath(params.reference, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    fai_ch = Channel
-        .fromPath(params.fai, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fai_ch = params.fai
+        ? Channel.fromPath(params.fai, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    TOPAS_GENCONS(vcf_ch, vcf_indels_ch.first(), reference_ch.first(), fai_ch.first(), params.vcf_output)
+    TOPAS_GENCONS(vcf_ch, vcf_indels_ch, reference_ch.first(), fai_ch, params.vcf_output)
 }

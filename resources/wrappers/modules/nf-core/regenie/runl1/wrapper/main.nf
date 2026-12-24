@@ -32,9 +32,9 @@ workflow {
     pheno_ch = Channel
         .fromPath(params.pheno, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    covar_ch = Channel
-        .fromPath(params.covar, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    covar_ch = params.covar
+        ? Channel.fromPath(params.covar, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    REGENIE_RUNL1(plink_genotype_file_ch.combine(plink_variant_file_ch).combine(plink_sample_file_ch), master_ch.combine(snplists_ch).combine(l0_predictions_ch).first(), pheno_ch.first(), covar_ch.first(), params.bsize)
+    REGENIE_RUNL1(plink_genotype_file_ch.combine(plink_variant_file_ch).combine(plink_sample_file_ch), master_ch.combine(snplists_ch).combine(l0_predictions_ch).first(), pheno_ch.first(), covar_ch, params.bsize)
 }

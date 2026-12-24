@@ -19,7 +19,9 @@ workflow {
     fwd_oriented_probes_ch = Channel
         .fromPath(params.fwd_oriented_probes, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    gene_synonyms_ch = Channel.fromPath(params.gene_synonyms, checkIfExists: true)
+    gene_synonyms_ch = params.gene_synonyms
+        ? Channel.fromPath(params.gene_synonyms, checkIfExists: true).first()
+        : Channel.value([])
 
     OPT_STAT(probe_targets_ch, fwd_oriented_probes_ch.first(), gene_synonyms_ch)
 }

@@ -18,7 +18,9 @@ workflow {
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     tbi_ch = params.tbi ? Channel.fromPath(params.tbi, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    cache_ch = Channel.fromPath(params.cache, checkIfExists: true)
+    cache_ch = params.cache
+        ? Channel.fromPath(params.cache, checkIfExists: true).first()
+        : Channel.value([])
 
     CIVICPY_ANNOTATE(vcf_ch.combine(tbi_ch), params.annotation_genome_version, cache_ch)
 }

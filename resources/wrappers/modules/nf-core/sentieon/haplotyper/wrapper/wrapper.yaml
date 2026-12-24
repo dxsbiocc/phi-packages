@@ -38,7 +38,7 @@ params:
   dbsnp:
     kind: input
     type: path
-    required: true
+    required: false
     description: VCF file containing known sites (optional)
   dbsnp_tbi:
     kind: input

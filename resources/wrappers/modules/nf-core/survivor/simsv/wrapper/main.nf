@@ -20,9 +20,9 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    parameters_ch = Channel
-        .fromPath(params.parameters, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    parameters_ch = params.parameters
+        ? Channel.fromPath(params.parameters, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SURVIVOR_SIMSV(fasta_ch, fai_ch.first(), parameters_ch.first(), params.snp_mutation_frequency, params.sim_reads)
+    SURVIVOR_SIMSV(fasta_ch, fai_ch.first(), parameters_ch, params.snp_mutation_frequency, params.sim_reads)
 }

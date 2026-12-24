@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.input, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     hmm_ch = params.hmm ? Channel.fromPath(params.hmm, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    model_dir_ch = Channel.fromPath(params.model_dir, checkIfExists: true)
+    model_dir_ch = params.model_dir
+        ? Channel.fromPath(params.model_dir, checkIfExists: true).first()
+        : Channel.value([])
 
     GECCO_RUN(input_ch.combine(hmm_ch), model_dir_ch)
 }

@@ -13,12 +13,12 @@ params:
   patktab:
     kind: input
     type: path
-    required: true
+    required: false
     description: paternal ktab files from the program FastK
   childktab:
     kind: input
     type: path
-    required: true
+    required: false
     description: child ktab files from the program FastK
   args:
     kind: option

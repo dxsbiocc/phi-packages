@@ -17,12 +17,12 @@ workflow {
     reads_ch = Channel
         .fromPath(params.reads, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     index_ch = Channel
         .fromPath(params.index, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    STROBEALIGN(reads_ch, fasta_ch.first(), index_ch.first(), params.sort_bam)
+    STROBEALIGN(reads_ch, fasta_ch, index_ch.first(), params.sort_bam)
 }

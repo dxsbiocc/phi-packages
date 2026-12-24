@@ -24,12 +24,12 @@ workflow {
     phenotype_file_ch = Channel
         .fromPath(params.phenotype_file, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    quant_covariates_file_ch = Channel
-        .fromPath(params.quant_covariates_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    cat_covariates_file_ch = Channel
-        .fromPath(params.cat_covariates_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    quant_covariates_file_ch = params.quant_covariates_file
+        ? Channel.fromPath(params.quant_covariates_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    cat_covariates_file_ch = params.cat_covariates_file
+        ? Channel.fromPath(params.cat_covariates_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    GCTA_BIVARIATEREMLLDMS(mgrm_file_ch.combine(grm_files_ch), phenotype_file_ch.map { t -> t + [params.phenotype_col1] }.map { t -> t + [params.phenotype_col2] }.first(), quant_covariates_file_ch.first(), cat_covariates_file_ch.first())
+    GCTA_BIVARIATEREMLLDMS(mgrm_file_ch.combine(grm_files_ch), phenotype_file_ch.map { t -> t + [params.phenotype_col1] }.map { t -> t + [params.phenotype_col2] }.first(), quant_covariates_file_ch, cat_covariates_file_ch)
 }

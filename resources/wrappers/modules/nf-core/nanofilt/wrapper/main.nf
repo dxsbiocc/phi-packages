@@ -15,7 +15,9 @@ workflow {
     reads_ch = Channel
         .fromFilePairs(params.reads, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    summary_file_ch = Channel.fromPath(params.summary_file, checkIfExists: true)
+    summary_file_ch = params.summary_file
+        ? Channel.fromPath(params.summary_file, checkIfExists: true).first()
+        : Channel.value([])
 
     NANOFILT(reads_ch, summary_file_ch)
 }

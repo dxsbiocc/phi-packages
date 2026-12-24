@@ -25,15 +25,15 @@ workflow {
     annotations_ch = Channel
         .fromPath(params.annotations, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    candidate_genes_ch = Channel
-        .fromPath(params.candidate_genes, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    false_positive_snv_ch = Channel
-        .fromPath(params.false_positive_snv, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    gene_transcripts_ch = Channel
-        .fromPath(params.gene_transcripts, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    candidate_genes_ch = params.candidate_genes
+        ? Channel.fromPath(params.candidate_genes, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    false_positive_snv_ch = params.false_positive_snv
+        ? Channel.fromPath(params.false_positive_snv, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    gene_transcripts_ch = params.gene_transcripts
+        ? Channel.fromPath(params.gene_transcripts, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    ANNOTSV_ANNOTSV(sv_vcf_ch.combine(sv_vcf_index_ch).combine(candidate_small_variants_ch), annotations_ch.first(), candidate_genes_ch.first(), false_positive_snv_ch.first(), gene_transcripts_ch.first())
+    ANNOTSV_ANNOTSV(sv_vcf_ch.combine(sv_vcf_index_ch).combine(candidate_small_variants_ch), annotations_ch.first(), candidate_genes_ch, false_positive_snv_ch, gene_transcripts_ch)
 }

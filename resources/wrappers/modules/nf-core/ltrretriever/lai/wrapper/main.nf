@@ -19,7 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     pass_list_ch = Channel.fromPath(params.pass_list, checkIfExists: true)
     annotation_out_ch = Channel.fromPath(params.annotation_out, checkIfExists: true)
-    monoploid_seqs_ch = Channel.fromPath(params.monoploid_seqs, checkIfExists: true)
+    monoploid_seqs_ch = params.monoploid_seqs
+        ? Channel.fromPath(params.monoploid_seqs, checkIfExists: true).first()
+        : Channel.value([])
 
     LTRRETRIEVER_LAI(fasta_ch, pass_list_ch, annotation_out_ch, monoploid_seqs_ch)
 }

@@ -25,9 +25,9 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    intervals_list_ch = Channel
-        .fromPath(params.intervals_list, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    intervals_list_ch = params.intervals_list
+        ? Channel.fromPath(params.intervals_list, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SENTIEON_WGSMETRICS(bam_ch.combine(bai_ch), fasta_ch.first(), fai_ch.first(), intervals_list_ch.first())
+    SENTIEON_WGSMETRICS(bam_ch.combine(bai_ch), fasta_ch.first(), fai_ch.first(), intervals_list_ch)
 }

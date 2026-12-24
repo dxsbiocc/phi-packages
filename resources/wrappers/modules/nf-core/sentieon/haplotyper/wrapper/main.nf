@@ -32,12 +32,12 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    dbsnp_ch = Channel
-        .fromPath(params.dbsnp, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    dbsnp_ch = params.dbsnp
+        ? Channel.fromPath(params.dbsnp, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     dbsnp_tbi_ch = Channel
         .fromPath(params.dbsnp_tbi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    SENTIEON_HAPLOTYPER(input_ch.combine(input_index_ch).combine(intervals_ch).combine(recal_table_ch), fasta_ch.first(), fai_ch.first(), dbsnp_ch.first(), dbsnp_tbi_ch.first(), params.emit_vcf, params.emit_gvcf)
+    SENTIEON_HAPLOTYPER(input_ch.combine(input_index_ch).combine(intervals_ch).combine(recal_table_ch), fasta_ch.first(), fai_ch.first(), dbsnp_ch, dbsnp_tbi_ch.first(), params.emit_vcf, params.emit_gvcf)
 }

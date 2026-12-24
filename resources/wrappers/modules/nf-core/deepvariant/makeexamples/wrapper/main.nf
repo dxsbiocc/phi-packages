@@ -32,9 +32,9 @@ workflow {
     gzi_ch = Channel
         .fromPath(params.gzi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    par_bed_ch = Channel
-        .fromPath(params.par_bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    par_bed_ch = params.par_bed
+        ? Channel.fromPath(params.par_bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    DEEPVARIANT_MAKEEXAMPLES(input_ch.combine(index_ch).combine(intervals_ch), fasta_ch.first(), fai_ch.first(), gzi_ch.first(), par_bed_ch.first(), params.with_phasing)
+    DEEPVARIANT_MAKEEXAMPLES(input_ch.combine(index_ch).combine(intervals_ch), fasta_ch.first(), fai_ch.first(), gzi_ch.first(), par_bed_ch, params.with_phasing)
 }

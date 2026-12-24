@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.bams, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     profiles_ch = params.profiles ? Channel.fromPath(params.profiles, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    stb_file_ch = Channel.fromPath(params.stb_file, checkIfExists: true)
+    stb_file_ch = params.stb_file
+        ? Channel.fromPath(params.stb_file, checkIfExists: true).first()
+        : Channel.value([])
 
     INSTRAIN_COMPARE(bams_ch.combine(profiles_ch), stb_file_ch)
 }

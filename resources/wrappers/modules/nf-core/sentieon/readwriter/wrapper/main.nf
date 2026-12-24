@@ -18,12 +18,12 @@ workflow {
         .fromPath(params.input, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     index_ch = params.index ? Channel.fromPath(params.index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    SENTIEON_READWRITER(input_ch.combine(index_ch), fasta_ch.first(), fai_ch.first())
+    SENTIEON_READWRITER(input_ch.combine(index_ch), fasta_ch, fai_ch.first())
 }

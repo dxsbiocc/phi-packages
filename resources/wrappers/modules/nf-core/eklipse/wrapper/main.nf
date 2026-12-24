@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.bam, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     bai_ch = params.bai ? Channel.fromPath(params.bai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    ref_gb_ch = Channel.fromPath(params.ref_gb, checkIfExists: true)
+    ref_gb_ch = params.ref_gb
+        ? Channel.fromPath(params.ref_gb, checkIfExists: true).first()
+        : Channel.value([])
 
     EKLIPSE(bam_ch.combine(bai_ch), ref_gb_ch)
 }

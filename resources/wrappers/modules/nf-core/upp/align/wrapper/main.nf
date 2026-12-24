@@ -18,9 +18,9 @@ workflow {
         .fromPath(params.fasta_unaligned, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     fasta_aligned_ch = params.fasta_aligned ? Channel.fromPath(params.fasta_aligned, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    tree_ch = Channel
-        .fromPath(params.tree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    UPP_ALIGN(fasta_unaligned_ch.combine(fasta_aligned_ch), tree_ch.first(), params.compress)
+    UPP_ALIGN(fasta_unaligned_ch.combine(fasta_aligned_ch), tree_ch, params.compress)
 }

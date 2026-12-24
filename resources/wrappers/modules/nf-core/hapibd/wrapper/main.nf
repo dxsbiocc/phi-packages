@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     map_ch = Channel.fromPath(params.map, checkIfExists: true)
-    exclude_ch = Channel.fromPath(params.exclude, checkIfExists: true)
+    exclude_ch = params.exclude
+        ? Channel.fromPath(params.exclude, checkIfExists: true).first()
+        : Channel.value([])
 
     HAPIBD(vcf_ch, map_ch, exclude_ch)
 }

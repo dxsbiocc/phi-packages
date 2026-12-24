@@ -28,7 +28,7 @@ params:
   sample_csv:
     kind: input
     type: path
-    required: true
+    required: false
     description: CSV file listing sample sawfish discover output and the sample bam file used with sawfish
       discover
   args:

@@ -19,7 +19,7 @@ params:
   unimod:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional UniMod XML file used to annotate modifications.
   args:
     kind: option

@@ -23,7 +23,7 @@ params:
   low_thresholds:
     kind: input
     type: path
-    required: true
+    required: false
     description: optional csv file with user-defined probability low thresholds for anchor cell (row 1)
       and index cell (row 2) definition
   args:

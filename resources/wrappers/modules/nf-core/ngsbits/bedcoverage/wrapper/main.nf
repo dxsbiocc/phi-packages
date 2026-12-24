@@ -20,12 +20,12 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     reads_index_ch = params.reads_index ? Channel.fromPath(params.reads_index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     bed_ch = params.bed ? Channel.fromPath(params.bed, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    NGSBITS_BEDCOVERAGE(reads_ch.combine(reads_index_ch).combine(bed_ch), fasta_ch.first(), fai_ch.first())
+    NGSBITS_BEDCOVERAGE(reads_ch.combine(reads_index_ch).combine(bed_ch), fasta_ch, fai_ch.first())
 }

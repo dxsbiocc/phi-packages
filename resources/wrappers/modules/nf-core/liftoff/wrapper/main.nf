@@ -18,7 +18,9 @@ workflow {
         .fromPath(params.target_fa, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     ref_fa_ch = params.ref_fa ? Channel.fromPath(params.ref_fa, checkIfExists: true).first() : Channel.value([])
-    ref_annotation_ch = Channel.fromPath(params.ref_annotation, checkIfExists: true)
+    ref_annotation_ch = params.ref_annotation
+        ? Channel.fromPath(params.ref_annotation, checkIfExists: true).first()
+        : Channel.value([])
     ref_db_ch = params.ref_db ? Channel.fromPath(params.ref_db, checkIfExists: true).first() : Channel.value([])
 
     LIFTOFF(target_fa_ch, ref_fa_ch, ref_annotation_ch, ref_db_ch)

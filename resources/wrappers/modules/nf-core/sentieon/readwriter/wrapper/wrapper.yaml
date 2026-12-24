@@ -18,7 +18,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Genome fasta file
   fai:
     kind: input

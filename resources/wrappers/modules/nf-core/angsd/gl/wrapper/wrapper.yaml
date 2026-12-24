@@ -18,7 +18,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: A reference genome in FASTA format
   fai:
     kind: input
@@ -28,7 +28,7 @@ params:
   error_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: A file containing information about type specific errors.
   args:
     kind: option

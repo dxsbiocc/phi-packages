@@ -33,7 +33,7 @@ params:
   bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: path to bed file for tandem repeat regions (must be ordered)
   args:
     kind: option

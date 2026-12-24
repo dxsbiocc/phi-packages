@@ -20,8 +20,12 @@ workflow {
     vcf_ch = Channel
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    vcf_dbs_ch = Channel.fromPath(params.vcf_dbs, checkIfExists: true)
-    bedpe_dbs_ch = Channel.fromPath(params.bedpe_dbs, checkIfExists: true)
+    vcf_dbs_ch = params.vcf_dbs
+        ? Channel.fromPath(params.vcf_dbs, checkIfExists: true).first()
+        : Channel.value([])
+    bedpe_dbs_ch = params.bedpe_dbs
+        ? Channel.fromPath(params.bedpe_dbs, checkIfExists: true).first()
+        : Channel.value([])
 
     SVDB_QUERY(vcf_ch, params.in_occs, params.in_frqs, params.out_occs, params.out_frqs, vcf_dbs_ch, bedpe_dbs_ch)
 }

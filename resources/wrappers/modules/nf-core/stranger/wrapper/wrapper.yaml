@@ -13,7 +13,7 @@ params:
   variant_catalog:
     kind: input
     type: path
-    required: true
+    required: false
     description: json file with repeat expansion sites to genotype
   args:
     kind: option

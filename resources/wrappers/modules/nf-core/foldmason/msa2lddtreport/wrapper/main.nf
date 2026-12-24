@@ -23,9 +23,9 @@ workflow {
     pdbs_ch = Channel
         .fromPath(params.pdbs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    tree_ch = Channel
-        .fromPath(params.tree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    FOLDMASON_MSA2LDDTREPORT(msa_ch, db_ch.first(), pdbs_ch.first(), tree_ch.first())
+    FOLDMASON_MSA2LDDTREPORT(msa_ch, db_ch.first(), pdbs_ch.first(), tree_ch)
 }

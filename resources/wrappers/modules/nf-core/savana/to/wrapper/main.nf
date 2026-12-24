@@ -31,12 +31,12 @@ workflow {
         .fromPath(params.ref, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     ref_index_ch = params.ref_index ? Channel.fromPath(params.ref_index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    contigs_ch = Channel
-        .fromPath(params.contigs, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    blacklist_ch = Channel
-        .fromPath(params.blacklist, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    contigs_ch = params.contigs
+        ? Channel.fromPath(params.contigs, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    blacklist_ch = params.blacklist
+        ? Channel.fromPath(params.blacklist, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SAVANA_TO(tumour_ch.combine(tumour_index_ch).combine(snp_vcf_ch).combine(allele_counts_het_snps_ch).combine(breakpoints_ch), ref_ch.combine(ref_index_ch).first(), contigs_ch.first(), blacklist_ch.first(), Channel.value([[id: 'input'], params.g1000_vcf]))
+    SAVANA_TO(tumour_ch.combine(tumour_index_ch).combine(snp_vcf_ch).combine(allele_counts_het_snps_ch).combine(breakpoints_ch), ref_ch.combine(ref_index_ch).first(), contigs_ch, blacklist_ch, Channel.value([[id: 'input'], params.g1000_vcf]))
 }

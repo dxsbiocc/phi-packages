@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     database_dir_ch = params.database_dir ? Channel.fromPath(params.database_dir, checkIfExists: true).first() : Channel.value([])
-    model_fp_ch = Channel.fromPath(params.model_fp, checkIfExists: true)
+    model_fp_ch = params.model_fp
+        ? Channel.fromPath(params.model_fp, checkIfExists: true).first()
+        : Channel.value([])
 
     HICAP(fasta_ch, database_dir_ch, model_fp_ch)
 }

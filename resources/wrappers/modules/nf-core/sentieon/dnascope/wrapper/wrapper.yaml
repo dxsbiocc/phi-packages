@@ -34,7 +34,7 @@ params:
   dbsnp:
     kind: input
     type: path
-    required: true
+    required: false
     description: Single Nucleotide Polymorphism database (dbSNP) file
   dbsnp_tbi:
     kind: input
@@ -44,7 +44,7 @@ params:
   ml_model:
     kind: input
     type: path
-    required: true
+    required: false
     description: machine learning model file
   pcr_indel_model:
     kind: option

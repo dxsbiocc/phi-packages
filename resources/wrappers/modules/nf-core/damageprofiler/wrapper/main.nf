@@ -19,7 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     fasta_ch = params.fasta ? Channel.fromPath(params.fasta, checkIfExists: true).first() : Channel.value([])
     fai_ch = params.fai ? Channel.fromPath(params.fai, checkIfExists: true).first() : Channel.value([])
-    specieslist_ch = Channel.fromPath(params.specieslist, checkIfExists: true)
+    specieslist_ch = params.specieslist
+        ? Channel.fromPath(params.specieslist, checkIfExists: true).first()
+        : Channel.value([])
 
     DAMAGEPROFILER(bam_ch, fasta_ch, fai_ch, specieslist_ch)
 }

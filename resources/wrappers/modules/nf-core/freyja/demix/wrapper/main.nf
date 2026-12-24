@@ -20,8 +20,12 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     depths_ch = params.depths ? Channel.fromPath(params.depths, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     barcodes_ch = Channel.fromPath(params.barcodes, checkIfExists: true)
-    lineages_meta_ch = Channel.fromPath(params.lineages_meta, checkIfExists: true)
-    lineages_topology_ch = Channel.fromPath(params.lineages_topology, checkIfExists: true)
+    lineages_meta_ch = params.lineages_meta
+        ? Channel.fromPath(params.lineages_meta, checkIfExists: true).first()
+        : Channel.value([])
+    lineages_topology_ch = params.lineages_topology
+        ? Channel.fromPath(params.lineages_topology, checkIfExists: true).first()
+        : Channel.value([])
 
     FREYJA_DEMIX(variants_ch.combine(depths_ch), barcodes_ch, lineages_meta_ch, lineages_topology_ch)
 }

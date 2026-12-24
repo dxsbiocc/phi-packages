@@ -18,12 +18,12 @@ workflow {
         .fromPath(params.vcfs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     tbis_ch = params.tbis ? Channel.fromPath(params.tbis, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    TRGT_MERGE(vcfs_ch.combine(tbis_ch), fasta_ch.first(), fai_ch.first())
+    TRGT_MERGE(vcfs_ch.combine(tbis_ch), fasta_ch, fai_ch.first())
 }

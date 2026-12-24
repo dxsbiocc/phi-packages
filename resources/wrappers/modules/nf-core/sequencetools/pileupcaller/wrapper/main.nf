@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.mpileup, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     snpfile_ch = Channel.fromPath(params.snpfile, checkIfExists: true)
-    sample_names_fn_ch = Channel.fromPath(params.sample_names_fn, checkIfExists: true)
+    sample_names_fn_ch = params.sample_names_fn
+        ? Channel.fromPath(params.sample_names_fn, checkIfExists: true).first()
+        : Channel.value([])
 
     SEQUENCETOOLS_PILEUPCALLER(mpileup_ch, snpfile_ch, sample_names_fn_ch)
 }

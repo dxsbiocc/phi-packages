@@ -13,12 +13,12 @@ params:
   faa:
     kind: input
     type: path
-    required: true
+    required: false
     description: A proteome fasta file to create a database of guide protein sequences from
   db:
     kind: input
     type: path
-    required: true
+    required: false
     description: A previously generated diamond database of guide protein sequences
   args:
     kind: option

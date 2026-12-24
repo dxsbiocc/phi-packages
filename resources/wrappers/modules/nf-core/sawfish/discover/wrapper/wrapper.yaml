@@ -23,18 +23,18 @@ params:
   expected_cn_bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: Expected copy number BED file
   maf_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Variant file used to generate minor allele frequency track for this sample, in VCF or
       BCF format.
   cnv_exclude_regions_bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file containing regions to exclude from CNV calling
   args:
     kind: option

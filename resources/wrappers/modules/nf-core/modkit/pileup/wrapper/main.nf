@@ -19,13 +19,13 @@ workflow {
         .fromPath(params.bam, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     bai_ch = params.bai ? Channel.fromPath(params.bai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     fai_ch = params.fai ? Channel.fromPath(params.fai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    bed_ch = Channel
-        .fromPath(params.bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    bed_ch = params.bed
+        ? Channel.fromPath(params.bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    MODKIT_PILEUP(bam_ch.combine(bai_ch), fasta_ch.combine(fai_ch).first(), bed_ch.first())
+    MODKIT_PILEUP(bam_ch.combine(bai_ch), fasta_ch.combine(fai_ch).first(), bed_ch)
 }

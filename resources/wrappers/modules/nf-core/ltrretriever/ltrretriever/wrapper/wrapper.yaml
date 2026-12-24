@@ -12,22 +12,22 @@ params:
   harvest:
     kind: input
     type: path
-    required: true
+    required: false
     description: LTR-RT candidates from GenomeTools ltrharvest in the old tabular format
   finder:
     kind: input
     type: path
-    required: true
+    required: false
     description: LTR-RT candidates from LTR_FINDER
   mgescan:
     kind: input
     type: path
-    required: true
+    required: false
     description: LTR-RT candidates from MGEScan_LTR
   non_tgca:
     kind: input
     type: path
-    required: true
+    required: false
     description: Non-canonical LTR-RT candidates from GenomeTools ltrharvest in the old tabular format
   args:
     kind: option

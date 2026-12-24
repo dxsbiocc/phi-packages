@@ -18,9 +18,9 @@ workflow {
         .fromPath(params.reads, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     reads_index_ch = params.reads_index ? Channel.fromPath(params.reads_index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     fai_ch = params.fai ? Channel.fromPath(params.fai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
     TELOGATOR2(reads_ch.combine(reads_index_ch), fasta_ch.combine(fai_ch).first())

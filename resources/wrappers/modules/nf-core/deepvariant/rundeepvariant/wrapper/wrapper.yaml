@@ -38,7 +38,7 @@ params:
   par_bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file containing PAR regions
   args:
     kind: option

@@ -16,8 +16,12 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    proteins_ch = Channel.fromPath(params.proteins, checkIfExists: true)
-    prodigal_tf_ch = Channel.fromPath(params.prodigal_tf, checkIfExists: true)
+    proteins_ch = params.proteins
+        ? Channel.fromPath(params.proteins, checkIfExists: true).first()
+        : Channel.value([])
+    prodigal_tf_ch = params.prodigal_tf
+        ? Channel.fromPath(params.prodigal_tf, checkIfExists: true).first()
+        : Channel.value([])
 
     PROKKA(fasta_ch, proteins_ch, prodigal_tf_ch)
 }

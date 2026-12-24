@@ -23,15 +23,15 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    expected_cn_bed_ch = Channel
-        .fromPath(params.expected_cn_bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    maf_vcf_ch = Channel
-        .fromPath(params.maf_vcf, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    cnv_exclude_regions_bed_ch = Channel
-        .fromPath(params.cnv_exclude_regions_bed, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    expected_cn_bed_ch = params.expected_cn_bed
+        ? Channel.fromPath(params.expected_cn_bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    maf_vcf_ch = params.maf_vcf
+        ? Channel.fromPath(params.maf_vcf, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    cnv_exclude_regions_bed_ch = params.cnv_exclude_regions_bed
+        ? Channel.fromPath(params.cnv_exclude_regions_bed, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SAWFISH_DISCOVER(bam_ch.combine(bai_ch), fasta_ch.first(), expected_cn_bed_ch.first(), maf_vcf_ch.first(), cnv_exclude_regions_bed_ch.first())
+    SAWFISH_DISCOVER(bam_ch.combine(bai_ch), fasta_ch.first(), expected_cn_bed_ch, maf_vcf_ch, cnv_exclude_regions_bed_ch)
 }

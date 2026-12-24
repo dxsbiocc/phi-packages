@@ -34,17 +34,17 @@ params:
   tss_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: A BED file of transcription start sites for the experiment organism.
   excl_regs_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: A BED file containing excluded regions.
   autosom_ref_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: A file containing autosomal reference names, one per line.
   args:
     kind: option

@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.input_vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     fam_ch = params.fam ? Channel.fromPath(params.fam, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    reduced_penetrance_ch = Channel.fromPath(params.reduced_penetrance, checkIfExists: true)
+    reduced_penetrance_ch = params.reduced_penetrance
+        ? Channel.fromPath(params.reduced_penetrance, checkIfExists: true).first()
+        : Channel.value([])
 
     GENMOD_MODELS(input_vcf_ch.combine(fam_ch), reduced_penetrance_ch)
 }

@@ -20,24 +20,24 @@ workflow {
     autozyg_ch = Channel
         .fromPath(params.autozyg, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    coverage_ch = Channel
-        .fromPath(params.coverage, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    exome_ch = Channel
-        .fromPath(params.exome, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    fracsnp_ch = Channel
-        .fromPath(params.fracsnp, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    ideogram_ch = Channel
-        .fromPath(params.ideogram, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    regions_ch = Channel
-        .fromPath(params.regions, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    sites_ch = Channel
-        .fromPath(params.sites, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    coverage_ch = params.coverage
+        ? Channel.fromPath(params.coverage, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    exome_ch = params.exome
+        ? Channel.fromPath(params.exome, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    fracsnp_ch = params.fracsnp
+        ? Channel.fromPath(params.fracsnp, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    ideogram_ch = params.ideogram
+        ? Channel.fromPath(params.ideogram, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    regions_ch = params.regions
+        ? Channel.fromPath(params.regions, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    sites_ch = params.sites
+        ? Channel.fromPath(params.sites, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    CHROMOGRAPH(autozyg_ch, coverage_ch.first(), exome_ch.first(), fracsnp_ch.first(), ideogram_ch.first(), regions_ch.first(), sites_ch.first())
+    CHROMOGRAPH(autozyg_ch, coverage_ch, exome_ch, fracsnp_ch, ideogram_ch, regions_ch, sites_ch)
 }

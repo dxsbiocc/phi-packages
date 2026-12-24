@@ -13,13 +13,13 @@ params:
   input_tsv:
     kind: input
     type: path
-    required: true
+    required: false
     description: (Optional) Specify an TSV file containing the paths, and relevant metadata to the input
       FASTA files to use the `--input-file` option.
   taxonomy_files:
     kind: input
     type: path
-    required: true
+    required: false
     description: Pre-downloaded taxonomy files of input sequences.
   genome_size_files:
     kind: input

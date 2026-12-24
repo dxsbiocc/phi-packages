@@ -18,12 +18,18 @@ workflow {
     classification_file_ch = Channel
         .fromPath(params.classification_file, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    db_ch = Channel
-        .fromPath(params.db, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    taxonomy_nodes_ch = Channel.fromPath(params.taxonomy_nodes, checkIfExists: true)
-    taxonomy_names_ch = Channel.fromPath(params.taxonomy_names, checkIfExists: true)
-    size_table_ch = Channel.fromPath(params.size_table, checkIfExists: true)
+    db_ch = params.db
+        ? Channel.fromPath(params.db, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    taxonomy_nodes_ch = params.taxonomy_nodes
+        ? Channel.fromPath(params.taxonomy_nodes, checkIfExists: true).first()
+        : Channel.value([])
+    taxonomy_names_ch = params.taxonomy_names
+        ? Channel.fromPath(params.taxonomy_names, checkIfExists: true).first()
+        : Channel.value([])
+    size_table_ch = params.size_table
+        ? Channel.fromPath(params.size_table, checkIfExists: true).first()
+        : Channel.value([])
 
-    CENTRIFUGER_QUANTIFICATION(classification_file_ch, db_ch.first(), taxonomy_nodes_ch, taxonomy_names_ch, size_table_ch)
+    CENTRIFUGER_QUANTIFICATION(classification_file_ch, db_ch, taxonomy_nodes_ch, taxonomy_names_ch, size_table_ch)
 }

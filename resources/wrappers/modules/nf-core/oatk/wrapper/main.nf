@@ -16,12 +16,12 @@ workflow {
     reads_ch = Channel
         .fromPath(params.reads, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    mito_hmm_files_ch = Channel
-        .fromPath(params.mito_hmm_files, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    pltd_hmm_files_ch = Channel
-        .fromPath(params.pltd_hmm_files, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    mito_hmm_files_ch = params.mito_hmm_files
+        ? Channel.fromPath(params.mito_hmm_files, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    pltd_hmm_files_ch = params.pltd_hmm_files
+        ? Channel.fromPath(params.pltd_hmm_files, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    OATK(reads_ch, mito_hmm_files_ch.first(), pltd_hmm_files_ch.first())
+    OATK(reads_ch, mito_hmm_files_ch, pltd_hmm_files_ch)
 }

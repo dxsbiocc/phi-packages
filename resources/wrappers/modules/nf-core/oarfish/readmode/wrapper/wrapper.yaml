@@ -23,7 +23,7 @@ params:
   novel:
     kind: input
     type: path
-    required: true
+    required: false
     description: Novel transcripts in FASTA format
   args:
     kind: option

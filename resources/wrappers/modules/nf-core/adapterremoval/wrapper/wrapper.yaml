@@ -12,7 +12,7 @@ params:
   adapterlist:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional text file containing list of adapters to look for for removal with one adapter
       per line.
   args:

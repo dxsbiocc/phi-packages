@@ -13,7 +13,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Genome reference fasta file (optional)
   fai:
     kind: input
@@ -23,7 +23,7 @@ params:
   reference_gtf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Reference annotation in gtf/gff format (optional)
   args:
     kind: option

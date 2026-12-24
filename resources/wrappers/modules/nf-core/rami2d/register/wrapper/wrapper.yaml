@@ -19,7 +19,7 @@ params:
   markers:
     kind: input
     type: path
-    required: true
+    required: false
     description: Path to a csv file with a column named marker_name, each row is the name of the channel
       in the ome metadata of the output image
   ifix:

@@ -15,7 +15,9 @@ workflow {
     gxf_ch = Channel
         .fromPath(params.gxf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    config_ch = Channel.fromPath(params.config, checkIfExists: true)
+    config_ch = params.config
+        ? Channel.fromPath(params.config, checkIfExists: true).first()
+        : Channel.value([])
 
     AGAT_SPFILTERBYORFSIZE(gxf_ch, config_ch)
 }

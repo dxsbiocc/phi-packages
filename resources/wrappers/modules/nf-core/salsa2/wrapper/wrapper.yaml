@@ -28,7 +28,7 @@ params:
   dup:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing the duplicated contigs
   filter_bed:
     kind: input

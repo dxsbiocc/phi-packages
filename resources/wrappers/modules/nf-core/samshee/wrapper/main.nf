@@ -15,7 +15,9 @@ workflow {
     samplesheet_ch = Channel
         .fromPath(params.samplesheet, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    file_schema_validator_ch = Channel.fromPath(params.file_schema_validator, checkIfExists: true)
+    file_schema_validator_ch = params.file_schema_validator
+        ? Channel.fromPath(params.file_schema_validator, checkIfExists: true).first()
+        : Channel.value([])
 
     SAMSHEE(samplesheet_ch, file_schema_validator_ch)
 }

@@ -23,7 +23,7 @@ params:
   sites:
     kind: input
     type: path
-    required: true
+    required: false
     description: sites file.
   args:
     kind: option

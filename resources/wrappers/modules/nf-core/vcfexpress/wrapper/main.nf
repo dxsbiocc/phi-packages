@@ -15,7 +15,9 @@ workflow {
     vcf_ch = Channel
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    prelude_ch = Channel.fromPath(params.prelude, checkIfExists: true)
+    prelude_ch = params.prelude
+        ? Channel.fromPath(params.prelude, checkIfExists: true).first()
+        : Channel.value([])
 
     VCFEXPRESS(vcf_ch, prelude_ch)
 }

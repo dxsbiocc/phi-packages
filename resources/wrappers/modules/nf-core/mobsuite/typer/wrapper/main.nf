@@ -26,12 +26,24 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     db_ch = params.db ? Channel.fromPath(params.db, checkIfExists: true).first() : Channel.value([])
     plasmid_mash_db_ch = params.plasmid_mash_db ? Channel.fromPath(params.plasmid_mash_db, checkIfExists: true).first() : Channel.value([])
-    plasmid_meta_txt_ch = Channel.fromPath(params.plasmid_meta_txt, checkIfExists: true)
-    plasmid_replicons_fas_ch = Channel.fromPath(params.plasmid_replicons_fas, checkIfExists: true)
-    repetitive_mask_fas_ch = Channel.fromPath(params.repetitive_mask_fas, checkIfExists: true)
-    plasmid_mob_faa_ch = Channel.fromPath(params.plasmid_mob_faa, checkIfExists: true)
-    plasmid_mpf_faa_ch = Channel.fromPath(params.plasmid_mpf_faa, checkIfExists: true)
-    plasmid_orit_fas_ch = Channel.fromPath(params.plasmid_orit_fas, checkIfExists: true)
+    plasmid_meta_txt_ch = params.plasmid_meta_txt
+        ? Channel.fromPath(params.plasmid_meta_txt, checkIfExists: true).first()
+        : Channel.value([])
+    plasmid_replicons_fas_ch = params.plasmid_replicons_fas
+        ? Channel.fromPath(params.plasmid_replicons_fas, checkIfExists: true).first()
+        : Channel.value([])
+    repetitive_mask_fas_ch = params.repetitive_mask_fas
+        ? Channel.fromPath(params.repetitive_mask_fas, checkIfExists: true).first()
+        : Channel.value([])
+    plasmid_mob_faa_ch = params.plasmid_mob_faa
+        ? Channel.fromPath(params.plasmid_mob_faa, checkIfExists: true).first()
+        : Channel.value([])
+    plasmid_mpf_faa_ch = params.plasmid_mpf_faa
+        ? Channel.fromPath(params.plasmid_mpf_faa, checkIfExists: true).first()
+        : Channel.value([])
+    plasmid_orit_fas_ch = params.plasmid_orit_fas
+        ? Channel.fromPath(params.plasmid_orit_fas, checkIfExists: true).first()
+        : Channel.value([])
 
     MOBSUITE_TYPER(fasta_ch, db_ch, plasmid_mash_db_ch, plasmid_meta_txt_ch, plasmid_replicons_fas_ch, repetitive_mask_fas_ch, plasmid_mob_faa_ch, plasmid_mpf_faa_ch, plasmid_orit_fas_ch, params.generate_biomarker_report, params.generate_mge_report)
 }

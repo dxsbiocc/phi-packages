@@ -23,12 +23,12 @@ params:
   lineages_meta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional file containing lineage metadata that correspond to barcodes
   lineages_topology:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional file containing lineage topology information that correspond to barcodes
   args:
     kind: option

@@ -53,43 +53,89 @@ workflow {
     input_ch = Channel
         .fromFilePairs(params.input, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-    checkfingerprint_expected_vcf_ch = Channel.fromPath(params.checkfingerprint_expected_vcf, checkIfExists: true)
-    cnv_combined_counts_ch = Channel.fromPath(params.cnv_combined_counts, checkIfExists: true)
+    checkfingerprint_expected_vcf_ch = params.checkfingerprint_expected_vcf
+        ? Channel.fromPath(params.checkfingerprint_expected_vcf, checkIfExists: true).first()
+        : Channel.value([])
+    cnv_combined_counts_ch = params.cnv_combined_counts
+        ? Channel.fromPath(params.cnv_combined_counts, checkIfExists: true).first()
+        : Channel.value([])
     cnv_exclude_bed_ch = params.cnv_exclude_bed ? Channel.fromPath(params.cnv_exclude_bed, checkIfExists: true).first() : Channel.value([])
-    cnv_population_b_allele_vcf_ch = Channel.fromPath(params.cnv_population_b_allele_vcf, checkIfExists: true)
+    cnv_population_b_allele_vcf_ch = params.cnv_population_b_allele_vcf
+        ? Channel.fromPath(params.cnv_population_b_allele_vcf, checkIfExists: true).first()
+        : Channel.value([])
     cnv_segmentation_bed_ch = params.cnv_segmentation_bed ? Channel.fromPath(params.cnv_segmentation_bed, checkIfExists: true).first() : Channel.value([])
     cnv_target_bed_ch = params.cnv_target_bed ? Channel.fromPath(params.cnv_target_bed, checkIfExists: true).first() : Channel.value([])
     cram_reference_ch = params.cram_reference ? Channel.fromPath(params.cram_reference, checkIfExists: true).first() : Channel.value([])
-    dbsnp_ch = Channel.fromPath(params.dbsnp, checkIfExists: true)
-    fastqc_adapter_file_ch = Channel.fromPath(params.fastqc_adapter_file, checkIfExists: true)
-    fastqc_kmer_file_ch = Channel.fromPath(params.fastqc_kmer_file, checkIfExists: true)
+    dbsnp_ch = params.dbsnp
+        ? Channel.fromPath(params.dbsnp, checkIfExists: true).first()
+        : Channel.value([])
+    fastqc_adapter_file_ch = params.fastqc_adapter_file
+        ? Channel.fromPath(params.fastqc_adapter_file, checkIfExists: true).first()
+        : Channel.value([])
+    fastqc_kmer_file_ch = params.fastqc_kmer_file
+        ? Channel.fromPath(params.fastqc_kmer_file, checkIfExists: true).first()
+        : Channel.value([])
     ora_reference_ch = params.ora_reference ? Channel.fromPath(params.ora_reference, checkIfExists: true).first() : Channel.value([])
-    qc_coverage_region_ch = Channel.fromPath(params.qc_coverage_region, checkIfExists: true)
-    qc_cross_cont_vcf_ch = Channel.fromPath(params.qc_cross_cont_vcf, checkIfExists: true)
-    ref_dir_ch = Channel.fromPath(params.ref_dir, checkIfExists: true)
+    qc_coverage_region_ch = params.qc_coverage_region
+        ? Channel.fromPath(params.qc_coverage_region, checkIfExists: true).first()
+        : Channel.value([])
+    qc_cross_cont_vcf_ch = params.qc_cross_cont_vcf
+        ? Channel.fromPath(params.qc_cross_cont_vcf, checkIfExists: true).first()
+        : Channel.value([])
+    ref_dir_ch = params.ref_dir
+        ? Channel.fromPath(params.ref_dir, checkIfExists: true).first()
+        : Channel.value([])
     repeat_genotype_ref_fasta_ch = params.repeat_genotype_ref_fasta ? Channel.fromPath(params.repeat_genotype_ref_fasta, checkIfExists: true).first() : Channel.value([])
-    repeat_genotype_specs_ch = Channel.fromPath(params.repeat_genotype_specs, checkIfExists: true)
+    repeat_genotype_specs_ch = params.repeat_genotype_specs
+        ? Channel.fromPath(params.repeat_genotype_specs, checkIfExists: true).first()
+        : Channel.value([])
     sv_call_regions_bed_ch = params.sv_call_regions_bed ? Channel.fromPath(params.sv_call_regions_bed, checkIfExists: true).first() : Channel.value([])
     sv_exclusion_bed_ch = params.sv_exclusion_bed ? Channel.fromPath(params.sv_exclusion_bed, checkIfExists: true).first() : Channel.value([])
-    sv_forcegt_vcf_ch = Channel.fromPath(params.sv_forcegt_vcf, checkIfExists: true)
-    sv_systematic_noise_ch = Channel.fromPath(params.sv_systematic_noise, checkIfExists: true)
-    trim_adapter_read_ch = Channel.fromPath(params.trim_adapter_read, checkIfExists: true)
-    trim_adapter_read_5prime_ch = Channel.fromPath(params.trim_adapter_read_5prime, checkIfExists: true)
-    variant_annotation_data_ch = Channel.fromPath(params.variant_annotation_data, checkIfExists: true)
+    sv_forcegt_vcf_ch = params.sv_forcegt_vcf
+        ? Channel.fromPath(params.sv_forcegt_vcf, checkIfExists: true).first()
+        : Channel.value([])
+    sv_systematic_noise_ch = params.sv_systematic_noise
+        ? Channel.fromPath(params.sv_systematic_noise, checkIfExists: true).first()
+        : Channel.value([])
+    trim_adapter_read_ch = params.trim_adapter_read
+        ? Channel.fromPath(params.trim_adapter_read, checkIfExists: true).first()
+        : Channel.value([])
+    trim_adapter_read_5prime_ch = params.trim_adapter_read_5prime
+        ? Channel.fromPath(params.trim_adapter_read_5prime, checkIfExists: true).first()
+        : Channel.value([])
+    variant_annotation_data_ch = params.variant_annotation_data
+        ? Channel.fromPath(params.variant_annotation_data, checkIfExists: true).first()
+        : Channel.value([])
     vc_combine_phased_variants_distance_bed_ch = params.vc_combine_phased_variants_distance_bed ? Channel.fromPath(params.vc_combine_phased_variants_distance_bed, checkIfExists: true).first() : Channel.value([])
     vc_excluded_regions_bed_ch = params.vc_excluded_regions_bed ? Channel.fromPath(params.vc_excluded_regions_bed, checkIfExists: true).first() : Channel.value([])
-    vc_forcegt_vcf_ch = Channel.fromPath(params.vc_forcegt_vcf, checkIfExists: true)
+    vc_forcegt_vcf_ch = params.vc_forcegt_vcf
+        ? Channel.fromPath(params.vc_forcegt_vcf, checkIfExists: true).first()
+        : Channel.value([])
     vc_log_bed_ch = params.vc_log_bed ? Channel.fromPath(params.vc_log_bed, checkIfExists: true).first() : Channel.value([])
-    vc_mapping_metrics_ch = Channel.fromPath(params.vc_mapping_metrics, checkIfExists: true)
-    vc_ml_dir_ch = Channel.fromPath(params.vc_ml_dir, checkIfExists: true)
-    vc_ntd_error_params_ch = Channel.fromPath(params.vc_ntd_error_params, checkIfExists: true)
+    vc_mapping_metrics_ch = params.vc_mapping_metrics
+        ? Channel.fromPath(params.vc_mapping_metrics, checkIfExists: true).first()
+        : Channel.value([])
+    vc_ml_dir_ch = params.vc_ml_dir
+        ? Channel.fromPath(params.vc_ml_dir, checkIfExists: true).first()
+        : Channel.value([])
+    vc_ntd_error_params_ch = params.vc_ntd_error_params
+        ? Channel.fromPath(params.vc_ntd_error_params, checkIfExists: true).first()
+        : Channel.value([])
     vc_roh_blacklist_bed_ch = params.vc_roh_blacklist_bed ? Channel.fromPath(params.vc_roh_blacklist_bed, checkIfExists: true).first() : Channel.value([])
     vc_snp_error_cal_bed_ch = params.vc_snp_error_cal_bed ? Channel.fromPath(params.vc_snp_error_cal_bed, checkIfExists: true).first() : Channel.value([])
-    vc_systematic_noise_ch = Channel.fromPath(params.vc_systematic_noise, checkIfExists: true)
+    vc_systematic_noise_ch = params.vc_systematic_noise
+        ? Channel.fromPath(params.vc_systematic_noise, checkIfExists: true).first()
+        : Channel.value([])
     vc_target_bed_ch = params.vc_target_bed ? Channel.fromPath(params.vc_target_bed, checkIfExists: true).first() : Channel.value([])
-    vd_eh_vcf_ch = Channel.fromPath(params.vd_eh_vcf, checkIfExists: true)
-    vd_small_variant_vcf_ch = Channel.fromPath(params.vd_small_variant_vcf, checkIfExists: true)
-    vd_sv_vcf_ch = Channel.fromPath(params.vd_sv_vcf, checkIfExists: true)
+    vd_eh_vcf_ch = params.vd_eh_vcf
+        ? Channel.fromPath(params.vd_eh_vcf, checkIfExists: true).first()
+        : Channel.value([])
+    vd_small_variant_vcf_ch = params.vd_small_variant_vcf
+        ? Channel.fromPath(params.vd_small_variant_vcf, checkIfExists: true).first()
+        : Channel.value([])
+    vd_sv_vcf_ch = params.vd_sv_vcf
+        ? Channel.fromPath(params.vd_sv_vcf, checkIfExists: true).first()
+        : Channel.value([])
     vntr_catalog_bed_ch = params.vntr_catalog_bed ? Channel.fromPath(params.vntr_catalog_bed, checkIfExists: true).first() : Channel.value([])
 
     DRAGEN(input_ch.map { t -> t + [params.sex] }, checkfingerprint_expected_vcf_ch, cnv_combined_counts_ch, cnv_exclude_bed_ch, cnv_population_b_allele_vcf_ch, cnv_segmentation_bed_ch, cnv_target_bed_ch, cram_reference_ch, dbsnp_ch, fastqc_adapter_file_ch, fastqc_kmer_file_ch, ora_reference_ch, qc_coverage_region_ch, qc_cross_cont_vcf_ch, ref_dir_ch, repeat_genotype_ref_fasta_ch, repeat_genotype_specs_ch, sv_call_regions_bed_ch, sv_exclusion_bed_ch, sv_forcegt_vcf_ch, sv_systematic_noise_ch, trim_adapter_read_ch, trim_adapter_read_5prime_ch, variant_annotation_data_ch, vc_combine_phased_variants_distance_bed_ch, vc_excluded_regions_bed_ch, vc_forcegt_vcf_ch, vc_log_bed_ch, vc_mapping_metrics_ch, vc_ml_dir_ch, vc_ntd_error_params_ch, vc_roh_blacklist_bed_ch, vc_snp_error_cal_bed_ch, vc_systematic_noise_ch, vc_target_bed_ch, vd_eh_vcf_ch, vd_small_variant_vcf_ch, vd_sv_vcf_ch, vntr_catalog_bed_ch)

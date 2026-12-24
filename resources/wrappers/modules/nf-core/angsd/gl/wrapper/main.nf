@@ -19,13 +19,13 @@ workflow {
         .fromPath(params.bam, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     bai_ch = params.bai ? Channel.fromPath(params.bai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }
+        : Channel.value([[:], []])
     fai_ch = params.fai ? Channel.fromPath(params.fai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    error_file_ch = Channel
-        .fromPath(params.error_file, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    error_file_ch = params.error_file
+        ? Channel.fromPath(params.error_file, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    ANGSD_GL(bam_ch.combine(bai_ch), fasta_ch.combine(fai_ch).first(), error_file_ch.first())
+    ANGSD_GL(bam_ch.combine(bai_ch), fasta_ch.combine(fai_ch).first(), error_file_ch)
 }

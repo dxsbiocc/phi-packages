@@ -20,8 +20,12 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     referencealn_ch = params.referencealn ? Channel.fromPath(params.referencealn, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     referencetree_ch = params.referencetree ? Channel.fromPath(params.referencetree, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    bfastfile_ch = Channel.fromPath(params.bfastfile, checkIfExists: true)
-    binaryfile_ch = Channel.fromPath(params.binaryfile, checkIfExists: true)
+    bfastfile_ch = params.bfastfile
+        ? Channel.fromPath(params.bfastfile, checkIfExists: true).first()
+        : Channel.value([])
+    binaryfile_ch = params.binaryfile
+        ? Channel.fromPath(params.binaryfile, checkIfExists: true).first()
+        : Channel.value([])
 
     EPANG_PLACE(queryaln_ch.combine(referencealn_ch).combine(referencetree_ch), bfastfile_ch, binaryfile_ch)
 }

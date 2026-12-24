@@ -20,8 +20,12 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     pacbio_ch = params.pacbio ? Channel.fromPath(params.pacbio, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     nanopore_ch = params.nanopore ? Channel.fromPath(params.nanopore, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    yml_ch = Channel.fromPath(params.yml, checkIfExists: true)
-    hmm_ch = Channel.fromPath(params.hmm, checkIfExists: true)
+    yml_ch = params.yml
+        ? Channel.fromPath(params.yml, checkIfExists: true).first()
+        : Channel.value([])
+    hmm_ch = params.hmm
+        ? Channel.fromPath(params.hmm, checkIfExists: true).first()
+        : Channel.value([])
 
     SPADES(illumina_ch.combine(pacbio_ch).combine(nanopore_ch), yml_ch, hmm_ch)
 }

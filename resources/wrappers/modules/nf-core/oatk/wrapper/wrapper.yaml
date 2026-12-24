@@ -13,13 +13,13 @@ params:
   mito_hmm_files:
     kind: input
     type: path
-    required: true
+    required: false
     description: HMM profile for mitochondrial gene annotation, with corresponding .h3i, h3f, .h3p, .h3m
       files from hmmpress
   pltd_hmm_files:
     kind: input
     type: path
-    required: true
+    required: false
     description: HMM profile for plastid gene annotation, with corresponding .h3i, h3f, .h3p, .h3m files
       from hmmpress
   args:

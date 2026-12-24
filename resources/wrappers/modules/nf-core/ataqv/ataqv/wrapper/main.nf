@@ -23,9 +23,15 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     bai_ch = params.bai ? Channel.fromPath(params.bai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     peak_file_ch = params.peak_file ? Channel.fromPath(params.peak_file, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    tss_file_ch = Channel.fromPath(params.tss_file, checkIfExists: true)
-    excl_regs_file_ch = Channel.fromPath(params.excl_regs_file, checkIfExists: true)
-    autosom_ref_file_ch = Channel.fromPath(params.autosom_ref_file, checkIfExists: true)
+    tss_file_ch = params.tss_file
+        ? Channel.fromPath(params.tss_file, checkIfExists: true).first()
+        : Channel.value([])
+    excl_regs_file_ch = params.excl_regs_file
+        ? Channel.fromPath(params.excl_regs_file, checkIfExists: true).first()
+        : Channel.value([])
+    autosom_ref_file_ch = params.autosom_ref_file
+        ? Channel.fromPath(params.autosom_ref_file, checkIfExists: true).first()
+        : Channel.value([])
 
     ATAQV_ATAQV(bam_ch.combine(bai_ch).combine(peak_file_ch), params.organism, params.mito_name, tss_file_ch, excl_regs_file_ch, autosom_ref_file_ch)
 }

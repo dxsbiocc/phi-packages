@@ -12,7 +12,7 @@ params:
   uniqmap:
     kind: input
     type: path
-    required: true
+    required: false
     description: (directory of binary files specifying uniquely mappable locations) Download from http://biowhat.ucsd.edu/homer/groseq/
   args:
     kind: option

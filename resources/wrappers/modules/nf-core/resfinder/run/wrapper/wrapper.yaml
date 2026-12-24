@@ -19,12 +19,12 @@ params:
   db_point:
     kind: input
     type: path
-    required: true
+    required: false
     description: database directory containing known point mutations
   db_res:
     kind: input
     type: path
-    required: true
+    required: false
     description: database directory containing known resistance genes
   args:
     kind: option

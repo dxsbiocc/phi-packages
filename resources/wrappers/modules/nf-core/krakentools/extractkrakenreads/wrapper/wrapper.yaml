@@ -23,7 +23,7 @@ params:
   report:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional Kraken2 report containing stats about classified and not classified reads.
   args:
     kind: option

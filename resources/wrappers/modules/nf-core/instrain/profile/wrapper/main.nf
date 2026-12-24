@@ -19,7 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     genome_fasta_ch = params.genome_fasta ? Channel.fromPath(params.genome_fasta, checkIfExists: true).first() : Channel.value([])
     genes_fasta_ch = params.genes_fasta ? Channel.fromPath(params.genes_fasta, checkIfExists: true).first() : Channel.value([])
-    stb_file_ch = Channel.fromPath(params.stb_file, checkIfExists: true)
+    stb_file_ch = params.stb_file
+        ? Channel.fromPath(params.stb_file, checkIfExists: true).first()
+        : Channel.value([])
 
     INSTRAIN_PROFILE(bam_ch, genome_fasta_ch, genes_fasta_ch, stb_file_ch)
 }

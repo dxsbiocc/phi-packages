@@ -13,7 +13,7 @@ params:
   prior_run:
     kind: input
     type: path
-    required: true
+    required: false
     description: A folder containing a previous WorkingDirectory from OrthoFinder.
   args:
     kind: option

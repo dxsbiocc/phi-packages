@@ -23,7 +23,7 @@ params:
   known_sites:
     kind: input
     type: path
-    required: true
+    required: false
     description: (optional) known sites file(s) for calculating BQSR.
   args:
     kind: option

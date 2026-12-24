@@ -17,11 +17,11 @@ workflow {
     query_ch = Channel
         .fromPath(params.query, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    reference_ch = Channel
-        .fromPath(params.reference, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    reference_ch = params.reference
+        ? Channel.fromPath(params.reference, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     ql_ch = Channel.fromPath(params.ql, checkIfExists: true)
     rl_ch = Channel.fromPath(params.rl, checkIfExists: true)
 
-    FASTANI(query_ch, reference_ch.first(), ql_ch, rl_ch)
+    FASTANI(query_ch, reference_ch, ql_ch, rl_ch)
 }

@@ -15,7 +15,9 @@ workflow {
     signatures_ch = Channel
         .fromPath(params.signatures, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    file_list_ch = Channel.fromPath(params.file_list, checkIfExists: true)
+    file_list_ch = params.file_list
+        ? Channel.fromPath(params.file_list, checkIfExists: true).first()
+        : Channel.value([])
 
     SOURMASH_PAIRWISE(signatures_ch, file_list_ch)
 }

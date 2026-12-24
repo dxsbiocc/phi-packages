@@ -13,7 +13,7 @@ params:
   membrane_img:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional membrane image to be provided separately.
   args:
     kind: option

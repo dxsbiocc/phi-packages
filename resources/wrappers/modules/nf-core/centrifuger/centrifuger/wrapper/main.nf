@@ -22,8 +22,12 @@ workflow {
     db_ch = Channel
         .fromPath(params.db, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    barcode_ch = Channel.fromPath(params.barcode, checkIfExists: true)
-    umi_ch = Channel.fromPath(params.umi, checkIfExists: true)
+    barcode_ch = params.barcode
+        ? Channel.fromPath(params.barcode, checkIfExists: true).first()
+        : Channel.value([])
+    umi_ch = params.umi
+        ? Channel.fromPath(params.umi, checkIfExists: true).first()
+        : Channel.value([])
 
     CENTRIFUGER_CENTRIFUGER(reads_ch, db_ch.first(), params.save_unclassified, params.save_classified, barcode_ch, umi_ch)
 }

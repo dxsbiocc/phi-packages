@@ -13,17 +13,17 @@ params:
   coverage_bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: Bed file with coverage data
   cns:
     kind: input
     type: path
-    required: true
+    required: false
     description: CN file from CNVkit, not compatible with coverage_bed file
   snv_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: 'VCF file with SNVs to calculate probe coverage, not compatible with coverage_bed pattern:
       "*.{vcf,vcf.gz}"'
   blacklist_bed:

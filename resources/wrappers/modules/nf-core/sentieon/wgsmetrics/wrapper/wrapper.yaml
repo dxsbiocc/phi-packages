@@ -28,7 +28,7 @@ params:
   intervals_list:
     kind: input
     type: path
-    required: true
+    required: false
     description: intervals
   args:
     kind: option

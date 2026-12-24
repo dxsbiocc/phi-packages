@@ -22,7 +22,9 @@ workflow {
     index_ch = params.index ? Channel.fromPath(params.index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     bed_ch = params.bed ? Channel.fromPath(params.bed, checkIfExists: true).first() : Channel.value([])
     gfa_ch = params.gfa ? Channel.fromPath(params.gfa, checkIfExists: true).first() : Channel.value([])
-    dup_ch = Channel.fromPath(params.dup, checkIfExists: true)
+    dup_ch = params.dup
+        ? Channel.fromPath(params.dup, checkIfExists: true).first()
+        : Channel.value([])
     filter_bed_ch = params.filter_bed ? Channel.fromPath(params.filter_bed, checkIfExists: true).first() : Channel.value([])
 
     SALSA2(fasta_ch.combine(index_ch), bed_ch, gfa_ch, dup_ch, filter_bed_ch)

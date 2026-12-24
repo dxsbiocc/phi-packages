@@ -22,12 +22,12 @@ workflow {
     fastk_ktab_ch = params.fastk_ktab ? Channel.fromPath(params.fastk_ktab, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     assembly_ch = params.assembly ? Channel.fromPath(params.assembly, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     haplotigs_ch = params.haplotigs ? Channel.fromPath(params.haplotigs, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    mathaptab_ch = Channel
-        .fromPath(params.mathaptab, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    pathaptab_ch = Channel
-        .fromPath(params.pathaptab, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    mathaptab_ch = params.mathaptab
+        ? Channel.fromPath(params.mathaptab, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    pathaptab_ch = params.pathaptab
+        ? Channel.fromPath(params.pathaptab, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    MERQURYFK_MERQURYFK(fastk_hist_ch.combine(fastk_ktab_ch).combine(assembly_ch).combine(haplotigs_ch), mathaptab_ch.first(), pathaptab_ch.first())
+    MERQURYFK_MERQURYFK(fastk_hist_ch.combine(fastk_ktab_ch).combine(assembly_ch).combine(haplotigs_ch), mathaptab_ch, pathaptab_ch)
 }

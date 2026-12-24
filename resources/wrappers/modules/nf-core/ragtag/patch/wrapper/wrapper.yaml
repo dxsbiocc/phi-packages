@@ -19,12 +19,12 @@ params:
   exclude:
     kind: input
     type: path
-    required: true
+    required: false
     description: list of target sequences to ignore
   skip:
     kind: input
     type: path
-    required: true
+    required: false
     description: list of query sequences to ignore
   args:
     kind: option

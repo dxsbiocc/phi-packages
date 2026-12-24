@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.genes, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     traits_ch = params.traits ? Channel.fromPath(params.traits, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    tree_ch = Channel.fromPath(params.tree, checkIfExists: true)
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).first()
+        : Channel.value([])
 
     SCOARY(genes_ch.combine(traits_ch), tree_ch)
 }

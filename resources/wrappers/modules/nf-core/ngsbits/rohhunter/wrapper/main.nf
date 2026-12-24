@@ -17,9 +17,9 @@ workflow {
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     exclude_bed_ch = params.exclude_bed ? Channel.fromPath(params.exclude_bed, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    annotation_beds_ch = Channel
-        .fromPath(params.annotation_beds, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    annotation_beds_ch = params.annotation_beds
+        ? Channel.fromPath(params.annotation_beds, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    NGSBITS_ROHHUNTER(vcf_ch.combine(exclude_bed_ch), annotation_beds_ch.first())
+    NGSBITS_ROHHUNTER(vcf_ch.combine(exclude_bed_ch), annotation_beds_ch)
 }

@@ -16,13 +16,13 @@ workflow {
     vcf_ch = Channel
         .fromPath(params.vcf, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    training_set_json_ch = Channel
-        .fromPath(params.training_set_json, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    training_set_json_ch = params.training_set_json
+        ? Channel.fromPath(params.training_set_json, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     training_set_vcfs_ch = Channel
         .fromPath("${params.training_set_vcfs}/*", checkIfExists: true)
         .collect()
         .map { files -> [[id: 'input'], files] }
 
-    STRDROP_CALL(vcf_ch, training_set_json_ch.first(), training_set_vcfs_ch.first())
+    STRDROP_CALL(vcf_ch, training_set_json_ch, training_set_vcfs_ch.first())
 }

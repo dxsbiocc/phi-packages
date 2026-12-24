@@ -12,7 +12,7 @@ params:
   summary_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional - Albacore or guppy summary file for quality scores
   args:
     kind: option

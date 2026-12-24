@@ -23,7 +23,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: The reference FASTA to use (mandatory when CRAM files are used, otherwise optional)
   fai:
     kind: input

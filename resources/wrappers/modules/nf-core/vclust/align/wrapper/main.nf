@@ -16,9 +16,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    filter_ch = Channel
-        .fromPath(params.filter, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    filter_ch = params.filter
+        ? Channel.fromPath(params.filter, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    VCLUST_ALIGN(fasta_ch, filter_ch.first(), params.save_alignment)
+    VCLUST_ALIGN(fasta_ch, filter_ch, params.save_alignment)
 }

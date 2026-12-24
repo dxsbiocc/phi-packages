@@ -17,9 +17,9 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    gene_transmap_ch = Channel
-        .fromPath(params.gene_transmap, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    gene_transmap_ch = params.gene_transmap
+        ? Channel.fromPath(params.gene_transmap, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    TD2_LONGORFS(fasta_ch, Channel.value([[id: 'input'], params.min_len, params.abs_min_len]), gene_transmap_ch.first())
+    TD2_LONGORFS(fasta_ch, Channel.value([[id: 'input'], params.min_len, params.abs_min_len]), gene_transmap_ch)
 }

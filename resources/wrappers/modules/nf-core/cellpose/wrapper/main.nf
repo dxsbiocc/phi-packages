@@ -15,7 +15,9 @@ workflow {
     image_ch = Channel
         .fromPath(params.image, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    model_ch = Channel.fromPath(params.model, checkIfExists: true)
+    model_ch = params.model
+        ? Channel.fromPath(params.model, checkIfExists: true).first()
+        : Channel.value([])
 
     CELLPOSE(image_ch, model_ch)
 }

@@ -18,7 +18,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Reference sequence in FASTA format.
   fai:
     kind: input
@@ -28,7 +28,7 @@ params:
   bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file that will restrict threshold estimation and pileup results to positions overlapping
       intervals in the file.
   args:

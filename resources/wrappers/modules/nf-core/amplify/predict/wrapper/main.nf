@@ -15,7 +15,9 @@ workflow {
     faa_ch = Channel
         .fromPath(params.faa, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    model_dir_ch = Channel.fromPath(params.model_dir, checkIfExists: true)
+    model_dir_ch = params.model_dir
+        ? Channel.fromPath(params.model_dir, checkIfExists: true).first()
+        : Channel.value([])
 
     AMPLIFY_PREDICT(faa_ch, model_dir_ch)
 }

@@ -17,7 +17,9 @@ workflow {
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     card_ch = Channel.fromPath(params.card, checkIfExists: true)
-    wildcard_ch = Channel.fromPath(params.wildcard, checkIfExists: true)
+    wildcard_ch = params.wildcard
+        ? Channel.fromPath(params.wildcard, checkIfExists: true).first()
+        : Channel.value([])
 
     RGI_MAIN(fasta_ch, card_ch, wildcard_ch)
 }

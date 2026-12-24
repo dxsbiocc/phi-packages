@@ -23,7 +23,7 @@ params:
   filter_bed:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file with 3'UTR coordinates to filter multimappers
   args:
     kind: option

@@ -18,7 +18,7 @@ params:
   exclude:
     kind: input
     type: path
-    required: true
+    required: false
     description: text file containing samples one sample per line to be excluded from the analysis
   args:
     kind: option

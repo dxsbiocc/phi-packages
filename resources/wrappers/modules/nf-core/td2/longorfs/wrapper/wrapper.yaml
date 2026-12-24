@@ -24,7 +24,7 @@ params:
   gene_transmap:
     kind: input
     type: path
-    required: true
+    required: false
     description: Gene to transcript mapping file, default=none
   args:
     kind: option

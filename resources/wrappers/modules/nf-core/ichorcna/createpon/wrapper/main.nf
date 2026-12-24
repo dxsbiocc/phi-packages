@@ -20,10 +20,18 @@ workflow {
         .fromPath(params.wigs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     gc_wig_ch = Channel.fromPath(params.gc_wig, checkIfExists: true)
-    map_wig_ch = Channel.fromPath(params.map_wig, checkIfExists: true)
-    centromere_ch = Channel.fromPath(params.centromere, checkIfExists: true)
-    rep_time_wig_ch = Channel.fromPath(params.rep_time_wig, checkIfExists: true)
-    exons_ch = Channel.fromPath(params.exons, checkIfExists: true)
+    map_wig_ch = params.map_wig
+        ? Channel.fromPath(params.map_wig, checkIfExists: true).first()
+        : Channel.value([])
+    centromere_ch = params.centromere
+        ? Channel.fromPath(params.centromere, checkIfExists: true).first()
+        : Channel.value([])
+    rep_time_wig_ch = params.rep_time_wig
+        ? Channel.fromPath(params.rep_time_wig, checkIfExists: true).first()
+        : Channel.value([])
+    exons_ch = params.exons
+        ? Channel.fromPath(params.exons, checkIfExists: true).first()
+        : Channel.value([])
 
     ICHORCNA_CREATEPON(wigs_ch, gc_wig_ch, map_wig_ch, centromere_ch, rep_time_wig_ch, exons_ch)
 }

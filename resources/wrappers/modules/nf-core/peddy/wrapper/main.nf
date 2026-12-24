@@ -21,9 +21,9 @@ workflow {
     ped_ch = Channel
         .fromPath(params.ped, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    sites_ch = Channel
-        .fromPath(params.sites, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    sites_ch = params.sites
+        ? Channel.fromPath(params.sites, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    PEDDY(vcf_ch.combine(vcf_tbi_ch), ped_ch.first(), sites_ch.first())
+    PEDDY(vcf_ch.combine(vcf_tbi_ch), ped_ch.first(), sites_ch)
 }

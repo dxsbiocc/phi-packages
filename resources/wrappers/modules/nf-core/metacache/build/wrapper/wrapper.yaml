@@ -18,7 +18,7 @@ params:
   seq2taxid:
     kind: input
     type: path
-    required: true
+    required: false
     description: 'NCBI-style ''accession2taxid'' tab-separated file with 3 or 4 columns: accession, accession_version,
       taxid, and gid (optional)'
   args:

@@ -20,7 +20,9 @@ workflow {
         .map { files -> [[id: 'input'], files] }
     taxonomy_nodes_ch = Channel.fromPath(params.taxonomy_nodes, checkIfExists: true)
     taxonomy_names_ch = Channel.fromPath(params.taxonomy_names, checkIfExists: true)
-    conversion_table_ch = Channel.fromPath(params.conversion_table, checkIfExists: true)
+    conversion_table_ch = params.conversion_table
+        ? Channel.fromPath(params.conversion_table, checkIfExists: true).first()
+        : Channel.value([])
 
     CENTRIFUGER_BUILD(references_ch, taxonomy_nodes_ch, taxonomy_names_ch, conversion_table_ch)
 }

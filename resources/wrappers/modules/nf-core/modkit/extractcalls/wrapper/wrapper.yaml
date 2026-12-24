@@ -19,7 +19,7 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional reference FASTA.
   fai:
     kind: input

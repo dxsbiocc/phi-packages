@@ -32,24 +32,24 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    dbsnp_ch = Channel
-        .fromPath(params.dbsnp, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    dbsnp_ch = params.dbsnp
+        ? Channel.fromPath(params.dbsnp, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     dbsnp_tbi_ch = Channel
         .fromPath(params.dbsnp_tbi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    pon_ch = Channel
-        .fromPath(params.pon, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    pon_ch = params.pon
+        ? Channel.fromPath(params.pon, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     pon_tbi_ch = Channel
         .fromPath(params.pon_tbi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    cosmic_ch = Channel
-        .fromPath(params.cosmic, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    cosmic_ch = params.cosmic
+        ? Channel.fromPath(params.cosmic, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     cosmic_tbi_ch = Channel
         .fromPath(params.cosmic_tbi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    SENTIEON_TNSCOPE(input_ch.combine(input_index_ch).combine(intervals_ch), fasta_ch.first(), fai_ch.first(), dbsnp_ch.first(), dbsnp_tbi_ch.first(), pon_ch.first(), pon_tbi_ch.first(), cosmic_ch.first(), cosmic_tbi_ch.first())
+    SENTIEON_TNSCOPE(input_ch.combine(input_index_ch).combine(intervals_ch), fasta_ch.first(), fai_ch.first(), dbsnp_ch, dbsnp_tbi_ch.first(), pon_ch, pon_tbi_ch.first(), cosmic_ch, cosmic_tbi_ch.first())
 }

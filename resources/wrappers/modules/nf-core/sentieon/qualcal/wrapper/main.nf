@@ -28,15 +28,15 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    known_sites_ch = Channel
-        .fromPath(params.known_sites, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    known_sites_ch = params.known_sites
+        ? Channel.fromPath(params.known_sites, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     known_sites_tbi_ch = Channel
         .fromPath(params.known_sites_tbi, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    recalibration_table_ch = Channel
-        .fromPath(params.recalibration_table, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    recalibration_table_ch = params.recalibration_table
+        ? Channel.fromPath(params.recalibration_table, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SENTIEON_QUALCAL(input_ch.combine(input_index_ch), fasta_ch.first(), fai_ch.first(), known_sites_ch.first(), known_sites_tbi_ch.first(), recalibration_table_ch.first(), params.generate_recalibrated_bams)
+    SENTIEON_QUALCAL(input_ch.combine(input_index_ch), fasta_ch.first(), fai_ch.first(), known_sites_ch, known_sites_tbi_ch.first(), recalibration_table_ch, params.generate_recalibrated_bams)
 }

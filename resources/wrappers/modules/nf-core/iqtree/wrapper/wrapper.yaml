@@ -20,67 +20,67 @@ params:
   tree_te:
     kind: input
     type: path
-    required: true
+    required: false
     description: 'File containing single phylogenetic tree (-te) Use cases: - fixed user tree to skip
       tree search - ancestral sequence reconstruction'
   lmclust:
     kind: input
     type: path
-    required: true
+    required: false
     description: NEXUS file containing taxon clusters for quartet mapping analysis (-lmclust)
   mdef:
     kind: input
     type: path
-    required: true
+    required: false
     description: NEXUS model file defining new models (-mdef)
   partitions_equal:
     kind: input
     type: path
-    required: true
+    required: false
     description: Partition file for edge-equal partition model, all partitions share same set of branch
       lengths (-q)
   partitions_proportional:
     kind: input
     type: path
-    required: true
+    required: false
     description: Partition file for edge-equal partition model, all partitions share same set of branch
       lengths (-spp)
   partitions_unlinked:
     kind: input
     type: path
-    required: true
+    required: false
     description: Partition file for edge-equal partition model, all partitions share same set of branch
       lengths (-sp)
   guide_tree:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing guide tree for inference of site frequency profiles (-ft)
   sitefreq_in:
     kind: input
     type: path
-    required: true
+    required: false
     description: Site frequency file (-fs)
   constraint_tree:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing opological constraint tree in NEWICK format.
   trees_z:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing a set of trees for which log-likelihoods should be computed (-z)
   suptree:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing input “target” tree, support values are extracted from trees passed via
       -t, and mapped onto the target tree (-sup)
   trees_rf:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing a second tree set (-rf).
   args:
     kind: option

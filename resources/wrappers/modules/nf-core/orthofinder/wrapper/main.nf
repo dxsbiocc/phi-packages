@@ -16,9 +16,9 @@ workflow {
         .fromPath("${params.fastas}/*", checkIfExists: true)
         .collect()
         .map { files -> [[id: 'input'], files] }
-    prior_run_ch = Channel
-        .fromPath(params.prior_run, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    prior_run_ch = params.prior_run
+        ? Channel.fromPath(params.prior_run, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    ORTHOFINDER(fastas_ch, prior_run_ch.first())
+    ORTHOFINDER(fastas_ch, prior_run_ch)
 }

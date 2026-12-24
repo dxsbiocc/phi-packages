@@ -31,9 +31,9 @@ workflow {
     fai_ch = Channel
         .fromPath(params.fai, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    interval_ch = Channel
-        .fromPath(params.interval, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    interval_ch = params.interval
+        ? Channel.fromPath(params.interval, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SENTIEON_COLLECTVCMETRICS(vcf_ch.combine(tbi_ch), dbsnp_ch.combine(dbsnp_tbi_ch).first(), fasta_ch.first(), fai_ch.first(), interval_ch.first())
+    SENTIEON_COLLECTVCMETRICS(vcf_ch.combine(tbi_ch), dbsnp_ch.combine(dbsnp_tbi_ch).first(), fasta_ch.first(), fai_ch.first(), interval_ch)
 }

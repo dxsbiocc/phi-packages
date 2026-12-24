@@ -17,15 +17,15 @@ workflow {
     input_ch = Channel
         .fromPath(params.input, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    annotation_ch = Channel
-        .fromPath(params.annotation, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    annotation_ch = params.annotation
+        ? Channel.fromPath(params.annotation, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
     ref_dir_ch = Channel
         .fromPath(params.ref_dir, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    CIRI2(input_ch, fasta_ch.first(), annotation_ch.first(), ref_dir_ch.first())
+    CIRI2(input_ch, fasta_ch, annotation_ch, ref_dir_ch.first())
 }

@@ -19,9 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     bam_index_ch = params.bam_index ? Channel.fromPath(params.bam_index, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     vcf_ch = params.vcf ? Channel.fromPath(params.vcf, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    SVTYPER_SVTYPERSSO(bam_ch.combine(bam_index_ch).combine(vcf_ch), fasta_ch.first())
+    SVTYPER_SVTYPERSSO(bam_ch.combine(bam_index_ch).combine(vcf_ch), fasta_ch)
 }

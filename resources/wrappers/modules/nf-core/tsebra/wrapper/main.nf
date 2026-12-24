@@ -19,7 +19,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     hints_files_ch = Channel.fromPath(params.hints_files, checkIfExists: true)
     keep_gtfs_ch = params.keep_gtfs ? Channel.fromPath(params.keep_gtfs, checkIfExists: true).first() : Channel.value([])
-    config_ch = Channel.fromPath(params.config, checkIfExists: true)
+    config_ch = params.config
+        ? Channel.fromPath(params.config, checkIfExists: true).first()
+        : Channel.value([])
 
     TSEBRA(gtfs_ch, hints_files_ch, keep_gtfs_ch, config_ch)
 }

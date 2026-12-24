@@ -16,7 +16,9 @@ workflow {
     aln_ch = Channel
         .fromPath(params.aln, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    auxiliary_file_ch = Channel.fromPath(params.auxiliary_file, checkIfExists: true)
+    auxiliary_file_ch = params.auxiliary_file
+        ? Channel.fromPath(params.auxiliary_file, checkIfExists: true).first()
+        : Channel.value([])
 
     CLIPKIT(aln_ch, params.out_format, auxiliary_file_ch)
 }

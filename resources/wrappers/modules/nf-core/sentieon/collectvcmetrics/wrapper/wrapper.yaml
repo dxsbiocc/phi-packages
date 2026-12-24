@@ -38,7 +38,7 @@ params:
   interval:
     kind: input
     type: path
-    required: true
+    required: false
     description: BED file of genome regions to draw coverage from
   args:
     kind: option

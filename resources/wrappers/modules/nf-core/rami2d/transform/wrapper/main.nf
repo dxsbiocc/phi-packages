@@ -18,9 +18,9 @@ workflow {
         .fromPath(params.image_file, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
     transform_dir_ch = params.transform_dir ? Channel.fromPath(params.transform_dir, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    markers_ch = Channel
-        .fromPath(params.markers, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    markers_ch = params.markers
+        ? Channel.fromPath(params.markers, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    RAMI2D_TRANSFORM(image_file_ch.combine(transform_dir_ch), markers_ch.first(), params.mpp)
+    RAMI2D_TRANSFORM(image_file_ch.combine(transform_dir_ch), markers_ch, params.mpp)
 }

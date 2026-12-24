@@ -18,7 +18,7 @@ params:
   keyfile:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing list of HMM models to extract.
   index:
     kind: input

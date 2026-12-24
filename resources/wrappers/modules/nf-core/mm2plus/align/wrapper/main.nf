@@ -19,9 +19,9 @@ workflow {
     reads_ch = Channel
         .fromPath(params.reads, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    reference_ch = Channel
-        .fromPath(params.reference, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    reference_ch = params.reference
+        ? Channel.fromPath(params.reference, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    MM2PLUS_ALIGN(reads_ch, reference_ch.first(), params.bam_format, params.bam_index_extension, params.cigar_paf_format, params.cigar_bam)
+    MM2PLUS_ALIGN(reads_ch, reference_ch, params.bam_format, params.bam_index_extension, params.cigar_paf_format, params.cigar_bam)
 }

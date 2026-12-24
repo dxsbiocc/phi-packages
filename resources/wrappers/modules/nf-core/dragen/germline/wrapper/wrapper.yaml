@@ -18,12 +18,12 @@ params:
   checkfingerprint_expected_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Input expected genotypes (VCF) for checkfingerprint comparison
   cnv_combined_counts:
     kind: input
     type: path
-    required: true
+    required: false
     description: Specify combined PON file
   cnv_exclude_bed:
     kind: input
@@ -33,7 +33,7 @@ params:
   cnv_population_b_allele_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: CNV population SNP input VCF file
   cnv_segmentation_bed:
     kind: input
@@ -53,17 +53,17 @@ params:
   dbsnp:
     kind: input
     type: path
-    required: true
+    required: false
     description: Variant annotation database VCF (or .vcf.gz) file
   fastqc_adapter_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: FASTA file containing adapter sequences
   fastqc_kmer_file:
     kind: input
     type: path
-    required: true
+    required: false
     description: FASTA file containing kmers of interest
   ora_reference:
     kind: input
@@ -73,17 +73,17 @@ params:
   qc_coverage_region:
     kind: input
     type: path
-    required: true
+    required: false
     description: bed files to report coverage on, max 3
   qc_cross_cont_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Variant file (.vcf/.vcf.gz) with population allele frequencies to estimate sample contamination
   ref_dir:
     kind: input
     type: path
-    required: true
+    required: false
     description: Directory with reference and hash tables
   repeat_genotype_ref_fasta:
     kind: input
@@ -93,7 +93,7 @@ params:
   repeat_genotype_specs:
     kind: input
     type: path
-    required: true
+    required: false
     description: Repeat variant catalog file
   sv_call_regions_bed:
     kind: input
@@ -109,31 +109,31 @@ params:
   sv_forcegt_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Specify a VCF of structural variants for forced genotyping, meaning these variants will
       be scored and emitted in the output VCF even if not found in the sample data.
   sv_systematic_noise:
     kind: input
     type: path
-    required: true
+    required: false
     description: Systematic noise BEDPE file containing the set of noisy paired regions for SV calling
       (optionally gzip or bzip compressed).
   trim_adapter_read:
     kind: input
     type: path
-    required: true
+    required: false
     description: Files of adapter sequences to trim from the 3' end of read 1 and 2
   trim_adapter_read_5prime:
     kind: input
     type: path
-    required: true
+    required: false
     description: FASTA files that contains adapter sequences to trim from the 5' end of Read 1 and 2;
       The sequences should be in reverse order (with respect to their appearance in the FASTQ) but not
       complemented
   variant_annotation_data:
     kind: input
     type: path
-    required: true
+    required: false
     description: Location of downloaded Nirvana annotation files
   vc_combine_phased_variants_distance_bed:
     kind: input
@@ -148,7 +148,7 @@ params:
   vc_forcegt_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: List of small variants to force genotype.
   vc_log_bed:
     kind: input
@@ -158,17 +158,17 @@ params:
   vc_mapping_metrics:
     kind: input
     type: path
-    required: true
+    required: false
     description: File containing mapping metrics
   vc_ml_dir:
     kind: input
     type: path
-    required: true
+    required: false
     description: directory containing machine learning package
   vc_ntd_error_params:
     kind: input
     type: path
-    required: true
+    required: false
     description: Params file for per-nucleotide error rate calibration
   vc_roh_blacklist_bed:
     kind: input
@@ -183,7 +183,7 @@ params:
   vc_systematic_noise:
     kind: input
     type: path
-    required: true
+    required: false
     description: Site specific noise file.
   vc_target_bed:
     kind: input
@@ -193,17 +193,17 @@ params:
   vd_eh_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Expansion hunter vcf (optionally .gzip compressed)
   vd_small_variant_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Small variant vcf (optionally .gzip compressed)
   vd_sv_vcf:
     kind: input
     type: path
-    required: true
+    required: false
     description: Structural variant vcf (optionally .gzip compressed)
   vntr_catalog_bed:
     kind: input

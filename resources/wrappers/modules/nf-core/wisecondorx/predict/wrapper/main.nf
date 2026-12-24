@@ -19,9 +19,9 @@ workflow {
     reference_ch = Channel
         .fromPath(params.reference, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    blacklist_ch = Channel
-        .fromPath(params.blacklist, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    blacklist_ch = params.blacklist
+        ? Channel.fromPath(params.blacklist, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    WISECONDORX_PREDICT(npz_ch, reference_ch.first(), blacklist_ch.first())
+    WISECONDORX_PREDICT(npz_ch, reference_ch.first(), blacklist_ch)
 }

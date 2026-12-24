@@ -17,9 +17,9 @@ workflow {
     jsons_ch = Channel
         .fromPath(params.jsons, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    yaml_ch = Channel
-        .fromPath(params.yaml, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    yaml_ch = params.yaml
+        ? Channel.fromPath(params.yaml, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    PARAPHRASE(jsons_ch.map { t -> t + [params.samples] }, yaml_ch.first(), params.tsv_output)
+    PARAPHRASE(jsons_ch.map { t -> t + [params.samples] }, yaml_ch, params.tsv_output)
 }

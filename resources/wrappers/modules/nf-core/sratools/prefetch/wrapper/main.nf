@@ -14,7 +14,9 @@ params.outdir = "results"
 
 workflow {
     ncbi_settings_ch = Channel.fromPath(params.ncbi_settings, checkIfExists: true)
-    certificate_ch = Channel.fromPath(params.certificate, checkIfExists: true)
+    certificate_ch = params.certificate
+        ? Channel.fromPath(params.certificate, checkIfExists: true).first()
+        : Channel.value([])
 
     SRATOOLS_PREFETCH(Channel.value([[id: 'input'], params.id]), ncbi_settings_ch, certificate_ch)
 }

@@ -23,37 +23,37 @@ params:
   plasmid_meta_txt:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional MOB-cluster plasmid cluster formatted file matched to the reference plasmid
       db.
   plasmid_replicons_fas:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional nucleotide FASTA file of plasmid replicons If not supplied, default internal
       `rep.dna.fas` is used.
   repetitive_mask_fas:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional nucleotide FASTA file of known repetitive elements If not supplied, default
       internal `repetitive.dna.fas` is used.
   plasmid_mob_faa:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional protein FASTA file of plasmid mobility proteins If not supplied, default internal
       `mob.proteins.faa` is used.
   plasmid_mpf_faa:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional protein FASTA file of plasmid mating pair formation proteins If not supplied,
       default internal `mpf.proteins.faa` is used.
   plasmid_orit_fas:
     kind: input
     type: path
-    required: true
+    required: false
     description: Optional nucleotide FASTA file of known plasmid oriT dna sequences If not supplied, default
       internal `orit.fas` is used.
   generate_biomarker_report:
