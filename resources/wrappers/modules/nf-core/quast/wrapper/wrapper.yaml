@@ -13,13 +13,13 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
-    description: The genome assembly to be evaluated.
+    required: false
+    description: Optional reference genome FASTA for reference-based evaluation.
   gff:
     kind: input
     type: path
-    required: true
-    description: The genome GFF file.
+    required: false
+    description: Optional reference genome GFF/GTF annotation file.
   args:
     kind: option
     type: string

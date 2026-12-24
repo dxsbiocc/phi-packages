@@ -16,12 +16,12 @@ workflow {
     consensus_ch = Channel
         .fromPath(params.consensus, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    gff_ch = Channel
-        .fromPath(params.gff, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    gff_ch = params.gff
+        ? Channel.fromPath(params.gff, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    QUAST(consensus_ch, fasta_ch.first(), gff_ch.first())
+    QUAST(consensus_ch, fasta_ch, gff_ch)
 }
