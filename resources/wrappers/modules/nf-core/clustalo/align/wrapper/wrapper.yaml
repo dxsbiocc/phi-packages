@@ -13,27 +13,27 @@ params:
   tree:
     kind: input
     type: path
-    required: true
+    required: false
     description: Input guide tree in Newick format
   hmm_in:
     kind: input
     type: path
-    required: true
+    required: false
     description: HMM file for profile alignment
   hmm_batch:
     kind: input
     type: path
-    required: true
+    required: false
     description: specify HMMs for individual sequences
   profile1:
     kind: input
     type: path
-    required: true
+    required: false
     description: Pre-aligned multiple sequence file 1
   profile2:
     kind: input
     type: path
-    required: true
+    required: false
     description: Pre-aligned multiple sequence file 2
   compress:
     kind: option

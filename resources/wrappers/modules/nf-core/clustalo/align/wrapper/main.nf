@@ -20,13 +20,21 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    tree_ch = Channel
-        .fromPath(params.tree, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    hmm_in_ch = Channel.fromPath(params.hmm_in, checkIfExists: true)
-    hmm_batch_ch = Channel.fromPath(params.hmm_batch, checkIfExists: true)
-    profile1_ch = Channel.fromPath(params.profile1, checkIfExists: true)
-    profile2_ch = Channel.fromPath(params.profile2, checkIfExists: true)
+    tree_ch = params.tree
+        ? Channel.fromPath(params.tree, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    hmm_in_ch = params.hmm_in
+        ? Channel.fromPath(params.hmm_in, checkIfExists: true).first()
+        : Channel.value([])
+    hmm_batch_ch = params.hmm_batch
+        ? Channel.fromPath(params.hmm_batch, checkIfExists: true).first()
+        : Channel.value([])
+    profile1_ch = params.profile1
+        ? Channel.fromPath(params.profile1, checkIfExists: true).first()
+        : Channel.value([])
+    profile2_ch = params.profile2
+        ? Channel.fromPath(params.profile2, checkIfExists: true).first()
+        : Channel.value([])
 
-    CLUSTALO_ALIGN(fasta_ch, tree_ch.first(), hmm_in_ch, hmm_batch_ch, profile1_ch, profile2_ch, params.compress)
+    CLUSTALO_ALIGN(fasta_ch, tree_ch, hmm_in_ch, hmm_batch_ch, profile1_ch, profile2_ch, params.compress)
 }
