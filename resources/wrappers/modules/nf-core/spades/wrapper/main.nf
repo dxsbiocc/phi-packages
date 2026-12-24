@@ -16,8 +16,8 @@ params.outdir = "results"
 
 workflow {
     illumina_ch = Channel
-        .fromPath(params.illumina, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .fromFilePairs(params.illumina, size: -1)
+        .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
     pacbio_ch = params.pacbio ? Channel.fromPath(params.pacbio, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     nanopore_ch = params.nanopore ? Channel.fromPath(params.nanopore, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     yml_ch = params.yml

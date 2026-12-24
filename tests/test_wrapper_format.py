@@ -412,6 +412,34 @@ class TestWrapperFormat(unittest.TestCase):
                 errors.append(f"{os.path.relpath(cfg_path, REPO_ROOT)}: missing ext.prefix disambiguation for upstream input/output collision guard")
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
+    def test_no_unflattened_collect_with_groups_size(self):
+        """Nextflow .collect() flattens tuples by default; checking groups.size() requires .collect(flat: false)."""
+        errors = []
+        for mn_path in sorted(glob.glob(os.path.join(WRAPPERS_ROOT, "**", "wrapper", "main.nf"), recursive=True)):
+            with open(mn_path, encoding="utf-8", errors="ignore") as fh:
+                wtxt = fh.read()
+            if ".collect()" in wtxt and "groups.size()" in wtxt:
+                errors.append(f"{os.path.relpath(mn_path, REPO_ROOT)}: uses .collect() (flattening) with groups.size(); use .collect(flat: false)")
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
+    def test_fastq_direct_output_prefix_disambiguated(self):
+        """Module wrappers whose upstream process writes directly to ${prefix}.fastq(.gz) must set ext.prefix to avoid symlink truncation."""
+        errors = []
+        mod_root = os.path.join(WRAPPERS_ROOT, "modules")
+        for cfg_path in sorted(glob.glob(os.path.join(mod_root, "**", "wrapper", "nextflow.config"), recursive=True)):
+            with open(cfg_path, encoding="utf-8", errors="ignore") as fh:
+                ctxt = fh.read()
+            if re.search(r"ext\.prefix\s*=", ctxt):
+                continue
+            parent_nf = os.path.join(os.path.dirname(os.path.dirname(cfg_path)), "main.nf")
+            if not os.path.isfile(parent_nf):
+                continue
+            with open(parent_nf, encoding="utf-8", errors="ignore") as fh:
+                utxt = fh.read().split("stub:")[0]
+            if re.search(r"(?:--output|-o|>)\s*[\"']?\$\{?prefix\}?\.(?:fastq|fq)(?:\.gz)?\b", utxt):
+                errors.append(f"{os.path.relpath(cfg_path, REPO_ROOT)}: missing ext.prefix for direct FASTQ output (symlink overwrite risk)")
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
 
 if __name__ == "__main__":
     unittest.main()

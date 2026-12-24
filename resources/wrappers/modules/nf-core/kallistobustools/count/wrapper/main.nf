@@ -18,8 +18,8 @@ params.outdir = "results"
 
 workflow {
     reads_ch = Channel
-        .fromPath(params.reads, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .fromFilePairs(params.reads, size: -1)
+        .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
     index_ch = Channel
         .fromPath(params.index, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }

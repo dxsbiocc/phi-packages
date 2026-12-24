@@ -17,7 +17,7 @@ workflow {
     fastq_ch = Channel
         .fromFilePairs(params.fastq, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-        .collect()
+        .collect(flat: false)
         .map { groups ->
             if (groups.size() != 1) error "resfinder-run wrapper runs one sample per invocation: 'fastq' matched ${groups.size()} sample groups; narrow the glob or invoke once per sample"
             groups[0]

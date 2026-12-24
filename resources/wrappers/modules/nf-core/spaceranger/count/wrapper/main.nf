@@ -23,7 +23,7 @@ workflow {
     reads_ch = Channel
         .fromFilePairs(params.reads, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-        .collect()
+        .collect(flat: false)
         .map { groups ->
             if (groups.size() != 1) error "spaceranger-count wrapper runs one sample per invocation: 'reads' matched ${groups.size()} sample groups; narrow the glob or invoke once per sample"
             groups[0]

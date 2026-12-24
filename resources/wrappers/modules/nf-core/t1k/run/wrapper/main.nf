@@ -18,7 +18,7 @@ workflow {
     input_ch = Channel
         .fromFilePairs(params.input, size: -1)
         .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
-        .collect()
+        .collect(flat: false)
         .map { groups ->
             if (groups.size() != 1) error "t1k-run wrapper runs one sample per invocation: 'input' matched ${groups.size()} sample groups; narrow the glob or invoke once per sample"
             groups[0]
