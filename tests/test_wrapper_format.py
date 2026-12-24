@@ -294,10 +294,11 @@ class TestWrapperFormat(unittest.TestCase):
                 txt = fh.read()
             for p, spec in opt_params.items():
                 if spec.get("kind") == "option" and spec.get("required") == "false":
-                    if re.search(rf"^params\.{re.escape(p)}\s*=\s*null\s*$", txt, re.M) and re.search(
-                        rf"[(,]\s*params\.{re.escape(p)}\s*[,)]", txt
-                    ):
-                        errors.append(f"{os.path.relpath(mn_path, REPO_ROOT)}: optional params.{p} = null passed bare")
+                    if re.search(rf"^params\.{re.escape(p)}\s*=\s*null\s*$", txt, re.M):
+                        # Strip guarded `params.p ? file(params.p, ...) : []` before checking bare pass-through
+                        cleaned = re.sub(rf"\bfile\(\s*params\.{re.escape(p)}\b", "file(GUARDED", txt)
+                        if re.search(rf"[(,]\s*params\.{re.escape(p)}\s*[,)]", cleaned):
+                            errors.append(f"{os.path.relpath(mn_path, REPO_ROOT)}: optional params.{p} = null passed bare")
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
     def test_subworkflow_wrappers_include_parent_nextflow_config(self):
@@ -322,6 +323,30 @@ class TestWrapperFormat(unittest.TestCase):
                 pat = m.group(1)
                 if "$" in pat or re.search(r"\{[^}]*\{", pat) or "\\'" in pat:
                     errors.append(f"{os.path.relpath(cfg, REPO_ROOT)}: broken publishDir pattern {pat!r}")
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
+    def test_no_phantom_params_in_module_wrappers(self):
+        """Module wrappers must not declare phantom params parsed from comments or stageAs (e.g. params.s, params.to, params.for)."""
+        errors = []
+        phantom_names = {"s", "s_2", "to", "for", "gtf_2", "gtf_tbi_2"}
+        mod_root = os.path.join(WRAPPERS_ROOT, "modules", "nf-core")
+        for mn_path in sorted(glob.glob(os.path.join(mod_root, "**", "wrapper", "main.nf"), recursive=True)):
+            parent_nf = os.path.join(os.path.dirname(os.path.dirname(mn_path)), "main.nf")
+            if not os.path.isfile(parent_nf):
+                continue
+            with open(mn_path, encoding="utf-8", errors="ignore") as fh:
+                txt = fh.read()
+            with open(parent_nf, encoding="utf-8", errors="ignore") as fh:
+                ptxt = fh.read()
+            m_inp = re.search(r"\binput:\s*\n(.*?)(?:\n\s*(?:output:|when:|script:|shell:|exec:))", ptxt, re.S)
+            inp_clean = ""
+            if m_inp:
+                inp_clean = re.sub(r"//.*$", "", m_inp.group(1), flags=re.M)
+                inp_clean = re.sub(r"stageAs\s*:\s*['\"][^'\"]*['\"]", "", inp_clean)
+            for m in re.finditer(r"^params\.([a-zA-Z0-9_]+)\s*=", txt, re.M):
+                pname = m.group(1)
+                if pname in phantom_names and not re.search(rf"\b{re.escape(pname)}\b", inp_clean):
+                    errors.append(f"{os.path.relpath(mn_path, REPO_ROOT)}: phantom param params.{pname}")
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
 

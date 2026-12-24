@@ -3,7 +3,6 @@
   "input_index": null,
   "intervals": null,
   "fasta": null,
-  "ref_meta": null,
   "args": "",
   "outdir": "results"
 }

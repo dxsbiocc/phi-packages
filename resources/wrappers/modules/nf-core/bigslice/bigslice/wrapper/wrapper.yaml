@@ -10,11 +10,6 @@ params:
     type: path
     required: true
     description: List of GenBank (.gbk) files containing genomic region annotations for BiG-SLiCE input.
-  s:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input s.
   hmmdb:
     kind: input
     type: path

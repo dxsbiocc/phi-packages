@@ -10,16 +10,6 @@ params:
     type: fastq_glob
     required: true
     description: Input reads for quantification
-  s:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input s.
-  for:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input for.
   index:
     kind: input
     type: path

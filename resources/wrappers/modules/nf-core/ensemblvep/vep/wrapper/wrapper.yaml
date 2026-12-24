@@ -56,16 +56,6 @@ params:
     type: path
     required: false
     description: tabix index of the GTF file (optional)
-  gtf_2:
-    kind: input
-    type: path
-    required: false
-    description: sorted, bgzipped GTF file to annotate with instead of a cache (optional).
-  gtf_tbi_2:
-    kind: input
-    type: path
-    required: false
-    description: tabix index of the GTF file (optional)
   args:
     kind: option
     type: string

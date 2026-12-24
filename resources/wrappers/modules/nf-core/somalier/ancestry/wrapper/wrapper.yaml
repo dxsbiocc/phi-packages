@@ -11,11 +11,6 @@ params:
     type: path
     required: true
     description: Set of somalier files for query samples.
-  s:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input s.
   labels_tsv:
     kind: input
     type: path
@@ -26,11 +21,6 @@ params:
     type: path
     required: false
     description: Set of somalier files for labelled samples.
-  s_2:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input s.
   args:
     kind: option
     type: string

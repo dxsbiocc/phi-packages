@@ -18,7 +18,7 @@ params.start = ""
 params.end = ""
 params.buffer = ""
 params.k = ""
-params.n_gen = null
+params.n_gen = ""
 params.fasta = null
 params.fai = null
 params.seed = 1
@@ -28,10 +28,11 @@ params.outdir = null
 def opt(p) { p ? file(p, checkIfExists: true) : [] }
 
 workflow {
-    ch_reads = Channel.fromPath("${params.crams}/*").collect()
+    ch_reads_raw = Channel.fromPath("${params.crams}/*").collect()
         .map { fs -> fs.findAll { it.name.endsWith('.cram') || it.name.endsWith('.bam') } }
-    ch_idx = Channel.fromPath("${params.crais}/*").collect()
-    ch_list = ch_reads.map { fs -> fs*.name.join('\n') }.collectFile(name: 'cramlist.txt', newLine: true)
+    ch_reads = ch_reads_raw.map { [it] }
+    ch_idx = Channel.fromPath("${params.crais}/*").collect().map { [it] }
+    ch_list = ch_reads_raw.map { fs -> fs*.name.join('\n') }.collectFile(name: 'cramlist.txt', newLine: true).map { [it] }
 
     ch_main = ch_reads.combine(ch_idx).combine(ch_list).map { reads, idx, list ->
         [[id: 'stitch'], reads, idx, list,

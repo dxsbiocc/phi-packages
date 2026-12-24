@@ -15,11 +15,6 @@ params:
     type: path
     required: true
     description: CheckM2 database
-  dbmeta:
-    kind: option
-    type: string
-    required: true
-    description: Groovy Map containing database information e.g.
   args:
     kind: option
     type: string

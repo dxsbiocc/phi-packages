@@ -10,11 +10,6 @@ params:
     type: path
     required: true
     description: One or more deacon .idx index files to intersect
-  s:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input s.
   args:
     kind: option
     type: string

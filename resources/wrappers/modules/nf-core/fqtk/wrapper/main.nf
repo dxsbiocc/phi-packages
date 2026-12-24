@@ -14,8 +14,11 @@ params.args = null
 params.outdir = null
 
 workflow {
-    def names   = params.fastq_names.tokenize(',')*.trim().findAll { it }
-    def structs = params.read_structures.tokenize(',')*.trim().findAll { it }
+    if (!params.fastq_names || !params.read_structures) {
+        error "fqtk requires comma-separated --fastq_names and --read_structures (e.g. 'R1.fq.gz,R2.fq.gz' and '150T,150T')."
+    }
+    def names   = params.fastq_names.toString().tokenize(',')*.trim().findAll { it }
+    def structs = params.read_structures.toString().tokenize(',')*.trim().findAll { it }
     if (names.size() != structs.size()) {
         error "fastq_names (${names.size()}) and read_structures (${structs.size()}) must have the same number of comma-separated entries."
     }

@@ -10,11 +10,6 @@ params:
     type: path
     required: true
     description: Genome assembly in FASTA; uncompressed, gz compressed [REQUIRED]
-  s:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input s.
   meryl_db_reads:
     kind: input
     type: path

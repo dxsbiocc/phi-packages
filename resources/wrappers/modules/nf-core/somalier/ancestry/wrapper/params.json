@@ -1,9 +1,7 @@
 {
   "query_somalier_files": null,
-  "s": null,
   "labels_tsv": null,
   "labelled_somalier_files": null,
-  "s_2": null,
   "args": "",
   "outdir": "results"
 }

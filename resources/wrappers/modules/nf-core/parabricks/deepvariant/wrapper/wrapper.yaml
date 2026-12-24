@@ -25,11 +25,6 @@ params:
     type: path
     required: true
     description: reference fasta - must be unzipped.
-  ref_meta:
-    kind: option
-    type: string
-    required: true
-    description: Groovy Map containing reference information.
   args:
     kind: option
     type: string

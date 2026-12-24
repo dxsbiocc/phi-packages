@@ -44,7 +44,7 @@ process SRST2_SRST2 {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def db_name = db.getBaseName()
+    def db_name = db ? db.getBaseName() : 'db'
     if (db_type=="gene") {
         db_cmd = "touch ${prefix}__genes__${db_name}__results.txt ${prefix}__fullgenes__${db_name}__results.txt"
     } else if (db_type=="mlst") {

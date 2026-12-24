@@ -25,7 +25,8 @@ params.outdir = "results"
 workflow {
     bam_files = Channel.fromPath(params.input, checkIfExists: true).collect().map { files -> tuple(files) }
     bai_files = (params.input_index ? Channel.fromPath(params.input_index, checkIfExists: true).collect() : Channel.value([])).map { files -> tuple(files) }
-    input_ch = bam_files.combine(bai_files).map { bams, bais -> [[id: 'sample'], bams, bais, params.which_norm] }
+    def mutect_intervals = params.interval_files ? file(params.interval_files, checkIfExists: true) : []
+    input_ch = bam_files.combine(bai_files).map { bams, bais -> [[id: 'sample', normal_id: params.which_norm ?: 'normal'], bams, bais, mutect_intervals] }
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }

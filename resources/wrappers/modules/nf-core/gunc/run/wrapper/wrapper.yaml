@@ -10,11 +10,6 @@ params:
     type: path
     required: true
     description: A list of FASTA files containing contig (bins)
-  s:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input s.
   db:
     kind: input
     type: path

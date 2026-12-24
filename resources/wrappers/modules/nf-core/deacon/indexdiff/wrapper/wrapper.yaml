@@ -15,11 +15,6 @@ params:
     type: path
     required: true
     description: A single .idx or fasta file to subtract from the main reference index.
-  to:
-    kind: input
-    type: path
-    required: false
-    description: Optional companion input to.
   args:
     kind: option
     type: string

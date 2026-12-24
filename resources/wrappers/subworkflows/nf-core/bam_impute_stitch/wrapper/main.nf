@@ -28,7 +28,9 @@ params.outdir = "results"
 
 workflow {
     def meta_panel = [id: params.panel_id, chr: params.chr]
-    ch_input = Channel.value([[id: params.sample_id], [file(params.bam, checkIfExists: true)], [file(params.bai, checkIfExists: true)], params.bampaths ?: '', params.bamnames ?: ''])
+    def bampaths_file = params.bampaths ? file(params.bampaths, checkIfExists: true) : []
+    def bamnames_file = params.bamnames ? file(params.bamnames, checkIfExists: true) : []
+    ch_input = Channel.value([[id: params.sample_id], [file(params.bam, checkIfExists: true)], [file(params.bai, checkIfExists: true)], bampaths_file, bamnames_file])
     ch_posfile = Channel.value([meta_panel, file(params.posfile, checkIfExists: true)])
     ch_map = Channel.value([meta_panel, file(params.map, checkIfExists: true)])
     ch_chunks = Channel.value([meta_panel, params.chr, params.start ?: [], params.end ?: []])

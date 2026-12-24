@@ -14,8 +14,8 @@ params.args = null
 params.outdir = null
 
 workflow {
-    lib_ch = Channel.fromPath("${params.library}/*").collect()
-    tax_ch = Channel.fromPath("${params.taxonomy}/*").collect()
+    lib_ch = Channel.fromPath("${params.library}/*").collect().map { [it] }
+    tax_ch = Channel.fromPath("${params.taxonomy}/*").collect().map { [it] }
 
     KRAKENUNIQ_BUILD(
         lib_ch.combine(tax_ch).map { lib, tax ->
