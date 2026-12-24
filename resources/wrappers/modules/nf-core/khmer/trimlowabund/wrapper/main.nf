@@ -12,8 +12,8 @@ params.outdir = "results"
 
 workflow {
     seq_file_ch = Channel
-        .fromFilePairs(params.seq_file, size: -1)
-        .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
+        .fromPath(params.seq_file, checkIfExists: true)
+        .map { f -> [[id: f.simpleName], f] }
 
     KHMER_TRIMLOWABUND(seq_file_ch)
 }

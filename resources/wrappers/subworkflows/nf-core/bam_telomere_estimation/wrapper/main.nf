@@ -23,7 +23,7 @@ params.outdir = "results"
 
 workflow {
     reads_ch = Channel.value([[id: params.sample_id], params.data_type, file(params.bam, checkIfExists: true), file(params.bai, checkIfExists: true), params.bed ? file(params.bed, checkIfExists: true) : []])
-    control_ch = params.control_bam ? Channel.value([[id: params.sample_id], file(params.control_bam, checkIfExists: true), file(params.control_bai, checkIfExists: true)]) : Channel.empty()
+    control_ch = params.control_bam ? Channel.value([[id: params.sample_id], file(params.control_bam, checkIfExists: true), params.control_bai ? file(params.control_bai, checkIfExists: true) : []]) : Channel.empty()
     fasta_ch = Channel.value([[id: 'reference'], file(params.fasta, checkIfExists: true), file(params.fai, checkIfExists: true)])
     cytoband_ch = Channel.value(params.cytoband ? [file(params.cytoband, checkIfExists: true)] : [[]])
 

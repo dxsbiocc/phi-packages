@@ -37,11 +37,13 @@ process CONCOCT_CUTUPFASTA {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def bedfile = bed ? "touch ${prefix}.bed" : ""
     if ("${fasta}" == "${prefix}.fasta") {
         error("Input and output names are the same, set prefix in module configuration to disambiguate!")
     }
     """
     touch ${prefix}.fasta
+    ${bedfile}
 
     """
 }

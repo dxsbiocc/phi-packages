@@ -2,5 +2,6 @@
   "fasta": null,
   "bam": null,
   "bai": null,
+  "sample_id": "sample",
   "outdir": "results"
 }

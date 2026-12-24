@@ -20,7 +20,7 @@ workflow {
         .map { id, reads -> [[id: id, single_end: reads.size() == 1], reads] }
     primary_ch = Channel.value([[id: 'primary'], [file(params.primary_index, checkIfExists: true)]])
     contaminant_ch = Channel.value([[id: 'contaminant'], [file(params.contaminant_index, checkIfExists: true)]])
-    fasta_fai_ch = params.fasta ? Channel.value([[id: 'reference'], file(params.fasta, checkIfExists: true), file(params.fai, checkIfExists: true)]) : Channel.empty()
+    fasta_fai_ch = params.fasta ? Channel.value([[id: 'reference'], file(params.fasta, checkIfExists: true), params.fai ? file(params.fai, checkIfExists: true) : []]) : Channel.value([[], [], []])
 
     FASTQ_ALIGN_BAMCMP_BWA(reads_ch, primary_ch, contaminant_ch, fasta_fai_ch)
 }

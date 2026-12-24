@@ -1,5 +1,5 @@
 {
   "bed": null,
-  "scatter_count": null,
+  "scatter_count": 2,
   "outdir": "results"
 }

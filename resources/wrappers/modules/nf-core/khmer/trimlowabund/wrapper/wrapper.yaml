@@ -6,7 +6,7 @@ summary: Removes low abundance k-mers from FASTA/FASTQ files
 params:
   seq_file:
     kind: input
-    type: fastq_glob
+    type: path
     required: true
     description: fasta/fastq file
   args:

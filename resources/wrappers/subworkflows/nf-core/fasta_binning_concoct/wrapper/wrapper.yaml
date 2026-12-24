@@ -20,6 +20,11 @@ params:
     type: path
     required: false
     description: Optional companion bai for ch_bam.
+  sample_id:
+    kind: option
+    type: string
+    required: false
+    description: Shared sample identifier used to join ch_fasta and ch_bam.
   outdir:
     kind: output
     type: path

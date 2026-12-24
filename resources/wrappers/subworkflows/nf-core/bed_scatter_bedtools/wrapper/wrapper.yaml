@@ -12,9 +12,9 @@ params:
     description: Input bed for ch_bed.
   scatter_count:
     kind: option
-    type: string
-    required: true
-    description: Option scatter_count.
+    type: integer
+    required: false
+    description: Number of BED chunks to scatter into.
   outdir:
     kind: output
     type: path

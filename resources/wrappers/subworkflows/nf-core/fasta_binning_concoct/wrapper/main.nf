@@ -9,15 +9,16 @@ include { FASTA_BINNING_CONCOCT } from '../main.nf'
 params.fasta = null
 params.bam = null
 params.bai = null
+params.sample_id = "sample"
 params.outdir = "results"
 
 workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .map { f -> [[id: params.sample_id], f] }
     bam_ch = Channel
         .fromPath(params.bam, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .map { f -> [[id: params.sample_id], f] }
     bai_ch = params.bai ? Channel.fromPath(params.bai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
     FASTA_BINNING_CONCOCT(fasta_ch, bam_ch.combine(bai_ch))

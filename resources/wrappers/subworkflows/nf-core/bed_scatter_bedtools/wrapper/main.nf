@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { BED_SCATTER_BEDTOOLS } from '../main.nf'
 
 params.bed = null
-params.scatter_count = null
+params.scatter_count = 2
 params.outdir = "results"
 
 workflow {
@@ -15,5 +15,5 @@ workflow {
         .fromPath(params.bed, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    BED_SCATTER_BEDTOOLS(bed_ch.map { t -> t + [params.scatter_count] })
+    BED_SCATTER_BEDTOOLS(bed_ch.map { t -> t + [(params.scatter_count ?: 2) as Integer] })
 }
