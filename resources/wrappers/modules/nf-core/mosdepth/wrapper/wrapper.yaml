@@ -23,13 +23,13 @@ params:
   fasta:
     kind: input
     type: path
-    required: true
-    description: Reference genome FASTA file
+    required: false
+    description: Optional reference genome FASTA file (required for CRAM input).
   quantize_labels:
     kind: option
     type: string
-    required: true
-    description: List of labels for quantized coverage bins, e.g.
+    required: false
+    description: Optional list of labels for quantized coverage bins.
   args:
     kind: option
     type: string

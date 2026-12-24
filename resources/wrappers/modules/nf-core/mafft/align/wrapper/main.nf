@@ -20,21 +20,21 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    add_ch = Channel
-        .fromPath(params.add, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    addfragments_ch = Channel
-        .fromPath(params.addfragments, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    addfull_ch = Channel
-        .fromPath(params.addfull, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    addprofile_ch = Channel
-        .fromPath(params.addprofile, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    addlong_ch = Channel
-        .fromPath(params.addlong, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    add_ch = params.add
+        ? Channel.fromPath(params.add, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    addfragments_ch = params.addfragments
+        ? Channel.fromPath(params.addfragments, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    addfull_ch = params.addfull
+        ? Channel.fromPath(params.addfull, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    addprofile_ch = params.addprofile
+        ? Channel.fromPath(params.addprofile, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
+    addlong_ch = params.addlong
+        ? Channel.fromPath(params.addlong, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    MAFFT_ALIGN(fasta_ch, add_ch.first(), addfragments_ch.first(), addfull_ch.first(), addprofile_ch.first(), addlong_ch.first(), params.compress)
+    MAFFT_ALIGN(fasta_ch, add_ch, addfragments_ch, addfull_ch, addprofile_ch, addlong_ch, params.compress)
 }

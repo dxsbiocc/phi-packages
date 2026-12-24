@@ -20,9 +20,9 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     bai_ch = params.bai ? Channel.fromPath(params.bai, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     bed_ch = params.bed ? Channel.fromPath(params.bed, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+    fasta_ch = params.fasta
+        ? Channel.fromPath(params.fasta, checkIfExists: true).map { f -> [[id: f.simpleName], f] }.first()
+        : Channel.value([[:], []])
 
-    MOSDEPTH(bam_ch.combine(bai_ch).combine(bed_ch), fasta_ch.first(), params.quantize_labels)
+    MOSDEPTH(bam_ch.combine(bai_ch).combine(bed_ch), fasta_ch, params.quantize_labels ?: [])
 }
