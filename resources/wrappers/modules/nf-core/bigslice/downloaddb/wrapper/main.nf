@@ -11,7 +11,7 @@ params.args = ""
 params.outdir = "results"
 
 workflow {
+    def meta_map = params.meta instanceof Map ? params.meta : [id: params.meta ?: 'bigslice']
 
-
-    BIGSLICE_DOWNLOADDB(params.meta)
+    BIGSLICE_DOWNLOADDB(meta_map)
 }

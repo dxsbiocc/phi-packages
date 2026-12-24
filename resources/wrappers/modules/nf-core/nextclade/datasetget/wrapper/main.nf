@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { NEXTCLADE_DATASETGET } from '../main.nf'
 
 params.dataset = null
-params.tag = null
+params.tag = ""
 params.args = ""
 params.outdir = "results"
 

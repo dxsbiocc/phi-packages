@@ -34,6 +34,7 @@ process CUTADAPT {
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
+    outformat = task.ext.outformat ?: "fastq"
     if (meta.single_end) {
         output_command = "echo '' | gzip > ${prefix}.trim.fastq.gz ;"
     }

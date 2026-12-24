@@ -10,7 +10,7 @@ params.queryfasta = null
 params.db = null
 params.idcutoff = null
 params.outoption = null
-params.user_columns = null
+params.user_columns = ""
 params.args = ""
 params.outdir = "results"
 

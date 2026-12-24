@@ -8,8 +8,8 @@ include { ESMFOLD2 } from '../main.nf'
 params.fasta = null
 params.sequences_tsv = null
 params.model_dir = null
-params.num_recycles = null
-params.chunk_size = null
+params.num_recycles = 4
+params.chunk_size = 0
 params.args = null
 params.outdir = null
 

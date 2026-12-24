@@ -18,8 +18,8 @@ params:
   regions_file:
     kind: input
     type: path
-    required: false
-    description: Optional companion regions_file for ch_bam.
+    required: true
+    description: BED/TSV regions file for ch_bam (seq_name, optional start, optional stop).
   outdir:
     kind: output
     type: path

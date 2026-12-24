@@ -17,7 +17,7 @@ params.input_region = null
 params.output_region = null
 params.fasta_reference = null
 params.fasta_reference_index = null
-params.output_suffix = null
+params.output_suffix = ""
 params.args = ""
 params.outdir = "results"
 

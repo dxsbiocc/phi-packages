@@ -14,8 +14,9 @@ params.args = ""
 params.outdir = "results"
 
 workflow {
-    accessions_ch = Channel.fromPath(params.accessions, checkIfExists: true)
-    taxids_ch = Channel.fromPath(params.taxids, checkIfExists: true)
+    def meta_map = params.meta instanceof Map ? params.meta : [id: params.meta ?: 'ncbigenomedownload']
+    accessions_ch = params.accessions ? Channel.fromPath(params.accessions, checkIfExists: true) : Channel.value([])
+    taxids_ch = params.taxids ? Channel.fromPath(params.taxids, checkIfExists: true) : Channel.value([])
 
-    NCBIGENOMEDOWNLOAD(params.meta, accessions_ch, taxids_ch, params.groups)
+    NCBIGENOMEDOWNLOAD(meta_map, accessions_ch, taxids_ch, params.groups ?: '')
 }

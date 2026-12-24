@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { SAMPLESHEETPARSER_MERGE } from '../main.nf'
 
 params.samplesheets = null
-params.target_version = null
+params.target_version = ""
 params.args = null
 params.outdir = null
 

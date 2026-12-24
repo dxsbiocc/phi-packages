@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { CLIPKIT } from '../main.nf'
 
 params.aln = null
-params.out_format = null
+params.out_format = ""
 params.auxiliary_file = null
 params.args = ""
 params.outdir = "results"

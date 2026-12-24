@@ -8,9 +8,9 @@ include { DEMUXEM } from '../main.nf'
 
 params.input_raw_gene_bc_matrices_h5 = null
 params.input_hto_csv_file = null
-params.generate_gender_plot = null
-params.genome = null
-params.generate_diagnostic_plots = null
+params.generate_gender_plot = ""
+params.genome = ""
+params.generate_diagnostic_plots = ""
 params.args = ""
 params.outdir = "results"
 

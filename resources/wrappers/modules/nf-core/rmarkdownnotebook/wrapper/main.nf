@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { RMARKDOWNNOTEBOOK } from '../main.nf'
 
 params.notebook = null
-params.parameters = null
+params.parameters = ""
 params.input_files = null
 params.outdir = "results"
 

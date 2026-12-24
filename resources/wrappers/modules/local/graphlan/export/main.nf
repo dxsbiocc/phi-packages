@@ -11,8 +11,8 @@ process GRAPHLAN_EXPORT {
     tuple val(meta), path(taxonomy)
 
     output:
-    tuple val(meta), path("${prefix}.tree.xml") , emit: tree
-    tuple val(meta), path("${prefix}.annot.xml"), emit: annotation
+    tuple val(meta), path("*.tree.xml") , emit: tree
+    tuple val(meta), path("*.annot.xml"), emit: annotation
     path "versions.yml"                         , emit: versions, topic: versions
 
     when:

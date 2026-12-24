@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { SHASTA } from '../main.nf'
 
 params.reads = null
-params.model = null
+params.model = ""
 params.args = ""
 params.outdir = "results"
 

@@ -32,5 +32,5 @@ workflow {
     ch_chunks = Channel.empty()
     ch_fasta = Channel.value(params.fasta ? [[id: 'reference'], file(params.fasta, checkIfExists: true), params.fai ? file(params.fai, checkIfExists: true) : []] : [[], [], []])
 
-    BAM_VCF_IMPUTE_GLIMPSE2(ch_input, ch_ref, ch_chunks, ch_map, ch_fasta, params.chunk, params.chunk_model ?: null, params.splitreference)
+    BAM_VCF_IMPUTE_GLIMPSE2(ch_input, ch_ref, ch_chunks, ch_map, ch_fasta, params.chunk, params.chunk_model ?: 'recursive', params.splitreference)
 }

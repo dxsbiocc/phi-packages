@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { ABUNDANCE_DIFFERENTIAL_FILTER } from '../main.nf'
 
 params.abundance = null
-params.fc_threshold = null
+params.fc_threshold = ""
 params.stat_threshold = null
 params.analysis_method = null
 params.samplesheet = null

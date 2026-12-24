@@ -12,9 +12,9 @@ params.db_dir = null
 params.target_sequence = null
 params.ligand_ccd = null
 params.ligand_smiles = null
-params.model_seeds = null
-params.run_data_pipeline = null
-params.num_diffusion_samples = null
+params.model_seeds = '1'
+params.run_data_pipeline = false
+params.num_diffusion_samples = 5
 params.args = null
 params.outdir = null
 

@@ -13,9 +13,9 @@ params.shapefile_prj = null
 params.shapefile_shx = null
 params.outdir = null
 
-workflow {
-    def shp = { p -> p ? file(p, checkIfExists: true) : [] }
+def shp(p) { p ? file(p, checkIfExists: true) : [] }
 
+workflow {
     FORCE_TILEEXTENT(
         file(params.aoi, checkIfExists: true),
         file(params.datacube_definition, checkIfExists: true),

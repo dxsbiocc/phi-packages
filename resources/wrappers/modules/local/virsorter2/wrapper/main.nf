@@ -8,9 +8,9 @@ include { VIRSORTER2 } from '../main.nf'
 
 params.contigs = null
 params.db_dir = null
-params.mode = null
+params.mode = 'all'
 params.include_groups = null
-params.min_length = null
+params.min_length = 1500
 params.args = null
 params.outdir = null
 

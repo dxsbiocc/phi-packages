@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { SVDB_MERGE } from '../main.nf'
 
 params.vcfs = null
-params.input_priority = null
+params.input_priority = ""
 params.sort_inputs = false
 params.args = ""
 params.outdir = "results"

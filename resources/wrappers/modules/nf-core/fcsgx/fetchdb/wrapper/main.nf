@@ -11,7 +11,7 @@ params.args = ""
 params.outdir = "results"
 
 workflow {
+    manifest_ch = Channel.fromPath(params.manifest, checkIfExists: true)
 
-
-    FCSGX_FETCHDB(params.manifest)
+    FCSGX_FETCHDB(manifest_ch)
 }

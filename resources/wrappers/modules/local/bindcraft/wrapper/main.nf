@@ -12,9 +12,9 @@ params.advanced_json = null
 params.binder_name = null
 params.chains = null
 params.target_hotspot_residues = null
-params.min_length = null
-params.max_length = null
-params.number_of_final_designs = null
+params.min_length = 65
+params.max_length = 150
+params.number_of_final_designs = 10
 params.args = null
 params.outdir = null
 

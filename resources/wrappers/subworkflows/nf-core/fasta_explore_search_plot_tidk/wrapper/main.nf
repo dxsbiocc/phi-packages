@@ -15,7 +15,7 @@ workflow {
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
 
-    sequence_ch = params.sequence ? fasta_ch.map { meta, _ -> [meta, params.sequence] } : Channel.empty()
+    sequence_ch = params.sequence ? fasta_ch.map { meta, _fa -> [meta, params.sequence] } : Channel.empty()
 
     FASTA_EXPLORE_SEARCH_PLOT_TIDK(fasta_ch, sequence_ch)
 }

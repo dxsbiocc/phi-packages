@@ -10,11 +10,11 @@ params.sequences_tsv = null
 params.cache_dir = null
 params.target_sequence = null
 params.ligand_smiles = null
-params.use_msa_server = null
-params.use_templates_server = null
-params.num_trunk_recycles = null
-params.num_diffn_samples = null
-params.seed = null
+params.use_msa_server = false
+params.use_templates_server = false
+params.num_trunk_recycles = 3
+params.num_diffn_samples = 5
+params.seed = 42
 params.args = null
 params.outdir = null
 

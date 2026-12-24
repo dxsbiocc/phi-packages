@@ -18,5 +18,5 @@ workflow {
         .map { id, reads -> [[id: id, single_end: reads.size() == 1], reads] }
     kraken2_db_ch = Channel.value(file(params.kraken2_db, checkIfExists: true))
 
-    FASTQ_CONTAM_SEQTK_KRAKEN(reads_ch, params.sample_size, kraken2_db_ch)
+    FASTQ_CONTAM_SEQTK_KRAKEN(reads_ch, Channel.value(params.sample_size), kraken2_db_ch)
 }

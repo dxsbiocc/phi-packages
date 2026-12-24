@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { ORFM } from '../main.nf'
 
 params.sequence = null
-params.min_len = null
+params.min_len = ""
 params.codon_table_id = null
 params.args = ""
 params.outdir = "results"

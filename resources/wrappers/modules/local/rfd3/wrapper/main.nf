@@ -10,11 +10,11 @@ params.input_structure = null
 params.weights_dir = null
 params.contig = null
 params.ligand = null
-params.n_batches = null
-params.diffusion_batch_size = null
-params.num_timesteps = null
-params.low_memory_mode = null
-params.chunk_id = null
+params.n_batches = 1
+params.diffusion_batch_size = 4
+params.num_timesteps = 200
+params.low_memory_mode = false
+params.chunk_id = 0
 params.args = null
 params.outdir = null
 

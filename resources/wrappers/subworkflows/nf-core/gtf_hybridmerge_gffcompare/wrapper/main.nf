@@ -20,5 +20,5 @@ workflow {
     backbone_ch = Channel.value([[id: 'hybrid'], file(params.backbone_gtf, checkIfExists: true)])
     blacklist_ch = params.blacklist_bed ? Channel.value([[id: 'hybrid'], file(params.blacklist_bed, checkIfExists: true)]) : Channel.empty()
 
-    GTF_HYBRIDMERGE_GFFCOMPARE(novel_ch, ref_ch, backbone_ch, params.class_codes, blacklist_ch)
+    GTF_HYBRIDMERGE_GFFCOMPARE(novel_ch, ref_ch, backbone_ch, Channel.value(params.class_codes), blacklist_ch)
 }

@@ -29,30 +29,17 @@ process LIMMA_DIFFERENTIAL {
     stub:
     prefix              = task.ext.prefix   ?: "${meta.id}"
     """
-    #!/usr/bin/env Rscript
-    library(limma)
-    a <- file("${prefix}.limma.results.tsv", "w")
-    close(a)
-    a <- file("${prefix}.limma.mean_difference.png", "w")
-    close(a)
-    a <- file("${prefix}.MArrayLM.limma.rds", "w")
-    close(a)
-    a <- file("${prefix}.normalised_counts.tsv", "w")
-    close(a)
-    a <- file("${prefix}.limma.model.txt", "w")
-    close(a)
-    a <- file("${prefix}.R_sessionInfo.log", "w")
-    close(a)
-    ## VERSIONS FILE
-    r.version <- strsplit(version[['version.string']], ' ')[[1]][3]
-    limma.version <- as.character(packageVersion('limma'))
-    writeLines(
-        c(
-            '"${task.process}":',
-            paste('    r-base:', r.version),
-            paste('    bioconductor-limma:', limma.version)
-        ),
-        'versions.yml'
-    )
+    touch ${prefix}.limma.results.tsv
+    touch ${prefix}.limma.mean_difference.png
+    touch ${prefix}.MArrayLM.limma.rds
+    touch ${prefix}.normalised_counts.tsv
+    touch ${prefix}.limma.model.txt
+    touch ${prefix}.R_sessionInfo.log
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        r-base: 4.3.0
+        bioconductor-limma: 3.58.1
+    END_VERSIONS
     """
 }

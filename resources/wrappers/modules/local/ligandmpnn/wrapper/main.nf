@@ -7,12 +7,12 @@ include { LIGANDMPNN } from '../main.nf'
 
 params.structures = null
 params.weights_dir = null
-params.model_type = null
-params.num_seq_per_pdb = null
-params.batch_size = null
-params.temperature = null
-params.seed = null
-params.output_mode = null
+params.model_type = 'ligand_mpnn'
+params.num_seq_per_pdb = 8
+params.batch_size = 4
+params.temperature = 0.1
+params.seed = 111
+params.output_mode = 'sequences'
 params.fixed_residues = null
 params.chains_to_design = null
 params.args = null

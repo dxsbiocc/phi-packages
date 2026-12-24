@@ -9,9 +9,9 @@ include { LONGSTITCH } from '../main.nf'
 params.assembly = null
 params.reads = null
 params.command = null
-params.span = null
-params.genomesize = null
-params.longmap = null
+params.span = ""
+params.genomesize = ""
+params.longmap = ""
 params.args = ""
 params.outdir = "results"
 

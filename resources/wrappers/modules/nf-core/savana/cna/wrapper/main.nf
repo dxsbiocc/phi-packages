@@ -17,7 +17,7 @@ params.ref = null
 params.ref_index = null
 params.contigs = null
 params.blacklist = null
-params.g1000_vcf = null
+params.g1000_vcf = ""
 params.args = ""
 params.outdir = "results"
 

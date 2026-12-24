@@ -7,11 +7,11 @@ nextflow.enable.dsl = 2
 include { METASPACE_CONVERTER } from '../main.nf'
 
 params.ds_id = null
-params.database_name_ = null
-params.database_version_ = null
-params.fdr_ = null
+params.database_name_ = ""
+params.database_version_ = ""
+params.fdr_ = ""
 params.use_tic_ = false
-params.metadata_as_obs_ = null
+params.metadata_as_obs_ = ""
 params.outdir = "results"
 
 workflow {

@@ -8,7 +8,7 @@ include { ENSEMBLVEP_FILTERVEP } from '../main.nf'
 
 params.input = null
 params.feature_file = null
-params.extension = null
+params.extension = ""
 params.args = ""
 params.outdir = "results"
 

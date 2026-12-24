@@ -11,7 +11,7 @@ process LEFSE_FORMAT {
     tuple val(meta), path(table)
 
     output:
-    tuple val(meta), path("${prefix}.lefse"), emit: formatted
+    tuple val(meta), path("*.lefse"), emit: formatted
     path "versions.yml"                     , emit: versions, topic: versions
 
     when:

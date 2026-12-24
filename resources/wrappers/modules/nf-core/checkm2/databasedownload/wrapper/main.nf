@@ -6,7 +6,7 @@ nextflow.enable.dsl = 2
 
 include { CHECKM2_DATABASEDOWNLOAD } from '../main.nf'
 
-params.db_zenodo_id = null
+params.db_zenodo_id = ""
 params.args = ""
 params.outdir = "results"
 

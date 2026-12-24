@@ -15,6 +15,8 @@ params.sample_names = null
 params.args = null
 params.outdir = null
 
+def opt(p) { p ? file(p, checkIfExists: true) : [] }
+
 workflow {
     def run = file(params.run_dir, checkIfExists: true)
     def xml = []
@@ -30,7 +32,6 @@ workflow {
             ? (extraTarget.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
             : [extraTarget]
     }
-    def opt = { p -> p ? file(p, checkIfExists: true) : [] }
 
     MULTIQCSAV(Channel.value([
         [id: 'sav'], xml, interop, extra,

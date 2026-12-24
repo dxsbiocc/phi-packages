@@ -6,14 +6,14 @@ nextflow.enable.dsl = 2
 include { DESIGN_FILTER } from '../main.nf'
 
 params.tables = null
-params.id_column = null
-params.join_mode = null
+params.id_column = 'design_id'
+params.join_mode = 'inner'
 params.expr = null
 params.rank_by = null
-params.rank_direction = null
+params.rank_direction = 'desc'
 params.group_by = null
-params.max_per_group = null
-params.top_n = null
+params.max_per_group = 0
+params.top_n = 0
 params.args = null
 params.outdir = null
 

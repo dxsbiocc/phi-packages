@@ -11,7 +11,7 @@ params.args = ""
 params.outdir = "results"
 
 workflow {
+    def meta_map = params.meta instanceof Map ? params.meta : [id: params.meta ?: 'fusioncatcher']
 
-
-    FUSIONCATCHER_BUILD(params.meta)
+    FUSIONCATCHER_BUILD(meta_map)
 }

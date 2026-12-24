@@ -8,7 +8,7 @@ include { SHAPEIT5_LIGATE } from '../main.nf'
 
 params.input_list = null
 params.input_list_index = null
-params.suffix_ = null
+params.suffix_ = ""
 params.args = ""
 params.outdir = "results"
 

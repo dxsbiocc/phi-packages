@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { CALDER2 } from '../main.nf'
 
 params.cool = null
-params.resolution = null
+params.resolution = ""
 params.args = ""
 params.outdir = "results"
 

@@ -3,8 +3,8 @@ nextflow.enable.dsl = 2
 include { FOLDSEEK_EASYCLUSTER } from '../main.nf'
 
 params.structures = null
-params.coverage = null
-params.tmscore_threshold = null
+params.coverage = 0.8
+params.tmscore_threshold = 0.6
 params.args = null
 params.outdir = null
 

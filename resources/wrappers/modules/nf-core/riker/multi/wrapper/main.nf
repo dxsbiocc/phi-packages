@@ -22,16 +22,16 @@ params.fai = null
 params.args = null
 params.outdir = null
 
-workflow {
-    def opt = { p -> p ? file(p, checkIfExists: true) : [] }
-    def dirlist = { p ->
-        if (!p) return []
-        def target = file(p, checkIfExists: true)
-        target.isDirectory()
-            ? (target.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
-            : [target]
-    }
+def opt(p) { p ? file(p, checkIfExists: true) : [] }
+def dirlist(p) {
+    if (!p) return []
+    def target = file(p, checkIfExists: true)
+    target.isDirectory()
+        ? (target.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
+        : [target]
+}
 
+workflow {
     RIKER_MULTI(
         Channel.value([
             [id: 'riker', single_end: false],

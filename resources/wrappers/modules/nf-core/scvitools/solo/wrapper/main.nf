@@ -7,8 +7,8 @@ nextflow.enable.dsl = 2
 include { SCVITOOLS_SOLO } from '../main.nf'
 
 params.h5ad = null
-params.batch_key = null
-params.max_epochs = null
+params.batch_key = ""
+params.max_epochs = ""
 params.outdir = "results"
 
 workflow {

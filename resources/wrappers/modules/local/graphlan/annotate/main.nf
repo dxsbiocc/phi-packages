@@ -11,7 +11,7 @@ process GRAPHLAN_ANNOTATE {
     tuple val(meta), path(tree), path(annotation)
 
     output:
-    tuple val(meta), path("${prefix}.xml"), emit: xml
+    tuple val(meta), path("*.xml"), emit: xml
     path "versions.yml"                   , emit: versions, topic: versions
 
     when:

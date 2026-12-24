@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { GRAPHLAN_GRAPHLAN } from '../main.nf'
 
 params.xml = null
-params.format = null
+params.format = 'png'
 params.args = null
 params.outdir = null
 

@@ -9,7 +9,7 @@ include { DRAMV } from '../main.nf'
 params.fasta = null
 params.affi = null
 params.config = null
-params.distill = null
+params.distill = false
 params.args = null
 params.outdir = null
 

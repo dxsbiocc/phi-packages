@@ -8,7 +8,7 @@ include { MACSYFINDER_SEARCH } from '../main.nf'
 
 params.proteins = null
 params.models = null
-params.model_names = null
+params.model_names = ""
 params.args = ""
 params.outdir = "results"
 

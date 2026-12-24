@@ -10,9 +10,9 @@ params.fasta = null
 params.names_dmp = null
 params.nodes_dmp = null
 params.acc2taxidfile = null
-params.val_cleanintermediate = null
+params.val_cleanintermediate = false
 params.seqid2taxidfile = null
-params.val_runbrackenbuild = null
+params.val_runbrackenbuild = false
 params.outdir = "results"
 
 workflow {

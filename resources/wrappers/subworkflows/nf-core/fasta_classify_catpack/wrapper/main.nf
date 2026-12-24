@@ -10,7 +10,7 @@ params.fasta = null
 params.fasta_2 = null
 params.db = null
 params.db_id = null
-params.run_summarise = null
+params.run_summarise = false
 params.bin_suffix = null
 params.outdir = "results"
 

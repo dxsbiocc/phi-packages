@@ -9,7 +9,7 @@ include { FASTQ_FETCH_CLEAN_HOSTILE } from '../main.nf'
 params.fastq = null
 params.reference_dir = null
 params.reference_name = null
-params.index_name = null
+params.index_name = ""
 params.outdir = "results"
 
 workflow {

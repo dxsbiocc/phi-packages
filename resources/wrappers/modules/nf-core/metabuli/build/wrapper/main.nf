@@ -15,9 +15,9 @@ params.cds_info = null
 params.args = null
 params.outdir = null
 
-workflow {
-    def opt = { p -> p ? file(p, checkIfExists: true) : [] }
+def opt(p) { p ? file(p, checkIfExists: true) : [] }
 
+workflow {
     METABULI_BUILD(
         Channel.value([[id: 'metabuli'], [file(params.fasta, checkIfExists: true)]]),
         file(params.taxonomy_names, checkIfExists: true),

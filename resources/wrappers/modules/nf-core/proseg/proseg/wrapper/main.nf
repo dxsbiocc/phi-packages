@@ -7,9 +7,9 @@ nextflow.enable.dsl = 2
 include { PROSEG } from '../main.nf'
 
 params.transcripts = null
-params.mode = null
-params.transcript_metadata_fmt = null
-params.cell_metadata_fmt = null
+params.mode = ""
+params.transcript_metadata_fmt = ""
+params.cell_metadata_fmt = ""
 params.expected_counts_fmt = null
 params.args = ""
 params.outdir = "results"

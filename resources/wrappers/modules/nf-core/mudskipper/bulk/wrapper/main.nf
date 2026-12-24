@@ -9,7 +9,7 @@ include { MUDSKIPPER_BULK } from '../main.nf'
 params.bam = null
 params.index = null
 params.gtf = null
-params.rad = null
+params.rad = ""
 params.args = ""
 params.outdir = "results"
 

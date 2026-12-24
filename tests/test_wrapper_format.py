@@ -251,6 +251,79 @@ class TestWrapperFormat(unittest.TestCase):
                     )
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
+    def test_no_nextflow26_closure_calls_in_wrappers(self):
+        """Nextflow 26 strict parser rejects calling a local closure variable `def f = { ... }` as `f(...)`."""
+        errors = []
+        for nf_path in sorted(glob.glob(os.path.join(WRAPPERS_ROOT, "**", "wrapper", "main.nf"), recursive=True)):
+            with open(nf_path, encoding="utf-8", errors="ignore") as fh:
+                txt = fh.read()
+            for m in re.finditer(r"^\s+def\s+(\w+)\s*=\s*\{", txt, re.M):
+                name = m.group(1)
+                if re.search(rf"\b{re.escape(name)}\s*\(", txt):
+                    errors.append(f"{os.path.relpath(nf_path, REPO_ROOT)}: local closure {name}() must be a top-level def function")
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
+    def test_no_optional_null_val_process_inputs(self):
+        """Optional option params initialized to null must not be passed bare to process calls (crashes Nextflow 26)."""
+        errors = []
+        for wy_path in sorted(glob.glob(os.path.join(WRAPPERS_ROOT, "**", "wrapper", "wrapper.yaml"), recursive=True)):
+            mn_path = os.path.join(os.path.dirname(wy_path), "main.nf")
+            if not os.path.isfile(mn_path):
+                continue
+            with open(wy_path, encoding="utf-8") as fh:
+                wy_lines = fh.read().splitlines()
+            opt_params = {}
+            cur = None
+            in_params = False
+            for line in wy_lines:
+                if line == "params:":
+                    in_params = True
+                    continue
+                if re.match(r"^[a-zA-Z_]+:", line):
+                    in_params = False
+                if not in_params:
+                    continue
+                m = re.match(r"^  ([a-zA-Z0-9_]+):$", line)
+                if m:
+                    cur = m.group(1)
+                    opt_params[cur] = {}
+                m2 = re.match(r"^    (kind|required):\s*(.+)$", line)
+                if m2 and cur:
+                    opt_params[cur][m2.group(1)] = m2.group(2).strip().strip("'\"")
+            with open(mn_path, encoding="utf-8", errors="ignore") as fh:
+                txt = fh.read()
+            for p, spec in opt_params.items():
+                if spec.get("kind") == "option" and spec.get("required") == "false":
+                    if re.search(rf"^params\.{re.escape(p)}\s*=\s*null\s*$", txt, re.M) and re.search(
+                        rf"[(,]\s*params\.{re.escape(p)}\s*[,)]", txt
+                    ):
+                        errors.append(f"{os.path.relpath(mn_path, REPO_ROOT)}: optional params.{p} = null passed bare")
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
+    def test_subworkflow_wrappers_include_parent_nextflow_config(self):
+        """Subworkflow wrappers must includeConfig '../nextflow.config' whenever the parent subworkflow ships one."""
+        errors = []
+        sub_root = os.path.join(WRAPPERS_ROOT, "subworkflows", "nf-core")
+        for cfg in sorted(glob.glob(os.path.join(sub_root, "*", "nextflow.config"))):
+            wcfg = os.path.join(os.path.dirname(cfg), "wrapper", "nextflow.config")
+            if os.path.isfile(wcfg):
+                with open(wcfg, encoding="utf-8") as fh:
+                    if "includeConfig '../nextflow.config'" not in fh.read():
+                        errors.append(f"{os.path.relpath(wcfg, REPO_ROOT)}: missing includeConfig '../nextflow.config'")
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
+    def test_no_broken_publishdir_patterns(self):
+        """publishDir.pattern must not contain uninterpolated $ variables or nested {..{..}..} globs."""
+        errors = []
+        for cfg in sorted(glob.glob(os.path.join(WRAPPERS_ROOT, "**", "wrapper", "nextflow.config"), recursive=True)):
+            with open(cfg, encoding="utf-8", errors="ignore") as fh:
+                txt = fh.read()
+            for m in re.finditer(r"pattern:\s*'([^\n]*)'", txt):
+                pat = m.group(1)
+                if "$" in pat or re.search(r"\{[^}]*\{", pat) or "\\'" in pat:
+                    errors.append(f"{os.path.relpath(cfg, REPO_ROOT)}: broken publishDir pattern {pat!r}")
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
 
 if __name__ == "__main__":
     unittest.main()

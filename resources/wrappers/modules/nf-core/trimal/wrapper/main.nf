@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { TRIMAL } from '../main.nf'
 
 params.aln = null
-params.out_format = null
+params.out_format = ""
 params.args = ""
 params.outdir = "results"
 

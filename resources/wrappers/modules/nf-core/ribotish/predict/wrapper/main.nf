@@ -19,10 +19,10 @@ params.reference_gtf = null
 params.args = null
 params.outdir = null
 
-workflow {
-    def opt2 = { a, b -> (a && b) ? [file(a, checkIfExists: true), file(b, checkIfExists: true)] : [[], []] }
-    def opt1 = { p -> p ? [file(p, checkIfExists: true)] : [[]] }
+def opt2(a, b) { (a && b) ? [file(a, checkIfExists: true), file(b, checkIfExists: true)] : [[], []] }
+def opt1(p) { p ? [file(p, checkIfExists: true)] : [[]] }
 
+workflow {
     RIBOTISH_PREDICT(
         Channel.value([[id: 'ribo', single_end: true, strandedness: 'forward'],
                        file(params.bam_ribo, checkIfExists: true), file(params.bai_ribo, checkIfExists: true)]),

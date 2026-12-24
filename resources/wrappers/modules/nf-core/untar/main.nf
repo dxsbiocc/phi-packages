@@ -49,6 +49,8 @@ process UNTAR {
 
     stub:
     prefix = task.ext.prefix ?: (meta.id ? "${meta.id}" : archive.toString().replaceFirst(/\.[^\.]+(.gz)?$/, ""))
+    basedir = task.ext.basedir ?: '.'
+    output_dir = basedir != '.' ? basedir.split("/")[0] : prefix
     """
     mkdir ${prefix}
     ## Dry-run untaring the archive to get the files and place all in prefix

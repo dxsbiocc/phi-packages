@@ -28,5 +28,5 @@ workflow {
         .map { f -> [[id: f.simpleName], f] }
     hairpin_mirna_ch = params.hairpin_mirna ? Channel.fromPath(params.hairpin_mirna, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
-    FASTQ_FIND_MIRNA_MIRDEEP2(fastq_ch, genome_fasta_ch, index_ch, mature_mirna_ch.combine(hairpin_mirna_ch))
+    FASTQ_FIND_MIRNA_MIRDEEP2(fastq_ch, genome_fasta_ch, index_ch, mature_mirna_ch.combine(hairpin_mirna_ch).map { meta, mature, hairpin -> [meta, mature, hairpin, []] })
 }

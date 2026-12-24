@@ -11,7 +11,7 @@ params.args = ""
 params.outdir = "results"
 
 workflow {
+    def meta_map = params.meta instanceof Map ? params.meta : [id: params.meta ?: 'fusionreport']
 
-
-    FUSIONREPORT_DOWNLOAD(params.meta)
+    FUSIONREPORT_DOWNLOAD(meta_map)
 }

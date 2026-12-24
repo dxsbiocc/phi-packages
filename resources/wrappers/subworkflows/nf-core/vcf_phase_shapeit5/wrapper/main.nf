@@ -29,7 +29,7 @@ workflow {
     ch_scaffold = Channel.value([meta, file(params.scaffold_vcf, checkIfExists: true), file(params.scaffold_index, checkIfExists: true)])
     ch_map = Channel.value([meta, file(params.map, checkIfExists: true)])
     ch_chunks = Channel.empty()
-    chunk_model_ch = Channel.value(file(params.chunk_model, checkIfExists: true))
+    chunk_model_ch = Channel.value(params.chunk_model ?: 'recursive')
 
     VCF_PHASE_SHAPEIT5(ch_vcf, ch_chunks, ch_ref, ch_scaffold, ch_map, params.chunk, chunk_model_ch)
 }

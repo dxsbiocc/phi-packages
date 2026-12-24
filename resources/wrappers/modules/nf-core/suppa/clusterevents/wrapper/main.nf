@@ -8,14 +8,14 @@ include { SUPPA_CLUSTEREVENTS } from '../main.nf'
 
 params.dpsi = null
 params.psivec = null
-params.significance_threshold = null
-params.dpsi_threshold = null
-params.maximum_distance = null
-params.metric = null
-params.separation = null
-params.min_number_events = null
+params.significance_threshold = ""
+params.dpsi_threshold = ""
+params.maximum_distance = ""
+params.metric = ""
+params.separation = ""
+params.min_number_events = ""
 params.groups = null
-params.clustering_method = null
+params.clustering_method = ""
 params.args = ""
 params.outdir = "results"
 

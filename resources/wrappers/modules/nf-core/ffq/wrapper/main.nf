@@ -11,7 +11,7 @@ params.args = ""
 params.outdir = "results"
 
 workflow {
+    def id_list = params.ids instanceof List ? params.ids : params.ids.toString().tokenize(', ')*.trim().findAll { it }
 
-
-    FFQ(params.ids)
+    FFQ(id_list)
 }

@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { CRISPRESSO2 } from '../main.nf'
 
 params.reads = null
-params.amplicon_sequences = null
+params.amplicon_sequences = ""
 params.amplicon_file = null
 params.args = ""
 params.outdir = "results"

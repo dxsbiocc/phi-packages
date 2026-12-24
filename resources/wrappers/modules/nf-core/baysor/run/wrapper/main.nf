@@ -10,9 +10,9 @@ params.transcripts = null
 params.prior_segmentation = null
 params.config = null
 params.scale = null
-params.prior_confidence = null
-params.prior_column = null
-params.polygon_format = null
+params.prior_confidence = ""
+params.prior_column = ""
+params.polygon_format = ""
 params.args = ""
 params.outdir = "results"
 

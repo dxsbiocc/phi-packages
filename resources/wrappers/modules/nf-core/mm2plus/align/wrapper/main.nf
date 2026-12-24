@@ -9,7 +9,7 @@ include { MM2PLUS_ALIGN } from '../main.nf'
 params.reads = null
 params.reference = null
 params.bam_format = false
-params.bam_index_extension = null
+params.bam_index_extension = ""
 params.cigar_paf_format = false
 params.cigar_bam = false
 params.args = ""

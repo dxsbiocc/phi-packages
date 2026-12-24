@@ -19,6 +19,11 @@ params:
     type: path
     required: true
     description: "FCS database directory or manifest."
+  taxid:
+    kind: option
+    type: integer
+    required: true
+    description: "NCBI taxonomy ID of the target organism (e.g. 9606 for Homo sapiens)."
   ramdisk_path:
     kind: option
     type: string

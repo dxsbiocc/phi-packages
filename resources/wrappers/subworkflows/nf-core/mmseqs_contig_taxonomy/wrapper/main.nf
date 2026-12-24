@@ -8,14 +8,14 @@ include { MMSEQS_CONTIG_TAXONOMY } from '../main.nf'
 
 params.fasta = null
 params.mmseqsdb = null
-params.mmseqs2_db_id = null
+params.mmseqs2_db_id = ""
 params.outdir = "results"
 
 workflow {
     contigs_ch = Channel
         .fromPath(params.fasta, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    mmseqsdb_ch = params.mmseqsdb ? Channel.fromPath(params.mmseqsdb, checkIfExists: true) : Channel.empty()
+    mmseqsdb_ch = params.mmseqsdb ? [file(params.mmseqsdb, checkIfExists: true)] : []
     db_id_ch = Channel.value(params.mmseqs2_db_id)
 
     MMSEQS_CONTIG_TAXONOMY(contigs_ch, mmseqsdb_ch, db_id_ch)

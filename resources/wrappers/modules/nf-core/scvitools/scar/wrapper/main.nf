@@ -8,10 +8,10 @@ include { SCVITOOLS_SCAR } from '../main.nf'
 
 params.filtered = null
 params.unfiltered = null
-params.input_layer = null
-params.output_layer = null
-params.max_epochs = null
-params.n_batch = null
+params.input_layer = ""
+params.output_layer = ""
+params.max_epochs = ""
+params.n_batch = ""
 params.outdir = "results"
 
 workflow {

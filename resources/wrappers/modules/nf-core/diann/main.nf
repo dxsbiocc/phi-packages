@@ -103,6 +103,6 @@ process DIANN {
     touch ${prefix}.unique_genes_matrix.tsv
 
     # Common outputs
-    touch ${prefix}.log
+    touch ${prefix}.log.txt
     """
 }

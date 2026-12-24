@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { RBT_VCFSPLIT } from '../main.nf'
 
 params.vcf = null
-params.numchunks = null
+params.numchunks = ""
 params.outdir = "results"
 
 workflow {

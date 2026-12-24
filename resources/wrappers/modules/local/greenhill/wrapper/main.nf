@@ -10,29 +10,29 @@ params.hic = null
 params.aware = null
 params.bubble = null
 params.cph = null
-params.long = null
 params.hic_type = null
 params.args = null
 params.outdir = null
+
+def collectFiles(p) {
+    if (!p) return []
+    def target = file(p, checkIfExists: true)
+    target.isDirectory()
+        ? (target.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
+        : [target]
+}
 
 workflow {
     if (params.aware && params.cph) {
         error "greenhill: 'aware' and 'cph' cannot be used at the same time."
     }
-    def files = { p ->
-        if (!p) return []
-        def target = file(p, checkIfExists: true)
-        target.isDirectory()
-            ? (target.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') }.sort { it.name }.toList()
-            : [target]
-    }
 
     GREENHILL(
         Channel.value([[id: 'greenhill'], file(params.hic, checkIfExists: true)]),
         params.aware ? file(params.aware, checkIfExists: true) : [],
-        files(params.bubble),
+        collectFiles(params.bubble),
         params.cph ? file(params.cph, checkIfExists: true) : [],
-        files(params.long),
-        params.hic_type
+        collectFiles(params.get('long')),
+        params.hic_type ?: ''
     )
 }

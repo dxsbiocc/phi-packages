@@ -9,10 +9,10 @@ include { SUPPA_GENERATEEVENTS } from '../main.nf'
 params.gtf = null
 params.format = null
 params.pool_genes = false
-params.event_type = null
-params.boundary = null
-params.threshold = null
-params.exon_length = null
+params.event_type = ""
+params.boundary = ""
+params.threshold = ""
+params.exon_length = ""
 params.args = ""
 params.outdir = "results"
 

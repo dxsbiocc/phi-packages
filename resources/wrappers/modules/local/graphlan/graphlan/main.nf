@@ -12,7 +12,7 @@ process GRAPHLAN_GRAPHLAN {
     val(format)
 
     output:
-    tuple val(meta), path("${prefix}.${format}"), emit: image
+    tuple val(meta), path("*.${format}"), emit: image
     path "versions.yml"                         , emit: versions, topic: versions
 
     when:

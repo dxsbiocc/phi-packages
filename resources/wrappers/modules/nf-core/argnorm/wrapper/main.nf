@@ -8,7 +8,7 @@ include { ARGNORM } from '../main.nf'
 
 params.input_tsv = null
 params.tool = null
-params.db = null
+params.db = ""
 params.args = ""
 params.outdir = "results"
 

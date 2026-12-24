@@ -8,7 +8,7 @@ include { ECHTVAR_ANNO } from '../main.nf'
 
 params.vcf = null
 params.annotation_files = null
-params.output_suffix = null
+params.output_suffix = ""
 params.args = ""
 params.outdir = "results"
 

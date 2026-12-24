@@ -8,10 +8,10 @@ include { VCLUST_CLUSTER } from '../main.nf'
 
 params.tsv = null
 params.ids = null
-params.metric = null
-params.tani = null
-params.gani = null
-params.ani = null
+params.metric = ""
+params.tani = ""
+params.gani = ""
+params.ani = ""
 params.args = ""
 params.outdir = "results"
 

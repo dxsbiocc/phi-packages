@@ -8,7 +8,7 @@ include { BLOBTK_PLOT } from '../main.nf'
 
 params.fasta = null
 params.local_path = null
-params.online_path = null
+params.online_path = ""
 params.extra_args = null
 params.format = null
 params.args = ""

@@ -8,7 +8,7 @@ include { REGTOOLS_JUNCTIONSEXTRACT } from '../main.nf'
 
 params.bam = null
 params.bai = null
-params.strand_specificity = null
+params.strand_specificity = ""
 params.args = ""
 params.outdir = "results"
 

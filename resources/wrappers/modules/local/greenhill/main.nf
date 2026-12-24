@@ -12,12 +12,12 @@ process GREENHILL {
     path(aware)
     path(bubble)
     path(cph)
-    path(long)
+    path(long_reads)
     val(hic_type)
 
     output:
-    tuple val(meta), path("${prefix}*"), emit: results
-    path "versions.yml"                , emit: versions, topic: versions
+    tuple val(meta), path("${meta.id}*"), emit: results
+    path "versions.yml"                 , emit: versions, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -28,7 +28,7 @@ process GREENHILL {
     def mode = hic_type == 'paired' ? 'HIC' : 'hic'
     def aware_opt = aware ? "-c ${aware}" + (bubble ? " -b ${bubble.join(' ')}" : '') : ''
     def cph_opt = cph ? "-cph ${cph}" : ''
-    def long_opt = long ? "-p ${long.join(' ')}" : ''
+    def long_opt = long_reads ? "-p ${long_reads.join(' ')}" : ''
     
     """
     greenhill \\

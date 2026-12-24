@@ -9,9 +9,9 @@ params.structures = null
 params.reference = null
 params.binder_chains = null
 params.target_chains = null
-params.contact_cutoff = null
-params.hbond_cutoff = null
-params.clash_cutoff = null
+params.contact_cutoff = 4.5
+params.hbond_cutoff = 3.5
+params.clash_cutoff = 2.0
 params.args = null
 params.outdir = null
 

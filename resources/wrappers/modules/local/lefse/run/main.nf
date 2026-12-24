@@ -11,7 +11,7 @@ process LEFSE_RUN {
     tuple val(meta), path(formatted)
 
     output:
-    tuple val(meta), path("${prefix}.res"), emit: results
+    tuple val(meta), path("*.res"), emit: results
     path "versions.yml"                   , emit: versions, topic: versions
 
     when:

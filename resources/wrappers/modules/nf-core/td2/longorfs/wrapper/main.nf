@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { TD2_LONGORFS } from '../main.nf'
 
 params.fasta = null
-params.min_len = null
+params.min_len = ""
 params.abs_min_len = null
 params.gene_transmap = null
 params.args = ""

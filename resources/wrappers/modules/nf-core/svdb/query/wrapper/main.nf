@@ -7,10 +7,10 @@ nextflow.enable.dsl = 2
 include { SVDB_QUERY } from '../main.nf'
 
 params.vcf = null
-params.in_occs = null
-params.in_frqs = null
-params.out_occs = null
-params.out_frqs = null
+params.in_occs = ""
+params.in_frqs = ""
+params.out_occs = ""
+params.out_frqs = ""
 params.vcf_dbs = null
 params.bedpe_dbs = null
 params.args = ""

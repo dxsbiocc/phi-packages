@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { HMMER_HMMFETCH } from '../main.nf'
 
 params.hmm = null
-params.key = null
+params.key = ""
 params.keyfile = null
 params.index = null
 params.args = ""

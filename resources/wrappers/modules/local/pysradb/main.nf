@@ -11,7 +11,7 @@ process PYSRADB {
     tuple val(meta), val(command), val(query)
 
     output:
-    tuple val(meta), path("${prefix}*"), emit: results
+    tuple val(meta), path("*.tsv"), emit: results
     path "versions.yml"                , emit: versions, topic: versions
 
     when:

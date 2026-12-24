@@ -11,7 +11,7 @@ process LEFSE_PLOT_RES {
     tuple val(meta), path(res)
 
     output:
-    tuple val(meta), path("${prefix}.png"), emit: plot
+    tuple val(meta), path("*.png"), emit: plot
     path "versions.yml"                   , emit: versions, topic: versions
 
     when:

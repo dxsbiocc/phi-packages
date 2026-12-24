@@ -9,7 +9,7 @@ include { KAIJU_MKFMI } from '../main.nf'
 params.fasta = null
 params.nodes_dmp = null
 params.names_dmp = null
-params.keep_intermediate = null
+params.keep_intermediate = false
 params.args = null
 params.outdir = null
 

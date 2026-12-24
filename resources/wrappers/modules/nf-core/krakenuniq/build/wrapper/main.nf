@@ -9,7 +9,7 @@ include { KRAKENUNIQ_BUILD } from '../main.nf'
 params.library = null
 params.taxonomy = null
 params.seqid2taxid = null
-params.keep_intermediate = null
+params.keep_intermediate = false
 params.args = null
 params.outdir = null
 

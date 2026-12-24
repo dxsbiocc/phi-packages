@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { DASTOOL_FASTATOCONTIG2BIN } from '../main.nf'
 
 params.fasta = null
-params.extension = null
+params.extension = ""
 params.args = ""
 params.outdir = "results"
 

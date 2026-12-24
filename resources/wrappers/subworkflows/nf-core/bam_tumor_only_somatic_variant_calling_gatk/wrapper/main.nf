@@ -33,7 +33,7 @@ workflow {
     germline_tbi_ch = Channel.value(file(params.germline_resource_tbi, checkIfExists: true))
     pon_ch = params.panel_of_normals ? Channel.value(file(params.panel_of_normals, checkIfExists: true)) : Channel.value([])
     pon_tbi_ch = params.panel_of_normals_tbi ? Channel.value(file(params.panel_of_normals_tbi, checkIfExists: true)) : Channel.value([])
-    interval_ch = params.interval_file ? Channel.value(file(params.interval_file, checkIfExists: true)) : Channel.value([])
+    interval_ch = params.interval_file ? Channel.value(file(params.interval_file, checkIfExists: true)) : Channel.value([[]])
 
     BAM_TUMOR_ONLY_SOMATIC_VARIANT_CALLING_GATK(input_ch, fasta_ch, fai_ch, dict_ch, alleles_ch, alleles_tbi_ch, germline_ch, germline_tbi_ch, pon_ch, pon_tbi_ch, interval_ch)
 }

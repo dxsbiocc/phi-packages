@@ -14,7 +14,7 @@ params.snplist = null
 params.job_number = null
 params.pheno = null
 params.covar = null
-params.bsize = null
+params.bsize = ""
 params.args = ""
 params.outdir = "results"
 

@@ -4,8 +4,8 @@ include { FOLDSEEK_EASYSEARCH } from '../main.nf'
 
 params.structures = null
 params.target_db = null
-params.evalue = null
-params.novelty_tm_cutoff = null
+params.evalue = 0.01
+params.novelty_tm_cutoff = 0.5
 params.args = null
 params.outdir = null
 

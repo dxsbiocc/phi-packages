@@ -11,9 +11,9 @@ params.reads = null
 params.fasta = null
 params.vdj_reference = null
 params.barcode_whitelist = null
-params.cell_barcode_read = null
-params.umi_read = null
-params.read_format = null
+params.cell_barcode_read = ""
+params.umi_read = ""
+params.read_format = ""
 params.args = ""
 params.outdir = "results"
 

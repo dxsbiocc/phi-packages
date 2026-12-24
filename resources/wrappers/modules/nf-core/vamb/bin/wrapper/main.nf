@@ -13,6 +13,8 @@ params.taxonomy = null
 params.args = null
 params.outdir = null
 
+def opt(p) { p ? file(p, checkIfExists: true) : [] }
+
 workflow {
     def bams = []
     if (params.bams) {
@@ -21,7 +23,6 @@ workflow {
             ? (bamTarget.listFiles() ?: []).findAll { it.isFile() && !it.name.startsWith('.') && it.name.endsWith('.bam') }.sort { it.name }.toList()
             : [bamTarget]
     }
-    def opt = { p -> p ? file(p, checkIfExists: true) : [] }
 
     VAMB_BIN(Channel.value([
         [id: 'vamb'],

@@ -6,7 +6,7 @@ nextflow.enable.dsl = 2
 
 include { ANNOTSV_INSTALLANNOTATIONS } from '../main.nf'
 
-params.annotsv_version = null
+params.annotsv_version = ""
 params.exomiser_version = null
 params.outdir = "results"
 

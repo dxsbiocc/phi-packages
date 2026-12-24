@@ -13,24 +13,25 @@ params.input = null
 params.genetic_map = null
 params.rdata = null
 params.samplename = null
-params.chromosome_name = null
-params.start = null
-params.end = null
-params.buffer = null
-params.k = null
+params.chromosome_name = ""
+params.start = ""
+params.end = ""
+params.buffer = ""
+params.k = ""
 params.n_gen = null
 params.fasta = null
 params.fai = null
-params.seed = null
+params.seed = 1
 params.args = null
 params.outdir = null
+
+def opt(p) { p ? file(p, checkIfExists: true) : [] }
 
 workflow {
     ch_reads = Channel.fromPath("${params.crams}/*").collect()
         .map { fs -> fs.findAll { it.name.endsWith('.cram') || it.name.endsWith('.bam') } }
     ch_idx = Channel.fromPath("${params.crais}/*").collect()
     ch_list = ch_reads.map { fs -> fs*.name.join('\n') }.collectFile(name: 'cramlist.txt', newLine: true)
-    def opt = { p -> p ? file(p, checkIfExists: true) : [] }
 
     ch_main = ch_reads.combine(ch_idx).combine(ch_list).map { reads, idx, list ->
         [[id: 'stitch'], reads, idx, list,

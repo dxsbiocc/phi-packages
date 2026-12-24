@@ -9,7 +9,7 @@ include { FCSGX_RUNGX } from '../main.nf'
 params.fasta = null
 params.taxid = null
 params.gxdb = null
-params.ramdisk_path = null
+params.ramdisk_path = ""
 params.args = ""
 params.outdir = "results"
 

@@ -14,7 +14,7 @@ params.snplists = null
 params.l0_predictions = null
 params.pheno = null
 params.covar = null
-params.bsize = null
+params.bsize = ""
 params.args = ""
 params.outdir = "results"
 

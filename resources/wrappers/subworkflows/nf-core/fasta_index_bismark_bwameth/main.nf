@@ -33,6 +33,7 @@ workflow FASTA_INDEX_BISMARK_BWAMETH {
 
     SAMTOOLS_FAIDX(
         ch_fasta_branched.unzipped
+            .map { meta, fasta, _fai -> [meta, fasta] }
             .mix(GUNZIP.out.gunzip)
             .map { meta, fasta ->
                 [meta, fasta, []]
@@ -40,7 +41,9 @@ workflow FASTA_INDEX_BISMARK_BWAMETH {
         false,
     )
     ch_fasta_fai = ch_fasta_branched
-        .unzipped.mix(GUNZIP.out.gunzip)
+        .unzipped
+        .map { meta, fasta, _fai -> [meta, fasta] }
+        .mix(GUNZIP.out.gunzip)
         .join(SAMTOOLS_FAIDX.out.fai)
 
     // Aligner: bismark or bismark_hisat

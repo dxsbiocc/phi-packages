@@ -7,7 +7,7 @@ nextflow.enable.dsl = 2
 include { GFASTATS } from '../main.nf'
 
 params.assembly = null
-params.out_fmt = null
+params.out_fmt = ""
 params.genome_size = null
 params.target = null
 params.agpfile = null
