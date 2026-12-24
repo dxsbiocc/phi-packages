@@ -14,7 +14,7 @@ params:
   hic_input:
     kind: input
     type: path
-    required: false
+    required: true
     description: 'One of: - a list of two PE read FASTQ files ([R1, R2]) - a list of two BAM files ([R1,
       R2]), with forward and reverse reads mapped independently to the reference - a single pairs file'
   depths:

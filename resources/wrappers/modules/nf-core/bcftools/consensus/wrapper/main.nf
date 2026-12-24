@@ -13,7 +13,7 @@ params.mask       = null
 params.outdir     = null
 
 workflow {
-    in_ch = Channel.value([[id: 'result'], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true),
+    in_ch = Channel.value([[id: 'result'], file(params.vcf, checkIfExists: true), params.tbi ? file(params.tbi, checkIfExists: true) : [],
                            file(params.fasta, checkIfExists: true), file(params.mask, checkIfExists: true)])
 
     BCFTOOLS_CONSENSUS(in_ch)

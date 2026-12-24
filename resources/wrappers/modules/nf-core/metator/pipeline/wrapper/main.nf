@@ -16,7 +16,7 @@ workflow {
     contigs_ch = Channel
         .fromPath(params.contigs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    hic_input_ch = params.hic_input ? Channel.fromPath(params.hic_input, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
+    hic_input_ch = Channel.fromPath(params.hic_input, checkIfExists: true).collect().map { [it] }
     depths_ch = params.depths ? Channel.fromPath(params.depths, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
     METATOR_PIPELINE(contigs_ch.combine(hic_input_ch).combine(depths_ch))

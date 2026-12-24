@@ -13,7 +13,7 @@ params.new_gt     = 'p'
 params.outdir     = null
 
 workflow {
-    vcf_ch = Channel.value([[id: 'result', single_end: false], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true)])
+    vcf_ch = Channel.value([[id: 'result', single_end: false], file(params.vcf, checkIfExists: true), params.tbi ? file(params.tbi, checkIfExists: true) : []])
 
     BCFTOOLS_PLUGINSETGT(vcf_ch, params.target_gt, params.new_gt, [], [])
 }

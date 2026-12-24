@@ -8,9 +8,9 @@ summary: Filters and reports malformed FASTQ sequences with seqkit/sana, and the
 params:
   fastq:
     kind: input
-    type: path
+    type: fastq_glob
     required: true
-    description: Input fastq for ch_reads.
+    description: Input FASTQ reads (single-end or paired-end glob) for ch_reads.
   outdir:
     kind: output
     type: path

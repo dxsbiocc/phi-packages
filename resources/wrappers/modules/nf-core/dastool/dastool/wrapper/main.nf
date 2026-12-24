@@ -17,7 +17,7 @@ workflow {
     contigs_ch = Channel
         .fromPath(params.contigs, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    bins_ch = params.bins ? Channel.fromPath(params.bins, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
+    bins_ch = Channel.fromPath(params.bins, checkIfExists: true).collect().map { [it] }
     proteins_ch = params.proteins ? Channel.fromPath(params.proteins, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     db_directory_ch = Channel.fromPath(params.db_directory, checkIfExists: true)
 

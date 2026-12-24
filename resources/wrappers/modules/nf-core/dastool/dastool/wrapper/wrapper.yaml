@@ -13,7 +13,7 @@ params:
   bins:
     kind: input
     type: path
-    required: false
+    required: true
     description: FastaToContig2Bin tabular file generated with dastool/fastatocontig2bin
   proteins:
     kind: input

@@ -11,7 +11,7 @@ params.tbi        = null
 params.outdir     = null
 
 workflow {
-    vcf_ch = Channel.value([[id: 'result', single_end: false], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true)])
+    vcf_ch = Channel.value([[id: 'result', single_end: false], file(params.vcf, checkIfExists: true), params.tbi ? file(params.tbi, checkIfExists: true) : []])
     empty_ch = Channel.value([[:], []])
 
     BCFTOOLS_STATS(vcf_ch, empty_ch, empty_ch, empty_ch, empty_ch, empty_ch)

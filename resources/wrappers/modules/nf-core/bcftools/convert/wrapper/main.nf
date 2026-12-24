@@ -12,7 +12,7 @@ params.fasta      = null
 params.outdir     = null
 
 workflow {
-    vcf_ch = Channel.value([[id: 'result', single_end: false], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true)])
+    vcf_ch = Channel.value([[id: 'result', single_end: false], file(params.vcf, checkIfExists: true), params.tbi ? file(params.tbi, checkIfExists: true) : []])
     fasta_ch = Channel.value([[id: 'genome'], file(params.fasta, checkIfExists: true)])
 
     BCFTOOLS_CONVERT(vcf_ch, fasta_ch, [])

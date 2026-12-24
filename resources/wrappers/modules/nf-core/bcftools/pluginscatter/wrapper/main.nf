@@ -12,7 +12,7 @@ params.sites_per_chunk = 100
 params.outdir     = null
 
 workflow {
-    vcf_ch = Channel.value([[id: 'result', single_end: false], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true)])
+    vcf_ch = Channel.value([[id: 'result', single_end: false], file(params.vcf, checkIfExists: true), params.tbi ? file(params.tbi, checkIfExists: true) : []])
 
     BCFTOOLS_PLUGINSCATTER(vcf_ch, params.sites_per_chunk, [], [], [], [])
 }

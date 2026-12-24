@@ -11,8 +11,8 @@ params.outdir = "results"
 
 workflow {
     fastq_ch = Channel
-        .fromPath(params.fastq, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .fromFilePairs(params.fastq, size: -1)
+        .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
 
     FASTQ_SANITISE_SEQKIT(fastq_ch)
 }

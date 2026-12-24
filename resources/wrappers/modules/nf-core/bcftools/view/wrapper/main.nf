@@ -12,7 +12,7 @@ params.outdir  = null
 workflow {
     // meta.id must not equal the input VCF's own basename — see the same
     // fix in bcftools/norm's wrapper for why.
-    vcf_ch = Channel.value([[id: 'test_view'], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true)])
+    vcf_ch = Channel.value([[id: 'test_view'], file(params.vcf, checkIfExists: true), params.tbi ? file(params.tbi, checkIfExists: true) : []])
 
     empty_ch = Channel.value([])
 

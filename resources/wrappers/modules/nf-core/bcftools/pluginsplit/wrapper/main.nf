@@ -12,7 +12,7 @@ params.outdir     = null
 
 workflow {
     ch_samples = Channel.of("normal\t-\tnormal", "tumour\t-\ttumour").collectFile(name: 'samples.txt', newLine: true)
-    in_ch = Channel.of([[id: 'result'], file(params.vcf, checkIfExists: true), file(params.tbi, checkIfExists: true)])
+    in_ch = Channel.of([[id: 'result'], file(params.vcf, checkIfExists: true), params.tbi ? file(params.tbi, checkIfExists: true) : []])
                    .combine(ch_samples)
                    .combine(Channel.of([[], [], []]))
 

@@ -11,10 +11,10 @@ params.reads = null
 params.outdir = "results"
 
 workflow {
-    fasta_ch = Channel
-        .fromPath(params.fasta, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    reads_ch = params.reads ? Channel.fromPath(params.reads, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
+    reads_ch = Channel
+        .fromFilePairs(params.reads, size: -1)
+        .map { sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }
+    fasta_ch = Channel.fromPath(params.fasta, checkIfExists: true)
 
-    FASTQ_INDEX_FILTER_DEACON(fasta_ch.combine(reads_ch))
+    FASTQ_INDEX_FILTER_DEACON(reads_ch.combine(fasta_ch).map { meta, reads, fasta -> [meta, fasta, reads] })
 }

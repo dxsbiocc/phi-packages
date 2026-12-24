@@ -70,13 +70,22 @@ def parse_input_lines(text):
 
 def parse_channel(line):
     """Return (kind, elements) where kind is 'tuple' or 'single'."""
+    line = re.sub(r"//.*$", "", line).strip()
     kind = "tuple" if line.startswith("tuple") else "single"
+    body = line[len("tuple"):].strip() if kind == "tuple" else line
+    parts = split_top_level(body) if kind == "tuple" else [body]
     elems = []
-    matches = list(ELEM_RE.finditer(line))
-    for i, em in enumerate(matches):
-        seg_end = matches[i + 1].start() if i + 1 < len(matches) else len(line)
-        sa_m = re.search(r"stageAs:\s*['\"]([^'\"]+)['\"]", line[em.end():seg_end])
+    for part in parts:
+        part = part.strip()
+        if not part:
+            continue
+        sa_m = re.search(r"stageAs:\s*['\"]([^'\"]+)['\"]", part)
         sa = sa_m.group(1) if sa_m else None
+        # Strip named options (stageAs:, arity:, etc.) before matching qualifier+name
+        head = re.sub(r",\s*(?:stageAs|arity|name)\s*:[^)]*", "", part)
+        em = ELEM_RE.match(head.strip())
+        if not em:
+            raise ReviewNeeded(f"cannot parse input element: {part}")
         if em.group(1):
             etype, ename = em.group(1), em.group(2)
             if etype in ("env", "stdin"):
@@ -236,8 +245,6 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
                 return "review", f"stageAs '{sa}' needs manual wiring"
         if kind == "tuple":
             has_meta = elems[0]["type"] == "val" and elems[0]["name"].startswith("meta")
-            if not has_meta:
-                flags.append("tuple has no leading val(meta); sample meta synthesized from file name")
             file_elems = [e for e in elems if e["type"] == "path"]
             val_elems = [e for e in elems[1:] if e["type"] == "val"] if has_meta else [e for e in elems if e["type"] == "val"]
             if not file_elems:
@@ -248,8 +255,11 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
                     vname = claim(snake(ve["name"]))
                     add_val_param(vname, ve, meta_in, params, defaults, flags)
                     vnames.append(vname)
-                vals_expr = ", ".join(f"params.{v}" for v in vnames)
-                call_args.append(f"Channel.value([[id: 'input'], {vals_expr}])")
+                vals_expr = ", ".join(f"(params.{v} ?: '')" for v in vnames)
+                if has_meta:
+                    call_args.append(f"Channel.value([[id: 'input'], {vals_expr}])")
+                else:
+                    call_args.append(f"Channel.value([{vals_expr}])")
                 flags.append("val-only tuple wired as a single sample; verify multi-sample semantics")
                 continue
             is_main = idx == main_idx
@@ -274,28 +284,48 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
             ch_name = f"{pname}_ch"
             if primary_elem.get("glob"):
                 src = f'"${{params.{pname}}}/*"' if primary_elem.get("staged_dir") else f"params.{pname}"
-                wiring.append(
-                    f"    {ch_name} = Channel\n"
-                    f"        .fromPath({src}, checkIfExists: true)\n"
-                    f"        .collect()\n"
-                    f"        .map {{ files -> [[id: 'input'], files] }}"
-                )
+                if has_meta:
+                    wiring.append(
+                        f"    {ch_name} = Channel\n"
+                        f"        .fromPath({src}, checkIfExists: true)\n"
+                        f"        .collect()\n"
+                        f"        .map {{ files -> [[id: 'input'], files] }}"
+                    )
+                else:
+                    wiring.append(
+                        f"    {ch_name} = Channel\n"
+                        f"        .fromPath({src}, checkIfExists: true)\n"
+                        f"        .collect()\n"
+                        f"        .map {{ files -> [files] }}"
+                    )
                 flags.append(f"glob input '{pname}' collected into one staged list; verify staging layout")
-            elif fastq:
+            elif fastq and has_meta:
                 wiring.append(
                     f"    {ch_name} = Channel\n"
                     f"        .fromFilePairs(params.{pname}, size: -1)\n"
                     f"        .map {{ sample, reads -> [[id: sample, single_end: reads instanceof List ? reads.size() == 1 : true], reads] }}"
                 )
-            else:
+            elif has_meta:
                 wiring.append(
                     f"    {ch_name} = Channel\n"
                     f"        .fromPath(params.{pname}, checkIfExists: true)\n"
                     f"        .map {{ f -> [[id: f.simpleName], f] }}"
                 )
+            else:
+                wiring.append(
+                    f"    {ch_name} = Channel\n"
+                    f"        .fromPath(params.{pname}, checkIfExists: true)\n"
+                    f"        .map {{ f -> [f] }}"
+                )
             tuple_expr = ch_name
+            # Track slot names in the combined tuple: [meta?] + [primary_file, companion_files...]
+            combined_slots = (["meta"] if has_meta else []) + ["p0"]
+            elem_to_expr = {}
+            if has_meta:
+                elem_to_expr[id(elems[0])] = "meta"
+            elem_to_expr[id(primary_elem)] = "p0"
             # companion path elements inside the same tuple: optional, combined
-            for ce in file_elems[1:]:
+            for c_idx, ce in enumerate(file_elems[1:], start=1):
                 if ce.get("glob"):
                     return "review", f"companion input '{ce['name']}' with glob/stageAs staging needs manual wiring"
                 cpname = claim(snake(ce["name"]))
@@ -307,11 +337,18 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
                     f"    {opt_ch} = params.{cpname} ? Channel.fromPath(params.{cpname}, checkIfExists: true).map {{ f -> [f] }} : Channel.value([[]])"
                 )
                 tuple_expr = f"{tuple_expr}.combine({opt_ch})"
+                slot = f"p{c_idx}"
+                combined_slots.append(slot)
+                elem_to_expr[id(ce)] = slot
                 flags.append(f"companion input '{cpname}' combined cartesian-style; verify if per-sample pairing is required")
             for ve in val_elems:
                 vname = claim(snake(ve["name"]))
                 add_val_param(vname, ve, meta_in, params, defaults, flags)
-                tuple_expr = f"{tuple_expr}.map {{ t -> t + [params.{vname}] }}"
+                elem_to_expr[id(ve)] = f"(params.{vname} ?: '')"
+            # Reorder/inject val elements strictly in declared tuple order
+            if val_elems:
+                ordered_exprs = [elem_to_expr[id(e)] for e in elems]
+                tuple_expr = f"{tuple_expr}.map {{ {', '.join(combined_slots)} -> [{', '.join(ordered_exprs)}] }}"
             if not is_main:
                 tuple_expr = f"{tuple_expr}.first()"
             call_args.append(tuple_expr)
@@ -320,7 +357,10 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
             ename = claim(snake(elem["name"]))
             if elem["type"] == "val":
                 add_val_param(ename, elem, meta_in, params, defaults, flags)
-                call_args.append(f"params.{ename}")
+                if defaults.get(ename) is None:
+                    call_args.append(f"(params.{ename} ?: '')")
+                else:
+                    call_args.append(f"params.{ename}")
             else:
                 desc = first_sentence((meta_in.get(elem["name"], {}) or {}).get("description", "")) or f"Input {elem['name']}."
                 if elem.get("glob"):
@@ -370,7 +410,10 @@ def generate_module(src_dir, dest_dir, rel, dry_run=False):
     name = tool + (f" {subcmd}" if subcmd else "")
     summary = first_sentence(meta.get("description", "")) or f"Run {name}."
     primary_out = outputs[0]["name"]
-    out_globs = sorted({g for o in outputs for g in o["globs"] if "*" in g})
+    out_globs = sorted({
+        g for o in outputs for g in o["globs"]
+        if "*" in g and "${" not in g and "{" not in g and "}" not in g and "/" not in g
+    })
     pattern = ",".join(out_globs) if out_globs else "*"
     if len(out_globs) > 1:
         pattern = "{" + ",".join(out_globs) + "}" if all("." in g for g in out_globs) else "*"
