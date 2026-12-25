@@ -5,6 +5,12 @@ All notable changes to `phi-packages` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this repository adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The `version` field in `package.json` is the single source of truth for wrapper package release versions published to the official Phi registry (`https://phi.omicsagent.cn/api/registry/`).
 
+## [1.1.5] - 2026-12-25
+
+### Fixed
+- **Catalog & Release Script Validation (`scripts/prepare-catalog.mjs`, `scripts/release.mjs`)**: Added strict SemVer validation for CLI `--wrapper-version`, replaced locale-dependent prerelease sorting with standard SemVer prerelease comparison, and enforced non-empty release notes in `CHANGELOG.md` before cutting a release.
+- **CI Guard Config Parser (`tests/test_wrapper_format.py`)**: Hardened `_parse_withname_blocks` to ignore braces inside comments (`//`, `/* ... */`) and quoted string literals.
+
 ## [1.1.4] - 2026-12-25
 
 ### Fixed
