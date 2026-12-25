@@ -20,6 +20,11 @@ params:
     type: string
     required: true
     description: Effective genome size.
+  single_end:
+    kind: option
+    type: boolean
+    required: false
+    description: Whether input data is single-end (defaults to false / paired-end).
   args:
     kind: option
     type: string

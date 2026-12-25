@@ -440,6 +440,82 @@ class TestWrapperFormat(unittest.TestCase):
                 errors.append(f"{os.path.relpath(cfg_path, REPO_ROOT)}: missing ext.prefix for direct FASTQ output (symlink overwrite risk)")
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
+    def test_same_extension_direct_output_prefix_disambiguated(self):
+        """Module wrappers whose upstream process takes and writes the same file extension directly via ${prefix}<ext> must set ext.prefix."""
+        exts = [
+            ".bam", ".cram", ".sam", ".vcf.gz", ".vcf", ".bcf", ".bcf.gz",
+            ".fa", ".fa.gz", ".fasta", ".fasta.gz", ".fna", ".fna.gz",
+            ".bed", ".bed.gz", ".gtf", ".gff", ".gff3", ".h5ad", ".tsv", ".csv", ".txt",
+        ]
+        hints = {
+            ".bam": ["bam"], ".cram": ["cram"], ".sam": ["sam"],
+            ".vcf.gz": ["vcf"], ".vcf": ["vcf"], ".bcf": ["bcf", "vcf"], ".bcf.gz": ["bcf", "vcf"],
+            ".fa": ["fasta", "fa", "contigs", "assembly", "genome", "seqs", "scaffolds"],
+            ".fa.gz": ["fasta", "fa", "contigs", "assembly", "genome", "seqs", "scaffolds"],
+            ".fasta": ["fasta", "fa", "contigs", "assembly", "genome", "seqs", "scaffolds"],
+            ".fasta.gz": ["fasta", "fa", "contigs", "assembly", "genome", "seqs", "scaffolds"],
+            ".fna": ["fasta", "fna", "fa", "genome"], ".fna.gz": ["fasta", "fna", "fa", "genome"],
+            ".bed": ["bed"], ".bed.gz": ["bed"], ".gtf": ["gtf", "gff"], ".gff": ["gff", "gtf"], ".gff3": ["gff", "gff3"],
+            ".h5ad": ["h5ad", "anndata", "adata"], ".tsv": ["tsv", "table", "matrix"], ".csv": ["csv", "table", "matrix"], ".txt": ["txt"],
+        }
+        errors = []
+        mod_root = os.path.join(WRAPPERS_ROOT, "modules")
+        for cfg_path in sorted(glob.glob(os.path.join(mod_root, "**", "wrapper", "nextflow.config"), recursive=True)):
+            with open(cfg_path, encoding="utf-8", errors="ignore") as fh:
+                ctxt = fh.read()
+            if re.search(r"ext\.prefix\s*=", ctxt):
+                continue
+            parent_nf = os.path.join(os.path.dirname(os.path.dirname(cfg_path)), "main.nf")
+            if not os.path.isfile(parent_nf):
+                continue
+            with open(parent_nf, encoding="utf-8", errors="ignore") as fh:
+                utxt = fh.read()
+            in_m = re.search(r"input:(.*?)output:", utxt, re.S)
+            out_m = re.search(r"output:(.*?)(?:when:|script:|exec:)", utxt, re.S)
+            if not in_m or not out_m:
+                continue
+            in_lower = " ".join(re.findall(r"path\(\s*([a-zA-Z0-9_]+)", in_m.group(1))).lower()
+            out_sec = out_m.group(1)
+            for ext in exts:
+                if re.search(r"\$\{?prefix\}?" + re.escape(ext) + r"(?=[\s\"'\\;\)])", utxt):
+                    if any(h in in_lower for h in hints[ext]):
+                        if re.search(r"path\([^)]*[\"']\*" + re.escape(ext) + r"[\"']", out_sec):
+                            errors.append(
+                                f"{os.path.relpath(cfg_path, REPO_ROOT)}: missing ext.prefix for same-extension direct output ({ext})"
+                            )
+                            break
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
+    def test_meta_single_end_and_list_reads_propagated(self):
+        """Module wrappers whose upstream process branches on meta.single_end or reads instanceof List must propagate single_end or pair/collect reads."""
+        exempt = {
+            "nf-core/bbmap/bbsplit",
+            "nf-core/cat/fastq",
+            "nf-core/coptr/map",
+            "nf-core/krakenuniq/preloadedkrakenuniq",
+            "nf-core/rtgtools/format",
+            "nf-core/samtools/import",
+        }
+        errors = []
+        mod_root = os.path.join(WRAPPERS_ROOT, "modules")
+        for mn_path in sorted(glob.glob(os.path.join(mod_root, "**", "wrapper", "main.nf"), recursive=True)):
+            mod_dir = os.path.dirname(os.path.dirname(mn_path))
+            mod_id = os.path.relpath(mod_dir, mod_root).replace(os.sep, "/")
+            if mod_id in exempt:
+                continue
+            parent_nf = os.path.join(mod_dir, "main.nf")
+            if not os.path.isfile(parent_nf):
+                continue
+            with open(parent_nf, encoding="utf-8", errors="ignore") as fh:
+                utxt = fh.read()
+            with open(mn_path, encoding="utf-8", errors="ignore") as fh:
+                wtxt = fh.read()
+            if "meta.single_end" in utxt and "single_end" not in wtxt and "fromFilePairs" not in wtxt:
+                errors.append(f"{os.path.relpath(mn_path, REPO_ROOT)}: upstream uses meta.single_end without wrapper propagation")
+            elif re.search(r"\b(reads|fastq)\s+instanceof\s+List\b", utxt) and "fromFilePairs" not in wtxt and ".collect(" not in wtxt:
+                errors.append(f"{os.path.relpath(mn_path, REPO_ROOT)}: upstream checks reads instanceof List without fromFilePairs or .collect()")
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
 
 if __name__ == "__main__":
     unittest.main()

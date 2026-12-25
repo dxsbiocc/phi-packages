@@ -5,6 +5,19 @@ All notable changes to `phi-packages` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this repository adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The `version` field in `package.json` is the single source of truth for wrapper package release versions published to the official Phi registry (`https://phi.omicsagent.cn/api/registry/`).
 
+## [1.1.1] - 2026-12-25
+
+### Fixed
+- **Same-Extension Input/Output Overwrite & Collision Disambiguation (121 modules)**: Added `ext.prefix = { "${meta.id}.out" }` to all 121 module wrappers whose upstream process accepts and writes the same file extension directly via `${prefix}<ext>` (`.vcf.gz`, `.bam`, `.bed`, `.vcf`, `.fasta`/`.fa`, `.bed.gz`, `.h5ad`, `.bcf`, `.gtf`, etc.), preventing both upstream collision errors (28 modules) and silent Nextflow symlink truncation of source files (93 modules).
+- **Paired-End Reads & `meta.single_end` Propagation (11 modules)**:
+  - Fixed paired-end read grouping in `nf-core/hostile/clean`, `nf-core/pypolca/run`, `nf-core/deacon/filter`, and `nf-core/trust4` (also allowing `trust4` to run directly from `reads` without `bam`).
+  - Added `params.single_end` propagation (`wrapper/main.nf` + `wrapper/wrapper.yaml`) to `nf-core/macs2/callpeak`, `nf-core/macs3/callpeak`, `nf-core/arcashla/extract`, `nf-core/genrich`, `nf-core/samtools/fastq`, `nf-core/samtools/collatefastq`, and `nf-core/sratools/fasterqdump`.
+
+### Added
+- **CI Guards (`tests/test_wrapper_format.py`)**:
+  - `test_same_extension_direct_output_prefix_disambiguated`
+  - `test_meta_single_end_and_list_reads_propagated`
+
 ## [1.1.0] - 2026-12-25
 
 ### Added

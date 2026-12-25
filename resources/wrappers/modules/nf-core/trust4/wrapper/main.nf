@@ -8,6 +8,7 @@ include { TRUST4 } from '../main.nf'
 
 params.bam = null
 params.reads = null
+params.single_end = false
 params.fasta = null
 params.vdj_reference = null
 params.barcode_whitelist = null
@@ -18,15 +19,18 @@ params.args = ""
 params.outdir = "results"
 
 workflow {
-    bam_ch = Channel
-        .fromPath(params.bam, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
-    reads_ch = params.reads ? Channel.fromPath(params.reads, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
+    input_ch = params.bam
+        ? Channel
+            .fromPath(params.bam, checkIfExists: true)
+            .map { f -> [[id: f.simpleName, single_end: params.single_end], f, []] }
+        : Channel
+            .fromFilePairs(params.reads, size: -1, checkIfExists: true)
+            .map { id, files -> [[id: id, single_end: files.size() == 1], [], files] }
     fasta_ch = params.fasta ? Channel.fromPath(params.fasta, checkIfExists: true).first() : Channel.value([])
     vdj_reference_ch = params.vdj_reference ? Channel.fromPath(params.vdj_reference, checkIfExists: true).first() : Channel.value([])
     barcode_whitelist_ch = params.barcode_whitelist
         ? Channel.fromPath(params.barcode_whitelist, checkIfExists: true).first()
         : Channel.value([])
 
-    TRUST4(bam_ch.combine(reads_ch), fasta_ch, vdj_reference_ch, barcode_whitelist_ch, params.cell_barcode_read, params.umi_read, params.read_format)
+    TRUST4(input_ch, fasta_ch, vdj_reference_ch, barcode_whitelist_ch, params.cell_barcode_read, params.umi_read, params.read_format)
 }

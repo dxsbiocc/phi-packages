@@ -11,6 +11,11 @@ params:
     type: bam
     required: true
     description: SAM/BAM/CRAM file to convert.
+  single_end:
+    kind: option
+    type: boolean
+    required: false
+    description: Whether input data is single-end (defaults to false / paired-end).
   outdir:
     kind: output
     type: path

@@ -6,10 +6,11 @@ nextflow.enable.dsl = 2
 include { SAMTOOLS_COLLATEFASTQ } from '../main.nf'
 
 params.bam    = null
-params.outdir = null
+params.single_end = false
+ null
 
 workflow {
-    bam_ch = Channel.value([[id: 'test'], file(params.bam, checkIfExists: true)])
+    bam_ch = Channel.value([[id: 'test', single_end: params.single_end], file(params.bam, checkIfExists: true)])
     fasta_ch = Channel.value([[:], [], []])
 
     SAMTOOLS_COLLATEFASTQ(bam_ch, fasta_ch, false)

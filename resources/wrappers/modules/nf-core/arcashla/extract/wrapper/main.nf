@@ -7,13 +7,14 @@ nextflow.enable.dsl = 2
 include { ARCASHLA_EXTRACT } from '../main.nf'
 
 params.bam = null
-params.args = ""
+params.single_end = false
+ ""
 params.outdir = "results"
 
 workflow {
     bam_ch = Channel
         .fromPath(params.bam, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .map { f -> [[id: f.simpleName, single_end: params.single_end], f] }
 
     ARCASHLA_EXTRACT(bam_ch)
 }

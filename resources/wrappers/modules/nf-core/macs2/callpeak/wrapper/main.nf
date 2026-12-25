@@ -9,13 +9,14 @@ include { MACS2_CALLPEAK } from '../main.nf'
 params.ipbam = null
 params.controlbam = null
 params.macs2_gsize = null
-params.args = ""
+params.single_end = false
+ ""
 params.outdir = "results"
 
 workflow {
     ipbam_ch = Channel
         .fromPath(params.ipbam, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .map { f -> [[id: f.simpleName, single_end: params.single_end], f] }
     controlbam_ch = params.controlbam ? Channel.fromPath(params.controlbam, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
 
     MACS2_CALLPEAK(ipbam_ch.combine(controlbam_ch), params.macs2_gsize)

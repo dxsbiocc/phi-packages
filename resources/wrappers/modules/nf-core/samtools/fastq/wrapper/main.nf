@@ -7,12 +7,13 @@ nextflow.enable.dsl = 2
 include { SAMTOOLS_FASTQ } from '../main.nf'
 
 params.input  = null
-params.outdir = null
+params.single_end = false
+ null
 
 workflow {
     Channel
         .fromPath(params.input, checkIfExists: true)
-        .map { file -> [[id: file.baseName], file] }
+        .map { file -> [[id: file.baseName, single_end: params.single_end], file] }
         .set { input_ch }
 
     SAMTOOLS_FASTQ(input_ch, false)

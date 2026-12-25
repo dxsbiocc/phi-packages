@@ -9,6 +9,11 @@ params:
     type: path
     required: true
     description: BAM file.
+  single_end:
+    kind: option
+    type: boolean
+    required: false
+    description: Whether input data is single-end (defaults to false / paired-end).
   args:
     kind: option
     type: string

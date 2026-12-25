@@ -15,7 +15,7 @@ workflow {
     reads_ch = Channel
         .fromPath("${params.reads}/*", checkIfExists: true)
         .collect()
-        .map { files -> [[id: 'input'], files] }
+        .map { files -> [[id: 'input', single_end: files.size() == 1], files] }
     ref_ch = Channel.value([
         params.reference_name,
         params.reference_dir ? file(params.reference_dir, checkIfExists: true) : []

@@ -8,7 +8,7 @@ params:
   bam:
     kind: input
     type: path
-    required: true
+    required: false
     description: BAM file from bulk or single-cell RNA-seq data
   reads:
     kind: input
@@ -45,6 +45,11 @@ params:
     type: string
     required: false
     description: Specifies where in the read the barcodes and UMIs can be found.
+  single_end:
+    kind: option
+    type: boolean
+    required: false
+    description: Treat input as single-end when running from BAM input (defaults to false).
   args:
     kind: option
     type: string

@@ -9,13 +9,14 @@ include { GENRICH } from '../main.nf'
 params.treatment_bam = null
 params.control_bam = null
 params.blacklist_bed = null
-params.args = ""
+params.single_end = false
+ ""
 params.outdir = "results"
 
 workflow {
     treatment_bam_ch = Channel
         .fromPath(params.treatment_bam, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .map { f -> [[id: f.simpleName, single_end: params.single_end], f] }
     control_bam_ch = params.control_bam ? Channel.fromPath(params.control_bam, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
     blacklist_bed_ch = params.blacklist_bed ? Channel.fromPath(params.blacklist_bed, checkIfExists: true).first() : Channel.value([])
 

@@ -15,7 +15,9 @@ workflow {
     index_ch = Channel
         .fromPath(params.index, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
-    reads_ch = params.reads ? Channel.fromPath(params.reads, checkIfExists: true).map { f -> [f] } : Channel.value([[]])
+    reads_ch = params.reads
+        ? Channel.fromPath(params.reads, checkIfExists: true).collect().map { files -> files.size() > 1 ? [files] : [files[0]] }
+        : Channel.value([[]])
 
     DEACON_FILTER(index_ch.combine(reads_ch))
 }

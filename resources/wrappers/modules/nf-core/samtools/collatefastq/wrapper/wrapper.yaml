@@ -11,6 +11,11 @@ params:
     type: file
     required: true
     description: BAM file to collate and export.
+  single_end:
+    kind: option
+    type: boolean
+    required: false
+    description: Whether input data is single-end (defaults to false / paired-end).
   outdir:
     kind: output
     type: path

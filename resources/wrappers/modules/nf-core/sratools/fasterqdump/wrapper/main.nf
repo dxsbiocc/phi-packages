@@ -9,13 +9,14 @@ include { SRATOOLS_FASTERQDUMP } from '../main.nf'
 params.sra = null
 params.ncbi_settings = null
 params.certificate = null
-params.args = ""
+params.single_end = false
+ ""
 params.outdir = "results"
 
 workflow {
     sra_ch = Channel
         .fromPath(params.sra, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .map { f -> [[id: f.simpleName, single_end: params.single_end], f] }
     ncbi_settings_ch = Channel.fromPath(params.ncbi_settings, checkIfExists: true)
     certificate_ch = params.certificate
         ? Channel.fromPath(params.certificate, checkIfExists: true).first()
