@@ -60,6 +60,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
           python -m pip install --upgrade pip
           pip install numpy pandas scipy scikit-learn matplotlib pyyaml jsonschema pytest click
+      - name: Run wrapper format and plugin alignment CI guards
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -B -m unittest tests/test_wrapper_format.py tests/test_plugin_workflow_alignment.py -v
       - name: Run Python plugin end-to-end and regression tests
         env:
           MPLBACKEND: Agg
