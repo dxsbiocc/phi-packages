@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to `phi-packages` are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this repository adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The `version` field in `package.json` is the single source of truth for wrapper package release versions published to the official Phi registry (`https://phi.omicsagent.cn/api/registry/`).
+
+## [1.1.0] - 2026-12-25
+
+### Added
+- **Unified `USAGE.md` contracts**: Added standardized `wrapper/USAGE.md` documentation across all 2,227 wrappers for deterministic Agent parameter injection.
+- **3-Runtime Environment Coverage**: Expanded Conda, Docker, and Singularity/Apptainer profile coverage across all wrappers so hosts can select engines by probed capability priority.
+- **Automated CI Guards** (`tests/test_wrapper_format.py`, `tests/test_plugin_workflow_alignment.py`, `tests/release-version.test.mjs`):
+  - Enforced plugin/workflow registry ID alignment.
+  - Guarded optional secondary `path` inputs against unconditional `Channel.fromPath(..., checkIfExists: true)` crashes.
+  - Guarded upstream input/output filename collision assertions and direct FASTQ symlink overwrite risks with `ext.prefix`.
+  - Guarded against unflattened `.collect()` paired with `groups.size()`.
+  - Enforced `package.json` semver and `CHANGELOG.md` release entry parity.
+- **Empirical L1 + L2 Verification**: Completed L1 verification across all 2,227 wrappers and 162/162 real-container L2 end-to-end runs covering short-read DNA/RNA/ChIP-seq, DIA proteomics, long-read (Nanopore/PacBio), metagenomics/microbial genomics, and single-cell/UMI domains.
+
+### Changed
+- **CUT&RUN Workflow Alignment**: Retired the custom `local/workflows/cutandrun` workflow and aligned `chromatin-profiling` to the official `nf-core/cutandrun` (3.2.2) workflow.
+- **Registry Build Versioning**: Updated `scripts/prepare-catalog.mjs` to default `--wrapper-version` from `package.json`'s `version` field so existing Phi desktop clients automatically detect wrapper upgrades.
+
+### Fixed
+- **DIA-NN (`nf-core/modules/diann`)**: Filtered `ms_files` directory inputs to MS extensions (`.raw`/`.mzML`/`.wiff`/`.dia`/`.d`), auto-injected `--fasta-search --predictor` in library-free mode, and verified end-to-end on real DIA proteomics data.
+- **Optional Secondary Inputs (219 modules / 372 inputs)**: Guarded optional secondary `path` inputs in `wrapper/main.nf` and marked them `required: false` in `wrapper.yaml` (including `clustalo/align`, `quast`, `mosdepth`, `mafft/align`, and `scripts/generate-wrappers.py`).
+- **Input/Output Filename Collisions & Symlink Overwrites (104 modules)**: Added `ext.prefix` disambiguation to 94 modules with upstream collision guards (including `gffread`) and 10 direct-FASTQ-output modules (`rasusa`, `nanofilt`, `nanolyse`, `porechop/porechop`, `khmer/normalizebymedian`, `seqtk/mergepe`, `artic/guppyplex`, `fgumi/fastq`, `spring/decompress`, `wipertools/fastqgather`) to prevent Nextflow symlink truncation of source inputs.
+- **Nextflow `.collect()` Flattening (5 modules)**: Changed `.collect()` to `.collect(flat: false)` in `racon`, `miniasm`, `resfinder/run`, `spaceranger/count`, and `t1k/run`.
+- **Paired-End & Single-Cell Read Grouping**: Fixed `spades` (single-end `meta.single_end` + paired-end `fromFilePairs`) and `kallistobustools/count` (10x R1/R2 pairing via `fromFilePairs`), and added default `ext.args` for `faa_seqfu_seqkit`.
+
+## [1.0.0] - 2026-10-08
+
+### Added
+- Initial public release of `phi-packages` containing standalone skills, MCP connectors, domain plugins, and 2,227 Nextflow wrapper adapters.

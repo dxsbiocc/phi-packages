@@ -19,6 +19,16 @@ Clients fetch `index.json`, icons, and manifests while browsing, then download a
 | `/api/registry/icons/<name>` | 包图标 | `public, max-age=31536000, immutable` |
 | `/api/registry/manifests/<name>` | 包 manifest（`text/yaml`） | `public, max-age=31536000, immutable` |
 
+## 版本发布流程 / Release versioning workflow
+
+`phi-packages` 以根目录 `package.json` 中的 `version` 字段作为所有 Wrapper 包的统一语义化发布版本，并在根目录 `CHANGELOG.md` 中维护对应版本的变更说明（由 `tests/release-version.test.mjs` 强制校验一致性）。
+
+每次发布新版本时：
+1. 按 SemVer 递增 `package.json` 的 `version`（例如 `1.1.0` -> `1.2.0`），并在 `CHANGELOG.md` 顶部补充 `## [X.Y.Z] - YYYY-MM-DD` 变更日志；
+2. 跑完本地 CI（`node --test tests/*.test.mjs` 与 `python3 -B -m unittest`）后提交并打带注释的 Git Tag：`git tag -a vX.Y.Z -m "Release vX.Y.Z"`；
+3. 推送分支与 Tag：`git push origin main --follow-tags`；
+4. 生产端 `phi-site/scripts/build-registry.sh`（及本地 `scripts/prepare-catalog.mjs`）会自动读取 `package.json` 的 `version` 并传入 `--wrapper-version`，让所有已安装旧版 Wrapper 的 Phi 客户端自动检测到更新。
+
 ## 从 `phi-site` 构建与部署 / Build and deploy from `phi-site`
 
 生产服务器通过 `~/bin/sync-phi-packages.sh` 自动拉取 `phi-packages` `main` 分支、重新生成官网目录与注册表并重建站点；也可在并排放置的 `Phi`、`phi-packages` 与 `phi-site` 目录下手动执行：
