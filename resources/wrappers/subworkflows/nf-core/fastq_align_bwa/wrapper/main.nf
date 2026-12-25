@@ -16,7 +16,11 @@ params.outdir = "results"
 workflow {
     reads_ch = Channel
         .fromPath(params.reads, checkIfExists: true)
-        .map { f -> [[id: f.simpleName], f] }
+        .collect()
+        .map { files ->
+            def sorted = files.sort { it.name }
+            [[id: sorted[0].simpleName, single_end: sorted.size() == 1], sorted.size() == 1 ? sorted[0] : sorted]
+        }
     index_ch = Channel
         .fromPath(params.index, checkIfExists: true)
         .map { f -> [[id: f.simpleName], f] }
