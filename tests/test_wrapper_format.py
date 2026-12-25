@@ -553,6 +553,53 @@ class TestWrapperFormat(unittest.TestCase):
                     )
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
+    def test_subworkflow_wrappers_preserve_upstream_ext_prefix(self):
+        """Subworkflow wrappers must preserve ext.prefix disambiguation from upstream tests/nextflow.config to avoid chained-step filename collisions."""
+        def _parse_withname_blocks(text):
+            blocks = []
+            for m in re.finditer(r"withName\s*:\s*['\"]?([^\s'\"\{]+)['\"]?\s*\{", text):
+                name = m.group(1)
+                i = m.end()
+                depth = 1
+                while i < len(text) and depth > 0:
+                    if text[i] == "{":
+                        depth += 1
+                    elif text[i] == "}":
+                        depth -= 1
+                    i += 1
+                blocks.append((name, text[m.end():i - 1]))
+            return blocks
+
+        errors = []
+        subwf_root = os.path.join(WRAPPERS_ROOT, "subworkflows")
+        for cfg_path in sorted(glob.glob(os.path.join(subwf_root, "**", "wrapper", "nextflow.config"), recursive=True)):
+            pkg_dir = os.path.dirname(os.path.dirname(cfg_path))
+            tcfg = os.path.join(pkg_dir, "tests", "nextflow.config")
+            if not os.path.isfile(tcfg):
+                continue
+            with open(tcfg, encoding="utf-8", errors="ignore") as fh:
+                t_blocks = _parse_withname_blocks(fh.read())
+            with open(cfg_path, encoding="utf-8", errors="ignore") as fh:
+                combined = fh.read()
+            pcfg = os.path.join(pkg_dir, "nextflow.config")
+            if os.path.isfile(pcfg):
+                with open(pcfg, encoding="utf-8", errors="ignore") as fh:
+                    combined += "\n" + fh.read()
+            c_blocks = _parse_withname_blocks(combined)
+            for name, body in t_blocks:
+                if "ext.prefix" not in body:
+                    continue
+                has_p = any(
+                    "ext.prefix" in cb
+                    for cn, cb in c_blocks
+                    if cn == name or name.endswith(":" + cn) or cn.endswith(":" + name)
+                )
+                if not has_p:
+                    errors.append(
+                        f"{os.path.relpath(cfg_path, REPO_ROOT)}: missing ext.prefix for {name} (declared in tests/nextflow.config)"
+                    )
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
 
 if __name__ == "__main__":
     unittest.main()
