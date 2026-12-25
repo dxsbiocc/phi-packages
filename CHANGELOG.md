@@ -5,6 +5,17 @@ All notable changes to `phi-packages` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this repository adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The `version` field in `package.json` is the single source of truth for wrapper package release versions published to the official Phi registry (`https://phi.omicsagent.cn/api/registry/`).
 
+## [1.1.4] - 2026-12-25
+
+### Fixed
+- **Subworkflow Chained-Step `ext.prefix` Preservation (41 subworkflows)**: Preserved upstream `tests/nextflow.config` `ext.prefix` disambiguation rules across all 41 remaining `subworkflows/nf-core/*` wrappers (including `bam_split_by_region`, `bam_dedup_stats_samtools_umitools`, `bam_tumor_only_somatic_variant_calling_gatk`, `faa_seqfu_seqkit`, `fastq_align_*`, `vcf_annotate_*`, `vcf_gather_bcftools`, `vcf_impute_*`, `mmseqs_fasta_cluster`, etc.), eliminating chained-step filename collisions across all 117 subworkflows.
+- **Paired-End & Single-End Adaptive Reads Input (6 subworkflows)**: Upgraded `fastq_align_bwa`, `fastq_align_bowtie2`, `fastq_align_bwaaln`, `fastq_align_star`, `fastq_align_mapad`, and `fastq_fetch_clean_hostile` from bare `Channel.fromPath` to `.collect()`-based adaptive grouping so both single-end files (`single_end: true`) and paired-end globs (`[R1, R2]`, `single_end: false`) work out of the box.
+- **Workflow Plugin Compatibility (`nf-core/smrnaseq`)**: Disabled the optional `nf-co2footprint@1.4.1` plugin in `workflows/nf-core/smrnaseq/nextflow.config` which is not resolvable in default Nextflow 26 plugin repositories.
+
+### Added
+- **CI Guard (`tests/test_wrapper_format.py`)**: Added `test_subworkflow_wrappers_preserve_upstream_ext_prefix` (22nd guard) to ensure future subworkflow updates never drop upstream `ext.prefix` disambiguation.
+- **Workflows & Vertical Subworkflows GPU Verification**: Validated all 29 top-level workflows against Nextflow 26.04.6 `-profile singularity` (29/29 PASS) and verified 7 additional L2 real-container subworkflow runs (`bam_split_by_region`, `vcf_gather_bcftools`, `faa_seqfu_seqkit`, paired-end `fastq_align_bwa`, paired-end `fastq_align_bowtie2`, `bam_variant_calling_sort_freebayes_bcftools`, and `mmseqs_fasta_cluster`).
+
 ## [1.1.3] - 2026-12-25
 
 ### Fixed
