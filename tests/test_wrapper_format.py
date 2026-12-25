@@ -529,23 +529,28 @@ class TestWrapperFormat(unittest.TestCase):
         self.assertEqual(errors, [], f"Control bytes found in wrapper files: {errors[:25]}")
 
     def test_no_expired_biocontainers_pro_without_docker_fallback(self):
-        """Module wrappers whose upstream process uses containers.biocontainers.pro must set ext.singularity_pull_docker_container = true."""
+        """Module and workflow wrappers whose upstream processes reference containers.biocontainers.pro must set ext.singularity_pull_docker_container = true."""
         errors = []
-        mod_root = os.path.join(WRAPPERS_ROOT, "modules")
-        for cfg_path in sorted(glob.glob(os.path.join(mod_root, "**", "wrapper", "nextflow.config"), recursive=True)):
-            parent_nf = os.path.join(os.path.dirname(os.path.dirname(cfg_path)), "main.nf")
-            if not os.path.isfile(parent_nf):
-                continue
-            with open(parent_nf, encoding="utf-8", errors="ignore") as fh:
-                utxt = fh.read()
-            if "containers.biocontainers.pro" not in utxt:
-                continue
-            with open(cfg_path, encoding="utf-8", errors="ignore") as fh:
-                ctxt = fh.read()
-            if not re.search(r"ext\.singularity_pull_docker_container\s*=\s*true", ctxt):
-                errors.append(
-                    f"{os.path.relpath(cfg_path, REPO_ROOT)}: upstream uses containers.biocontainers.pro without ext.singularity_pull_docker_container = true"
-                )
+        for tier in ("modules", "workflows"):
+            tier_root = os.path.join(WRAPPERS_ROOT, tier)
+            for cfg_path in sorted(glob.glob(os.path.join(tier_root, "**", "wrapper", "nextflow.config"), recursive=True)):
+                pkg_dir = os.path.dirname(os.path.dirname(cfg_path))
+                uses_expired = False
+                for nf_path in glob.glob(os.path.join(pkg_dir, "**", "*.nf"), recursive=True):
+                    if f"{os.sep}wrapper{os.sep}" in nf_path:
+                        continue
+                    with open(nf_path, encoding="utf-8", errors="ignore") as fh:
+                        if "containers.biocontainers.pro" in fh.read():
+                            uses_expired = True
+                            break
+                if not uses_expired:
+                    continue
+                with open(cfg_path, encoding="utf-8", errors="ignore") as fh:
+                    ctxt = fh.read()
+                if not re.search(r"ext\.singularity_pull_docker_container\s*=\s*true", ctxt):
+                    errors.append(
+                        f"{os.path.relpath(cfg_path, REPO_ROOT)}: upstream uses containers.biocontainers.pro without ext.singularity_pull_docker_container = true"
+                    )
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
 

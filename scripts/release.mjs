@@ -6,12 +6,14 @@
  *   node scripts/release.mjs <patch|minor|major|X.Y.Z> [--dry-run] [--tag] [--allow-dirty]
  *
  * What it does:
- *   1. Validates target semver and checks git working tree (unless --allow-dirty).
- *   2. Verifies CHANGELOG.md has a dated `## [<version>] - YYYY-MM-DD` section.
- *   3. Bumps `version` in package.json (skipped in --dry-run).
- *   4. Runs wrapper format CI (`tests/test_wrapper_format.py`) and release-version tests.
- *   5. With `--tag`, commits `package.json` + `CHANGELOG.md` and creates annotated tag `v<version>`.
- *      (Never pushes automatically; prints the exact `git push` command for review.)
+ *   1. Validates CLI flags and target semver (rejects unknown flags, same version, or downgrades).
+ *   2. Checks git working tree (unless --allow-dirty) and verifies tag does not already exist.
+ *   3. Verifies CHANGELOG.md has a dated `## [<version>] - YYYY-MM-DD` section.
+ *   4. Runs Python wrapper format & plugin alignment CI guards BEFORE mutating package.json.
+ *   5. Bumps `version` in package.json (skipped in --dry-run) and runs release-version tests
+ *      (rolling back package.json if validation fails).
+ *   6. With `--tag`, commits ONLY `package.json` + `CHANGELOG.md` via `git commit --only`
+ *      and creates annotated tag `v<version>`. Never pushes automatically.
  */
 
 import { execFileSync } from 'node:child_process'
@@ -23,16 +25,42 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const pkgPath = resolve(repoRoot, 'package.json')
 const changelogPath = resolve(repoRoot, 'CHANGELOG.md')
 
-const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/
+const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/
+const KNOWN_FLAGS = new Set(['--dry-run', '--tag', '--allow-dirty', '--help', '-h'])
 
 function parseArgs(argv) {
   const flags = new Set()
   const positional = []
   for (const arg of argv) {
-    if (arg.startsWith('--')) flags.add(arg)
-    else positional.push(arg)
+    if (arg.startsWith('-')) {
+      if (!KNOWN_FLAGS.has(arg)) {
+        throw new Error(`Unknown flag "${arg}". Supported flags: --dry-run, --tag, --allow-dirty`)
+      }
+      flags.add(arg)
+    } else {
+      positional.push(arg)
+    }
+  }
+  if (positional.length > 1) {
+    throw new Error(`Unexpected extra arguments: ${positional.slice(1).join(' ')}`)
   }
   return { target: positional[0], flags }
+}
+
+function compareSemver(left, right) {
+  const lm = left.match(SEMVER_RE)
+  const rm = right.match(SEMVER_RE)
+  if (!lm || !rm) throw new Error(`Invalid semver comparison: ${left} vs ${right}`)
+  for (let i = 1; i <= 3; i++) {
+    const diff = Number(lm[i]) - Number(rm[i])
+    if (diff !== 0) return diff
+  }
+  const lPre = lm[4]
+  const rPre = rm[4]
+  if (!lPre && rPre) return 1
+  if (lPre && !rPre) return -1
+  if (lPre && rPre) return lPre.localeCompare(rPre, undefined, { numeric: true })
+  return 0
 }
 
 function resolveVersion(current, target) {
@@ -67,8 +95,14 @@ function main() {
   const createTag = flags.has('--tag')
   const allowDirty = flags.has('--allow-dirty')
 
-  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+  const originalPkgRaw = readFileSync(pkgPath, 'utf8')
+  const pkg = JSON.parse(originalPkgRaw)
   const nextVersion = resolveVersion(pkg.version, target)
+  if (compareSemver(nextVersion, pkg.version) <= 0) {
+    throw new Error(
+      `Target version ${nextVersion} must be strictly greater than current version ${pkg.version}.`
+    )
+  }
   const tagName = `v${nextVersion}`
 
   console.log(`Release: ${pkg.version} -> ${nextVersion} (${tagName})${dryRun ? ' [dry-run]' : ''}`)
@@ -99,26 +133,41 @@ function main() {
     )
   }
 
+  console.log('Running wrapper format and plugin alignment CI guards...')
+  run('python3', [
+    '-B',
+    '-m',
+    'unittest',
+    'tests/test_wrapper_format.py',
+    'tests/test_plugin_workflow_alignment.py'
+  ])
+
   if (!dryRun) {
     pkg.version = nextVersion
     writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8')
     console.log(`Updated package.json version -> ${nextVersion}`)
-  }
-
-  console.log('Running wrapper format CI...')
-  run('python3', ['-B', '-m', 'unittest', 'tests/test_wrapper_format.py'])
-
-  if (!dryRun) {
-    console.log('Running release-version tests...')
-    run('node', ['--test', 'tests/release-version.test.mjs'])
+    try {
+      console.log('Running release-version tests...')
+      run('node', ['--test', 'tests/release-version.test.mjs'])
+    } catch (err) {
+      writeFileSync(pkgPath, originalPkgRaw, 'utf8')
+      throw err
+    }
   }
 
   if (createTag) {
     if (dryRun) {
       console.log(`[dry-run] Would commit package.json + CHANGELOG.md and create tag ${tagName}`)
     } else {
-      run('git', ['add', 'package.json', 'CHANGELOG.md'])
-      run('git', ['commit', '-m', `chore(release): ${tagName}`])
+      run('git', [
+        'commit',
+        '--only',
+        '-m',
+        `chore(release): ${tagName}`,
+        '--',
+        'package.json',
+        'CHANGELOG.md'
+      ])
       run('git', ['tag', '-a', tagName, '-m', `Release ${tagName}`])
       console.log(`Created commit and annotated tag ${tagName}.`)
       console.log(`Next: git push origin main ${tagName}`)
