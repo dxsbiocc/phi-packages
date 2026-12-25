@@ -47,6 +47,26 @@ function parseArgs(argv) {
   return { target: positional[0], flags }
 }
 
+function comparePrerelease(left, right) {
+  const leftParts = left.split('.')
+  const rightParts = right.split('.')
+  const len = Math.max(leftParts.length, rightParts.length)
+  for (let i = 0; i < len; i++) {
+    const a = leftParts[i]
+    const b = rightParts[i]
+    if (a === undefined) return -1
+    if (b === undefined) return 1
+    if (a === b) continue
+    const aNum = /^\d+$/.test(a)
+    const bNum = /^\d+$/.test(b)
+    if (aNum && bNum) return Number(a) - Number(b)
+    if (aNum) return -1
+    if (bNum) return 1
+    return a < b ? -1 : 1
+  }
+  return 0
+}
+
 function compareSemver(left, right) {
   const lm = left.match(SEMVER_RE)
   const rm = right.match(SEMVER_RE)
@@ -59,7 +79,7 @@ function compareSemver(left, right) {
   const rPre = rm[4]
   if (!lPre && rPre) return 1
   if (lPre && !rPre) return -1
-  if (lPre && rPre) return lPre.localeCompare(rPre, undefined, { numeric: true })
+  if (lPre && rPre) return comparePrerelease(lPre, rPre)
   return 0
 }
 
@@ -126,10 +146,19 @@ function main() {
     `^## \\[${nextVersion.replaceAll('.', '\\.')}\\] - \\d{4}-\\d{2}-\\d{2}$`,
     'm'
   )
-  if (!headingRe.test(changelog)) {
+  const headingMatch = headingRe.exec(changelog)
+  if (!headingMatch) {
     const today = new Date().toISOString().slice(0, 10)
     throw new Error(
       `CHANGELOG.md is missing a dated section "## [${nextVersion}] - ${today}". Add release notes before running release.mjs.`
+    )
+  }
+  const sectionRest = changelog.slice(headingMatch.index + headingMatch[0].length)
+  const nextHeadingIdx = sectionRest.search(/^## \[/m)
+  const sectionBody = (nextHeadingIdx === -1 ? sectionRest : sectionRest.slice(0, nextHeadingIdx)).trim()
+  if (!sectionBody) {
+    throw new Error(
+      `CHANGELOG.md section "## [${nextVersion}]" is empty. Add release notes before running release.mjs.`
     )
   }
 

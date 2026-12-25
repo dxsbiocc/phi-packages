@@ -561,11 +561,30 @@ class TestWrapperFormat(unittest.TestCase):
                 name = m.group(1)
                 i = m.end()
                 depth = 1
+                in_quote = None
                 while i < len(text) and depth > 0:
-                    if text[i] == "{":
-                        depth += 1
-                    elif text[i] == "}":
-                        depth -= 1
+                    ch = text[i]
+                    if in_quote:
+                        if ch == "\\" and i + 1 < len(text):
+                            i += 2
+                            continue
+                        if ch == in_quote:
+                            in_quote = None
+                    else:
+                        if ch == "/" and i + 1 < len(text) and text[i + 1] == "/":
+                            nl = text.find("\n", i + 2)
+                            i = len(text) if nl == -1 else nl + 1
+                            continue
+                        if ch == "/" and i + 1 < len(text) and text[i + 1] == "*":
+                            end_comment = text.find("*/", i + 2)
+                            i = len(text) if end_comment == -1 else end_comment + 2
+                            continue
+                        if ch in ("'", '"'):
+                            in_quote = ch
+                        elif ch == "{":
+                            depth += 1
+                        elif ch == "}":
+                            depth -= 1
                     i += 1
                 blocks.append((name, text[m.end():i - 1]))
             return blocks

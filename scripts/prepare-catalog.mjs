@@ -5,12 +5,18 @@ import { fileURLToPath } from 'node:url'
 
 const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
+const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
+
+export function assertValidSemver(value, label = 'version') {
+  if (typeof value !== 'string' || !SEMVER_RE.test(value)) {
+    throw new Error(`${label} must be a valid semver version (got ${JSON.stringify(value)})`)
+  }
+  return value
+}
+
 export function readPackageVersion(root = sourceRoot) {
   const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
-  if (typeof pkg.version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) {
-    throw new Error(`package.json must declare a valid semver version (got ${JSON.stringify(pkg.version)})`)
-  }
-  return pkg.version
+  return assertValidSemver(pkg.version, 'package.json version')
 }
 
 const argv = process.argv.slice(2)
@@ -31,7 +37,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const phiRoot = resolve(argument('--phi', resolve(sourceRoot, '../Phi')))
     const wrapperVersion = argv.includes('--wrapper-version')
-      ? argument('--wrapper-version')
+      ? assertValidSemver(argument('--wrapper-version'), '--wrapper-version')
       : readPackageVersion(sourceRoot)
     const command = [
       '--import',
