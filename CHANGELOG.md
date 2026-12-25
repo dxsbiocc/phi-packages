@@ -5,6 +5,20 @@ All notable changes to `phi-packages` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this repository adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The `version` field in `package.json` is the single source of truth for wrapper package release versions published to the official Phi registry (`https://phi.omicsagent.cn/api/registry/`).
 
+## [1.1.2] - 2026-12-25
+
+### Fixed
+- **Wrapper Control-Byte & Parameter Declaration Repair (7 modules)**: Removed stray `\x01` control bytes and restored missing `params.args` / `params.outdir` declarations in `nf-core/macs2/callpeak`, `nf-core/macs3/callpeak`, `nf-core/genrich`, `nf-core/arcashla/extract`, `nf-core/sratools/fasterqdump`, `nf-core/samtools/fastq`, and `nf-core/samtools/collatefastq`.
+- **DIA-NN Expired Singularity Mirror Fallback (2 modules)**: Enabled `ext.singularity_pull_docker_container = true` in `nf-core/diann` and `nf-core/diann/insilicolibrarygeneration` so Singularity/Apptainer pulls `docker.io/biocontainers/diann:v1.8.1_cv1` instead of the expired `containers.biocontainers.pro` TLS endpoint.
+- **Comet Wrapper Contract (`nf-core/comet`)**: Marked `fasta` and `comet_params` as `required: true` in `wrapper/wrapper.yaml` to match upstream `main.nf` requirements.
+
+### Added
+- **Release Helper (`scripts/release.mjs`)**: Added `npm run release` (`node scripts/release.mjs <patch|minor|major|X.Y.Z> [--dry-run] [--tag]`) to validate semver, verify `CHANGELOG.md`, run CI guards, bump `package.json`, and create annotated release tags.
+- **CI Guards (`tests/test_wrapper_format.py`)**:
+  - `test_no_control_characters_in_wrapper_files`
+  - `test_no_expired_biocontainers_pro_without_docker_fallback`
+- **Vertical-Domain L2 Real-Container Verification (22/22 PASS)**: Verified 22 modules end-to-end in real containers across 9 domains (proteomics: `diann`, `diann/insilicolibrarygeneration`, `comet`; epigenomics: `macs2/callpeak`, `macs3/callpeak`, `deeptools/bamcoverage`, `genrich`, `homer/annotatepeaks`; immunoinformatics: `trust4`, `arcashla/extract`; phylogenetics/MSA: `mafft/align`, `clustalo/align`, `iqtree`; methylation: `bismark/genomepreparation`, `methyldackel/extract`; variant calling: `freebayes`, `gatk4/markduplicates`; transcriptomics: `stringtie/stringtie`, `gffread`; single-cell: `anndata/barcodes`; and `samtools/fastq`, `samtools/collatefastq`).
+
 ## [1.1.1] - 2026-12-25
 
 ### Fixed
