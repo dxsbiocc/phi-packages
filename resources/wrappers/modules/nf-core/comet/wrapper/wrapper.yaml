@@ -13,12 +13,12 @@ params:
   fasta:
     kind: input
     type: path
-    required: false
+    required: true
     description: Protein sequence database containing targets and decoys
   comet_params:
     kind: input
     type: path
-    required: false
+    required: true
     description: Comet params file containing the search parameters
   args:
     kind: option

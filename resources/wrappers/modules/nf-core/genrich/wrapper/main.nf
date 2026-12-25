@@ -10,7 +10,7 @@ params.treatment_bam = null
 params.control_bam = null
 params.blacklist_bed = null
 params.single_end = false
- ""
+params.args = ""
 params.outdir = "results"
 
 workflow {

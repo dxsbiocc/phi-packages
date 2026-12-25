@@ -8,7 +8,7 @@ include { SAMTOOLS_FASTQ } from '../main.nf'
 
 params.input  = null
 params.single_end = false
- null
+params.outdir = null
 
 workflow {
     Channel

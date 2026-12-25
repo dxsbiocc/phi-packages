@@ -7,7 +7,7 @@ include { SAMTOOLS_COLLATEFASTQ } from '../main.nf'
 
 params.bam    = null
 params.single_end = false
- null
+params.outdir = null
 
 workflow {
     bam_ch = Channel.value([[id: 'test', single_end: params.single_end], file(params.bam, checkIfExists: true)])

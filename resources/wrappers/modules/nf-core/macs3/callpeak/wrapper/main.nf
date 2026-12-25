@@ -10,7 +10,7 @@ params.ipbam = null
 params.controlbam = null
 params.macs3_gsize = null
 params.single_end = false
- ""
+params.args = ""
 params.outdir = "results"
 
 workflow {

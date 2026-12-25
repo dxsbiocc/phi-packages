@@ -8,7 +8,7 @@ include { ARCASHLA_EXTRACT } from '../main.nf'
 
 params.bam = null
 params.single_end = false
- ""
+params.args = ""
 params.outdir = "results"
 
 workflow {

@@ -516,6 +516,38 @@ class TestWrapperFormat(unittest.TestCase):
                 errors.append(f"{os.path.relpath(mn_path, REPO_ROOT)}: upstream checks reads instanceof List without fromFilePairs or .collect()")
         self.assertEqual(errors, [], "\n".join(errors[:25]))
 
+    def test_no_control_characters_in_wrapper_files(self):
+        """Wrapper adapter files must not contain stray ASCII control bytes (e.g. regex backreference corruption)."""
+        errors = []
+        for path in sorted(glob.glob(os.path.join(WRAPPERS_ROOT, "**", "wrapper", "*"), recursive=True)):
+            if not os.path.isfile(path):
+                continue
+            with open(path, "rb") as fh:
+                data = fh.read()
+            if any(b < 9 or (13 < b < 32) for b in data):
+                errors.append(os.path.relpath(path, REPO_ROOT))
+        self.assertEqual(errors, [], f"Control bytes found in wrapper files: {errors[:25]}")
+
+    def test_no_expired_biocontainers_pro_without_docker_fallback(self):
+        """Module wrappers whose upstream process uses containers.biocontainers.pro must set ext.singularity_pull_docker_container = true."""
+        errors = []
+        mod_root = os.path.join(WRAPPERS_ROOT, "modules")
+        for cfg_path in sorted(glob.glob(os.path.join(mod_root, "**", "wrapper", "nextflow.config"), recursive=True)):
+            parent_nf = os.path.join(os.path.dirname(os.path.dirname(cfg_path)), "main.nf")
+            if not os.path.isfile(parent_nf):
+                continue
+            with open(parent_nf, encoding="utf-8", errors="ignore") as fh:
+                utxt = fh.read()
+            if "containers.biocontainers.pro" not in utxt:
+                continue
+            with open(cfg_path, encoding="utf-8", errors="ignore") as fh:
+                ctxt = fh.read()
+            if not re.search(r"ext\.singularity_pull_docker_container\s*=\s*true", ctxt):
+                errors.append(
+                    f"{os.path.relpath(cfg_path, REPO_ROOT)}: upstream uses containers.biocontainers.pro without ext.singularity_pull_docker_container = true"
+                )
+        self.assertEqual(errors, [], "\n".join(errors[:25]))
+
 
 if __name__ == "__main__":
     unittest.main()

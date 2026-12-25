@@ -26,7 +26,8 @@
     "build:mcp": "npm run build --workspaces --if-present",
     "lint:mcp": "npm run lint --workspaces --if-present",
     "test:mcp": "npm run test --workspaces --if-present",
-    "export:agent-skills": "node scripts/export-agent-skills.mjs"
+    "export:agent-skills": "node scripts/export-agent-skills.mjs",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.21",

@@ -10,7 +10,7 @@ params.sra = null
 params.ncbi_settings = null
 params.certificate = null
 params.single_end = false
- ""
+params.args = ""
 params.outdir = "results"
 
 workflow {
