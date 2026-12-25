@@ -5,6 +5,17 @@ All notable changes to `phi-packages` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this repository adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The `version` field in `package.json` is the single source of truth for wrapper package release versions published to the official Phi registry (`https://phi.omicsagent.cn/api/registry/`).
 
+## [1.1.3] - 2026-12-25
+
+### Fixed
+- **Subworkflow Chained-Step Naming & Default Args Repair (5 subworkflows)**: Added missing `ext.prefix` disambiguation (and safe default `ext.args` where required) in `wrapper/nextflow.config` for `nf-core/bam_markduplicates_samtools`, `nf-core/fastq_preprocess_seqkit`, `nf-core/bam_subsampledepth_samtools`, `nf-core/bam_markduplicates_picard`, and `nf-core/bam_variant_calling_sort_freebayes_bcftools`, preventing input/output filename collisions across chained steps.
+- **Workflow Expired Singularity Mirror Fallback (3 workflows)**: Enabled `ext.singularity_pull_docker_container = true` for `nf-core/nanoseq`, `nf-core/epitopeprediction`, and `nf-core/ampliseq` so Singularity/Apptainer avoids expired `containers.biocontainers.pro` TLS endpoints.
+- **Release Script Hardening (`scripts/release.mjs`)**: Added CLI flag validation, strict semver increment enforcement, pre-bump CI guard rollback safety, and `git commit --only` scoping.
+
+### Added
+- **Expanded CI Guard (`tests/test_wrapper_format.py`)**: Extended `test_no_expired_biocontainers_pro_without_docker_fallback` to cover both `modules/` and `workflows/`.
+- **Subworkflows L2 Real-Container Verification (13/13 PASS)**: Verified 13 multi-module subworkflows end-to-end in real Apptainer containers on GPU (`bam_sort_stats_samtools`, `bam_stats_samtools`, `fasta_bgzip_index_dict_samtools`, `fasta_clean_faidx`, `bedgraph_bedclip_bedgraphtobigwig`, `mafft_align`, `fastq_trim_fastp_fastqc`, `fastq_preprocess_seqkit`, `bam_markduplicates_samtools`, `bam_subsampledepth_samtools`, `bam_markduplicates_picard`, `fastq_align_bwa`, `fastq_align_bowtie2`).
+
 ## [1.1.2] - 2026-12-25
 
 ### Fixed
